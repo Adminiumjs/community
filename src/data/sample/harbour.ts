@@ -131,7 +131,7 @@ export function sampleRows(): Rows {
       const due = late && i === shown.length - 1;
       const label = `period:${id}:${String(i + 1)}`;
       add("membership_periods", { created_at: `${on} 12:00`, membership_id: link(`membership:${id}`), level_id: link(`level:${key}`), kind: "period", starts_on: on, ends_on: months(on, step), amount: euros(level.amount), due: euros(level.amount), state: due ? "due" : "paid" }, label);
-      if (!due) add("payments", { created_at: `${on} 12:00`, period_id: link(label), amount: euros(level.amount), currency: settings.currency, vat_rate: settings.vat, method: "card", paid_at: `${on} 12:00`, provider: "demo" });
+      if (!due) add("payments", { created_at: `${on} 12:00`, period_id: link(label), amount: euros(level.amount), currency: settings.currency, vat_rate: settings.vat, method: "online", paid_at: `${on} 12:00`, provider: "demo" });
     });
   }
 
@@ -197,7 +197,7 @@ export function sampleRows(): Rows {
   add("reports", { ...report, created_at: at.r2.at, ...due(at.r2.at), target: "post", post_id: link(`post:${at.r2.post!}`), reason: "spam", reporter_id: person("aiko"), state: "decided", acted: true, decided_at: at.r2.decided }, "report:2");
   add("reports", { ...report, created_at: at.r3.at, ...due(at.r3.at), target: "post", post_id: link(`post:${at.r3.post!}`), reason: "rude", reporter_id: person("felix"), state: "decided", acted: true, decided_at: at.r3.decided }, "report:3");
   for (const h of data.hides) add("hides", { created_at: h.at, space_id: space("pier"), target: "post", post_id: link(`post:${h.post}`), reason: h.reason, rule: "No advertising.", helper_id: person(h.by) }, "hide:1");
-  add("decisions", { created_at: at.r2.decided, report_id: link("report:2"), person_id: person("viktor"), admission_id: link("admission:viktor"), membership_id: link("membership:viktor"), post_id: link(`post:${at.r2.post!}`), basis: "rules", rule: "No advertising.", rules_version: 1, reason: data.hides[0]!.reason, given_at: at.r2.decided, was_member: true, state: "banned" }, "decision:1");
+  add("decisions", { created_at: at.r2.decided, report_id: link("report:2"), person_id: person("viktor"), admission_id: link("admission:viktor"), membership_id: link("membership:viktor"), post_id: link(`post:${at.r2.post!}`), basis: "rules", rule: "No advertising.", rules_version: 1, reason: data.hides[0]!.reason, given_at: at.r2.decided, was_member: true, money: "end_refund", state: "banned" }, "decision:1");
   add("decisions", { created_at: at.r3.decided, report_id: link("report:3"), person_id: person("oskar"), admission_id: link("admission:oskar"), post_id: link(`post:${at.r3.post!}`), basis: "rules", rule: data.house.rules[0], rules_version: 1, reason: "You wrote about Felix, not about the drawing.", days: 7, given_at: at.r3.decided, until: at.r3.until, state: "paused" }, "decision:2");
   add("objections", { created_at: at.r3.objection!.at, target: "decision", decision_id: link("decision:2"), person_id: person("oskar"), text: at.r3.objection!.text, state: "open" });
 

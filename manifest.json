@@ -23084,18 +23084,6 @@
               }
             },
             {
-              "block": "email.text",
-              "id": "when",
-              "data": {
-                "paras": [
-                  "When: {{event.starts_at.date}}, {{event.starts_at.time}}"
-                ]
-              },
-              "showWhen": {
-                "var": "event.starts_at"
-              }
-            },
-            {
               "block": "email.button",
               "id": "button",
               "data": {
@@ -23124,18 +23112,6 @@
                 "paras": [
                   "Du hast bei diesem Termin zugesagt. Auf seiner Seite steht alles, auch der Link zum Gespräch: ab einer Stunde vor Beginn."
                 ]
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "when",
-              "data": {
-                "paras": [
-                  "Wann: {{event.starts_at.date}}, {{event.starts_at.time}}"
-                ]
-              },
-              "showWhen": {
-                "var": "event.starts_at"
               }
             },
             {
@@ -23186,18 +23162,6 @@
               }
             },
             {
-              "block": "email.text",
-              "id": "when",
-              "data": {
-                "paras": [
-                  "When: {{event.starts_at.date}}, {{event.starts_at.time}}"
-                ]
-              },
-              "showWhen": {
-                "var": "event.starts_at"
-              }
-            },
-            {
               "block": "email.button",
               "id": "button",
               "data": {
@@ -23226,18 +23190,6 @@
                 "paras": [
                   "Bei einem Termin, zu dem du zugesagt hast, haben sich Zeit oder Ort geändert. Passt es dir nicht mehr, sag auf seiner Seite ab."
                 ]
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "when",
-              "data": {
-                "paras": [
-                  "Wann: {{event.starts_at.date}}, {{event.starts_at.time}}"
-                ]
-              },
-              "showWhen": {
-                "var": "event.starts_at"
               }
             },
             {
@@ -23288,18 +23240,6 @@
               }
             },
             {
-              "block": "email.text",
-              "id": "why",
-              "data": {
-                "paras": [
-                  "Reason: {{event.cancel_note}}"
-                ]
-              },
-              "showWhen": {
-                "var": "event.cancel_note"
-              }
-            },
-            {
               "block": "email.button",
               "id": "button",
               "data": {
@@ -23328,18 +23268,6 @@
                 "paras": [
                   "Ein Termin, zu dem du zugesagt hast, findet nicht statt. Das tut uns leid."
                 ]
-              }
-            },
-            {
-              "block": "email.text",
-              "id": "why",
-              "data": {
-                "paras": [
-                  "Grund: {{event.cancel_note}}"
-                ]
-              },
-              "showWhen": {
-                "var": "event.cancel_note"
               }
             },
             {
@@ -25899,5 +25827,17 @@
         ]
       }
     }
-  ]
+  ],
+  "sampleData": {
+    "file": "seeds/community.sample.json",
+    "people": [
+      {
+        "key": "ben",
+        "name": "Ben Okafor",
+        "email": "ben@example.com",
+        "role": "team"
+      }
+    ],
+    "memberships": true
+  }
 }

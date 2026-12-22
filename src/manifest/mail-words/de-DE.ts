@@ -6,7 +6,7 @@ export const DE: MailWords = {
     team: "Du bekommst diese E-Mail, weil das die Adresse von {COMMUNITY} ist.",
     address: "Du bekommst diese E-Mail, weil {COMMUNITY} diese Adresse genannt wurde.",
   },
-  label: { from: "Von", until: "Bis", amount: "Betrag", reason: "Grund", rule: "Regel", when: "Wann", day: "Tag", price: "Preis", opens: "Öffnet", minimum: "Mindestlaufzeit, insgesamt", answer: "Antwort", decideBy: "Entscheiden bis", back: "Erstattet", kept: "Nicht erstattet, weil", early: "Du wolltest sofort anfangen. Widerrufst du innerhalb von 14 Tagen, zahlst du die Tage bis dahin." },
+  label: { from: "Von", until: "Bis", amount: "Betrag", reason: "Grund", rule: "Regel", day: "Tag", price: "Preis", opens: "Öffnet", minimum: "Mindestlaufzeit, insgesamt", answer: "Antwort", decideBy: "Entscheiden bis", back: "Erstattet", kept: "Nicht erstattet, weil", early: "Du wolltest sofort anfangen. Widerrufst du innerhalb von 14 Tagen, zahlst du die Tage bis dahin." },
   mail: {
     invited: { s: "Du bist zu {COMMUNITY} eingeladen", p: "Deine Einladung wartet", h: "Du bist eingeladen", b: ["{COMMUNITY} lädt dich ein. Öffne den Link und gib deine E-Mail-Adresse ein, mehr braucht es nicht.", "Wir schreiben dir dazu nur einmal. Ist es nichts für dich, musst du nichts tun."], button: "Umsehen" },
     asked: { s: "Deine Anfrage ist da", p: "Wir sehen sie uns an und schreiben dir", h: "Deine Anfrage ist da", b: ["Jemand aus dem Team sieht sie sich an und schreibt dir.", "Du zahlst nichts, bevor du dabei bist."], button: "{COMMUNITY} öffnen" },

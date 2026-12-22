@@ -2,6 +2,8 @@
  * `manifest.json`, assembled from the modules beside this file: the tables and their rules, the pages, the roles and the
  * public doors. The file is checked in; `manifest-drift.test.ts` fails when it and the modules disagree.
  */
+import { SAMPLE_FILE } from "../data/sample/bundle.ts";
+import { samplePeople } from "../data/sample/harbour.ts";
 import { ADD_ONS } from "./add-ons.ts";
 import { AUTOMATIONS } from "./automations.ts";
 import { doorNames } from "./doors.ts";
@@ -67,6 +69,7 @@ export function buildManifest(): Record<string, unknown> {
     outbox: OUTBOX_WORD,
     emailTemplates: emailTemplates(),
     automations: AUTOMATIONS,
+    sampleData: { file: SAMPLE_FILE, people: samplePeople(), memberships: true },
   };
 }
 

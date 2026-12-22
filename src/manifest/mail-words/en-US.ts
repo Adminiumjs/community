@@ -6,7 +6,7 @@ export const EN: MailWords = {
     team: "You get this e-mail because this is the address of {COMMUNITY}.",
     address: "You get this e-mail because this address was given to {COMMUNITY}.",
   },
-  label: { from: "From", until: "Until", amount: "Amount", reason: "Reason", rule: "Rule", when: "When", day: "Day", price: "Price", opens: "Opens", minimum: "Minimum term, in total", answer: "Answer", decideBy: "Decide by", back: "Given back", kept: "Not given back, because", early: "You asked to start at once. If you withdraw within 14 days, you pay for the days until then." },
+  label: { from: "From", until: "Until", amount: "Amount", reason: "Reason", rule: "Rule", day: "Day", price: "Price", opens: "Opens", minimum: "Minimum term, in total", answer: "Answer", decideBy: "Decide by", back: "Given back", kept: "Not given back, because", early: "You asked to start at once. If you withdraw within 14 days, you pay for the days until then." },
   mail: {
     invited: { s: "You are invited to {COMMUNITY}", p: "Your invitation is waiting", h: "You are invited", b: ["{COMMUNITY} invites you to join. Open the link and type your e-mail address: that is all it takes.", "We write to you about this once. If it is not for you, there is nothing to do."], button: "Look around" },
     asked: { s: "We have your request", p: "Somebody looks at it and writes to you", h: "We have your request", b: ["Somebody from the team looks at it and writes to you.", "You pay nothing until you are in."], button: "Open {COMMUNITY}" },

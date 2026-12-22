@@ -21,6 +21,11 @@ const today = SAMPLE_NOW.slice(0, 10);
 const daysFrom = (date: string) => Math.round((minutes(date) - minutes(today)) / 1440);
 /** Adminium hands these out itself. */
 const HANDED_OUT = ["code", "sequence"];
+/**
+ * Links to a row that itself needs this one first: a sample is written once, in order, so these stay empty. The posts come
+ * without their most helpful answer, and the levels without the copy of their offer, which the level's page writes when saved.
+ */
+const COMES_LATER: Record<string, string[]> = { posts: ["helpful_id", "helped_by_id", "helped_profile_id"], levels: ["offer_id"] };
 
 function moment(cell: string): Record<string, unknown> {
   const days = daysFrom(cell.slice(0, 10));
@@ -49,7 +54,7 @@ export function buildSample(sha256: (picture: string) => string): SampleBundle {
           }
           const column = columns.get(key);
           if (column === undefined) throw new Error(`${ref} has no column "${key}"`);
-          if (cell === null || HANDED_OUT.some((rule) => column.rules?.[rule] !== undefined)) continue;
+          if (cell === null || COMES_LATER[ref]?.includes(key) === true || HANDED_OUT.some((rule) => column.rules?.[rule] !== undefined)) continue;
           // What the column holds by itself is left out, but for a yes or no, which a rule may ask about.
           if (cell === column.default && column.type !== "bool" && column.rules?.["formula"] === undefined && column.rules?.["rollup"] === undefined) continue;
           const to = linked(cell);

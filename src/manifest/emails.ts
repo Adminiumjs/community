@@ -16,7 +16,6 @@ type OwnKind = Exclude<MailKind, "withdrawal">;
 const moment = (name: string) => `{{${name}.date}}, {{${name}.time}}`;
 const LEVEL_OF = (link: string) => ({ "{LEVEL}": `{{${link}.level.name}}`, "{PRICE}": `{{${link}.level.price.money}}` });
 const MEMBERSHIP = { ...LEVEL_OF("membership"), "{TRIALDAY}": "{{membership.trial_ends_at.date}}", "{RENEWDAY}": "{{membership.renews_at.date}}", "{PAIDTO}": "{{membership.paid_through}}" };
-const EVENT = { "{EVENT}": "{{event.title}}", "{EVENTWHEN}": moment("event.starts_at") };
 const MARKS: Record<string, string> = {
   "{COMMUNITY}": "{{appName}}",
   "{REPORT}": "{{report.ref}}",
@@ -24,7 +23,6 @@ const MARKS: Record<string, string> = {
   "{NOTICETEXT}": "{{notice.body}}",
   "{SUBJECT}": "{{message.thread.subject}}",
   "{MESSAGE}": "{{message.body}}",
-  ...EVENT,
 };
 const RECEIPT: Record<string, string> = { "{LEVEL}": "{{period.level_name}}", "{AMOUNT}": "{{period.amount.money}}", "{REF}": "{{period.ref}}", "{FROM}": "{{period.starts_on}}", "{TO}": "{{period.ends_on}}" };
 const marksOf = (kind: OwnKind) => ({ ...MARKS, ...(kind === "receipt" ? RECEIPT : MEMBERSHIP) });
@@ -88,9 +86,6 @@ function blocks(kind: OwnKind, tag: Tag): Block[] {
       line("offer", "membership.offer.text", n.opens),
     ],
     change: [line("from", "notice.effective_on", n.from)],
-    event_soon: [line("when", "event.starts_at", n.when, moment("event.starts_at"))],
-    event_moved: [line("when", "event.starts_at", n.when, moment("event.starts_at"))],
-    event_cancelled: [line("why", "event.cancel_note", n.reason)],
     hidden: [line("reason", "hide.reason", n.reason), line("rule", "hide.rule", n.rule)],
     decided: [line("what", "decision.state", n.answer, "{{decision.state.label}}"), line("reason", "decision.reason", n.reason), line("rule", "decision.rule", n.rule), line("until", "decision.until", n.until)],
     settled: [line("back", "decision.settled_sum", n.back, "{{decision.settled_sum.money}}"), line("kept", "decision.settled_reason", n.kept)],
