@@ -72,6 +72,8 @@ export const PRODUCERS: Producer[] = [
   { kind: "hidden", link: link("hide"), onCreate: { table: "hides", where: { column: "target", eq: "post" } }, ...person("post_author_id") },
   { kind: "hidden", link: link("hide"), onCreate: { table: "hides", where: { column: "target", eq: "comment" } }, ...person("comment_author_id") },
   { kind: "decided", link: link("decision"), ...becomes("decisions", ["put_back", "removed", "warned", "paused", "banned", "lifted", "card_emptied"]) },
+  // Once the unused days of somebody banned are given back, or kept.
+  { kind: "settled", link: link("decision"), onChange: { table: "decisions", column: "settled", to: ["refunded", "kept"], where: { column: "state", eq: "banned" } } },
   { kind: "objection_received", link: link("objection"), onCreate: { table: "objections" } },
   { kind: "objection_decided", link: link("objection"), ...becomes("objections", ["upheld", "kept"]) },
   { kind: "house_rules", link: link("rules"), ...becomes("house_rules", "current"), each: { from: "everybody", through: [{ ...IN_NOW, from: "opens" }] } },

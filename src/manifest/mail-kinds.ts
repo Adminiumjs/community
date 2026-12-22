@@ -32,6 +32,7 @@ export const MAIL_KINDS = {
   report_decided: "Report decided",
   hidden: "Post hidden",
   decided: "Decision about you",
+  settled: "The money of a banned member",
   objection_received: "Objection received",
   objection_decided: "Objection decided",
   house_rules: "House rules changed",

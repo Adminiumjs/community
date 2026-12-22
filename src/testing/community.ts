@@ -115,12 +115,10 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}) 
   const visitor = async (key = "visitor", buys = false): Promise<Person> => {
     const doc = ok(await (buys ? owner.caller : new Caller(base)).get<{ publishableKey: string }>(`/apps/${KEY}/customer/surface-config.json`));
     const kept = new Map<string, string>();
-    let last: Record<string, string> = {};
     const go = ((input: string, init: RequestInit = {}) => {
       const headers = new Headers(init.headers);
       headers.set("origin", base);
       if (buys) for (const [k, v] of Object.entries(owner.caller.sessionHeaders(init.method ?? "GET"))) headers.set(k, v);
-      last = Object.fromEntries(headers);
       return fetch(input, { ...init, headers });
     }) as typeof fetch;
     const client = createPublicClient({
@@ -138,7 +136,7 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}) 
       port: livePort(client, rawCalls({ baseUrl: base, publishableKey: doc.publishableKey, client, fetch: go }), await client.config(), { zone: ZONE, currency: "EUR", offsetMs: clock - setAt, baseUrl: base }),
       ask: async (method, path, body, more = {}) => {
         const held = client.session();
-        const auth: Record<string, string> = { authorization: `Bearer ${doc.publishableKey}`, origin: base, ...(held === null ? {} : { "x-adminium-public-session": held.token }), ...Object.fromEntries(Object.entries(last).filter(([k]) => buys && /cookie|csrf/.test(k))), ...more };
+        const auth: Record<string, string> = { authorization: `Bearer ${doc.publishableKey}`, origin: base, ...(held === null ? {} : { "x-adminium-public-session": held.token }), ...(buys ? owner.caller.sessionHeaders(method) : {}), ...more };
         const res = await fetch(`${base}${path.startsWith("/") ? path : `/api/v1/public/${path}`}`, { method, redirect: "manual", headers: { ...auth, ...(body === undefined ? {} : { "content-type": "application/json" }) }, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
         const bytes = Buffer.from(await res.arrayBuffer());
         let parsed: unknown = null;

@@ -149,7 +149,7 @@ export const PUBLIC_ACCESS: Entry[] = [
   // Who hid it is "a helper of this space": no name goes out.
   ...(["post_author_id", "comment_author_id"] as const).map((column, i): Entry => ({ table: "hides", name: i === 0 ? "my_hidden_posts" : "my_hidden_answers", methods: ["GET"], select: ["id", "space_id", "target", "post_id", "comment_id", "reason", "rule", "created_at"], ...mine(column) })),
   // Never who reported it, nor that anybody did.
-  { table: "decisions", methods: ["GET"], select: ["id", "ref", "state", "basis", "rule", "rules_version", "reason", "given_at", "until", "post_id", "comment_id", "profile_id", "money"], filters: [{ column: "state", op: "neq", value: "draft" }], ...mine() },
+  { table: "decisions", methods: ["GET"], select: ["id", "ref", "state", "basis", "rule", "rules_version", "reason", "given_at", "until", "post_id", "comment_id", "profile_id", "money", "settled", "settled_sum", "settled_reason", "settled_at"], filters: [{ column: "state", op: "neq", value: "draft" }], ...mine() },
   { table: "objections", name: "my_objections", methods: ["GET"], select: ["id", "target", "post_hide_id", "comment_hide_id", "decision_id", "text", "answer", "state", "created_at", "answered_at"], ...mine() },
   { table: "objections", name: "object", methods: ["POST"], select: ["id"], writable: ["target", "post_hide_id", "comment_hide_id", "decision_id", "text"], requires: ["target", "text"], ...mine() },
   { table: "hidden_people", methods: ["GET", "POST"], select: ["id", "hidden_id", "on"], writable: ["hidden_id"], ...mine() },
@@ -235,12 +235,12 @@ export const PUBLIC_ACCESS: Entry[] = [
   {
     table: "library_items",
     methods: ["GET"],
-    select: ["id", "collection_id", "space_id", "title", "about", "kind", "film_link", "file", "link", "post_id", "event_id", "position", "published_at", "until"],
+    select: ["id", "collection_id", "space_id", "title", "about", "kind", "picture", "film_link", "file", "link", "post_id", "event_id", "position", "published_at", "until"],
     filters: [{ column: "kind", op: "in", value: ["film_link", "file", "link", "post"] }, { column: "published_at", op: "not-after-now" }, { column: "until", op: "not-before-now", orEmpty: true }],
     ...byPosition,
     ...verified,
     holds: gate("space_id", READ),
-    files: ["file"],
+    files: ["file", "picture"],
   },
   // A card by its number, for a name beside a post; about, place and link only of somebody who is in the list.
   { table: "profiles", name: "cards", methods: ["GET"], select: CARD, filters: CARDS_IN, ...pages("id.asc", 100), ...verified, holds: gate("space_id", READ), files: ["picture"] },

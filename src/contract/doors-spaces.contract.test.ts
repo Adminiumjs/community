@@ -1,0 +1,156 @@
+/**
+ * WHO SEES WHAT, tried by the people themselves: every kind of person (`testing/matrix.ts`) with their own key and sign-in, at
+ * every door behind the gate, against every kind of space: in the list, by its number, its files, and what they may write.
+ *
+ * Asked by hand and not through the page's port, as somebody would who reads the page's code.
+ */
+import { beforeAll, describe, expect, it } from "vitest";
+
+import DOORS from "../data/core/doors.json" with { type: "json" };
+import type { Door } from "../data/core/port.ts";
+import { ENGINES } from "../testing/contract-harness.ts";
+import { communityOn, DAY, HOUR, MINUTE, why, type Person, type Row } from "../testing/community.ts";
+import { FILES, may, PEOPLE, READS, SPACES, writes, WRITES, type PersonKey, type SpaceKey, type Things } from "../testing/matrix.ts";
+
+const KEYS = Object.keys(SPACES) as SpaceKey[];
+const PDF = Buffer.from("%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n");
+
+describe.skipIf(why !== null)(`who sees what${why === null ? "" : `, skipped: ${why}`}`, () => {
+  for (const [engine, available] of ENGINES)
+    describe.skipIf(!available)(`on ${engine}`, () => {
+      const at = communityOn(engine, "spaces");
+      const who = {} as Record<PersonKey, Person>;
+      const things = {} as Record<SpaceKey, Things>;
+      const levels = {} as Record<"level" | "dearer" | "trial", Row>;
+
+      /** Adminium counts requests by the minute: past them, the server's clock moves on by one. */
+      const ask = async (person: Person, method: string, path: string, body?: unknown) => {
+        for (let n = 0; ; n += 1) {
+          const reply = await person.ask<{ data: Row & Row[] }>(method, path, body);
+          if (reply.status !== 429 || n > 3) return reply;
+          await at.later(at.now() + 61_000);
+        }
+      };
+      const list = async (person: Person, door: Door) => {
+        const reply = await ask(person, "GET", `records/${DOORS[door]}?limit=50`);
+        return reply.status === 200 ? (reply.body.data as Row[]) : [];
+      };
+      const decide = async (person: Person, state: string, more: Row = {}) => {
+        const admission = await at.admissionOf(person);
+        const made = await at.make("decisions", { person_id: person.id, admission_id: admission["id"], reason: "For this test.", ...more });
+        return at.set("decisions", made["id"], { state });
+      };
+
+      beforeAll(async () => {
+        for (const [key, more] of Object.entries({ level: {}, dearer: { price: "49.00" }, trial: { trial_days: 14 } })) levels[key as keyof typeof levels] = await at.make("levels", { name: `The ${key} one`, price: "19.00", period: "month", active: true, on_shop: true, ...more });
+        for (const key of KEYS) {
+          const picture = await at.upload("spaces", "picture");
+          const space = await at.make("spaces", { name: `The ${key} space`, kind: "talk", picture, ...SPACES[key] });
+          things[key] = { space: String(space["id"]) } as Things;
+        }
+        for (const [level, spaces] of [["level", ["level", "closed"]], ["trial", ["level", "closed"]], ["dearer", ["dearer"]]] as const)
+          for (const space of spaces) await at.make("level_spaces", { level_id: levels[level]["id"], space_id: things[space].space });
+
+        // ── the people ──
+        who.visitor = await at.visitor();
+        who.account = await at.account("account");
+        for (const key of ["free", "invited", "helper", "struck"] as const) who[key] = await at.member(key);
+        for (const key of ["paying", "ended", "paused", "banned"] as const) who[key] = await at.member(key, levels.level);
+        who.trial = await at.member("trial", levels.trial);
+        for (const key of ["invited", "helper", "struck"] as const) {
+          const row = await at.make("space_people", { space_id: things.invited.space, person_id: who[key].id, role: key === "helper" ? "helper" : "member" });
+          if (key === "struck") await at.set("space_people", row["id"], { left_at: at.iso(at.now()) });
+        }
+        // The two who wait, and one who pays without having been let in: while the team lets people in by hand.
+        const [settings] = await at.rows("settings");
+        await at.set("settings", settings!["id"], { joining: "approval" });
+        for (const key of ["waiting", "refused"] as const) {
+          who[key] = await at.account(key);
+          await at.asks(who[key]);
+        }
+        await at.set("admissions", (await at.admissionOf(who.refused))["id"], { state: "refused" });
+        who.notin = await at.account("notin", true);
+        await at.buys(who.notin, levels.level);
+        // ── what stands in each space ──
+        const now = at.now();
+        const team_id = (await at.make("team", { name: "Mara" }))["id"];
+        for (const key of KEYS) {
+          const space_id = things[key].space;
+          const post = await at.make("posts", { space_id, by_team: true, team_id, title: `Secret of ${key}`, body: `Body of ${key}`, pictures: [await at.upload("posts", "pictures")], files: [await at.upload("posts", "files", PDF, "a.pdf")] });
+          const comment = await at.make("comments", { space_id, post_id: post["id"], by_team: true, team_id, body: `Answer in ${key}` });
+          const event = await at.make("events", { space_id, title: `Evening of ${key}`, starts_at: at.iso(now + 55 * MINUTE), ends_at: at.iso(now + 4 * HOUR), call_link: `https://call.example.com/${key}` });
+          await at.set("events", event["id"], { state: "published" });
+          const collection = await at.make("collections", { space_id, title: `Shelf of ${key}` });
+          const item = await at.make("library_items", { space_id, collection_id: collection["id"], title: `Sheet of ${key}`, kind: "file", file: await at.upload("library_items", "file", PDF, "b.pdf"), published_at: at.iso(now - DAY) });
+          Object.assign(things[key], { post: String(post["id"]), comment: String(comment["id"]), event: String(event["id"]), collection: String(collection["id"]), item: String(item["id"]) });
+        }
+        await decide(who.paused, "paused", { days: 7 });
+        await decide(who.banned, "banned", { money: "keep" });
+        const money = await at.owner.port.money(String((await at.rows("memberships")).find((m) => String(m["person_id"]) === who.ended.id)!["id"]));
+        await at.owner.port.act(money!.id, { action: "cancel-now", refund: null });
+      }, 900_000);
+
+      it("the ones who pay, pay: also whoever is banned, paused or was never let in", async () => {
+        const status = async (key: PersonKey) => (await at.rows("memberships")).find((m) => String(m["person_id"]) === who[key].id)?.["status"];
+        expect({ paying: await status("paying"), trial: await status("trial"), notin: await status("notin"), paused: await status("paused"), ended: await status("ended") }).toEqual({ paying: "active", trial: "trial", notin: "active", paused: "active", ended: "ended" });
+        // A ban stops the renewal, or leaves it to the owner; it does not end what is paid.
+        expect(["active", "ending"]).toContain(await status("banned"));
+      });
+
+      for (const person of PEOPLE)
+        describe(person, () => {
+          for (const { door, column, of } of READS)
+            it(`${door}: in the list and by its number, only what is theirs`, async () => {
+              const seen = new Set((await list(who[person], door)).map((r) => String(r[column])));
+              const got: Record<string, string> = {};
+              for (const space of KEYS) {
+                const one = await ask(who[person], "GET", `records/${DOORS[door]}/${things[space][of]}`);
+                const listed = seen.has(things[space][of]);
+                got[space] = listed && one.status === 200 ? "r" : !listed && one.status >= 400 ? "" : `listed ${String(listed)}, by number ${String(one.status)}`;
+              }
+              expect(got).toEqual(Object.fromEntries(KEYS.map((space) => [space, may(person, space) === "" ? "" : "r"])));
+            });
+          it("files: only of what they may read", async () => {
+            for (const { door, of, column } of FILES) {
+              const got: Record<string, boolean> = {};
+              for (const space of KEYS) {
+                const row = (await at.rows({ space: "spaces", post: "posts", item: "library_items" }[of as "space" | "post" | "item"])).find((r) => String(r["id"]) === things[space][of])!;
+                const held = row[column];
+                const list = typeof held === "string" && held.startsWith("[") ? (JSON.parse(held) as unknown[]) : held;
+                const first = Array.isArray(list) ? (list[0] as string | { id: string }) : null;
+                const file = first === null ? "" : `?file=${typeof first === "string" ? first : first.id}`;
+                const reply = await ask(who[person], "GET", `files/${DOORS[door]}/${things[space][of]}/${column}${file}`);
+                got[space] = reply.status === 200 && reply.bytes.length > 0;
+              }
+              expect(got, `${door}.${column}`).toEqual(Object.fromEntries(KEYS.map((space) => [space, may(person, space) !== ""])));
+            }
+          });
+          it("writes: only where they may", async () => {
+            for (const { door, values } of WRITES) {
+              const got: Record<string, boolean | string> = {};
+              for (const space of KEYS) {
+                const reply = await ask(who[person], "POST", `records/${DOORS[door]}`, { values: values(things[space]) });
+                got[space] = reply.status < 300 ? true : writes(person, space, door) ? `refused: ${String(reply.status)} ${String(reply.code)} ${JSON.stringify(reply.body).slice(0, 300)}` : false;
+              }
+              expect(got, door).toEqual(Object.fromEntries(KEYS.map((space) => [space, writes(person, space, door)])));
+            }
+          });
+          it("asks for words, a count or another order, and learns nothing by it", async () => {
+            const hidden = KEYS.filter((space) => may(person, space) === "");
+            for (const more of ["search=Secret", "q=Secret", `space_id=${things[hidden[0]!].space}`, `where=${encodeURIComponent(JSON.stringify({ and: [{ column: "space_id", op: "eq", value: things[hidden[0]!].space }] }))}`, "count=exact", "order=title.asc", "select=id,body,space_id,tell_all"]) {
+              const reply = await ask(who[person], "GET", `records/${DOORS.feed}?${more}`);
+              const text = reply.bytes.toString("utf8");
+              for (const space of hidden) expect(text, `${more}: ${space}`).not.toMatch(new RegExp(`(Secret|Body) of ${space}\\b`));
+              expect(text, more).not.toContain("tell_all");
+            }
+          });
+        });
+
+      it("nobody's door shows the call link among the events, nor any of them the comments of others", async () => {
+        const [event] = await list(who.paying, "events");
+        expect(Object.keys(event!)).not.toContain("call_link");
+        const answers = await list(who.paying, "my_answers");
+        expect(answers.every((a) => String(a["person_id"]) === who.paying.id)).toBe(true);
+      });
+    });
+});

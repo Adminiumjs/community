@@ -11,7 +11,7 @@
 import type { Column } from "./columns.ts";
 import { PAGE_TABLES } from "./pages.ts";
 import { NOBODY, TEAM_ROLE } from "./role-keys.ts";
-import { DECIDED } from "./tables/order.ts";
+import { DECIDED, SETTLED } from "./tables/order.ts";
 import { TABLES } from "./tables.ts";
 
 type Action = "read" | "create" | "update" | "delete" | "read_pii";
@@ -63,6 +63,9 @@ const allBut = (table: string, hidden: string[]) => columnsOf(table).map((c) => 
 /** Made by the team, said so, and never in a member's name. */
 const BY_TEAM = { creatableValues: { by_team: [true] } };
 
+/** What became of the money is said by whoever settled it. */
+const OWNERS_WORD = SETTLED.filter((c) => c !== "settled_at");
+
 const TEAM_LIMITS: Record<string, Limit> = {
   // Their own card; who signs in as whom is the owner's.
   team: { writable: ["name", "picture", "about"] },
@@ -75,7 +78,7 @@ const TEAM_LIMITS: Record<string, Limit> = {
   reports: { rows: { read: NOT_POLICE, update: NOT_POLICE }, creatable: ownWords("reports", ["state", "acted", "reporter_id"]), creatableValues: { source: ["outside"] }, writable: ["state", "acted"] },
   hides: { creatable: ["space_id", "target", "post_id", "comment_id", "reason", "rule"] },
   // Any decision; for the money of somebody banned only the wish that needs no refund.
-  decisions: { creatable: ownWords("decisions", ["state"]), writable: ownWords("decisions"), writableValues: { state: DECIDED } },
+  decisions: { creatable: ownWords("decisions", ["state", ...OWNERS_WORD]), writable: ownWords("decisions", OWNERS_WORD), writableValues: { state: DECIDED } },
   objections: { writable: ["answer", "state"] },
   thread_messages: { creatable: ["thread_id", "person_id", "team_id", "from_team", "body"], creatableValues: { from_team: [true] }, writable: ["read_at"] },
 };

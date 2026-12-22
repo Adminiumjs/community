@@ -4,7 +4,7 @@
  * Every decision has a reason and is made once. What it does to a post, an admission or a card happens in the same write
  * (`states.ts`), so nothing depends on a page that was closed halfway.
  */
-import { at, bool, choice, copied, createdAt, date, fk, followed, id, int, longText, OPEN_WORDS, opt, sameSpace, setting, stampNow, table, text, type Table } from "../columns.ts";
+import { at, bool, choice, copied, createdAt, date, fk, followed, id, int, longText, money, OPEN_WORDS, opt, sameSpace, setting, stampNow, table, text, type Table } from "../columns.ts";
 import { MEMBER_STATUSES } from "./selling.ts";
 import { target } from "./talk.ts";
 
@@ -96,6 +96,9 @@ export const DECISION_STATES = {
 };
 export const DECIDED = Object.keys(DECISION_STATES).filter((s) => s !== "draft");
 
+/** Written after the decision, by the owner alone. */
+export const SETTLED = ["settled", "settled_sum", "settled_reason", "settled_at"];
+
 export const DECISIONS: Table = table(
   "decisions",
   "Decision",
@@ -124,6 +127,11 @@ export const DECISIONS: Table = table(
     // from the membership.
     bool("was_member", "A membership ran", false),
     choice("money", "The money", { nothing_runs: "No membership runs", end_refund: "End now, unused days back", end_no_refund: "End now, nothing back", keep: "Runs out, not renewed" }, { ...opt, rules: { requiredWhen: { column: "was_member", in: [true] } } }),
+    // What became of it, written by whoever may settle money: given back with the sum, or kept with the reason. The person is told.
+    choice("settled", "The money is settled", { refunded: "Given back", kept: "Kept" }, opt),
+    money("settled_sum", "Given back", { ...opt, rules: { requiredWhen: { column: "settled", in: ["refunded"] }, validation: { min: 0 } } }),
+    text("settled_reason", 500, "Why it is kept", { ...opt, rules: { ...OPEN_WORDS, requiredWhen: { column: "settled", in: ["kept"] } } }),
+    at("settled_at", "Settled", { ...opt, rules: stampNow("settled", ["refunded", "kept"], { strict: true }) }),
     at("banned_again_at", "Remind the owner", { ...opt, rules: { stamp: { set: { moment: { column: "given_at", plus: { days: 2 } } }, on: { column: "state", values: ["banned"] } } } }),
     text("by_user", 64, "Decided by", { ...opt, rules: { stamp: { set: "user-id", on: { column: "state", values: DECIDED } } } }),
     choice("state", "Decision", DECISION_STATES, { default: "draft", tones: { draft: "neutral", no_action: "neutral", kept_hidden: "warn", put_back: "pos", removed: "danger", warned: "warn", paused: "warn", banned: "danger", lifted: "pos", card_emptied: "danger" } }),

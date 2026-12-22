@@ -1,7 +1,7 @@
 /**
  * The life of every row that has one, kept by Adminium for every writer: a move not listed here is refused, whoever sends it.
  */
-import { DECIDED } from "./tables/order.ts";
+import { DECIDED, SETTLED } from "./tables/order.ts";
 import { NOBODY } from "./role-keys.ts";
 
 const states = (initial: string, moves: Record<string, unknown[]>, more: Record<string, unknown> = {}) => ({ column: "state", initial, moves, ...more });
@@ -90,8 +90,8 @@ export const STATES: Record<string, Record<string, unknown>> = {
       ...Object.fromEntries(DECIDED.map((state) => [state, []])),
     },
     {
-      // What Adminium goes on writing: how the membership stands, and that the owner was reminded.
-      lock: { when: DECIDED, except: ["membership_status", "reminded"] },
+      // What is still written: how the membership stands, that the owner was reminded, and what became of the money.
+      lock: { when: DECIDED, except: ["membership_status", "reminded", ...SETTLED] },
       noDelete: { when: DECIDED },
       effects: [
         { on: { to: "put_back" }, via: "post_id", set: { state: "shown" } },

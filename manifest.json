@@ -9586,6 +9586,40 @@
             }
           },
           {
+            "ref": "picture",
+            "type": "text",
+            "maxLength": 500,
+            "nullable": true,
+            "semantic": "image",
+            "label": {
+              "en-US": "Picture",
+              "de-DE": "Bild",
+              "fr-FR": "Image",
+              "da-DK": "Billede",
+              "cs-CZ": "Obrázek",
+              "ar-EG": "الصورة",
+              "zh-CN": "图片",
+              "zh-TW": "圖片"
+            },
+            "rules": {
+              "personal": false,
+              "file": {
+                "accept": [
+                  "png",
+                  "jpeg"
+                ],
+                "maxBytes": 5242880,
+                "upload": {
+                  "kinds": [
+                    "png",
+                    "jpg"
+                  ],
+                  "maxBytes": 5242880
+                }
+              }
+            }
+          },
+          {
             "ref": "film",
             "type": "text",
             "maxLength": 500,
@@ -11284,6 +11318,106 @@
             }
           },
           {
+            "ref": "settled",
+            "type": "enum",
+            "enum": [
+              "refunded",
+              "kept"
+            ],
+            "label": {
+              "en-US": "The money is settled",
+              "de-DE": "Das Geld ist geklärt"
+            },
+            "nullable": true,
+            "rules": {
+              "enumLabels": {
+                "labels": {
+                  "refunded": {
+                    "en-US": "Given back",
+                    "de-DE": "Zurückgegeben",
+                    "fr-FR": "Remboursé",
+                    "da-DK": "Givet tilbage",
+                    "cs-CZ": "Vráceno",
+                    "ar-EG": "تم الإرجاع",
+                    "zh-CN": "已退还",
+                    "zh-TW": "已退還"
+                  },
+                  "kept": {
+                    "en-US": "Kept",
+                    "de-DE": "Behalten"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "ref": "settled_sum",
+            "type": "money",
+            "label": {
+              "en-US": "Given back",
+              "de-DE": "Zurückgegeben",
+              "fr-FR": "Remboursé",
+              "da-DK": "Givet tilbage",
+              "cs-CZ": "Vráceno",
+              "ar-EG": "تم الإرجاع",
+              "zh-CN": "已退还",
+              "zh-TW": "已退還"
+            },
+            "nullable": true,
+            "rules": {
+              "requiredWhen": {
+                "column": "settled",
+                "in": [
+                  "refunded"
+                ]
+              },
+              "validation": {
+                "min": 0
+              }
+            }
+          },
+          {
+            "ref": "settled_reason",
+            "type": "text",
+            "maxLength": 500,
+            "label": {
+              "en-US": "Why it is kept",
+              "de-DE": "Warum es behalten wird"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "requiredWhen": {
+                "column": "settled",
+                "in": [
+                  "kept"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "settled_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Settled",
+              "de-DE": "Geklärt"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "settled",
+                  "values": [
+                    "refunded",
+                    "kept"
+                  ]
+                },
+                "strict": true
+              }
+            }
+          },
+          {
             "ref": "banned_again_at",
             "type": "timestamptz",
             "label": {
@@ -11599,7 +11733,11 @@
             ],
             "except": [
               "membership_status",
-              "reminded"
+              "reminded",
+              "settled",
+              "settled_sum",
+              "settled_reason",
+              "settled_at"
             ]
           },
           "noDelete": {
@@ -12378,6 +12516,7 @@
               "report_decided",
               "hidden",
               "decided",
+              "settled",
               "objection_received",
               "objection_decided",
               "house_rules",
@@ -12520,6 +12659,10 @@
                   "decided": {
                     "en-US": "Decision about you",
                     "de-DE": "Entscheidung über dich"
+                  },
+                  "settled": {
+                    "en-US": "The money of a banned member",
+                    "de-DE": "Das Geld eines gesperrten Mitglieds"
                   },
                   "objection_received": {
                     "en-US": "Objection received",
@@ -16351,7 +16494,11 @@
         "post_id",
         "comment_id",
         "profile_id",
-        "money"
+        "money",
+        "settled",
+        "settled_sum",
+        "settled_reason",
+        "settled_at"
       ],
       "filters": [
         {
@@ -19039,6 +19186,7 @@
         "title",
         "about",
         "kind",
+        "picture",
         "film_link",
         "file",
         "link",
@@ -19157,7 +19305,8 @@
         ]
       },
       "files": [
-        "file"
+        "file",
+        "picture"
       ]
     },
     {
@@ -20072,6 +20221,7 @@
       "report_decided": "community-report-decided",
       "hidden": "community-hidden",
       "decided": "community-decided",
+      "settled": "community-settled",
       "objection_received": "community-objection-received",
       "objection_decided": "community-objection-decided",
       "house_rules": "community-house-rules",
@@ -20107,6 +20257,7 @@
       "report_decided": "service",
       "hidden": "service",
       "decided": "service",
+      "settled": "service",
       "objection_received": "service",
       "objection_decided": "service",
       "house_rules": "service",
@@ -21200,6 +21351,22 @@
             "lifted",
             "card_emptied"
           ]
+        }
+      },
+      {
+        "kind": "settled",
+        "link": "decision_id",
+        "onChange": {
+          "table": "decisions",
+          "column": "settled",
+          "to": [
+            "refunded",
+            "kept"
+          ],
+          "where": {
+            "column": "state",
+            "eq": "banned"
+          }
         }
       },
       {
@@ -23655,6 +23822,132 @@
                 "paras": [
                   "Das hat ein Mensch entschieden, keine Software. Hältst du es für falsch, kannst du sechs Monate lang widersprechen. Deine Daten, deine Mitgliedschaft und diese Entscheidung bleiben dir offen."
                 ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Lesen und widersprechen",
+                "url": "{{booking_url}}account/decisions"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+        }
+      }
+    },
+    {
+      "key": "community-settled",
+      "name": {
+        "en-US": "The money of a banned member",
+        "de-DE": "Das Geld eines gesperrten Mitglieds"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#6a2c5f",
+        "fromName": "",
+        "fromEmail": ""
+      },
+      "locales": {
+        "en-US": {
+          "subject": "Your money is settled",
+          "preheader": "The days you could not use",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Your money is settled"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "This is about the days that were still paid for when you were banned. Nothing more is charged."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "back",
+              "data": {
+                "paras": [
+                  "Given back: {{decision.settled_sum.money}}"
+                ]
+              },
+              "showWhen": {
+                "var": "decision.settled_sum"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "kept",
+              "data": {
+                "paras": [
+                  "Not given back, because: {{decision.settled_reason}}"
+                ]
+              },
+              "showWhen": {
+                "var": "decision.settled_reason"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Read it and object",
+                "url": "{{booking_url}}account/decisions"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+        },
+        "de-DE": {
+          "subject": "Dein Geld ist geklärt",
+          "preheader": "Die Tage, die du nicht nutzen konntest",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Dein Geld ist geklärt"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Es geht um die Tage, die noch bezahlt waren, als du gesperrt wurdest. Es wird nichts mehr abgebucht."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "back",
+              "data": {
+                "paras": [
+                  "Erstattet: {{decision.settled_sum.money}}"
+                ]
+              },
+              "showWhen": {
+                "var": "decision.settled_sum"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "kept",
+              "data": {
+                "paras": [
+                  "Nicht erstattet, weil: {{decision.settled_reason}}"
+                ]
+              },
+              "showWhen": {
+                "var": "decision.settled_reason"
               }
             },
             {
