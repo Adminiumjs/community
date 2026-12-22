@@ -149,6 +149,38 @@ describe("writing", () => {
     expect(w.list("posts").find((p) => p["body"] === "Two birds.")!["picture_words"]).toBe("1. A heron");
     expect(main().querySelector('img[alt="A heron"]') === null).toBe(false);
   });
+  it("a photo counts as on its way while it is made smaller, doesn't go once taken out, and is told when it stays too large", async () => {
+    const { port } = await openMember("write", { as: "jonas", rest: id("space:pier"), world: world() });
+    const upload = vi.spyOn(port, "upload");
+    const held: ((e: unknown) => void)[] = [];
+    vi.stubGlobal("createImageBitmap", () => new Promise((_, no) => held.push(no)));
+    const choose = async (size: number) => {
+      const file = new File(["x"], "image.jpg", { type: "image/jpeg" });
+      Object.defineProperty(file, "size", { value: size });
+      const input = main().querySelector<HTMLInputElement>('input[type="file"][accept*="image"]')!;
+      Object.defineProperty(input, "files", { value: [file], configurable: true });
+      await act(async () => input.dispatchEvent(new Event("change", { bubbles: true })));
+      await settle();
+    };
+    const giveUp = async () => { await act(async () => held.shift()!(new Error("no"))); await settle(); };
+    await type(main().querySelector("textarea"), "Fog.");
+    await choose(10);
+    expect(textOf(main())).toContain("Picture or file 1 of 1 is on its way");
+    expect((control(main(), "Post") as HTMLButtonElement).disabled).toBe(true);
+    await press(control(main(), "Remove 1"));
+    await giveUp();
+    expect(upload).not.toHaveBeenCalled();
+    await choose(9 * 1024 * 1024);
+    await type(main().querySelector(".tk-shot textarea"), "A lamp");
+    await giveUp();
+    expect(upload).not.toHaveBeenCalled();
+    expect(textOf(main())).toContain("This one is 9 MB.");
+    await choose(10);
+    expect(main().querySelector<HTMLTextAreaElement>(".tk-shot textarea")!.value).toBe("A lamp");
+    await giveUp();
+    expect(upload).toHaveBeenCalledTimes(1);
+    expect((control(main(), "Post") as HTMLButtonElement).disabled).toBe(false);
+  });
   it("a question needs its question, and a film a film's address", async () => {
     await openMember("write", { as: "jonas", rest: id("space:feedback") });
     const post = control(main(), "Post") as HTMLButtonElement;

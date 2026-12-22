@@ -12,7 +12,7 @@ import { cardsNamed, MOST_NAMES } from "../../../../data/talk/names.ts";
 import type { People } from "../../../../data/talk/people.ts";
 import { send } from "../../../../data/talk/send.ts";
 import type { Trouble } from "../../../../data/talk/trouble.ts";
-import { PICTURE_TYPES, pictureProblem } from "../../../../data/talk/upload.ts";
+import { PICTURE_TYPES, PICTURES } from "../../../../data/talk/upload.ts";
 import { useI18n } from "../../../../i18n/index.tsx";
 import { signInThen } from "../../../../state/app.ts";
 import { NameList, useNaming } from "./Naming.tsx";
@@ -45,7 +45,7 @@ export function AnswerBox({ port, me, people, post, under = null, label, placeho
   const words = useTrouble();
   const key = draftKey(me, under === null ? `answer:${post.id}` : `answer:${post.id}:${under}`);
   const { draft, change, clear } = useDraft(key);
-  const shots = useShots(port, "write_answer", "picture", 1, pictureProblem, [], draft.said);
+  const shots = useShots(port, "write_answer", "picture", 1, PICTURES, [], draft.said);
   useSaid(shots, 0, change);
   const box = useRef<HTMLTextAreaElement>(null);
   const naming = useNaming(box, people, (body) => change({ body }));

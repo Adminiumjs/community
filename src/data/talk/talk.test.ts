@@ -353,7 +353,6 @@ describe("the rest", () => {
     expect(pictureProblem(file("a.jpg", "image/jpeg"))).toBeNull();
     expect(pictureProblem(file("IMG_1.HEIC", ""))).toEqual({ why: "heic" });
     expect(pictureProblem(file("a.svg", "image/svg+xml"))).toEqual({ why: "kind" });
-    expect(pictureProblem(file("a.png", "image/png", 9 * 1024 * 1024))).toEqual({ why: "large", mb: 9 });
     expect(fileProblem(file("a.pdf", "application/pdf"))).toBeNull();
     expect(fileProblem(file("a.exe", ""))).toEqual({ why: "kind" });
     expect([nameProblem("Jo 12345"), nameProblem(" "), nameProblem("Jo 1234")]).toEqual(["digits", "empty", null]);

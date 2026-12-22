@@ -8,7 +8,7 @@ import type { MemberPort } from "../../../data/core/port.ts";
 import { nameProblem, type MyCard } from "../../../data/talk/members.ts";
 import { safeLink } from "../../../data/talk/text.ts";
 import { troubleOf } from "../../../data/talk/trouble.ts";
-import { PICTURE_TYPES, pictureProblem } from "../../../data/talk/upload.ts";
+import { PICTURE_TYPES, PICTURES } from "../../../data/talk/upload.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { refreshMe, say } from "../../../state/app.ts";
 import { Chooser, ShotList } from "../post/parts/ShotList.tsx";
@@ -23,7 +23,7 @@ export function EditCard({ port, card, onClose }: { port: MemberPort; card: MyCa
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const shots = useShots(port, "change_card", "picture", 1, pictureProblem);
+  const shots = useShots(port, "change_card", "picture", 1, PICTURES);
   const held = useFile(port, card.picture === null || noPicture ? null : { door: "my_card", rowId: card.id, column: "picture" });
   const name = nameProblem(v.name);
   const link = v.link.trim() !== "" && !(safeLink(v.link)?.href.startsWith("https:") ?? false);

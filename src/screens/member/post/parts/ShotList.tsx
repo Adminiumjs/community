@@ -60,8 +60,8 @@ export function ShotList({ port, shots, of, pictures }: { port: MemberPort; shot
           ))}
         </ul>
       )}
-      {shots.problems.map((wrong) => (
-        <Note key={wrong.name} tone="warn" icon="image" alert title={wrong.why === "large" ? t("wr.large", { mb: wrong.mb }) : wrong.why === "heic" ? t("wr.heic") : t(pictures ? "wr.kind" : "wr.fileKind", { name: wrong.name })}>
+      {shots.problems.map((wrong, i) => (
+        <Note key={`${String(i)}:${wrong.name}`} tone="warn" icon="image" alert title={wrong.why === "large" ? t("wr.large", { mb: wrong.mb }) : wrong.why === "heic" ? t("wr.heic") : t(pictures ? "wr.kind" : "wr.fileKind", { name: wrong.name })}>
           {wrong.why === "kind" ? null : <p className="s mu" style={{ overflowWrap: "anywhere" }}><bdi>{wrong.name}</bdi></p>}
           <p>{wrong.why === "heic" ? t("wr.heicSub") : t(pictures ? "wr.pictureRule" : "wr.fileRule")}</p>
         </Note>
