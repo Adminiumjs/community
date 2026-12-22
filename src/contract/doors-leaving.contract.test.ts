@@ -87,6 +87,10 @@ describe.skipIf(why !== null)(`starting and leaving${why === null ? "" : `, skip
         await at.owner.caller.put("/api/v1/payments/rehearsal", { on: true });
         const [row] = await until(async () => { const list = (await at.rows("memberships")).filter((m) => String(m["person_id"]) === later!.id && m["status"] === "active"); return list.length > 0 ? list : undefined; }, "the level to start", 120_000, 2000);
         expect(row).toMatchObject({ status: "active" });
+        const paid = await until(async () => (await at.rows("membership_periods")).find((p) => p["membership_id"] === row!["id"] && p["state"] === "paid"), "the first payment", 60_000, 1000);
+        expect(Number(paid["amount"])).toBe(19);
+        await at.again(later!);
+        expect(await has(later!)).toEqual(["Open", "Paid"]);
       });
     });
 });

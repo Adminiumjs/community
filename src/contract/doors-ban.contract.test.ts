@@ -27,6 +27,8 @@ describe.skipIf(why !== null)(`a ban while a membership runs${why === null ? "" 
         const files = (typeof held === "string" ? JSON.parse(held) : held) as (string | { id: string })[];
         return (await at.ask(who, "GET", `files/${at.door("feed", post!["id"]).replace("records/", "")}/pictures?file=${typeof files[0] === "string" ? files[0] : files[0]!.id}`)).status;
       };
+      /** What the community has for them on its list, sent or not. */
+      const written = async () => (await at.rows("outbox")).filter((m) => String(m["person_id"]) === vik!.id).map((m) => `${String(m["kind"])} ${String(m["id"])}`);
       const calendar = async () => {
         const res = await fetch(feedLink.replace(/^https?:\/\/[^/]+/, at.base));
         return res.status === 200 ? [...(await res.text()).matchAll(/SUMMARY:(.*)/g)].map((m) => m[1]!.trim()) : [];
@@ -96,9 +98,9 @@ describe.skipIf(why !== null)(`a ban while a membership runs${why === null ? "" 
         expect(await vik!.port.download()).toMatch(/^blob:/);
       });
       it("no e-mail from inside reaches them; the one about the decision does", async () => {
-        const letter = await until(async () => (await at.mails(vik!.email)).find((m) => /decision about you/i.test(m.subject)), "the decision by e-mail", 60_000, 500);
+        const letter = await until(async () => (await at.letters(/decision about you/i))[0], "the decision by e-mail", 60_000, 500);
         expect(letter.text).toContain("For this test.");
-        const before = (await at.mails(vik!.email)).length;
+        const before = await written();
         await at.make("comments", { space_id: harbour, post_id: mine!["id"], by_team: true, team_id, body: "An answer to Vik" });
         await at.make("posts", { space_id: harbour, by_team: true, team_id, title: "To everybody", body: "News", tell_all: true });
         await at.set("events", event!["id"], { state: "cancelled", cancel_note: "Ill" });
@@ -106,9 +108,9 @@ describe.skipIf(why !== null)(`a ban while a membership runs${why === null ? "" 
         // The others' e-mail is what tells that the post has gone out by now.
         await at.make("posts", { space_id: await at.space("For all"), by_team: true, team_id, title: "To everybody", body: "News", tell_all: true });
         await at.later(at.now() + 5 * MINUTE);
-        await until(async () => (await at.mails(other!.email)).find((m) => /^News from/.test(m.subject)), "the news to the others", 90_000, 500);
-        const since = (await at.mails(vik!.email)).slice(before).map((m) => m.subject);
-        expect(since.filter((s) => !/objection|cancelled/i.test(s) || /event/i.test(s))).toEqual([]);
+        await until(async () => ((await at.told(other!, "news")) > 0 ? true : undefined), "the news to the others", 90_000, 500);
+        const inside = ["reply", "mention", "news", "event_soon", "event_moved", "event_cancelled", "recording"];
+        expect((await written()).filter((m) => !before.includes(m) && inside.includes(m.split(" ")[0]!))).toEqual([]);
       });
       it("once the owner has settled the money, they are told: the sum, or why it is kept", async () => {
         const decision = (await at.rows("decisions")).find((d) => d["state"] === "banned")!;
@@ -117,7 +119,7 @@ describe.skipIf(why !== null)(`a ban while a membership runs${why === null ? "" 
         const money = (await at.owner.port.money(String(row["id"])))!;
         await at.owner.port.act(money.id, { action: "cancel-now", refund: "12.50" });
         await at.set("decisions", decision["id"], { settled: "refunded", settled_sum: "12.50" });
-        const letter = await until(async () => (await at.mails(vik!.email)).find((m) => /money is settled/i.test(m.subject)), "the settled money by e-mail", 60_000, 500);
+        const letter = await until(async () => (await at.letters(/money is settled/i))[0], "the settled money by e-mail", 60_000, 500);
         expect(letter.text).toMatch(/12[.,]50/);
         expect(letter.text).not.toMatch(/Not given back/);
         expect((await at.list(vik!, "decisions"))[0]).toMatchObject({ settled: "refunded" });

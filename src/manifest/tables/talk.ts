@@ -202,7 +202,8 @@ export const EVENT_REPLIES: Table = table(
     id,
     createdAt,
     fk("space_id", "spaces", "Space"),
-    fk("event_id", "events", "Event", false, { rules: sameSpace({ where: [{ column: "state", eq: "published" }] }) }),
+    // One that is over keeps its replies; the capacity's window takes no new one once an event began.
+    fk("event_id", "events", "Event", false, { rules: sameSpace({ where: [{ column: "state", in: ["published", "over"] }] }) }),
     fk("person_id", "people", "Person"),
     choice("state", "Status", { coming: "Coming", not_coming: "Not coming" }, { default: "coming", tones: { coming: "pos", not_coming: "neutral" } }),
   ],
@@ -238,7 +239,8 @@ export const LIBRARY_ITEMS: Table = table(
     text("film_link", 300, "Film (YouTube or Vimeo)", { ...opt, rules: { ...OPEN_WORDS, validation: { format: "url" } } }),
     oneFile("file", "File", ["pdf", "office", "zip"], 25),
     text("link", 500, "Link", { ...opt, rules: { ...OPEN_WORDS, validation: { format: "url" } } }),
-    fk("post_id", "posts", "Post", true, { rules: sameSpace() }),
+    // The best of one space may stand in another: the item gives a title and a number, the post keeps its own gate.
+    fk("post_id", "posts", "Post", true),
     fk("event_id", "events", "Recording of", true),
     int("position", "Position", { default: 0 }),
     at("published_at", "Published", opt),

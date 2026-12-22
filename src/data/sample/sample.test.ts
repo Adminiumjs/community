@@ -20,6 +20,7 @@ const bundle = buildSample((name) => createHash("sha256").update(readFileSync(jo
 const rows = sampleRows();
 const all = (ref: string) => rows.get(ref) ?? [];
 const labelled = new Map([...rows.values()].flat().filter((r) => r["@label"] !== undefined).map((r) => [`→${String(r["@label"])}`, r]));
+const meets = (w: Record<string, unknown>, held: unknown) => ("eq" in w ? held === w["eq"] : "in" in w ? (w["in"] as unknown[]).includes(held) : "isNull" in w ? (held === null) === w["isNull"] : false);
 const at = (cell: unknown) => labelled.get(String(cell));
 
 describe("the bundle", () => {
@@ -46,6 +47,21 @@ describe("the bundle", () => {
       });
     }
     expect(problems.slice(0, 30)).toEqual([]);
+  });
+  it("links only what may be linked: Adminium asks that of a sample's rows too", () => {
+    const wrong: string[] = [];
+    for (const { ref, rows: list } of bundle.tables)
+      list.forEach((written, i) => {
+        const row = rows.get(ref)![i]!;
+        for (const c of TABLES.find((t) => t.ref === ref)!.columns) {
+          const rule = c.rules?.["linkable"] as { where?: Record<string, unknown>[]; same?: { column: string; as: string }[] } | undefined;
+          if (rule === undefined || written[c.ref] === undefined) continue;
+          const other = at(row[c.ref])!;
+          const fits = (rule.where ?? []).every((w) => meets(w, other[String(w["column"])] ?? null)) && (rule.same ?? []).every((s) => s.as === "id" || (other[s.column] ?? null) === (row[s.as] ?? null));
+          if (!fits) wrong.push(`${ref}[${String(row["@label"] ?? i)}].${c.ref} → ${String(row[c.ref])}`);
+        }
+      });
+    expect(wrong.slice(0, 30)).toEqual([]);
   });
   it("names only its own team, each with a role of the app", () => {
     const roles = new Set(raw.roles.map((r) => r.key));

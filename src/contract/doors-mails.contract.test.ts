@@ -17,12 +17,11 @@ describe.skipIf(why !== null)(`what e-mail says${why === null ? "" : `, skipped:
       let [paid, invited]: string[] = [];
       let team_id: unknown;
       let event: Row;
-      const got = async (key: keyof typeof who, subject: RegExp) => (await at.mails(who[key].email)).filter((m) => subject.test(m.subject)).length;
-      const told = async (subject: RegExp) => Object.fromEntries(await Promise.all((Object.keys(who) as (keyof typeof who)[]).map(async (key) => [key, await got(key, subject)])));
-      /** Moves the clock until this many e-mails are there, and a little on, so that one too many would show. */
-      const wait = async (key: keyof typeof who, subject: RegExp, n: number) => {
-        await at.later(at.now() + 3 * MINUTE);
-        await until(async () => ((await got(key, subject)) >= n ? true : undefined), `${String(n)} of ${String(subject)} to ${key}`, 45_000, 1000).catch(async (error: unknown) => {
+      const told = async (kind: string) => Object.fromEntries(await Promise.all((Object.keys(who) as (keyof typeof who)[]).map(async (key) => [key, await at.told(who[key], kind)])));
+      /** Until this many e-mails are gone, and a little on, so that one too many would show. */
+      const wait = async (key: keyof typeof who, kind: string, n: number, minutes = 3) => {
+        await at.later(at.now() + minutes * MINUTE);
+        await until(async () => ((await at.told(who[key], kind)) >= n ? true : undefined), `${String(n)} of ${kind} to ${key}`, 45_000, 1000).catch(async (error: unknown) => {
           const queued = (await at.rows("outbox")).map((m) => [m["kind"], m["to_address"], m["status"], m["due_at"], m["skip_reason"], m["error"]].join(" "));
           throw new Error(`${String(error)}\nthe clock says ${at.iso(at.now())}, the outbox:\n${queued.slice(-30).join("\n")}`);
         });
@@ -49,42 +48,43 @@ describe.skipIf(why !== null)(`what e-mail says${why === null ? "" : `, skipped:
       it("news of an open space go to everybody who is in and wants them", async () => {
         const hello = await at.space("Hello");
         await at.make("posts", { space_id: hello, by_team: true, team_id, title: "Quiet harbour", body: "Hidden words", tell_all: true });
-        await wait("free", /^News from/, 1);
-        expect(await told(/^News from/)).toEqual({ free: 1, paying: 1, listed: 1, struck: 1, silent: 0, scheduled: 1 });
+        await wait("free", "news", 1);
+        expect(await told("news")).toEqual({ free: 1, paying: 1, listed: 1, struck: 1, silent: 0, scheduled: 1 });
       });
       it("news of a paid space go to those whose level is open, and to nobody else", async () => {
         await at.make("posts", { space_id: paid, by_team: true, team_id, title: "Quiet harbour", body: "Hidden words", tell_all: true });
-        await wait("paying", /^News from/, 2);
-        expect(await told(/^News from/)).toEqual({ free: 1, paying: 2, listed: 1, struck: 1, silent: 0, scheduled: 1 });
+        await wait("paying", "news", 2);
+        expect(await told("news")).toEqual({ free: 1, paying: 2, listed: 1, struck: 1, silent: 0, scheduled: 1 });
       });
       it("news of an invited space go to those on its list today", async () => {
         const [row] = (await at.rows("space_people")).filter((r) => String(r["person_id"]) === who.struck.id);
         await at.set("space_people", row!["id"], { left_at: at.iso(at.now()) });
         await at.make("posts", { space_id: invited, by_team: true, team_id, title: "Quiet harbour", body: "Hidden words", tell_all: true });
-        await wait("listed", /^News from/, 2);
-        expect(await told(/^News from/)).toEqual({ free: 1, paying: 2, listed: 2, struck: 1, silent: 0, scheduled: 1 });
+        await wait("listed", "news", 2);
+        expect(await told("news")).toEqual({ free: 1, paying: 2, listed: 2, struck: 1, silent: 0, scheduled: 1 });
       });
       it("an answer is told to the post's author, and never to whoever wrote it", async () => {
         const post = (await at.write(who.paying, "write_post", { space_id: paid, kind: "question", title: "Quiet harbour", body: "Hidden words" })).body.data;
         await at.write(who.paying, "write_answer", { space_id: paid, post_id: post["id"], body: "Answer of gold, by myself" });
         await at.make("comments", { space_id: paid, post_id: post["id"], by_team: true, team_id, body: "Answer of gold" });
-        await wait("paying", /answered your post/, 1);
-        expect(await told(/answered your post/)).toEqual({ free: 0, paying: 1, listed: 0, struck: 0, silent: 0, scheduled: 0 });
+        await wait("paying", "reply", 1, 20);
+        expect(await told("reply")).toEqual({ free: 0, paying: 1, listed: 0, struck: 0, silent: 0, scheduled: 0 });
       });
       it("an event that is off is told without its name: also somebody who lost the space since may hear", async () => {
         await at.set("events", event["id"], { state: "cancelled", cancel_note: "Hidden words" });
-        await wait("listed", /does not take place/, 1);
-        expect((await told(/does not take place/)).free).toBe(0);
+        await wait("listed", "event_cancelled", 1);
+        expect((await told("event_cancelled")).free).toBe(0);
       });
       it("no e-mail to anybody carries a word from inside, and every link leads to this community", async () => {
-        for (const key of Object.keys(who) as (keyof typeof who)[])
-          for (const mail of await at.mails(who[key].email)) {
-            expect(`${mail.subject}\n${mail.text}`, `${key}: ${mail.subject}`).not.toMatch(SECRETS);
-            for (const [address] of mail.text.matchAll(/https?:\/\/[^\s)>\]]+/g)) expect(address.startsWith(at.base) || /adminium\.dev|harbour\.example/.test(address), `${key}: ${address}`).toBe(true);
-          }
+        const all = await at.mails();
+        expect(all.length).toBeGreaterThan(15);
+        for (const mail of all) {
+          expect(`${mail.subject}\n${mail.text}\n${mail.html ?? ""}`, mail.subject).not.toMatch(SECRETS);
+          for (const [address] of mail.text.matchAll(/https?:\/\/[^\s)>\]]+/g)) expect(address.startsWith(at.base) || /adminium\.dev|harbour\.example/.test(address), `${mail.subject}: ${address}`).toBe(true);
+        }
       });
       it("the signed-in link in a mail opens nothing by itself: a stranger who has it reads nothing", async () => {
-        const [mail] = (await at.mails(who.paying.email)).filter((m) => /answered your post/.test(m.subject));
+        const [mail] = await at.letters(/answered your post/);
         const link = /https?:\/\/[^\s)>\]]*posts\/(\d+)/.exec(mail!.text);
         expect(link, mail!.text).not.toBeNull();
         const stranger = await at.visitor();

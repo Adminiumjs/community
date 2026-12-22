@@ -9236,7 +9236,10 @@
                 "where": [
                   {
                     "column": "state",
-                    "eq": "published"
+                    "in": [
+                      "published",
+                      "over"
+                    ]
                   }
                 ],
                 "same": [
@@ -9765,17 +9768,7 @@
               "en-US": "Post",
               "de-DE": "Beitrag"
             },
-            "nullable": true,
-            "rules": {
-              "linkable": {
-                "same": [
-                  {
-                    "column": "space_id",
-                    "as": "space_id"
-                  }
-                ]
-              }
-            }
+            "nullable": true
           },
           {
             "ref": "event_id",

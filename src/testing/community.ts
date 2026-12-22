@@ -115,6 +115,13 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}) 
     const all = list.map((m) => ({ ...m, to: (Array.isArray(m.to) ? m.to : [m.to]).map((t) => (typeof t === "string" ? t : JSON.stringify(t))) }));
     return to === undefined ? all : all.filter((m) => m.to.some((t) => t.toLowerCase().includes(to.toLowerCase())));
   };
+  /**
+   * How often somebody was written to about something, by the community's own list. While payments are rehearsed, Adminium sends
+   * every e-mail to the owner who rehearses, so an inbox does not say who was meant.
+   */
+  const told = async (person: Person, kind: string): Promise<number> => (await rows("outbox")).filter((m) => String(m["person_id"]) === person.id && m["kind"] === kind && m["status"] === "sent").length;
+  /** The e-mails of a kind as they went out, to whomever. */
+  const letters = async (subject: RegExp) => (await mails()).filter((m) => subject.test(m.subject));
 
   // ── the members' side ──
   /** A browser that opens the page. With `buys`, it is the tab of the owner rehearsing: what is bought in it is a test. */
@@ -289,6 +296,6 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}) 
     await booted?.stop();
   });
 
-  return { base, owner, now, later, again, iso, url, rows, row, make, set, upload, mails, visitor, account, asks, admissionOf, member, buys, ask, door, write, edit, list, decide, space, level, hire, portOf, log: () => up().log() };
+  return { base, owner, now, later, again, iso, url, rows, row, make, set, upload, mails, told, letters, visitor, account, asks, admissionOf, member, buys, ask, door, write, edit, list, decide, space, level, hire, portOf, log: () => up().log() };
 }
 export type Community = ReturnType<typeof communityOn>;

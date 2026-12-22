@@ -1,6 +1,7 @@
 /** The sample added from Adminium, as an owner does it: every row is there, and what Adminium works out is what the sample says. */
 import { describe, expect, it } from "vitest";
 
+import { LEFT_OUT } from "../data/sample/bundle.ts";
 import { sampleRows } from "../data/sample/harbour.ts";
 import { linked } from "../data/sample/worked.ts";
 import { TABLES } from "../manifest/tables.ts";
@@ -12,6 +13,9 @@ describe.skipIf(why !== null)(`the sample on Adminium${why === null ? "" : `, sk
     describe.skipIf(!available)(`on ${engine}`, () => {
       const at = communityOn(engine, "sample", {});
       const sample = sampleRows();
+      sample.delete(LEFT_OUT);
+      // The owner's own row stays, and the sample's is not added beside it.
+      const kept = ["settings", "house_rules"];
       const held = new Map<string, Row[]>();
       const first = new Map<string, number>();
       it("adds Pencil Harbour: every table holds the bundle's rows", async () => {
@@ -28,14 +32,14 @@ describe.skipIf(why !== null)(`the sample on Adminium${why === null ? "" : `, sk
         for (const t of TABLES) {
           const rows = (await at.rows(t.ref)).sort((a, b) => Number(a["id"]) - Number(b["id"])).slice(first.get(t.ref));
           held.set(t.ref, rows);
-          const want = sample.get(t.ref)?.length ?? 0;
+          const want = kept.includes(t.ref) ? 0 : (sample.get(t.ref)?.length ?? 0);
           if (rows.length !== want) wrong.push(`${t.ref}: ${String(rows.length)}, not ${String(want)}`);
         }
         expect(wrong).toEqual([]);
       }, 900_000);
       it("works out what the sample says", () => {
         const wrong: string[] = [];
-        for (const t of TABLES)
+        for (const t of TABLES.filter((x) => !kept.includes(x.ref)))
           for (const c of t.columns.filter((x) => ["formula", "rollup"].some((rule) => x.rules?.[rule] !== undefined)))
             (sample.get(t.ref) ?? []).forEach((row, i) => {
               const [want, have] = [row[c.ref] ?? null, held.get(t.ref)?.[i]?.[c.ref] ?? null];

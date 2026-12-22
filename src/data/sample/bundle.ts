@@ -19,6 +19,9 @@ export interface SampleBundle { format: string; app: string; assets: Record<stri
 const minutes = (moment: string) => Date.parse(`${moment.replace(" ", "T")}${moment.length === 10 ? "T00:00" : ""}:00Z`) / 60_000;
 const today = SAMPLE_NOW.slice(0, 10);
 const daysFrom = (date: string) => Math.round((minutes(date) - minutes(today)) / 1440);
+/** Hiding is only for a post that is shown, and the sample's hidden one is hidden already: its row would be refused. */
+export const LEFT_OUT = "hides";
+const ONE_OF = ["settings", "house_rules"];
 /** Adminium hands these out itself. */
 const HANDED_OUT = ["code", "sequence"];
 /**
@@ -41,12 +44,13 @@ export function buildSample(sha256: (picture: string) => string): SampleBundle {
     assets[name] ??= { file: `seeds/pictures/${name}.jpg`, sha256: sha256(name) };
     return { "@asset": name };
   };
-  const tables = [...sampleRows()].map(([ref, rows]) => {
+  const tables = [...sampleRows()].filter(([ref]) => ref !== LEFT_OUT).map(([ref, rows]) => {
     const columns = new Map(TABLES.find((t) => t.ref === ref)?.columns.map((c) => [c.ref, c]));
     return {
       ref,
       rows: rows.map((row) => {
-        const out: Record<string, Value> = {};
+        // The owner's first visit made these already: theirs stay.
+        const out: Record<string, Value> = ONE_OF.includes(ref) ? { "@onlyIfEmpty": true } : {};
         for (const [key, cell] of Object.entries(row)) {
           if (key === "@label") {
             out[key] = cell;
