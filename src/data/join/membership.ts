@@ -1,0 +1,81 @@
+/** Somebody's own membership: what Adminium says of it now, what was paid, and the offer as it was sold to them. */
+import type { PublicMembership } from "@adminiumjs/public-client";
+
+import { dayIn, timeIn, addDays } from "../../i18n/format.ts";
+import type { MemberPort } from "../core/port.ts";
+import { idOf, num, str, yes, type Row } from "../core/rows.ts";
+import { levelOf, type Level, type Period } from "./offer.ts";
+
+export interface PaidPeriod { id: string; ref: string | null; level: string; kind: "period" | "difference" | "fee" | "trial"; from: string; to: string; amount: number; due: number; state: string }
+export interface Sold { name: string; text: string | null; price: number; period: Period; noticeMonths: number; opens: string[]; legalVersion: string | null }
+export interface Held {
+  mine: PublicMembership;
+  /** Its level as it is on sale now, or null: it is not sold any more. */
+  level: Level | null;
+  next: Level | null;
+  /** The level's name, on sale or not. */
+  name: string;
+  /** Oldest first. */
+  periods: PaidPeriod[];
+  /** The offer as it was, where it is still the level they have. */
+  sold: Sold | null;
+  soldAt: string | null;
+  earlyStart: boolean;
+  /** What each period costs them, and what the next charge takes. */
+  price: number;
+  nextPrice: number;
+  period: Period;
+  legalVersion: string | null;
+}
+
+const KINDS = ["period", "difference", "fee", "trial"] as const;
+const periodOf = (r: Row): PaidPeriod => ({ id: String(r["id"]), ref: str(r["ref"]), level: str(r["level_name"]) ?? "", kind: KINDS.find((k) => k === r["kind"]) ?? "period", from: String(r["starts_on"]).slice(0, 10), to: String(r["ends_on"]).slice(0, 10), amount: num(r["amount"]) ?? 0, due: num(r["due"]) ?? 0, state: str(r["state"]) ?? "" });
+
+/** The most wanted first: what runs, what waits to begin, a sign-up still open, what ended last. */
+const RANK: Record<PublicMembership["status"], number> = { active: 0, trialing: 0, past_due: 0, cancelling: 0, paused: 1, lapsed: 1, scheduled: 2, pending: 3, ended: 4 };
+export const inOrder = (all: readonly PublicMembership[]): PublicMembership[] => [...all].sort((a, b) => RANK[a.status] - RANK[b.status] || Date.parse(b.startedAt) - Date.parse(a.startedAt));
+/** Runs, or will: a contract somebody has. */
+export const stands = (m: PublicMembership): boolean => m.status !== "pending" && m.status !== "ended";
+
+export async function readMine(port: MemberPort): Promise<PublicMembership[]> {
+  return inOrder((await port.memberships.mine()).memberships.filter((m) => m.paidByOther !== true));
+}
+/** Everything of theirs, the most wanted first. */
+export async function readHeld(port: MemberPort): Promise<Held[]> {
+  // Adminium settles an open sign-up while it answers this: what was written down is read after it.
+  const mine = await readMine(port);
+  if (mine.length === 0) return [];
+  const [rows, periods, offers, levels, opens, spaces] = await Promise.all([port.all("memberships"), port.all("membership_periods"), port.all("offer_copies").catch(() => []), port.all("levels"), port.all("level_spaces"), port.all("shop_spaces")]);
+  const shelf = new Map(levels.map((r) => [String(r["id"]), levelOf(r, spaces.filter((s) => s["access"] !== "all" && opens.some((o) => idOf(o["level_id"]) === String(r["id"]) && idOf(o["space_id"]) === String(s["id"]))).map((s) => ({ id: String(s["id"]), name: str(s["name"]) ?? "", about: str(s["about"]), kind: str(s["kind"]) ?? "talk", free: false, picture: null })))]));
+  // The community's own copy of each: matched by its level and the day it was taken out, as neither names the other.
+  const left = [...rows];
+  return mine.map((m) => {
+    const near = left.filter((r) => idOf(r["level_id"]) === m.plan).sort((a, b) => away(a, m) - away(b, m))[0];
+    if (near !== undefined) left.splice(left.indexOf(near), 1);
+    const own = near === undefined ? [] : periods.filter((p) => idOf(p["membership_id"]) === String(near["id"])).map(periodOf).sort((a, b) => a.from.localeCompare(b.from) || Number(a.id) - Number(b.id));
+    const offer = offers.find((o) => String(o["id"]) === idOf(near?.["offer_id"]) && idOf(o["level_id"]) === m.plan);
+    const level = shelf.get(m.plan) ?? null;
+    const next = m.nextPlan === null ? null : (shelf.get(m.nextPlan) ?? null);
+    const name = level?.name ?? str(offer?.["name"]) ?? own.at(-1)?.level ?? "";
+    const last = own.filter((p) => p.kind === "period" && p.level === name && p.amount > 0).at(-1);
+    const price = last?.amount ?? num(offer?.["price"]) ?? level?.price ?? 0;
+    const moves = str(near?.["price_moves_at"]);
+    const sold: Sold | null = offer === undefined ? null : { name: str(offer["name"]) ?? "", text: str(offer["text"]), price: num(offer["price"]) ?? 0, period: levelOf(offer).period, noticeMonths: num(offer["notice_months"]) ?? 0, opens: (str(offer["opens"]) ?? "").split(",").map((s) => s.trim()).filter((s) => s !== ""), legalVersion: str(offer["legal_version"]) };
+    return {
+      mine: m, level, next, name, periods: own, sold, soldAt: str(near?.["joined_at"]) ?? m.startedAt, earlyStart: yes(near?.["early_start"]), price,
+      nextPrice: next?.price ?? (moves !== null && level !== null && m.renewsAt !== null && Date.parse(moves) <= Date.parse(m.renewsAt) ? level.price : price),
+      period: level?.period ?? sold?.period ?? "month", legalVersion: sold?.legalVersion ?? null,
+    };
+  });
+}
+const away = (r: Row, m: PublicMembership): number => Math.abs(Date.parse(String(r["joined_at"] ?? m.startedAt)) - Date.parse(m.startedAt));
+
+/** The last day of something that ends at this moment: one that ends at midnight was last open the day before. */
+export function lastDay(moment: string, zone: string): string {
+  const day = dayIn(moment, zone);
+  return timeIn(moment, zone) === "00:00" && moment.length > 10 ? addDays(day, -1) : day;
+}
+/** What was paid, newest first: a trial that cost nothing is no receipt. */
+export const receiptsOf = (held: Held): PaidPeriod[] => [...held.periods].filter((p) => p.amount > 0 && ["paid", "refunded", "disputed"].includes(p.state)).reverse();
+/** Whether free days were had before: Adminium gives them once, and says nothing when it leaves them out. */
+export const hadTrial = async (port: MemberPort): Promise<boolean> => (port.signedIn() ? (await port.all("memberships").catch(() => [])).some((r) => str(r["trial_ends_at"]) !== null && r["status"] !== "pending") : false);

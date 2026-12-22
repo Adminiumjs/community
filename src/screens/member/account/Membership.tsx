@@ -1,8 +1,171 @@
-import type { MemberScreenProps } from "../../../app/screens.ts";
-import { NotYet } from "../../../components/States.tsx";
-import { useI18n } from "../../../i18n/index.tsx";
+/**
+ * One's own membership: what is paid next, what it opens, and changing, pausing, cancelling or withdrawing from it. This is also
+ * where a payment service sends people back to: the page then says where the payment stands, and never takes it for granted.
+ */
+import { useRef, useState } from "react";
 
-export default function Membership(_: MemberScreenProps) {
+import { hrefOf } from "../../../app/address.ts";
+import type { MemberScreenProps } from "../../../app/screens.ts";
+import { Loading, Note, Offline } from "../../../components/States.tsx";
+import { Btn, Go } from "../../../components/ui.tsx";
+import { isIn, type Community, type Me } from "../../../data/core/community.ts";
+import type { MemberPort } from "../../../data/core/port.ts";
+import { readNotices } from "../../../data/join/account.ts";
+import { take } from "../../../data/join/handover.ts";
+import { hadTrial, lastDay, readHeld, stands, type Held } from "../../../data/join/membership.ts";
+import { readShop, type Level, type Shop } from "../../../data/join/offer.ts";
+import { forgetGoing, readGoing, type Going } from "../../../data/join/paying.ts";
+import { useI18n } from "../../../i18n/index.tsx";
+import { useFormat } from "../../../i18n/useFormat.tsx";
+import { go } from "../../../state/app.ts";
+import { useAsync } from "../../../state/useAsync.ts";
+import { useMoney } from "../../visitor/pay/parts/money.ts";
+import { Break } from "./parts/Break.tsx";
+import { CancelSheet } from "./parts/CancelSheet.tsx";
+import { Change } from "./parts/Change.tsx";
+import { HowPaid, OpensList, Receipts, SoldAs } from "./parts/Paid.tsx";
+import { Back as BackFrom } from "./parts/Return.tsx";
+import { Status } from "./parts/Status.tsx";
+import { WithdrawHere } from "./parts/WithdrawHere.tsx";
+import { You } from "./parts/You.tsx";
+
+/** `?left=1`: they left the payment service without paying. Read once and taken out of the address. */
+function cameBackEmpty(): boolean {
+  const asked = new URLSearchParams(window.location.search);
+  if (!asked.has("left")) return false;
+  asked.delete("left");
+  window.history.replaceState(window.history.state, "", `${window.location.pathname}${asked.size === 0 ? "" : `?${String(asked)}`}${window.location.hash}`);
+  return true;
+}
+export interface Loaded { held: Held[]; shop: Shop; notices: number }
+type Doing = { what: "change"; levelId: string | null } | { what: "break" } | { what: "withdraw" } | null;
+
+export default function Membership({ port, community, me, spaces }: MemberScreenProps) {
   const { t } = useI18n();
-  return <NotYet title={t("nav.membership")} />;
+  const read = useAsync(async (): Promise<Loaded> => {
+    const [held, shop, notices] = await Promise.all([readHeld(port), readShop(port), readNotices(port).catch(() => [])]);
+    const today = new Date(port.now()).toISOString().slice(0, 10);
+    return { held, shop, notices: notices.filter((n) => (n.leaveUntil ?? n.from ?? "") >= today).length };
+  }, [port, me?.id]);
+  const back = useRef<{ left: boolean; going: Going | null } | null>(null);
+  back.current ??= { left: cameBackEmpty(), going: readGoing(port.now()) };
+  const [returning, setReturning] = useState(back.current.left || back.current.going?.id !== undefined && back.current.going.id !== "");
+  const [doing, setDoing] = useState<Doing>(() => {
+    const wish = take("change");
+    return wish === null ? null : { what: "change", levelId: wish.levelId };
+  });
+  const [cancelling, setCancelling] = useState(() => take("cancel") !== null);
+  const done = () => {
+    setDoing(null);
+    setCancelling(false);
+    read.reload();
+  };
+  if (me === null) return null;
+  if (read.status === "error") return <You me={me} on="membership"><h1 className="h1">{t("nav.membership")}</h1><Offline onRetry={read.reload} /></You>;
+  if (read.status === "loading") return <You me={me} on="membership"><h1 className="vh">{t("nav.membership")}</h1><Loading /></You>;
+  const { held, shop, notices } = read.value;
+  const { left, going } = back.current;
+  const main = held.find((h) => stands(h.mine));
+  const open = held.find((h) => h.mine.status === "pending");
+
+  if (returning) {
+    const mine = held.find((h) => h.mine.id === going?.id) ?? (left ? open : undefined);
+    const close = () => {
+      forgetGoing();
+      back.current = { left: false, going: null };
+      setReturning(false);
+    };
+    if (left || mine !== undefined) return <You me={me} on="membership"><BackFrom port={port} community={community} spaces={spaces} going={going} left={left} held={mine} current={main} onLook={read.reload} onDone={close} /></You>;
+  }
+  if (main !== undefined && doing !== null)
+    return (
+      <You me={me} on="membership">
+        {doing.what === "change" ? <Change port={port} community={community} held={main} levels={shop.levels} first={doing.levelId} onDone={done} />
+          : doing.what === "break" ? <Break port={port} held={main} free={shop.free} onDone={done} />
+          : <WithdrawHere port={port} community={community} held={main} free={shop.free} onDone={done} />}
+      </You>
+    );
+  if (main === undefined) return <Without port={port} community={community} me={me} shop={shop} held={held} />;
+
+  const { actions } = main.mine;
+  const others = shop.levels.filter((l) => l.id !== main.mine.plan);
+  const more = held.filter((h) => h !== main && stands(h.mine));
+  const pay = <HowPaid port={port} community={community} held={main} />;
+  const receipts = <Receipts held={held.filter((h) => h.mine.status !== "pending")} />;
+  return (
+    <You me={me} on="membership" aside={<>{pay}{receipts}</>}>
+      <Status port={port} held={main} onWithdraw={() => setDoing({ what: "withdraw" })} onDone={done} />
+      {notices > 0 ? <Note icon="info" title={t("jn.noticeWaits", { n: notices })} action={<Go href={hrefOf("notices")} onGo={() => go("notices")}>{t("jn.readIt")}</Go>} /> : null}
+      {open !== undefined ? <StillOpen held={open} /> : null}
+      <div className="row wrap">
+        {actions.includes("change") && others.length > 0 ? <Btn onClick={() => setDoing({ what: "change", levelId: null })}>{t("jn.change")}</Btn> : null}
+        {actions.includes("pause") ? <Btn onClick={() => setDoing({ what: "break" })}>{t("jn.break")}</Btn> : null}
+        {actions.includes("cancel") ? <Btn onClick={() => setCancelling(true)}>{t("jn.cancel")}</Btn> : null}
+      </div>
+      <OpensList held={main} />
+      {more.map((h) => <Second key={h.mine.id} held={h} port={port} onDone={done} />)}
+      <SoldAs held={main} />
+      {cancelling && actions.includes("cancel") ? <CancelSheet port={port} community={community} held={main} onClose={() => setCancelling(false)} onDone={done} /> : null}
+    </You>
+  );
+}
+/** A payment page nobody finished. */
+function StillOpen({ held }: { held: Held }) {
+  const { t } = useI18n();
+  return <Note icon="credit-card" title={t("jn.openPage", { level: held.name })} action={held.level === null ? undefined : <Btn onClick={() => go("pay", held.mine.plan)}>{t("jn.payOn")}</Btn>}>{t("jn.openPageSub")}</Note>;
+}
+/** Adminium keeps one membership a level: whoever bought a second one can end it here, too. */
+function Second({ port, held, onDone }: { port: MemberPort; held: Held; onDone: () => void }) {
+  const { t } = useI18n();
+  const f = useFormat();
+  const [sheet, setSheet] = useState(false);
+  const { mine } = held;
+  return (
+    <section className="card pad col">
+      <h2 className="h3">{t("jn.alsoHave", { level: held.name })}</h2>
+      <p>{mine.endsAt !== null ? t("jn.endsOn", { level: held.name, day: f.day(lastDay(mine.endsAt, port.zone)) }) : mine.renewsAt !== null ? t("jn.nextPayment", { price: f.money(held.nextPrice), day: f.day(mine.renewsAt) }) : ""}</p>
+      {mine.actions.includes("cancel") ? <Btn className="start" onClick={() => setSheet(true)}>{t("jn.cancelLevel", { level: held.name })}</Btn> : null}
+      {sheet ? <CancelSheet port={port} community={null} held={held} onClose={() => setSheet(false)} onDone={onDone} /> : null}
+    </section>
+  );
+}
+/** Nothing paid runs: what is free, what ended, and what there would be. */
+function Without({ port, community, me, shop, held }: { port: MemberPort; community: Community; me: Me; shop: Shop; held: Held[] }) {
+  const { t, locale } = useI18n();
+  const f = useFormat();
+  const money = useMoney();
+  const had = useAsync(() => hadTrial(port), [port]);
+  const ended = held.find((h) => h.mine.status === "ended" && h.mine.endsAt !== null && h.periods.length > 0);
+  const open = held.find((h) => h.mine.status === "pending");
+  const inside = isIn(me);
+  const first: Level | undefined = shop.levels[0];
+  const names = new Intl.ListFormat(locale, { type: "conjunction" }).format(shop.free.map((s) => s.name));
+  const free = had.status === "ready" && had.value;
+  return (
+    <You me={me} on="membership" aside={ended === undefined ? undefined : <Receipts held={held.filter((h) => h.mine.status !== "pending")} />}>
+      <div className="col" style={{ gap: 6 }}>
+        <h1 className="h1">{inside && community.freeJoining ? t("jn.hereFree") : t("jn.noneRuns")}</h1>
+        {ended === undefined ? null : <p className="jn-lead" role="status">{t("jn.endedOn", { level: ended.name, day: f.day(lastDay(ended.mine.endsAt!, port.zone)) })}</p>}
+        {inside && community.freeJoining ? <p className="jn-lead">{t("jn.hereFreeSub")} {names === "" ? "" : t("jn.areOpen", { spaces: names })}</p> : null}
+      </div>
+      {open === undefined ? null : <StillOpen held={open} />}
+      {!inside ? null : ended?.level != null ? (
+        <div className="row wrap">
+          <Btn kind="primary" onClick={() => go("pay", ended.mine.plan)}>{t("jn.takeAgain", { level: ended.name })}</Btn>
+          <Btn onClick={() => go("levels")}>{t("tk.allLevels")}</Btn>
+        </div>
+      ) : first === undefined ? null : (
+        <section className="card pad col">
+          <h2 className="h2" dir="auto">{first.name}</h2>
+          {first.about === null ? null : <p dir="auto">{first.about}</p>}
+          <p className="b">{first.trialDays > 0 && !free ? t("jn.trialThen", { days: f.count(first.trialDays, "day"), price: money.per(first.price, first.period, first.every) }) : t("jn.until", { price: money.per(first.price, first.period, first.every) })}</p>
+          <div className="row wrap">
+            <Btn onClick={() => go("pay", first.id)}>{t("jn.lookAt", { level: first.name })}</Btn>
+            {shop.levels.length > 1 ? <Btn kind="quiet" onClick={() => go("levels")}>{t("tk.allLevels")}</Btn> : null}
+          </div>
+        </section>
+      )}
+      {ended === undefined ? null : <SoldAs held={ended} />}
+    </You>
+  );
 }

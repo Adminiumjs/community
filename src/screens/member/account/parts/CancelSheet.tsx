@@ -1,0 +1,36 @@
+/** Cancelling, in two presses: the day it ends, and nothing in between to hold anybody back. */
+import { Note } from "../../../../components/States.tsx";
+import { Sheet } from "../../../../components/Sheet.tsx";
+import { Btn } from "../../../../components/ui.tsx";
+import type { Community } from "../../../../data/core/community.ts";
+import type { MemberPort } from "../../../../data/core/port.ts";
+import { lastDay, type Held } from "../../../../data/join/membership.ts";
+import { useI18n } from "../../../../i18n/index.tsx";
+import { useFormat } from "../../../../i18n/useFormat.tsx";
+import { say } from "../../../../state/app.ts";
+import { useAct } from "./useAct.ts";
+
+export function CancelSheet({ port, community, held, onClose, onDone }: { port: MemberPort; /** Null: another membership goes on. */ community: Community | null; held: Held; onClose: () => void; onDone: () => void }) {
+  const { t, locale } = useI18n();
+  const f = useFormat();
+  const { act, busy, error } = useAct(port);
+  const { mine, name } = held;
+  const day = mine.cancelTakesAt === null ? null : f.day(lastDay(mine.cancelTakesAt, port.zone));
+  const nothingYet = mine.status === "trialing" || mine.status === "scheduled";
+  const cancel = async () => {
+    if (!(await act(() => port.memberships.cancel(mine.id, { locale: locale.replace("-", "_") })))) return;
+    if (community === null) say(t("jn.cancelledSay", { level: name }));
+    onDone();
+  };
+  return (
+    <Sheet title={t("jn.cancelAsk", { level: name })} onClose={onClose}>
+      <p className="jn-say">{day === null ? t("jn.cancelNoDay", { level: name }) : nothingYet ? t("jn.cancelFree", { level: name, day }) : t("jn.cancelDay", { level: name, day })}</p>
+      {community === null ? null : <p>{community.freeJoining ? t("jn.afterFree") : t("jn.afterNothing")}</p>}
+      {error === null ? null : <Note tone="danger" icon="circle-alert" alert>{error}</Note>}
+      <div className="col" style={{ gap: 10 }}>
+        <Btn kind="primary" large wide busy={busy} onClick={() => void cancel()}>{t("jn.cancelLevel", { level: name })}</Btn>
+        <Btn large wide onClick={onClose}>{t("jn.keepIt")}</Btn>
+      </div>
+    </Sheet>
+  );
+}
