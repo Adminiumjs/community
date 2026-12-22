@@ -14,7 +14,8 @@ import { APP_KEY, APP_LABEL_KEY, SURFACE_NAV } from "./src/surface-nav.ts";
  */
 const config: UserConfig & { test: InlineConfig } = {
   plugins: [react(), adminiumApp({ emit: { surface: { appKey: APP_KEY, appLabelKey: APP_LABEL_KEY, nav: SURFACE_NAV, messages: MESSAGES }, demo: { ...DEMO_CARD, messages: CARD_MESSAGES } } })],
-  test: { testTimeout: 30_000 },
+  // No test asks anybody outside for a page: a film's player stays empty, and says so in the log.
+  test: { testTimeout: 30_000, environmentOptions: { happyDOM: { settings: { disableIframePageLoading: true } } } },
   build: {
     rollupOptions: {
       // React and the icons change rarely: two files a browser keeps between releases.
