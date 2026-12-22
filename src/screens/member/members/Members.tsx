@@ -1,8 +1,106 @@
-import type { MemberScreenProps } from "../../../app/screens.ts";
-import { NotYet } from "../../../components/States.tsx";
-import { useI18n } from "../../../i18n/index.tsx";
+/** The people who chose to be here, by name. The team is always here. */
+import { useMemo, useState } from "react";
 
-export default function Members(_: MemberScreenProps) {
+import type { MemberScreenProps } from "../../../app/screens.ts";
+import { PersonTile } from "../../../components/people.tsx";
+import { Loading, Nothing, Offline } from "../../../components/States.tsx";
+import { Btn, Chips, Find } from "../../../components/ui.tsx";
+import type { MemberPort } from "../../../data/core/port.ts";
+import type { Me } from "../../../data/core/community.ts";
+import { str } from "../../../data/core/rows.ts";
+import { keep, readKept } from "../../../data/talk/drafts.ts";
+import { askedKey, called, FEW, readMembers, readMyCard, type Tile } from "../../../data/talk/members.ts";
+import { team } from "../../../data/talk/people.ts";
+import { troubleOf } from "../../../data/talk/trouble.ts";
+import { useI18n } from "../../../i18n/index.tsx";
+import { useFormat } from "../../../i18n/useFormat.tsx";
+import { go, say } from "../../../state/app.ts";
+import { useAsync } from "../../../state/useAsync.ts";
+import { useTrouble } from "../post/parts/trouble-words.ts";
+import "../post/parts/talk.css";
+
+/** Asked once, and neither answer is marked: being found is their choice. */
+function AskToBeListed({ port, me, onYes }: { port: MemberPort; me: Me; onYes: () => void }) {
   const { t } = useI18n();
-  return <NotYet title={t("nav.members")} />;
+  const words = useTrouble();
+  const [asked, setAsked] = useState(() => readKept(askedKey(me.id)) !== null);
+  const [busy, setBusy] = useState(false);
+  const card = useAsync(() => readMyCard(port), [port]);
+  if (asked || card.status !== "ready" || card.value === null || card.value.listed || card.value.state !== "shown") return null;
+  const answer = async (on: boolean) => {
+    setBusy(true);
+    try {
+      if (on) await port.change("change_card", card.value!.id, { listed: true });
+      keep(askedKey(me.id), "1");
+      setAsked(true);
+      say(t(on ? "mb.nowListed" : "mb.notListed"));
+      if (on) onYes();
+    } catch (error) {
+      say(words(troubleOf(error, port.now())));
+    }
+    setBusy(false);
+  };
+  return (
+    <section className="yellow col">
+      <h2 className="h3">{t("mb.ask")}</h2>
+      <p>{t("mb.askSub")}</p>
+      <div className="row wrap"><Btn kind="line" disabled={busy} onClick={() => void answer(true)}>{t("mb.yes")}</Btn><Btn kind="line" disabled={busy} onClick={() => void answer(false)}>{t("mb.no")}</Btn></div>
+    </section>
+  );
 }
+type Filter = "all" | "team" | "new";
+const AT_ONCE = 40;
+export default function Members({ port, me }: MemberScreenProps) {
+  const { t } = useI18n();
+  const f = useFormat();
+  const [typed, setTyped] = useState("");
+  const [filter, setFilter] = useState<Filter>("all");
+  const [shown, setShown] = useState(AT_ONCE);
+  const read = useAsync(async () => {
+    const [members, crew] = await Promise.all([readMembers(port), team(port)]);
+    return { members: members.sort((a, b) => a.name.localeCompare(b.name)), crew };
+  }, [port]);
+  const month = f.dayOf(new Date(port.now()).toISOString()).slice(0, 7);
+  const members = read.status === "ready" ? read.value.members : [];
+  const crew = read.status === "ready" ? read.value.crew : [];
+  const hits = useMemo(() => members.filter((m) => filter !== "team" && (filter !== "new" || (m.since !== null && f.dayOf(m.since).startsWith(month))) && (typed.trim() === "" || called(m.name, typed))), [members, filter, typed, month, f]);
+  const team_ = crew.filter((c) => filter !== "new" && (typed.trim() === "" || called(str(c["name"]) ?? "", typed)));
+  const few = members.length < FEW;
+  const about = (m: Tile) => (
+    <>
+      {m.place !== null ? <span style={{ display: "block" }}>{m.place}</span> : null}
+      {m.askMe !== null ? <span style={{ display: "block" }}>{t("mb.askMe", { what: m.askMe })}</span> : null}
+      {m.helped > 0 ? <span style={{ display: "block" }} className="su">{m.helped === 1 ? t("mb.helpedOne") : t("mb.helped", { n: m.helped })}</span> : null}
+    </>
+  );
+  return (
+    <div className="m-main">
+      <header className="col" style={{ gap: 8 }}><h1 className="h1">{t("nav.members")}</h1><p className="mu">{t("mb.sub")}</p></header>
+      {me !== null ? <div className="narrow"><AskToBeListed port={port} me={me} onYes={read.reload} /></div> : null}
+      {read.status === "error" ? <Offline onRetry={read.reload} /> : read.status === "loading" ? <Loading /> : (
+        <>
+          {few ? <p>{t("mb.few")}</p> : (
+            <div className="col">
+              <div className="narrow"><Find label={t("mb.find")} value={typed} onChange={(v) => { setTyped(v); setShown(AT_ONCE); }} /></div>
+              <Chips label={t("sp.filter")} value={filter} onPick={(v) => { setFilter(v); setShown(AT_ONCE); }} options={[{ value: "all", label: t("mb.everybody") }, { value: "team", label: t("person.team") }, { value: "new", label: t("mb.new") }]} />
+            </div>
+          )}
+          {hits.length + team_.length === 0 ? (
+            typed.trim() !== "" ? <Nothing title={t("mb.nobody", { name: typed.trim() })} action={<Btn onClick={() => setTyped("")}>{t("tk.clear")}</Btn>}>{t("mb.nobodySub")}</Nothing> : <Nothing title={t("mb.noneNew")} />
+          ) : (
+            <div className="tk-grid" role="region" aria-label={t("nav.members")}>
+              {team_.map((c) => {
+                const url = port.picture("team", c, "picture");
+                return <PersonTile key={`t${String(c["id"])}`} port={port} person={{ cardId: null, name: str(c["name"]), team: true, picture: url === null ? null : { url }, helped: 0 }} about={str(c["about"]) ?? undefined} />;
+              })}
+              {hits.slice(0, shown).map((m) => <Member key={m.cardId} port={port} m={m} about={about(m)} />)}
+            </div>
+          )}
+          {hits.length > shown ? <Btn className="start" onClick={() => setShown(shown + AT_ONCE)}>{t("mb.more")}</Btn> : null}
+          {me !== null && me.card !== null ? <p><Btn icon="user-round" onClick={() => go("card", me.card!.id)}>{t("mb.mine")}</Btn></p> : null}
+        </>
+      )}
+    </div>
+  );
+}
+const Member = ({ port, m, about }: { port: MemberPort; m: Tile; about: React.ReactNode }) => <PersonTile port={port} person={{ cardId: m.cardId, name: m.name, team: false, picture: { cardId: m.cardId }, helped: m.helped }} about={about} />;

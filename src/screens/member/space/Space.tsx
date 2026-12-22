@@ -1,8 +1,169 @@
-import type { MemberScreenProps } from "../../../app/screens.ts";
-import { NotYet } from "../../../components/States.tsx";
-import { useI18n } from "../../../i18n/index.tsx";
+/** One space: what it is for, what was written, and, where it is not theirs, which level holds it. */
+import { useCallback, useMemo, useState } from "react";
 
-export default function Space(_: MemberScreenProps) {
+import { hrefOf } from "../../../app/address.ts";
+import { ANSWERS, SEARCH } from "../../../app/features.ts";
+import type { MemberScreenProps } from "../../../app/screens.ts";
+import { WithAside } from "../../../components/Shell.tsx";
+import { Loading, Note, Nothing, Offline } from "../../../components/States.tsx";
+import { Back, Btn, Chips, Find } from "../../../components/ui.tsx";
+import type { Community, Me, Space as SpaceOf } from "../../../data/core/community.ts";
+import type { MemberPort } from "../../../data/core/port.ts";
+import { idOf, num, str, type Row } from "../../../data/core/rows.ts";
+import { shelvesOf } from "../../../data/talk/events.ts";
+import { isPinned, isWaiting, saysAll, spaceOf } from "../../../data/talk/feed.ts";
+import { useI18n } from "../../../i18n/index.tsx";
+import { useFormat } from "../../../i18n/useFormat.tsx";
+import { go } from "../../../state/app.ts";
+import { useAsync } from "../../../state/useAsync.ts";
+import { EventList, useEvents } from "../events/Events.tsx";
+import { NextCard } from "../events/pieces.tsx";
+import { useReply } from "../events/useReply.ts";
+import { Shelves } from "../library/Library.tsx";
+import { AnswerBox } from "../post/parts/AnswerBox.tsx";
+import { LackPanel, useLevels } from "../post/parts/Lack.tsx";
+import { AsOf, FreshStrip, PausedNote } from "../post/parts/Notes.tsx";
+import { Posts, QuestionRow } from "../post/parts/Posts.tsx";
+import { PostText } from "../post/parts/PostText.tsx";
+import { useFeed } from "../post/parts/useFeed.ts";
+import { useTalk, type Talk } from "../post/parts/useTalk.ts";
+import "../post/parts/talk.css";
+
+/** One's own posts here that somebody hid: why, and what to do about it. */
+function HiddenOnes({ port, me, spaceId, talk }: { port: MemberPort; me: Me; spaceId: string; talk: Talk }) {
   const { t } = useI18n();
-  return <NotYet title={t("nav.spaces")} />;
+  const f = useFormat();
+  const [open, setOpen] = useState<string | null>(null);
+  const read = useAsync(async () => {
+    const mine = (await port.page("my_posts", { limit: 20 })).rows.filter((r) => r["state"] === "hidden" && spaceOf(r) === spaceId);
+    const why = mine.length === 0 ? [] : await port.all("my_hidden_posts");
+    return mine.map((post) => ({ post, hide: why.find((h) => idOf(h["post_id"]) === String(post["id"])) ?? null }));
+  }, [port, spaceId]);
+  if (read.status !== "ready") return null;
+  return (
+    <>
+      {read.value.map(({ post, hide }) => {
+        const id = String(post["id"]);
+        return (
+          <Note key={id} icon="eye-off" title={hide === null ? t("pt.hiddenOwn") : t("pt.hiddenAt", { when: f.when(String(hide["created_at"])) })} action={<><Btn aria-expanded={open === id} onClick={() => setOpen(open === id ? null : id)}>{t(open === id ? "sp.hideText" : "sp.showText")}</Btn><Btn onClick={() => go("decisions")}>{t("pt.object")}</Btn></>}>
+            {str(hide?.["reason"]) !== null ? <p dir="auto">“{str(hide!["reason"])}”</p> : null}
+            <p>{t("pt.hiddenSub")}</p>
+            {open === id ? <div className="col" style={{ marginTop: 10 }}><PostText port={port} post={post} door="my_posts" by={me.card?.name ?? ""} named={talk.people.named} /></div> : null}
+          </Note>
+        );
+      })}
+    </>
+  );
+}
+
+type Filter = "all" | "waiting" | "answered";
+function Talking({ port, community, me, spaces, space }: { port: MemberPort; community: Community; me: Me; spaces: readonly SpaceOf[]; space: SpaceOf }) {
+  const { t } = useI18n();
+  const { talk, failed, reload } = useTalk(port, me);
+  const [filter, setFilter] = useState<Filter>("all");
+  const [typed, setTyped] = useState("");
+  const words = typed.trim();
+  const questions = space.kind === "questions";
+  const keep = useCallback((r: Row) => (filter === "all" || (filter === "waiting" ? isWaiting(r) : r["kind"] === "question" && !isWaiting(r))) && (words === "" || saysAll(r, words)), [filter, words]);
+  const feed = useFeed(port, spaces, useMemo(() => talk?.hidden ?? new Map<string, string>(), [talk?.hidden]), { spaceId: space.id, keep });
+  const events = useEvents(port);
+  const coming = useReply(port, me, events.reload);
+  const next = shelvesOf((events.rows ?? []).filter((e) => spaces.some((s) => s.id === idOf(e["space_id"]) && s.lacks === null)), port.now()).next;
+  if (feed.failed || (failed && talk === null)) return <Offline onRetry={() => { feed.reload(); reload(); }} />;
+  if (talk === null || feed.loading) return <Loading />;
+  const pinned = words === "" && filter === "all" ? feed.rows.filter(isPinned) : [];
+  const rows = feed.rows.filter((r) => !pinned.includes(r));
+  const plain = words === "" && filter === "all";
+  const start = space.mayPost ? <Btn kind="primary" onClick={() => go("write", space.id)}>{t("sp.start")}</Btn> : undefined;
+  // An evening with one post in it: that one, large, with the field open under it.
+  const only = ANSWERS && plain && !feed.more && feed.rows.length === 1 && space.mayAnswer ? feed.rows[0]! : null;
+  const firstWaiting = rows.find(isWaiting);
+  return (
+    <WithAside aside={next === null ? null : <NextCard event={next} zone={me.timeZone} coming={coming} writes={me.standing === "active"} />}>
+      <FreshStrip n={feed.fresh} onShow={feed.showFresh} />
+      <AsOf at={feed.asOf} />
+      <HiddenOnes port={port} me={me} spaceId={space.id} talk={talk} />
+      {questions && ANSWERS ? <Chips label={t("sp.filter")} value={filter} onPick={setFilter} options={[{ value: "all", label: t("sp.all") }, { value: "waiting", label: t("sp.waiting") }, { value: "answered", label: t("sp.answered") }]} /> : null}
+      {feed.rows.length >= 8 || !plain || feed.more ? <Find label={t("sp.search", { space: space.name })} value={typed} onChange={setTyped} /> : null}
+      {words !== "" ? (
+        <p className="s mu" role="status">
+          {feed.rows.length === 0 ? null : t("sp.hits", { n: feed.rows.length, words })} {feed.more ? t("sp.searched", { n: feed.all.length }) : null}
+        </p>
+      ) : null}
+      {feed.rows.length === 0 ? (
+        words !== "" ? <Nothing title={t("sp.noHit", { words, space: space.name })} action={<>{SEARCH ? <Btn onClick={() => go("search")}>{t("sp.everywhere")}</Btn> : null}<Btn onClick={() => setTyped("")}>{t("tk.clear")}</Btn></>} />
+          : filter !== "all" ? <Nothing title={t(filter === "waiting" ? "sp.noneWaiting" : "sp.noneAnswered")} />
+            : feed.more ? <Nothing title={t("sp.notNew")}>{t("sp.notNewSub")}</Nothing>
+              : space.kind === "announcements" || !space.mayPost ? <Nothing title={t("sp.emptyTeam")} action={<Btn onClick={() => go("home")}>{t("nav.home")}</Btn>} />
+                : <Nothing title={t("sp.empty")} action={start}>{t("sp.emptySub")}</Nothing>
+      ) : only !== null ? (
+        <>
+          <Posts port={port} talk={talk} spaces={spaces} community={community} rows={[only]} named={false} />
+          {(num(only["comments"]) ?? 0) === 0 ? <AnswerBox port={port} me={me.id} people={talk.people} post={{ id: String(only["id"]), spaceId: space.id }} label={t("tk.yourAnswer")} aside={<span className="s mu">{t("pt.first")}</span>} onSent={() => go("post", String(only["id"]))} /> : null}
+        </>
+      ) : questions ? (
+        <div>{[...pinned, ...rows].map((r) => <QuestionRow key={String(r["id"])} port={port} row={r} talk={talk} marked={ANSWERS && r === firstWaiting} />)}</div>
+      ) : (
+        <>
+          {pinned.map((r) => <QuestionRow key={String(r["id"])} port={port} row={r} talk={talk} />)}
+          <Posts port={port} talk={talk} spaces={spaces} community={community} rows={rows} named={false} />
+        </>
+      )}
+      {feed.more ? <Btn className="start" busy={feed.busy} onClick={feed.older}>{t("tk.older")}</Btn> : null}
+    </WithAside>
+  );
+}
+
+function EventSpace({ port, me, spaces, space }: { port: MemberPort; me: Me; spaces: readonly SpaceOf[]; space: SpaceOf }) {
+  const events = useEvents(port);
+  const coming = useReply(port, me, events.reload);
+  return events.failed ? <Offline onRetry={events.reload} /> : events.rows === null ? <Loading /> : <EventList port={port} me={me} spaces={spaces} spaceId={space.id} coming={coming} rows={events.rows} more={events.more} onOlder={events.older} calendar={false} />;
+}
+
+export default function Space({ port, community, me, spaces, rest }: MemberScreenProps) {
+  const { t } = useI18n();
+  const space = spaces.find((s) => s.id === rest && s.kind !== "members");
+  const back = <div className="only-phone"><Back href={hrefOf("spaces")} onGo={() => go("spaces")}>{t("nav.spaces")}</Back></div>;
+  if (me === null) return null;
+  if (space === undefined)
+    return (
+      <div className="m-main narrow">
+        {back}
+        <h1 className="h1">{t("sp.closed")}</h1>
+        <Nothing title={t("sp.closedSub")} action={<><Btn kind="primary" onClick={() => go("home")}>{t("nav.home")}</Btn><Btn onClick={() => go("account")}>{t("nav.you")}</Btn></>} />
+      </div>
+    );
+  return (
+    <div className="m-main">
+      {back}
+      <header className="row wrap between" style={{ alignItems: "flex-end", gap: 16 }}>
+        <div className="col" style={{ gap: 8, minWidth: "min(300px, 100%)" }}>
+          <h1 className="h1" dir="auto">{space.name}</h1>
+          {space.about !== null ? <p className="mu" dir="auto">{space.about}</p> : null}
+          {space.lacks === null ? <p className="s su"><ForWhom space={space} port={port} /></p> : null}
+        </div>
+        {space.mayPost ? <Btn kind="primary" icon="pencil" onClick={() => go("write", space.id)}>{t(space.kind === "questions" && ANSWERS ? "sp.ask" : "nav.write")}</Btn> : null}
+      </header>
+      {space.lacks !== null ? <div className="narrow"><LackPanel port={port} community={community} me={me} space={space} /></div> : (
+        <>
+          <PausedNote me={me} />
+          {space.kind === "library" ? <div className="m-main narrow"><Shelves port={port} me={me} spaces={spaces} spaceId={space.id} /></div>
+            : space.kind === "events" ? <div className="m-main narrow"><EventSpace port={port} me={me} spaces={spaces} space={space} /></div>
+              : <Talking key={space.id} port={port} community={community} me={me} spaces={spaces} space={space} />}
+        </>
+      )}
+    </div>
+  );
+}
+/** "Open to everybody here", "Harbour and Studio", "By invitation". */
+function ForWhom({ space, port }: { space: SpaceOf; port: MemberPort }) {
+  const { t } = useI18n();
+  const opens = useAsync(async () => {
+    if (space.access !== "levels") return [];
+    const [rows, levels] = await Promise.all([port.all("level_spaces"), port.all("levels")]);
+    const on = new Set(rows.filter((r) => idOf(r["space_id"]) === space.id).map((r) => idOf(r["level_id"])));
+    return levels.filter((l) => on.has(String(l["id"]))).map((l) => ({ id: String(l["id"]), name: str(l["name"]) ?? "" }));
+  }, [port, space.id, space.access]);
+  const levels = useLevels({ ...space, lacks: { levels: opens.status === "ready" ? opens.value : [] } });
+  return <>{space.access === "all" ? t("sp.forAll") : space.access === "invited" ? t("sp.invited") : levels === "" ? null : t("space.partOf", { levels })}</>;
 }
