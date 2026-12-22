@@ -30,6 +30,9 @@ export interface FeedView {
 }
 interface Want { spaceId?: string; keep?: (row: Row) => boolean; n?: number; /** Read at least down to here, so what is new can be counted. */ since?: string | null; poll?: boolean }
 
+/** One and the same list: a page that reads something for the posts must not read again at every drawing. */
+const NOTHING: Row[] = [];
+
 export function useFeed(port: MemberPort, spaces: readonly Space[], hidden: Hidden, { spaceId, keep, n = 10, since = null, poll = true }: Want = {}): FeedView {
   const [feed, setFeed] = useState<Feed | null>(() => keptFeed(port));
   const [fresh, setFresh] = useState<Row[]>([]);
@@ -100,7 +103,7 @@ export function useFeed(port: MemberPort, spaces: readonly Space[], hidden: Hidd
   const rows = useMemo(() => (feed?.rows ?? []).filter(wanted), [feed, wanted]);
   return {
     rows: rows.slice(0, shown),
-    all: feed?.rows ?? [],
+    all: feed?.rows ?? NOTHING,
     loading: feed === null && !failed,
     failed: feed === null && failed,
     asOf,

@@ -39,13 +39,13 @@ describe("answers", () => {
   it("cannot be written where somebody may only read", async () => {
     const w = new World();
     await open("post", w, "oskar", w.idOf("post:P3"));
-    expect(main().querySelector("textarea")).toBeNull();
+    expect(main().querySelector("textarea") === null).toBe(true);
   });
   it("are not there for somebody outside the space", async () => {
     const w = new World();
     await open("post", w, "lucia", w.idOf("post:P4"));
     expect(textOf(main())).toContain("This post isn't here any more.");
-    expect(main().querySelector("textarea")).toBeNull();
+    expect(main().querySelector("textarea") === null).toBe(true);
   });
   it("by somebody hidden say only that", async () => {
     const w = new World();

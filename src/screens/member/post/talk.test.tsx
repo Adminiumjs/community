@@ -50,14 +50,14 @@ describe("the gate", () => {
     const { page } = await openMember("space", { as: "lucia", rest: id("space:feedback"), world: w });
     expect(textOf(page)).toContain("Harbour");
     for (const p of w.list("posts").filter((r) => r["space_id"] !== null)) if (p["title"] === "Why does this hand look like a glove?") expect(textOf(page)).not.toContain(String(p["title"]));
-    expect(page.querySelectorAll("main img")).toHaveLength(0);
+    expect(page.querySelectorAll("main img").length).toBe(0);
   });
   for (const [view, label, secret] of [["post", "post:P4", "glove"], ["event", "event:round4", "Studio round"], ["item", "item:1", "Hands"]] as const)
     it(`${view}: another level's is simply not there`, async () => {
       const { page } = await openMember(view, { as: "lucia", rest: id(label) });
       expect(textOf(main())).not.toContain(secret);
       expect(textOf(main())).toContain("space you aren't in");
-      expect(page.querySelectorAll("main img, main iframe")).toHaveLength(0);
+      expect(page.querySelectorAll("main img, main iframe").length).toBe(0);
     });
   it("the library is one sentence for somebody whose level has none", async () => {
     await openMember("library", { as: "lucia" });
@@ -78,7 +78,7 @@ describe("the gate", () => {
     expect(textOf(main())).toContain("Writing is paused");
     expect(has(main(), /^Write/)).toBe(false);
     await openMember("write", { as: "oskar" });
-    expect(main().querySelector("textarea")).toBeNull();
+    expect(main().querySelector("textarea") === null).toBe(true);
     await openMember("event", { as: "oskar", rest: id("event:open") });
     expect(has(main(), "I'm coming")).toBe(false);
   });
@@ -133,7 +133,7 @@ describe("writing", () => {
     await openMember("write", { as: "jonas", rest: id("space:pier"), world: w });
     await type(main().querySelector("textarea"), "Two birds.");
     await choose([picture("a.png"), picture("b.png")]);
-    expect(boxes()).toHaveLength(2);
+    expect(boxes().length).toBe(2);
     await type(boxes()[1]!, "A heron");
     await clean();
     await openMember("write", { as: "jonas", rest: id("space:pier"), world: w });
@@ -144,7 +144,7 @@ describe("writing", () => {
     expect(boxes().map((b) => b.value)).toEqual(["A heron", ""]);
     await press(control(main(), "Post"));
     expect(w.list("posts").find((p) => p["body"] === "Two birds.")!["picture_words"]).toBe("1. A heron");
-    expect(main().querySelector('img[alt="A heron"]')).not.toBeNull();
+    expect(main().querySelector('img[alt="A heron"]') === null).toBe(false);
   });
   it("a question needs its question, and a film a film's address", async () => {
     await openMember("write", { as: "jonas", rest: id("space:feedback") });
@@ -194,7 +194,7 @@ describe("what strangers write", () => {
     row["body"] = '<img src=x onerror="alert(1)"> <b>bold</b> javascript:alert(1) data:text/html,x https://example.org/a?b=1. www.example.net http://example.com';
     row["title"] = "<script>alert(1)</script>";
     await openMember("post", { as: "jonas", rest: id("post:P3"), world: w });
-    expect(main().querySelectorAll("script, b[onerror], img[src='x'], iframe")).toHaveLength(0);
+    expect(main().querySelectorAll("script, b[onerror], img[src='x'], iframe").length).toBe(0);
     expect(textOf(main())).toContain('<img src=x onerror="alert(1)"> <b>bold</b>');
     const links = [...main().querySelectorAll<HTMLAnchorElement>(".tk-words a")];
     expect(links.map((a) => a.getAttribute("href"))).toContain("https://example.org/a?b=1");
