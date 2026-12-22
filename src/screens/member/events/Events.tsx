@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { hrefOf } from "../../../app/address.ts";
 import type { MemberScreenProps } from "../../../app/screens.ts";
 import { Loading, Nothing, Note, Offline } from "../../../components/States.tsx";
-import { Btn, Go } from "../../../components/ui.tsx";
+import { Btn, Go, Icon, Tag } from "../../../components/ui.tsx";
 import type { Space } from "../../../data/core/community.ts";
 import type { MemberPort } from "../../../data/core/port.ts";
 import { idOf, num, str, type Row } from "../../../data/core/rows.ts";
@@ -42,16 +42,18 @@ export function EventList({ port, me, spaces, spaceId, coming, rows, more, onOld
         </Note>
       ))}
       {next === null ? <Nothing title={t("ev.none")}>{t("ev.noneSub")}</Nothing> : (
-        <section className="yellow row" style={{ alignItems: "flex-start", gap: 20 }}>
+        <section className="yellow row tk-next">
           <Day event={next} />
           <div className="col grow">
-            <h2 className="h2" dir="auto"><Go href={hrefOf("event", id)} onGo={() => go("event", id)} className="plain">{str(next["title"])}</Go></h2>
+            <h2 className="h2 tk-big" dir="auto"><Go href={hrefOf("event", id)} onGo={() => go("event", id)} className="plain">{str(next["title"])}</Go></h2>
             <p><EventWhen event={next} zone={zone} /></p>
             {coming.is(id) === true ? <p className="b">{t("ev.youCome")} <HowMany event={next} /></p> : <p><HowMany event={next} /></p>}
             {coming.is(id) === null ? null : <ComingButton event={next} coming={coming.is(id) === true} quiet kind="ink" busy={coming.busy === id} {...(writes ? { onReply: (on: boolean) => coming.set(next, on) } : {})} />}
           </div>
         </section>
       )}
+      <div className={spaceId === undefined ? "tk-two" : "m-main"}>
+      <div className="m-main">
       {shelves.later.length > 0 ? (
         <section>
           <h2 className="h3" style={{ marginBottom: 12 }}>{t("ev.afterThat")}</h2>
@@ -59,6 +61,7 @@ export function EventList({ port, me, spaces, spaceId, coming, rows, more, onOld
         </section>
       ) : null}
       {calendar ? <InCalendar port={port} /> : null}
+      </div>
       {shelves.past.length > 0 ? (
         <section>
           <h2 className="h3" style={{ marginBottom: 12 }}>{t("ev.past")}</h2>
@@ -67,14 +70,15 @@ export function EventList({ port, me, spaces, spaceId, coming, rows, more, onOld
             const came = num(e["coming"]) ?? 0;
             return (
               <EventLine key={String(e["id"])} event={e} zone={zone}>
-                {e["state"] === "cancelled" ? <p className="s"><b>{t("ev.cancelled")}</b> <span dir="auto">{str(e["cancel_note"])}</span></p> : came > 0 ? <p className="s num">{came === 1 ? t("ev.oneCame") : t("ev.came", { n: came })}</p> : null}
-                {film !== undefined ? <p><Go href={hrefOf("item", film)} onGo={() => go("item", film)} className="b">{t("ev.recording")}</Go></p> : null}
+                {e["state"] === "cancelled" ? <p className="s"><Tag>{t("ev.cancelled")}</Tag> <span className="mu" dir="auto">{str(e["cancel_note"])}</span></p> : came > 0 ? <p className="s mu num">{came === 1 ? t("ev.oneCame") : t("ev.came", { n: came })}</p> : null}
+                {film !== undefined ? <p><Go href={hrefOf("item", film)} onGo={() => go("item", film)} className="btn"><Icon name="play" size={18} /><span>{t("ev.recording")}</span></Go></p> : null}
               </EventLine>
             );
           })}
           {shelves.past.length > past || more ? <Btn onClick={() => { setPast(past + 10); if (shelves.past.length <= past + 10 && more) onOlder(); }}>{t("tk.older")}</Btn> : null}
         </section>
       ) : null}
+      </div>
     </>
   );
 }
@@ -103,7 +107,7 @@ export default function Events({ port, me, spaces }: MemberScreenProps) {
   const coming = useReply(port, me, events.reload);
   useMinute(async () => events.reload());
   return (
-    <div className="m-main narrow">
+    <div className="m-main">
       <h1 className="h1">{t("nav.events")}</h1>
       <PausedNote me={me} />
       {events.failed ? <Offline onRetry={events.reload} /> : events.rows === null ? <Loading /> : <EventList port={port} me={me} spaces={spaces} coming={coming} rows={events.rows} more={events.more} onOlder={events.older} calendar />}

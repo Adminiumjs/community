@@ -6,7 +6,7 @@ import { ReportSheet } from "../../../app/pieces.tsx";
 import type { MemberScreenProps } from "../../../app/screens.ts";
 import { PersonPicture } from "../../../components/people.tsx";
 import { Loading, Note, Nothing, Offline } from "../../../components/States.tsx";
-import { Back, Btn, Tag } from "../../../components/ui.tsx";
+import { Back, Btn, Icon, Tag } from "../../../components/ui.tsx";
 import type { Person } from "../../../data/core/cards.ts";
 import { idOf, num, str, type Row } from "../../../data/core/rows.ts";
 import { ofPerson, readMyCard } from "../../../data/talk/members.ts";
@@ -75,22 +75,22 @@ export default function Card({ port, community, me, spaces, rest }: MemberScreen
     }
   };
   return (
-    <div className="m-main narrow">
+    <div className="m-main">
       {back}
       {own ? <p className="note"><span className="b">{t(mine!.state === "shown" ? "mb.others" : "mb.emptied")}</span></p> : null}
-      <header className="row wrap" style={{ alignItems: "flex-start", gap: 24 }}>
+      <div className="tk-card">
         <div className="tk-face"><PersonPicture port={port} person={person} size={132} /></div>
-        <div className="col grow" style={{ gap: 8, minWidth: "min(280px, 100%)" }}>
+        <header className="col" style={{ gap: 8 }}>
           <h1 className="h1"><bdi>{name ?? t("mb.member")}</bdi></h1>
           {said.place !== "" ? <p className="mu" dir="auto">{said.place}</p> : null}
           {own && !mine!.listed ? <span><Tag>{t("mb.notInList")}</Tag></span> : null}
-        </div>
-      </header>
+        </header>
+        <div className="col" style={{ gap: 16 }}>
       {name === null ? <p className="mu">{t("mb.nothingWritten")}</p> : null}
-      {said.about !== "" ? <Words text={said.about} /> : null}
+      {said.about !== "" ? <div className="tk-about"><Words text={said.about} /></div> : null}
       {said.askMe !== "" ? <p dir="auto"><b>{t("mb.askAbout")}</b> {said.askMe}</p> : null}
-      {helped > 0 ? <p>{helped === 1 ? t("mb.helpedOne") : t("mb.helped", { n: helped })}</p> : null}
-      {link !== null ? <p><WebLink href={link.href}><bdi>{link.host}</bdi></WebLink></p> : null}
+      {helped > 0 ? <p className="mu">{helped === 1 ? t("mb.helpedOne") : t("mb.helped", { n: helped })}</p> : null}
+      {link !== null ? <p><WebLink href={link.href}><bdi>{link.host}</bdi> <Icon name="external-link" size={18} /></WebLink></p> : null}
       {isHidden ? <Note icon="eye-off" title={t("mb.isHidden", { name: first })} action={<Btn onClick={() => void turn("show")}>{t("mb.showAgain")}</Btn>} /> : null}
       <div className="row wrap">
         {own ? <Btn kind="primary" icon="pencil" onClick={() => setSheet("edit")}>{t("pt.edit")}</Btn> : (
@@ -100,10 +100,12 @@ export default function Card({ port, community, me, spaces, rest }: MemberScreen
           </>
         )}
       </div>
+        </div>
+      </div>
       {feed.rows.length > 0 ? (
         <section className="col">
           <h2 className="h2">{t(own ? "mb.youWrote" : "mb.wrote", { name: first })}</h2>
-          <Posts port={port} talk={talk} spaces={spaces} community={community} rows={feed.rows} large={false} />
+          <div className="tk-wrote"><Posts port={port} talk={talk} spaces={spaces} community={community} rows={feed.rows} large={false} /></div>
           {feed.more ? <Btn className="tk-mid" busy={feed.busy} onClick={feed.older}>{t("tk.older")}</Btn> : null}
         </section>
       ) : null}

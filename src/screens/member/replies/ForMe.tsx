@@ -24,13 +24,14 @@ export function ForMeLine({ port, item, talk, spaces }: { port: MemberPort; item
     return <div className="tk-line"><Icon name="at-sign" size={24} /><div className="grow"><p>{t("fm.gone")}</p><p className="s mu"><bdi>{space}</bdi> · {when}</p></div></div>;
   const by = item.row === null ? null : talk.people.of(item.row);
   const name = by?.name ?? t(by?.team === true ? "person.team" : "fm.somebody");
+  const [before = "", after = ""] = t(item.kind === "question" && item.post?.["kind"] === "question" ? "fm.yourQuestion" : SAID[item.kind], { name: "\n", space }).split("\n");
   const title = str(item.post?.["title"]);
   return (
     <Go href={hrefOf("post", item.postId)} onGo={() => go("post", item.postId)} className="plain tk-line">
-      {by === null ? <Icon name="at-sign" size={24} /> : <PersonPicture port={port} person={by} size={40} />}
+      {by === null ? <Icon name="at-sign" size={24} /> : <PersonPicture port={port} person={by} size={44} />}
       <span className="grow" style={{ display: "block" }}>
-        <span className="b" style={{ display: "block" }}>{t(SAID[item.kind], { name, space })}</span>
-        {item.row !== null ? <span style={{ display: "block" }} dir="auto">“{firstWords(item.row)}”</span> : null}
+        <span style={{ display: "block" }}>{before}<b><bdi>{name}</bdi></b>{after}</span>
+        {item.row !== null ? <span className="tk-quote" dir="auto">“{firstWords(item.row)}”</span> : null}
         <span className="s mu" style={{ display: "block" }}><bdi>{item.kind === "question" && title !== null ? title : space}</bdi> · {when}</span>
       </span>
     </Go>

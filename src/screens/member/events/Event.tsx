@@ -2,7 +2,6 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { hrefOf } from "../../../app/address.ts";
-import { EventView } from "../../../app/pieces.tsx";
 import type { MemberScreenProps } from "../../../app/screens.ts";
 import { Byline } from "../../../components/people.tsx";
 import { Loading, Nothing, Offline } from "../../../components/States.tsx";
@@ -21,6 +20,7 @@ import { AsOf, PausedNote } from "../post/parts/Notes.tsx";
 import { Player } from "../post/parts/Player.tsx";
 import { useAsOf } from "../post/parts/useAsOf.ts";
 import { useMinute } from "../post/parts/useMinute.ts";
+import EventView from "./EventView.tsx";
 import { useReply } from "./useReply.ts";
 import "../post/parts/talk.css";
 
@@ -77,22 +77,25 @@ export default function Event({ port, me, spaces, rest }: MemberScreenProps) {
   const recording = items.find(isFilm);
   const film = filmOf(str(recording?.["film_link"]));
   const sheets = items.filter((i) => i !== recording);
+  const drawn = sheets.find((i) => str(i["picture"]) !== null);
   const host = beside.status === "ready" ? beside.value.cards.of({ by_team: true, team_id: row["team_id"] }) : null;
   const is = coming.is(id);
   return (
-    <div className="m-main narrow">
+    <div className="m-main">
       {back}
       <AsOf at={asOf} />
       <PausedNote me={me} />
       {recording !== undefined && film !== null ? <Player film={film} title={str(recording["title"]) ?? ""} poster={<ItemPoster port={port} item={recording} />} /> : null}
-      <EventView event={row} spaceName={spaces.find((s) => s.id === idOf(row["space_id"]))?.name ?? ""} now={now} coming={is === true} callLink={link} {...(me?.standing === "active" && is !== null ? { onReply: (on: boolean) => coming.set(row, on) } : {})} />
-      {host !== null && host.name !== null ? <Byline port={port} person={host} sub={t("ev.host")} /> : null}
-      {sheets.length > 0 ? (
-        <section className="col">
-          <h2 className="h3">{t(phase === "before" || phase === "open" ? "ev.sheetsFirst" : "ev.sheets")}</h2>
-          <div>{sheets.map((i) => <ItemLine key={String(i["id"])} port={port} item={i} />)}</div>
-        </section>
-      ) : null}
+      <EventView event={row} spaceName={spaces.find((s) => s.id === idOf(row["space_id"]))?.name ?? ""} now={now} coming={is === true} callLink={link} {...(me?.standing === "active" && is !== null ? { onReply: (on: boolean) => coming.set(row, on) } : {})}
+        picture={drawn === undefined || film !== null ? null : <div className="tk-small tk-edge"><ItemPoster port={port} item={drawn} /></div>}
+        below={host !== null && host.name !== null ? <Byline port={port} person={host} sub={t("ev.host")} /> : null}
+        beside={sheets.length === 0 ? null : (
+          <section className="col">
+            <h2 className="h3">{t(phase === "before" || phase === "open" ? "ev.sheetsFirst" : "ev.sheets")}</h2>
+            <div>{sheets.map((i) => <ItemLine key={String(i["id"])} port={port} item={i} />)}</div>
+          </section>
+        )}
+      />
     </div>
   );
 }

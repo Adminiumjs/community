@@ -87,11 +87,11 @@ export function EventLine({ event, zone, coming, children }: { event: Row; zone:
       <Day event={event} />
       <div className="grow col" style={{ gap: 6 }}>
         <h3 className="h3" dir="auto"><Go href={hrefOf("event", id)} onGo={() => go("event", id)} className="plain">{str(event["title"])}</Go></h3>
-        <p className="s mu"><EventWhen event={event} zone={zone} /></p>
+        <p className="s"><EventWhen event={event} zone={zone} /></p>
         {children}
         {coming !== undefined && known !== null ? (
           <>
-            <p className="s"><HowMany event={event} /></p>
+            <p className="s mu"><HowMany event={event} /></p>
             <ComingButton event={event} coming={known} busy={coming.busy === id} kind="plain" onReply={(on) => coming.set(event, on)} />
           </>
         ) : null}

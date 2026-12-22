@@ -244,7 +244,7 @@ export default function Post({ port, community, me, spaces, rest }: MemberScreen
               </div>
             ))}
           </div>
-          {mayAnswer ? <div className="tk-foot"><AnswerBox {...box} label={t("tk.answerTo", { name: first })} placeholder={t("tk.answerTo", { name: first })} onSent={refresh} /></div> : null}
+          {mayAnswer ? <div className="tk-foot"><AnswerBox {...box} label={t("tk.answerTo", { name: first })} placeholder={t("tk.yourAnswer")} onSent={refresh} /></div> : null}
         </>
       )}
       {editing && own ? (

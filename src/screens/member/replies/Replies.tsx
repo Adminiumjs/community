@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { hrefOf } from "../../../app/address.ts";
 import { ANSWERS } from "../../../app/features.ts";
 import type { MemberScreenProps } from "../../../app/screens.ts";
+import { WithAside } from "../../../components/Shell.tsx";
 import { Loading, Nothing, Offline } from "../../../components/States.tsx";
 import { Btn, Go } from "../../../components/ui.tsx";
 import { keptFeed } from "../../../data/talk/feed.ts";
@@ -60,7 +61,7 @@ export default function Replies({ port, me, spaces }: MemberScreenProps) {
     setBusy(false);
   };
   return (
-    <div className="m-main narrow">
+    <WithAside aside={<section className="col"><h2 className="lab">{t("fm.mail")}</h2><p>{t("fm.byMail")}</p><p><Go href={hrefOf("account")} onGo={() => go("account")}>{t("fm.which")}</Go></p></section>}>
       {title}
       {list.length === 0 ? (
         <Nothing title={t(ANSWERS ? "fm.nothing" : "fm.nothingNamed")} action={ask === undefined ? undefined : <Btn kind="primary" onClick={() => go("write", ask.id)}>{t(ANSWERS && ask.kind === "questions" ? "fm.ask" : "nav.write")}</Btn>}>
@@ -71,17 +72,16 @@ export default function Replies({ port, me, spaces }: MemberScreenProps) {
         <section className="yellow col">
           <h2 className="h3">{since === null ? t("fm.new") : sinceText(t, f, locale, since, port.now()).since}</h2>
           <ForMeList port={port} list={folded(fresh)} talk={talk} spaces={spaces} />
-          <Btn kind="ink" className="start" busy={busy} onClick={() => void seen()}>{t("fm.seen")}</Btn>
+          <Btn kind="line" icon="check" className="start" busy={busy} onClick={() => void seen()}>{t("fm.seen")}</Btn>
         </section>
       ) : null}
       {old.length > 0 ? (
         <section>
           <h2 className="h3" style={{ marginBottom: 10 }}>{t("home.earlier")}</h2>
           <ForMeList port={port} list={folded(old.slice(0, shown))} talk={talk} spaces={spaces} />
-          {old.length > shown ? <Btn onClick={() => setShown(shown + AT_ONCE)}>{t("tk.older")}</Btn> : null}
+          {old.length > shown ? <Btn className="tk-mid" style={{ display: "flex", margin: "20px auto 0" }} onClick={() => setShown(shown + AT_ONCE)}>{t("tk.older")}</Btn> : null}
         </section>
       ) : null}
-      <p className="s mu">{t("fm.byMail")} <Go href={hrefOf("account")} onGo={() => go("account")}>{t("fm.which")}</Go></p>
-    </div>
+    </WithAside>
   );
 }
