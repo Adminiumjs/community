@@ -1347,7 +1347,12 @@
             }
           }
         ],
-        "keyField": "name"
+        "keyField": "name",
+        "belongs": [
+          {
+            "column": "user_id"
+          }
+        ]
       },
       {
         "ref": "house_rules",
@@ -7859,7 +7864,14 @@
               "moveOnCreate": "hidden"
             }
           }
-        }
+        },
+        "belongs": [
+          {
+            "column": "team_id",
+            "person": "user_id",
+            "set": "self"
+          }
+        ]
       },
       {
         "ref": "comments",
@@ -8381,7 +8393,14 @@
               ]
             }
           }
-        }
+        },
+        "belongs": [
+          {
+            "column": "team_id",
+            "person": "user_id",
+            "set": "self"
+          }
+        ]
       },
       {
         "ref": "likes",
@@ -12386,6 +12405,16 @@
             "label": {
               "en-US": "Conversation",
               "de-DE": "Gespräch"
+            },
+            "rules": {
+              "linkable": {
+                "same": [
+                  {
+                    "column": "person_id",
+                    "as": "person_id"
+                  }
+                ]
+              }
             }
           },
           {
@@ -14885,6 +14914,11 @@
       ],
       "limits": {
         "team": {
+          "rows": {
+            "update": {
+              "reach": "own"
+            }
+          },
           "writable": [
             "name",
             "picture",
@@ -14911,13 +14945,7 @@
         "posts": {
           "rows": {
             "update": {
-              "reach": "all",
-              "while": {
-                "column": "by_team",
-                "in": [
-                  true
-                ]
-              }
+              "reach": "own"
             }
           },
           "readable": [
@@ -14982,13 +15010,7 @@
         "comments": {
           "rows": {
             "update": {
-              "reach": "all",
-              "while": {
-                "column": "by_team",
-                "in": [
-                  true
-                ]
-              }
+              "reach": "own"
             }
           },
           "readable": [

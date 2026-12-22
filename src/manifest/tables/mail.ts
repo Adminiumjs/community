@@ -26,7 +26,8 @@ export const THREAD_MESSAGES: Table = table(
   [
     id,
     createdAt,
-    fk("thread_id", "threads", "Conversation"),
+    // The conversation is this person's: nobody writes into somebody else's, whatever number they send.
+    fk("thread_id", "threads", "Conversation", false, { rules: { linkable: { same: [{ column: "person_id", as: "person_id" }] } } }),
     // Set by the door it comes through: a member's own never says "team".
     bool("from_team", "From the team", false),
     fk("person_id", "people", "Person", true),

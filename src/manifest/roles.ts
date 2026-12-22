@@ -56,7 +56,8 @@ const ownWords = (table: string, but: string[] = []) => {
 };
 
 const NOT_POLICE = { reach: "all", while: { column: "source", in: ["member", "outside"] } };
-const OWN_WORDS = { reach: "all", while: { column: "by_team", in: [true] } };
+/** What they wrote themselves: whose a row is stands in `belongs.ts`. */
+const OWN = { reach: "own" };
 /** Every column but these. */
 const allBut = (table: string, hidden: string[]) => columnsOf(table).map((c) => c.ref).filter((c) => !hidden.includes(c));
 
@@ -68,12 +69,12 @@ const OWNERS_WORD = SETTLED.filter((c) => c !== "settled_at");
 
 const TEAM_LIMITS: Record<string, Limit> = {
   // Their own card; who signs in as whom is the owner's.
-  team: { writable: ["name", "picture", "about"] },
+  team: { rows: { update: OWN }, writable: ["name", "picture", "about"] },
   admissions: { writable: ["state", "refusal_note"], writableValues: { state: ["active", "refused"] }, writableFrom: { state: ["applied"] } },
   // How many reports are open counts orders by the police too, so the team reads that there is one, not how many.
-  // No word of a member's is the team's to change: it changes and pins what the team wrote, and nothing else.
-  posts: { rows: { update: OWN_WORDS }, readable: allBut("posts", ["open_reports"]), creatable: ownWords("posts", ["person_id", "state", "helpful_id"]), ...BY_TEAM, writable: ["pinned_at", "helpful_id", "title", "body", "pictures", "files", "film_link", "tell_all"] },
-  comments: { rows: { update: OWN_WORDS }, readable: allBut("comments", ["open_reports"]), creatable: ownWords("comments", ["person_id", "state"]), ...BY_TEAM, writable: ["body", "picture"] },
+  // Nobody's words are somebody else's to change, a member's or a colleague's: only the owner may.
+  posts: { rows: { update: OWN }, readable: allBut("posts", ["open_reports"]), creatable: ownWords("posts", ["person_id", "state", "helpful_id"]), ...BY_TEAM, writable: ["pinned_at", "helpful_id", "title", "body", "pictures", "files", "film_link", "tell_all"] },
+  comments: { rows: { update: OWN }, readable: allBut("comments", ["open_reports"]), creatable: ownWords("comments", ["person_id", "state"]), ...BY_TEAM, writable: ["body", "picture"] },
   // An order by the police is the owner's to type in, to read and to decide.
   reports: { rows: { read: NOT_POLICE, update: NOT_POLICE }, creatable: ownWords("reports", ["state", "acted", "reporter_id"]), creatableValues: { source: ["outside"] }, writable: ["state", "acted"] },
   hides: { creatable: ["space_id", "target", "post_id", "comment_id", "reason", "rule"] },

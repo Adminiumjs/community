@@ -25,7 +25,7 @@ export const why = missing();
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the contract must run here, and cannot: ${why}`);
 /** Each file takes four ports an engine from its own place after `CONTRACT_PORT_BASE` (5681). */
 const PORT_BASE = Number(process.env["CONTRACT_PORT_BASE"] ?? 5681);
-const FILES = ["install", "spaces", "ban", "team", "people", "join", "talk", "run", "order", "sample", "mails"] as const;
+const FILES = ["install", "spaces", "own", "ban", "team", "leaving", "join", "talk", "run", "people", "order", "sample", "mails"] as const;
 export type FileName = (typeof FILES)[number];
 const SUFFIX = process.env["CONTRACT_DB_SUFFIX"] ?? "";
 const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", password: process.env["E2E_ADMIN_PASSWORD"] ?? "adminium-e2e-password" };
@@ -179,14 +179,43 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}) 
     if (level !== undefined) await buys(person, level);
     return person;
   };
-  /** Buys a level on the community's page and pays on the demo service; back when it runs. */
-  const buys = async (person: Person, level: Row): Promise<string> => {
-    const started = await person.port.memberships.start({ plan: String(level["id"]), way: "provider", locale: "en-US", legal: { version: "1", earlyStart: true } } as never);
+  /** Buys a level on the community's page and pays on the demo service; back when it runs, or waits for its first day. */
+  const buys = async (person: Person, level: Row, startNow = true): Promise<string> => {
+    const started = await person.port.memberships.start({ plan: String(level["id"]), way: "provider", locale: "en-US", legal: { version: "1", earlyStart: startNow } } as never);
     const signup = new URL((started as { url: string }).url, base).pathname.split("/").filter((p) => p !== "").at(-1)!;
     ok(await owner.caller.post(`/pay/api/demo/membership/${signup}`, { action: "succeeds" }));
-    const running = await until(async () => (await person.port.memberships.mine()).memberships.find((m) => m.status === "active" || m.status === "trialing"), `${person.key}'s membership`, 60_000, 300);
+    const running = await until(async () => (await person.port.memberships.mine()).memberships.find((m) => ["active", "trialing", "scheduled"].includes(m.status)), `${person.key}'s membership`, 60_000, 300);
     return String(running.id);
   };
+
+  /** Asks at a door by hand. Adminium counts requests by the minute: past them, the server's clock moves on by one. */
+  const ask = async <T = Row>(person: Person, method: string, path: string, body?: unknown) => {
+    for (let n = 0; ; n += 1) {
+      const reply = await person.ask<{ data: T }>(method, path, body);
+      if (reply.status !== 429 || n > 3) return reply;
+      await later(now() + 61_000);
+    }
+  };
+  const door = (name: Door, id?: unknown) => `records/${DOORS[name]}${id === undefined ? "" : `/${String(id)}`}`;
+  const write = (person: Person, name: Door, values: Row, children?: Record<string, Row[]>) => ask(person, "POST", door(name), { values, ...(children === undefined ? {} : { children: Object.fromEntries(Object.entries(children).map(([k, list]) => [k, list.map((v) => ({ values: v }))])) }) });
+  const edit = (person: Person, name: Door, id: unknown, values: Row) => ask(person, "PATCH", door(name, id), { values });
+  const list = async (person: Person, name: Door): Promise<Row[]> => {
+    const reply = await ask<Row[]>(person, "GET", `${door(name)}?limit=50`);
+    return reply.status === 200 ? reply.body.data : [];
+  };
+  /** A decision about somebody, made as the team's screen makes it: written, then given. */
+  const decide = async (about: Person, state: string, more: Row = {}, caller = owner.caller): Promise<Row> => {
+    const admission = await admissionOf(about);
+    const made = await make("decisions", { person_id: about.id, admission_id: admission["id"], reason: "For this test.", ...more }, caller);
+    return set("decisions", made["id"], { state }, caller);
+  };
+  /** A space with a level on sale that opens it, or without one. */
+  const space = async (name: string, more: Row = {}, level?: Row): Promise<string> => {
+    const made = await make("spaces", { name, kind: "talk", access: level === undefined ? "all" : "levels", door: "in", ...more });
+    if (level !== undefined) await make("level_spaces", { level_id: level["id"], space_id: made["id"] });
+    return String(made["id"]);
+  };
+  const level = (name: string, more: Row = {}) => make("levels", { name, price: "19.00", period: "month", active: true, on_shop: true, ...more });
 
   // ── the team's side ──
   const portOf = async (caller: Caller): Promise<TeamPort> => {
@@ -241,6 +270,6 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}) 
     await booted?.stop();
   });
 
-  return { base, owner, now, later, iso, url, rows, row, make, set, upload, mails, visitor, account, asks, admissionOf, member, buys, hire, portOf, wire: (door: Door): string => DOORS[door], log: () => up().log() };
+  return { base, owner, now, later, iso, url, rows, row, make, set, upload, mails, visitor, account, asks, admissionOf, member, buys, ask, door, write, edit, list, decide, space, level, hire, portOf, log: () => up().log() };
 }
 export type Community = ReturnType<typeof communityOn>;

@@ -7,7 +7,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
 import DOORS from "../data/core/doors.json" with { type: "json" };
-import type { Door } from "../data/core/port.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
 import { communityOn, DAY, HOUR, MINUTE, why, type Person, type Row } from "../testing/community.ts";
 import { FILES, may, PEOPLE, READS, SPACES, writes, WRITES, type PersonKey, type SpaceKey, type Things } from "../testing/matrix.ts";
@@ -22,24 +21,6 @@ describe.skipIf(why !== null)(`who sees what${why === null ? "" : `, skipped: ${
       const who = {} as Record<PersonKey, Person>;
       const things = {} as Record<SpaceKey, Things>;
       const levels = {} as Record<"level" | "dearer" | "trial", Row>;
-
-      /** Adminium counts requests by the minute: past them, the server's clock moves on by one. */
-      const ask = async (person: Person, method: string, path: string, body?: unknown) => {
-        for (let n = 0; ; n += 1) {
-          const reply = await person.ask<{ data: Row & Row[] }>(method, path, body);
-          if (reply.status !== 429 || n > 3) return reply;
-          await at.later(at.now() + 61_000);
-        }
-      };
-      const list = async (person: Person, door: Door) => {
-        const reply = await ask(person, "GET", `records/${DOORS[door]}?limit=50`);
-        return reply.status === 200 ? (reply.body.data as Row[]) : [];
-      };
-      const decide = async (person: Person, state: string, more: Row = {}) => {
-        const admission = await at.admissionOf(person);
-        const made = await at.make("decisions", { person_id: person.id, admission_id: admission["id"], reason: "For this test.", ...more });
-        return at.set("decisions", made["id"], { state });
-      };
 
       beforeAll(async () => {
         for (const [key, more] of Object.entries({ level: {}, dearer: { price: "49.00" }, trial: { trial_days: 14 } })) levels[key as keyof typeof levels] = await at.make("levels", { name: `The ${key} one`, price: "19.00", period: "month", active: true, on_shop: true, ...more });
@@ -84,8 +65,8 @@ describe.skipIf(why !== null)(`who sees what${why === null ? "" : `, skipped: ${
           const item = await at.make("library_items", { space_id, collection_id: collection["id"], title: `Sheet of ${key}`, kind: "file", file: await at.upload("library_items", "file", PDF, "b.pdf"), published_at: at.iso(now - DAY) });
           Object.assign(things[key], { post: String(post["id"]), comment: String(comment["id"]), event: String(event["id"]), collection: String(collection["id"]), item: String(item["id"]) });
         }
-        await decide(who.paused, "paused", { days: 7 });
-        await decide(who.banned, "banned", { money: "keep" });
+        await at.decide(who.paused, "paused", { days: 7 });
+        await at.decide(who.banned, "banned", { money: "keep" });
         const money = await at.owner.port.money(String((await at.rows("memberships")).find((m) => String(m["person_id"]) === who.ended.id)!["id"]));
         await at.owner.port.act(money!.id, { action: "cancel-now", refund: null });
       }, 900_000);
@@ -101,10 +82,10 @@ describe.skipIf(why !== null)(`who sees what${why === null ? "" : `, skipped: ${
         describe(person, () => {
           for (const { door, column, of } of READS)
             it(`${door}: in the list and by its number, only what is theirs`, async () => {
-              const seen = new Set((await list(who[person], door)).map((r) => String(r[column])));
+              const seen = new Set((await at.list(who[person], door)).map((r) => String(r[column])));
               const got: Record<string, string> = {};
               for (const space of KEYS) {
-                const one = await ask(who[person], "GET", `records/${DOORS[door]}/${things[space][of]}`);
+                const one = await at.ask(who[person], "GET", at.door(door, things[space][of]));
                 const listed = seen.has(things[space][of]);
                 got[space] = listed && one.status === 200 ? "r" : !listed && one.status >= 400 ? "" : `listed ${String(listed)}, by number ${String(one.status)}`;
               }
@@ -119,7 +100,7 @@ describe.skipIf(why !== null)(`who sees what${why === null ? "" : `, skipped: ${
                 const list = typeof held === "string" && held.startsWith("[") ? (JSON.parse(held) as unknown[]) : held;
                 const first = Array.isArray(list) ? (list[0] as string | { id: string }) : null;
                 const file = first === null ? "" : `?file=${typeof first === "string" ? first : first.id}`;
-                const reply = await ask(who[person], "GET", `files/${DOORS[door]}/${things[space][of]}/${column}${file}`);
+                const reply = await at.ask(who[person], "GET", `files/${DOORS[door]}/${things[space][of]}/${column}${file}`);
                 got[space] = reply.status === 200 && reply.bytes.length > 0;
               }
               expect(got, `${door}.${column}`).toEqual(Object.fromEntries(KEYS.map((space) => [space, may(person, space) !== ""])));
@@ -129,7 +110,7 @@ describe.skipIf(why !== null)(`who sees what${why === null ? "" : `, skipped: ${
             for (const { door, values } of WRITES) {
               const got: Record<string, boolean | string> = {};
               for (const space of KEYS) {
-                const reply = await ask(who[person], "POST", `records/${DOORS[door]}`, { values: values(things[space]) });
+                const reply = await at.ask(who[person], "POST", at.door(door), { values: values(things[space]) });
                 got[space] = reply.status < 300 ? true : writes(person, space, door) ? `refused: ${String(reply.status)} ${String(reply.code)} ${JSON.stringify(reply.body).slice(0, 300)}` : false;
               }
               expect(got, door).toEqual(Object.fromEntries(KEYS.map((space) => [space, writes(person, space, door)])));
@@ -138,7 +119,7 @@ describe.skipIf(why !== null)(`who sees what${why === null ? "" : `, skipped: ${
           it("asks for words, a count or another order, and learns nothing by it", async () => {
             const hidden = KEYS.filter((space) => may(person, space) === "");
             for (const more of ["search=Secret", "q=Secret", `space_id=${things[hidden[0]!].space}`, `where=${encodeURIComponent(JSON.stringify({ and: [{ column: "space_id", op: "eq", value: things[hidden[0]!].space }] }))}`, "count=exact", "order=title.asc", "select=id,body,space_id,tell_all"]) {
-              const reply = await ask(who[person], "GET", `records/${DOORS.feed}?${more}`);
+              const reply = await at.ask(who[person], "GET", `${at.door("feed")}?${more}`);
               const text = reply.bytes.toString("utf8");
               for (const space of hidden) expect(text, `${more}: ${space}`).not.toMatch(new RegExp(`(Secret|Body) of ${space}\\b`));
               expect(text, more).not.toContain("tell_all");
@@ -147,9 +128,9 @@ describe.skipIf(why !== null)(`who sees what${why === null ? "" : `, skipped: ${
         });
 
       it("nobody's door shows the call link among the events, nor any of them the comments of others", async () => {
-        const [event] = await list(who.paying, "events");
+        const [event] = await at.list(who.paying, "events");
         expect(Object.keys(event!)).not.toContain("call_link");
-        const answers = await list(who.paying, "my_answers");
+        const answers = await at.list(who.paying, "my_answers");
         expect(answers.every((a) => String(a["person_id"]) === who.paying.id)).toBe(true);
       });
     });

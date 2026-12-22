@@ -1,4 +1,5 @@
-/** Every table, with the life of its rows (`states.ts`) put on it. */
+/** Every table, with the life of its rows (`states.ts`) and whose they are (`belongs.ts`) put on it. */
+import { BELONGS } from "./belongs.ts";
 import type { Table } from "./columns.ts";
 import { STATES } from "./states.ts";
 import { MAIL_TABLES } from "./tables/mail.ts";
@@ -16,6 +17,7 @@ const CAPACITY: Record<string, Record<string, unknown>> = {
 export const TABLES: Table[] = [...SETUP_TABLES, ...PEOPLE_TABLES, ...SELLING_TABLES, ...TALK_TABLES, ...ORDER_TABLES, ...MAIL_TABLES].map((t) => ({
   ...t,
   ...(STATES[t.ref] === undefined ? {} : { states: STATES[t.ref] }),
+  ...(BELONGS[t.ref] === undefined ? {} : { belongs: BELONGS[t.ref] }),
   ...(CAPACITY[t.ref] === undefined ? {} : { capacity: CAPACITY[t.ref] }),
 }));
-for (const ref of [...Object.keys(STATES), ...Object.keys(CAPACITY)]) if (!TABLES.some((t) => t.ref === ref)) throw new Error(`there is no table "${ref}"`);
+for (const ref of [...Object.keys(STATES), ...Object.keys(BELONGS), ...Object.keys(CAPACITY)]) if (!TABLES.some((t) => t.ref === ref)) throw new Error(`there is no table "${ref}"`);
