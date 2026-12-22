@@ -1,0 +1,11 @@
+import type { MailKind } from "../mail-kinds.ts";
+
+/** One e-mail's words: its subject, the line beside it in a mailbox, its heading, what it says, and its button. */
+export interface MailText { s: string; p: string; h: string; b: string[]; button?: string }
+export interface MailWords {
+  /** Below every e-mail: why this address got it. */
+  why: { member: string; team: string; address: string };
+  label: { from: string; until: string; amount: string; reason: string; rule: string; when: string; day: string; price: string; opens: string; minimum: string; answer: string; decideBy: string; early: string };
+  /** The receipt of a withdrawal is the legal kit's. */
+  mail: Record<Exclude<MailKind, "withdrawal">, MailText>;
+}

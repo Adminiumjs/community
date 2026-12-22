@@ -1,0 +1,138 @@
+/**
+ * The community's e-mail templates, one a kind (`mail-kinds.ts`). The layout is written once here; a language is only its
+ * words (`mail-words/<tag>.ts`), which name values by a mark (`{LEVEL}`), so a translator never types a variable. A line with
+ * nothing to say is left out by a variable that is empty.
+ */
+import { legalEmailParts, receiptTemplate, type EmailBlock } from "@adminiumjs/legal-kit/manifest";
+
+import { l, type Tag } from "./labels.ts";
+import { MAIL_KINDS, templateKey, type MailKind } from "./mail-kinds.ts";
+import { MAIL_WORDS } from "./mail-words/index.ts";
+
+interface Block { block: string; id: string; data: Record<string, unknown>; showWhen?: { var: string }; otherwise?: string }
+interface Letter { subject: string; preheader: string; blocks: Block[]; footer?: string }
+type OwnKind = Exclude<MailKind, "withdrawal">;
+
+const moment = (name: string) => `{{${name}.date}}, {{${name}.time}}`;
+const LEVEL_OF = (link: string) => ({ "{LEVEL}": `{{${link}.level.name}}`, "{PRICE}": `{{${link}.level.price.money}}` });
+const MEMBERSHIP = { ...LEVEL_OF("membership"), "{TRIALDAY}": "{{membership.trial_ends_at.date}}", "{RENEWDAY}": "{{membership.renews_at.date}}", "{PAIDTO}": "{{membership.paid_through}}" };
+const EVENT = { "{EVENT}": "{{event.title}}", "{EVENTWHEN}": moment("event.starts_at") };
+const MARKS: Record<string, string> = {
+  "{COMMUNITY}": "{{appName}}",
+  "{REPORT}": "{{report.ref}}",
+  "{NOTICE}": "{{notice.title}}",
+  "{NOTICETEXT}": "{{notice.body}}",
+  "{SUBJECT}": "{{message.thread.subject}}",
+  "{MESSAGE}": "{{message.body}}",
+  ...EVENT,
+};
+const RECEIPT: Record<string, string> = { "{LEVEL}": "{{period.level_name}}", "{AMOUNT}": "{{period.amount.money}}", "{REF}": "{{period.ref}}", "{FROM}": "{{period.starts_on}}", "{TO}": "{{period.ends_on}}" };
+const marksOf = (kind: OwnKind) => ({ ...MARKS, ...(kind === "receipt" ? RECEIPT : MEMBERSHIP) });
+const fill = (text: string, marks: Record<string, string>) => Object.entries(marks).reduce((s, [mark, value]) => s.replaceAll(mark, value), text);
+
+const page = (path: string) => `{{booking_url}}${path}`;
+const staff = (path: string) => `{{staff_url}}${path}`;
+/** Where each e-mail's button leads. The pages behind the gate ask again who is reading. */
+const TO: Partial<Record<OwnKind, string>> = {
+  invited: page("join?code={{invite.invitation.code}}"),
+  asked: page(""),
+  let_in: page(""),
+  welcome: page("membership"),
+  receipt: page("membership"),
+  trial_ends: page("membership"),
+  renews: page("membership"),
+  failed: page("membership"),
+  lapsed: page("membership"),
+  ending: page("membership"),
+  change: page("membership/notices"),
+  reply: page("posts/{{comment.post_id}}"),
+  mention: page("replies"),
+  news: page("posts/{{post.id}}"),
+  event_soon: page("events/{{event.id}}"),
+  event_moved: page("events/{{event.id}}"),
+  event_cancelled: page("events"),
+  recording: page("library/{{item.id}}"),
+  hidden: page("account/decisions"),
+  decided: page("account/decisions"),
+  objection_decided: page("account/decisions"),
+  house_rules: page("house-rules"),
+  message: page("messages/{{message.thread_id}}"),
+  team_report: staff("reports/{{report.id}}"),
+  team_hidden: staff("reports"),
+  team_joining: staff("approve"),
+  owner_banned: staff("today"),
+  team_message: staff("messages/{{message.thread_id}}"),
+};
+const TO_TEAM: OwnKind[] = ["team_report", "team_hidden", "team_joining", "owner_banned", "team_message"];
+const TO_ADDRESS: OwnKind[] = ["invited", "report_received", "report_decided"];
+
+const IDENTITY = { name: "{{appName}}", address: "{{practice.address|}}", email: "{{practice.email|}}" };
+
+function blocks(kind: OwnKind, tag: Tag): Block[] {
+  const w = MAIL_WORDS[tag]!;
+  const words = w.mail[kind];
+  const n = w.label;
+  const f = (text: string) => fill(text, marksOf(kind));
+  const heading: Block = { block: "email.heading", id: "heading", data: { text: f(words.h) } };
+  const body: Block = { block: "email.text", id: "body", data: { paras: words.b.map(f) } };
+  /** A line of its own, left out where the value is empty. */
+  const line = (id: string, variable: string, label: string, value = `{{${variable}}}`): Block => ({ block: "email.text", id, data: { paras: [`${label}: ${value}`] }, showWhen: { var: variable } });
+  const to = TO[kind];
+  const button: Block[] = to === undefined || words.button === undefined ? [] : [{ block: "email.button", id: "button", data: { label: f(words.button), url: to } }];
+  const extra: Partial<Record<OwnKind, Block[]>> = {
+    refused: [line("note", "admission.refusal_note", n.answer)],
+    welcome: [
+      line("price", "membership.level.price", n.price, `{{membership.level.price.money}} · {{membership.level.period.label}}`),
+      line("term", "membership.level.minimum_total", n.minimum, "{{membership.level.minimum_total.money}}"),
+      line("offer", "membership.offer.text", n.opens),
+    ],
+    change: [line("from", "notice.effective_on", n.from)],
+    event_soon: [line("when", "event.starts_at", n.when, moment("event.starts_at"))],
+    event_moved: [line("when", "event.starts_at", n.when, moment("event.starts_at"))],
+    event_cancelled: [line("why", "event.cancel_note", n.reason)],
+    hidden: [line("reason", "hide.reason", n.reason), line("rule", "hide.rule", n.rule)],
+    decided: [line("what", "decision.state", n.answer, "{{decision.state.label}}"), line("reason", "decision.reason", n.reason), line("rule", "decision.rule", n.rule), line("until", "decision.until", n.until)],
+    objection_decided: [line("what", "objection.state", n.answer, "{{objection.state.label}}"), line("answer", "objection.answer", n.answer)],
+    house_rules: [line("what", "rules.what_changed", n.reason)],
+    team_report: [line("why", "report.reason", n.reason, "{{report.reason.label}}"), line("due", "report.due_other", n.decideBy, moment("report.due_other"))],
+  };
+  const legal: Block[] =
+    kind !== "welcome"
+      ? []
+      : [
+          { block: "email.text", id: "early", data: { paras: [n.early] }, showWhen: { var: "membership.early_mark" } },
+          ...(legalEmailParts({ terms: "legal.terms", withdrawalInfo: "legal.withdrawal_info", euOn: "practice.eu_on" }, tag, { identity: IDENTITY }) as (EmailBlock & Block)[]),
+        ];
+  return [heading, ...(kind === "decided" || kind === "hidden" || kind === "objection_decided" ? [...(extra[kind] ?? []), body] : [body, ...(extra[kind] ?? [])]), ...button, ...legal];
+}
+
+function letter(kind: OwnKind, tag: Tag): Letter {
+  const w = MAIL_WORDS[tag]!;
+  const words = w.mail[kind];
+  const f = (text: string) => fill(text, marksOf(kind));
+  const why = TO_TEAM.includes(kind) ? w.why.team : TO_ADDRESS.includes(kind) ? w.why.address : w.why.member;
+  return { subject: f(words.s), preheader: f(words.p), blocks: blocks(kind, tag), footer: `{{appName}} · {{practice.address|}} · {{practice.email|}}\n${f(why)}` };
+}
+
+const WRITTEN = Object.keys(MAIL_WORDS) as Tag[];
+const OWN_KINDS = (Object.keys(MAIL_KINDS) as MailKind[]).filter((kind): kind is OwnKind => kind !== "withdrawal");
+/** The community's own name and address, its logo where Adminium has one, and the app's ink in place of Adminium's accent. */
+export const BRAND = { name: "", mark: "logo", accent: "#6b2a5b", fromName: "", fromEmail: "" };
+/** What must stay in a copy the owner edits: Adminium puts a dropped one back. */
+const MUST_CARRY: Partial<Record<OwnKind, string[]>> = { welcome: ["terms", "withdraw", "form"] };
+
+/** The receipt of a withdrawal sent with no sign-in: the law asks for it at once, and the legal kit has it in every language. */
+function withdrawalReceipt() {
+  return { ...(receiptTemplate({ key: templateKey("withdrawal"), identity: IDENTITY, orderNumber: l("Contract, as typed") }) as { locales: Record<string, unknown> }), name: l(MAIL_KINDS.withdrawal), brand: BRAND };
+}
+
+export const emailTemplates = (): unknown[] => [
+  ...OWN_KINDS.map((kind) => ({
+    key: templateKey(kind),
+    name: l(MAIL_KINDS[kind]),
+    brand: BRAND,
+    ...(MUST_CARRY[kind] === undefined ? {} : { mustCarry: MUST_CARRY[kind] }),
+    locales: Object.fromEntries(WRITTEN.map((tag) => [tag, letter(kind, tag)])),
+  })),
+  withdrawalReceipt(),
+];

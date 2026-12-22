@@ -1,0 +1,102 @@
+/**
+ * What queues each of the community's e-mails, and who gets it.
+ *
+ * Everything about talk, events and the library ends at the person's admission, so nobody who is out hears of what happens
+ * inside. An e-mail does not know which spaces its reader still has: until Adminium reads the row as its reader may
+ * (`waits.ts`), such an e-mail says that something happened and where to look, and carries no word from inside a space.
+ */
+import { receiptProducer } from "@adminiumjs/legal-kit/manifest";
+
+import { setting } from "./columns.ts";
+import { IN_NOW } from "./gate.ts";
+import { MAIL_KINDS, templateKey, type MailKind } from "./mail-kinds.ts";
+import { MAIL_LINKS } from "./tables/mail.ts";
+import { RUNNING } from "./tables/selling.ts";
+
+type Producer = Record<string, unknown> & { kind: MailKind; link: string };
+type Event = Record<string, unknown>;
+
+const link = (name: string) => MAIL_LINKS[name]![0];
+const NIGHT = { from: setting("quiet_from"), to: setting("quiet_to") };
+const COMMUNITY = { recipient: { setting: setting("email") } };
+/** A person who left the switch for this e-mail on. */
+const wants = (column: string) => ({ table: "people", from: "id", to: "id", where: [{ column, in: [true] }] });
+const THEMSELF = { table: "people", from: "id", to: "id" };
+const person = (from: string, ...then: unknown[]) => ({ each: { from, through: [...then, THEMSELF] } });
+/** Somebody who is in, and who has not switched the team's news off: the admission carries a copy of that switch. */
+const HEARS_NEWS = { ...IN_NOW, where: [...IN_NOW.where, { column: "announce_mails", in: [true] }] };
+const COMING = { table: "event_replies", from: "event_id", to: "person_id", where: [{ column: "state", in: ["coming"] }] };
+const becomes = (table: string, to: string | string[], more: Event = {}): Event => ({ onChange: { table, column: "state", to, ...more } });
+const memberTo = (status: string | string[]): Event => ({ onChange: { table: "memberships", column: "status", to: status }, recipient: { column: "email", language: "language" } });
+const gone = (...states: string[]) => [{ column: "state", in: states, reason: "no-longer-needed" }];
+
+const NEWS: Event = { quiet: NIGHT, holdSeconds: 60, dropWhen: gone("hidden", "removed", "taken_back") };
+const news = (access: string[], ...through: unknown[]): Producer => ({ kind: "news", link: link("post"), onCreate: { table: "posts", where: [{ column: "tell_all", eq: true }, { column: "by_team", eq: true }, { column: "space_access", in: access }] }, each: { from: "space_id", through }, ...NEWS });
+const recording = (event: Event): Producer => ({ kind: "recording", link: link("item"), ...event, each: { from: "event_id", through: [COMING, IN_NOW, wants("recording_mails")] }, quiet: NIGHT });
+const HAS_RECORDING = [{ column: "event_id", isNull: false }, { column: "published_at", isNull: false }];
+
+export const PRODUCERS: Producer[] = [
+  // ── joining ──
+  { kind: "invited", link: link("invite"), ...becomes("invite_list", "sent"), recipient: { column: "email" } },
+  { kind: "asked", link: link("admission"), onCreate: { table: "admissions", where: { column: "asked_way", in: ["approval", "invitation"] } }, holdSeconds: 60, dropWhen: gone("active", "left") },
+  { kind: "let_in", link: link("admission"), ...becomes("admissions", "active") },
+  { kind: "refused", link: link("admission"), ...becomes("admissions", "refused") },
+  // ── membership, to whoever the contract is with ──
+  { kind: "welcome", link: link("membership"), ...memberTo(["trial", "active"]) },
+  { kind: "receipt", link: link("period"), ...becomes("membership_periods", "paid"), recipient: { column: "holder_email", language: "language" } },
+  { kind: "trial_ends", link: link("membership"), before: { table: "memberships", at: "trial_ends_at", lead: { via: "level_id", table: "levels", column: "trial_notice_hours", max: 336 }, where: { column: "status", eq: "trial" } }, recipient: { column: "email", language: "language" } },
+  { kind: "renews", link: link("membership"), before: { table: "memberships", at: "renews_at", lead: { memberships: "renewal", max: 1440 }, where: { column: "status", eq: "active" } }, recipient: { column: "email", language: "language" } },
+  { kind: "failed", link: link("membership"), ...memberTo("past_due"), repeat: true },
+  { kind: "lapsed", link: link("membership"), ...memberTo("lapsed"), repeat: true },
+  { kind: "ending", link: link("membership"), ...memberTo("ending"), repeat: true },
+  { ...receiptProducer({ kind: "withdrawal", table: "withdrawal_notices" }), kind: "withdrawal", link: link("withdrawal") },
+  { kind: "change", link: link("notice"), ...becomes("change_notices", "sent"), each: { from: "id", through: [{ table: "notice_levels", from: "notice_id", to: "level_id" }, { table: "memberships", from: "level_id", to: "person_id", where: [{ column: "status", in: [...RUNNING, "paused"] }] }] } },
+  // ── talk ── Not to whoever wrote it. Those who follow a post wait: Adminium cannot leave the writer out yet.
+  { kind: "reply", link: link("comment"), onCreate: { table: "comments", where: { column: "own", eq: 0 } }, each: { from: "post_author_id", through: [IN_NOW, wants("reply_mails")] }, batchMinutes: 15, quiet: NIGHT, dropWhen: gone("hidden", "removed", "taken_back") },
+  { kind: "mention", link: link("mention"), onCreate: { table: "mentions" }, each: { from: "person_id", through: [IN_NOW, wants("mention_mails")] }, quiet: NIGHT, holdSeconds: 60 },
+  // "Tell everybody", by the three ways a space opens.
+  news(["all"], { table: "spaces", from: "id", to: "access", where: [{ column: "door", in: ["in"] }] }, { ...HEARS_NEWS, from: "opens" }),
+  news(["levels"], { table: "level_spaces", from: "space_id", to: "level_id" }, { table: "memberships", from: "level_id", to: "person_id", where: [{ column: "status", in: RUNNING }] }, HEARS_NEWS),
+  news(["levels", "invited"], { table: "space_people", from: "space_id", to: "person_id", where: [{ column: "left_at", empty: true }] }, HEARS_NEWS),
+  // ── events and the library ── Never the link to the call: that is behind the gate, on the event's page.
+  { kind: "event_soon", link: link("event"), before: { table: "events", at: "starts_at", lead: { via: "space_id", table: "spaces", column: "reminder_hours", fallback: setting("event_reminder_hours"), max: 72 }, where: { column: "state", eq: "published" } }, each: { from: "id", through: [COMING, IN_NOW, wants("event_mails")] } },
+  { kind: "event_moved", link: link("event"), onChange: { table: "events", columns: ["starts_at", "place"], changed: true, where: { column: "state", eq: "published" } }, repeat: true, holdSeconds: 60, was: ["starts_at"], each: { from: "id", through: [COMING, IN_NOW] } },
+  { kind: "event_cancelled", link: link("event"), ...becomes("events", "cancelled"), each: { from: "id", through: [COMING, IN_NOW] } },
+  recording({ onCreate: { table: "library_items", where: HAS_RECORDING } }),
+  recording({ onChange: { table: "library_items", columns: ["published_at"], changed: true, where: HAS_RECORDING } }),
+  // ── keeping order ──
+  { kind: "report_received", link: link("report"), onCreate: { table: "reports", where: { column: "source", eq: "member" } }, ...person("reporter_id") },
+  { kind: "report_received", link: link("report"), onCreate: { table: "reports", where: [{ column: "source", eq: "outside" }, { column: "reporter_email", isNull: false }] }, recipient: { column: "reporter_email", language: "language" } },
+  { kind: "report_decided", link: link("report"), ...becomes("reports", "decided", { where: { column: "source", eq: "member" } }), ...person("reporter_id") },
+  { kind: "report_decided", link: link("report"), ...becomes("reports", "decided", { where: [{ column: "source", eq: "outside" }, { column: "reporter_email", isNull: false }] }), recipient: { column: "reporter_email", language: "language" } },
+  { kind: "hidden", link: link("hide"), onCreate: { table: "hides", where: { column: "target", eq: "post" } }, ...person("post_author_id") },
+  { kind: "hidden", link: link("hide"), onCreate: { table: "hides", where: { column: "target", eq: "comment" } }, ...person("comment_author_id") },
+  { kind: "decided", link: link("decision"), ...becomes("decisions", ["put_back", "removed", "warned", "paused", "banned", "lifted", "card_emptied"]) },
+  { kind: "objection_received", link: link("objection"), onCreate: { table: "objections" } },
+  { kind: "objection_decided", link: link("objection"), ...becomes("objections", ["upheld", "kept"]) },
+  { kind: "house_rules", link: link("rules"), ...becomes("house_rules", "current"), each: { from: "everybody", through: [{ ...IN_NOW, from: "opens" }] } },
+  // ── to the team and the owner, at the community's own address ──
+  { kind: "team_report", link: link("report"), onCreate: { table: "reports" }, ...COMMUNITY },
+  { kind: "team_report", link: link("report"), onChange: { table: "reports", column: "reminded", to: true, where: { column: "state", eq: "open" } }, ...COMMUNITY },
+  { kind: "team_hidden", link: link("hide"), onCreate: { table: "hides", where: { column: "helper_id", isNull: false } }, ...COMMUNITY },
+  { kind: "team_joining", link: link("admission"), onCreate: { table: "admissions", where: { column: "asked_way", in: ["approval", "invitation"] } }, batchMinutes: 60, dropWhen: gone("active", "refused", "left"), ...COMMUNITY },
+  { kind: "owner_banned", link: link("decision"), ...becomes("decisions", "banned", { where: { column: "was_member", eq: true } }), ...COMMUNITY },
+  { kind: "owner_banned", link: link("decision"), onChange: { table: "decisions", column: "reminded", to: true }, ...COMMUNITY },
+  // ── messages, both ways ──
+  { kind: "message", link: link("message"), onCreate: { table: "thread_messages", where: { column: "from_team", eq: true } } },
+  { kind: "team_message", link: link("message"), onCreate: { table: "thread_messages", where: { column: "from_team", eq: false } }, ...COMMUNITY },
+];
+
+const kinds = Object.keys(MAIL_KINDS) as MailKind[];
+
+export const OUTBOX_WORD = {
+  table: "outbox",
+  columns: { kind: "kind", status: "status", to: "to_address", language: "language", due: "due_at", sentAt: "sent_at", error: "error", skipReason: "skip_reason", subjectOverride: "subject_override", bodyOverride: "body_override", repeatKey: "repeat_key", was: "was" },
+  links: Object.fromEntries(Object.entries(MAIL_LINKS).map(([name, [column]]) => [name, column])),
+  recipient: { via: "person_id", table: "people", email: "email", name: "name", language: "language" },
+  settings: { table: "settings", enabled: "mails_on", name: "name", replyTo: "email", phone: "phone" },
+  pages: { booking: "/", manage: "/account" },
+  kinds: Object.fromEntries(kinds.map((kind) => [kind, templateKey(kind)])),
+  classes: Object.fromEntries(kinds.map((kind) => [kind, "service"])),
+  producers: PRODUCERS,
+};

@@ -1,0 +1,22 @@
+/** `manifest.json` and the doors' names are written from `src/manifest/`: this keeps them from drifting apart. */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+import { validateManifest } from "@adminiumjs/manifest";
+import { describe, expect, it } from "vitest";
+
+import { buildManifest, doorsText, manifestText } from "./build.ts";
+
+describe("manifest.json is what src/manifest/ writes", () => {
+  it("is byte for byte what the modules write: run `npm run manifest` after changing them", () => {
+    expect(readFileSync(join(import.meta.dirname, "..", "..", "manifest.json"), "utf8") === manifestText()).toBe(true);
+  });
+  it("comes with the doors' names on the wire", () => {
+    expect(readFileSync(join(import.meta.dirname, "..", "data", "core", "doors.json"), "utf8")).toBe(doorsText());
+  });
+  it("is taken by Adminium's own validator", () => {
+    const checked = validateManifest(buildManifest()) as { ok: boolean; issues?: { path: string; message: string }[] };
+    expect(checked.issues ?? []).toEqual([]);
+    expect(checked.ok).toBe(true);
+  });
+});

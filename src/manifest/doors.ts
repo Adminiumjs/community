@@ -1,0 +1,23 @@
+/**
+ * What Adminium calls each public door on the wire, worked out from `public.ts` as Adminium works it out: the table's real
+ * name, with `_claimed` or `_verified` as the entry asks, and `_2`, `_3` … for a second of the same. The pages read the
+ * result (`data/core/doors.json`, written with the manifest), so a page names a door by the name it has in `public.ts`.
+ */
+import { PUBLIC_ACCESS } from "./public.ts";
+
+export function doorNames(key: string): Record<string, string> {
+  const taken = new Set<string>();
+  const out: Record<string, string> = {};
+  for (const entry of PUBLIC_ACCESS) {
+    const real = `${key}_${entry.table}`;
+    const own = entry["claimedBy"] !== undefined || entry["visibleWith"] !== undefined || entry["holds"] !== undefined;
+    const base = entry["claim"] !== undefined || (own && entry["level"] !== "verified") ? `${real}_claimed` : own ? `${real}_verified` : real;
+    let ref = base;
+    for (let n = 2; taken.has(ref); n += 1) ref = `${base}_${String(n)}`;
+    taken.add(ref);
+    const name = entry.name ?? entry.table;
+    if (out[name] !== undefined) throw new Error(`two doors are called "${name}"`);
+    out[name] = ref;
+  }
+  return out;
+}

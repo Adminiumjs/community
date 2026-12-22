@@ -1,0 +1,28 @@
+/**
+ * What the community keeps, and for how long. Adminium sweeps each class; the owner may change a period, never what happens
+ * at its end. Money is kept for the tax years, contracts for three.
+ */
+import { l } from "./labels.ts";
+
+const cls = (key: string, label: string, tables: Record<string, string>, keep: { n: number; unit: "days" | "months" | "years"; from: string[] }, more: Record<string, unknown> = {}) => ({
+  key,
+  label: l(label),
+  tables: Object.keys(tables),
+  person: tables,
+  keep,
+  then: "delete",
+  ...more,
+});
+
+export const RECORD_CLASSES = [
+  cls("sign-ins", "Sign-ins asked for", { sign_ups: "person_id" }, { n: 30, unit: "days", from: ["created_at"] }),
+  // The answers go with it. Whoever was not let in may ask again then.
+  cls("not-let-in", "People who were not let in", { admissions: "person_id" }, { n: 90, unit: "days", from: ["refused_at"] }),
+  cls("invited", "Invited, never joined", { invite_list: "person_id" }, { n: 90, unit: "days", from: ["sent_at"] }),
+  cls("reports", "Reports", { reports: "reporter_id" }, { n: 12, unit: "months", from: ["decided_at"] }),
+  cls("decisions", "Decisions", { decisions: "person_id" }, { n: 12, unit: "months", from: ["given_at"] }),
+  cls("objections", "Objections", { objections: "person_id" }, { n: 12, unit: "months", from: ["answered_at"] }),
+  cls("hides", "Quick hidings", { hides: "post_author_id" }, { n: 12, unit: "months", from: ["created_at"] }),
+  cls("mail", "E-mails sent", { outbox: "person_id" }, { n: 12, unit: "months", from: ["created_at"] }),
+  cls("offers", "Offers as sold", { offer_copies: "" }, { n: 13, unit: "years", from: ["created_at"] }, { person: undefined }),
+];

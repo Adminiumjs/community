@@ -1,0 +1,85 @@
+/** The member's port on a live install: Adminium's public client on the community's browser key, as the signed-in person. */
+import { PublicApiError, pictureUrl, type PublicClient, type PublicConfig } from "@adminiumjs/public-client";
+
+import DOORS from "./doors.json" with { type: "json" };
+import { Refused, type Door, type LegalKind, type LegalShelf, type MemberPort } from "./port.ts";
+import type { Raw } from "./raw.ts";
+import { idOf, type Row } from "./rows.ts";
+
+const MOST_PAGES = 20;
+const PAGE = 20;
+
+const said = (error: unknown): never => {
+  if (error instanceof PublicApiError) {
+    const wait = (error as { retryAfterSeconds?: number | null }).retryAfterSeconds;
+    throw new Refused(error.status, error.code, error.message, (error as { params?: Record<string, unknown> }).params ?? {}, wait ?? null, error);
+  }
+  throw error;
+};
+
+export function livePort(client: PublicClient, raw: Raw, config: PublicConfig, clock: { zone: string; currency: string; offsetMs: number; baseUrl: string }): MemberPort {
+  const ref = (door: Door): string => DOORS[door];
+  const page: MemberPort["page"] = async (door, { offset = 0, limit = PAGE } = {}) => {
+    // One more than asked says whether there is more: nothing is counted.
+    const { data } = await client.list<Row>(ref(door), { limit: limit + 1, offset }).catch(said);
+    return { rows: data.slice(0, limit), more: data.length > limit };
+  };
+  return {
+    source: "live",
+    now: () => Date.now() + clock.offsetMs,
+    zone: clock.zone,
+    currency: clock.currency,
+    page,
+    all: async (door) => {
+      const out: Row[] = [];
+      for (let n = 0; n < MOST_PAGES; n += 1) {
+        const got = await page(door, { offset: out.length, limit: PAGE - 1 });
+        out.push(...got.rows);
+        if (!got.more) break;
+      }
+      return out;
+    },
+    one: (door, id) =>
+      client.get<Row>(ref(door), id).catch((error: unknown) => {
+        if (error instanceof PublicApiError && (error.status === 404 || error.status === 403)) return null;
+        return said(error);
+      }),
+    make: async (door, values, children) => {
+      if (children === undefined) return client.create<Row>(ref(door), values).catch(said);
+      const tree = Object.fromEntries(Object.entries(children).map(([name, rows]) => [name, rows.map((v) => ({ values: v }))]));
+      return (await client.createTree<Row>(ref(door), { values, children: tree }).catch(said)).data;
+    },
+    change: (door, id, values) => client.update<Row>(ref(door), id, values).catch(said),
+    file: async (door, id, column, file) => URL.createObjectURL(await raw.bytes(`/public/files/${ref(door)}/${encodeURIComponent(id)}/${column}${file === undefined ? "" : `?file=${encodeURIComponent(file)}`}`)),
+    upload: async (door, column, file, name) => (await client.upload(ref(door), column, file, name).catch(said)).id,
+    picture: (door, row, column) => pictureUrl(clock.baseUrl, config, ref(door), idOf(row["id"]) ?? "", column, row[column]),
+
+    signedIn: () => client.isClaimed(),
+    sendLink: async (email, language) => {
+      const to = email.trim();
+      // Somebody new gets their person first; asked too often, the link is asked for all the same.
+      await client.create(ref("sign_ups"), { email: to, language }).catch((error: unknown) => {
+        if (!(error instanceof PublicApiError)) throw error;
+      });
+      await client.requestLink({ email: to, lang: language }).catch(said);
+    },
+    enter: async (how, keep) => {
+      const remember = keep ? { remember: true } : {};
+      if ("token" in how) return (await client.openLink(how.token, remember).catch(said)) !== false;
+      return (await client.verifyLinkCode({ email: how.email.trim(), code: how.code.replace(/\s/g, ""), ...remember }).catch(said)).ok;
+    },
+    signOut: (everywhere) => (everywhere ? client.signOutEverywhere() : client.signOut()),
+    download: async () => URL.createObjectURL((await client.downloadMyData().catch(said)).blob),
+    forget: async () => {
+      await client.forgetMe().catch(said);
+    },
+    memberships: client.memberships,
+    payments: client.payments,
+    texts: client.texts,
+    legal: async (): Promise<LegalShelf> => {
+      const { texts, version } = await client.legal();
+      const kept = Object.entries(texts).filter(([, t]) => t !== undefined && t.body.trim() !== "");
+      return { version: version === null ? null : String(version), texts: Object.fromEntries(kept.map(([kind, t]) => [kind as LegalKind, { body: t!.body, language: t!.language ?? null }])) };
+    },
+  };
+}

@@ -1,0 +1,259 @@
+/**
+ * Levels, memberships and the money of them.
+ *
+ * Adminium keeps each membership in its own record and writes `memberships` and `membership_periods` from it (`../memberships.ts`):
+ * nobody else writes a column it names there. A level opens spaces and nothing else (`level_spaces`).
+ */
+import { withdrawalsTable } from "@adminiumjs/legal-kit/manifest";
+
+import { at, bool, choice, clientKey, copied, createdAt, date, decimal, fk, followed, id, int, KEPT_FOR_CONTRACT, KEPT_FOR_TAX, longText, money, OPEN_WORDS, opt, setting, stampNow, table, text, type Table } from "../columns.ts";
+import { l } from "../labels.ts";
+
+export const LEVEL_PERIODS = { day: "Daily", week: "Weekly", month: "Monthly", year: "Yearly" };
+/** A membership's status, as Adminium writes it. */
+export const MEMBER_STATUSES = {
+  pending: "Sign-up open",
+  scheduled: "Starts later",
+  trial: "Trial",
+  active: "Current",
+  past_due: "Past due",
+  lapsed: "Lapsed",
+  paused: "Paused",
+  ending: "Ending",
+  ended: "Ended",
+};
+/** While a membership is one of these, its level's spaces are open. */
+export const RUNNING = ["trial", "active", "past_due", "ending"];
+const MEMBER_WAYS = { provider: "Charged by the payment service", link: "Pay link", trial: "Free trial, no card" };
+const zero = (column: string) => ({ coalesce: [column, 0] });
+
+export const LEVELS: Table = table(
+  "levels",
+  "Level",
+  "Levels",
+  [
+    id,
+    createdAt,
+    text("name", 80, "Name", { rules: OPEN_WORDS }),
+    text("description", 500, "What it gives", { ...opt, rules: OPEN_WORDS }),
+    money("price", "Price", { rules: { validation: { min: 1 } } }),
+    choice("period", "Billed", LEVEL_PERIODS, { default: "month" }),
+    int("period_count", "Every (periods)", { default: 1, rules: { validation: { min: 1, max: 12 } } }),
+    int("trial_days", "Free trial (days)", { ...opt, rules: { validation: { min: 1, max: 90 } } }),
+    int("trial_notice_hours", "Say that the trial ends (hours before)", { default: 72, rules: { validation: { min: 24, max: 336 } } }),
+    money("joining_fee", "Joining fee", { ...opt, rules: { validation: { min: 0.01 } } }),
+    int("minimum_periods", "Minimum term (periods)", { ...opt, rules: { validation: { min: 1, max: 60 } } }),
+    // How long after a cancel a renewed year still runs. The money of it waits for Adminium (`waits.ts`).
+    int("notice_months", "Notice after the first term (months)", { ...opt, rules: { validation: { min: 1, max: 3 } } }),
+    int("max_periods", "Ends after (periods)", { ...opt, rules: { validation: { min: 1, max: 120 } } }),
+    // What the whole minimum term comes to, said beside the price.
+    money("minimum_total", "Total for the minimum term", { ...opt, rules: { formula: { add: [{ mul: ["price", "minimum_periods"] }, zero("joining_fee")] } } }),
+    // ── a break the member may take themself ──
+    bool("pause_on", "Members may take a break", false),
+    int("pauses_a_year", "Breaks a year", { ...opt, rules: { validation: { min: 1, max: 12 }, requiredWhen: { column: "pause_on", in: [true] } } }),
+    int("pause_min_periods", "Shortest break (periods)", { ...opt, rules: { validation: { min: 1, max: 12 } } }),
+    int("pause_max_periods", "Longest break (periods)", { ...opt, rules: { validation: { min: 1, max: 12 }, requiredWhen: { column: "pause_on", in: [true] } } }),
+    int("pause_notice_days", "Notice for a break (days)", { ...opt, rules: { validation: { min: 0, max: 90 } } }),
+    bool("pause_moves_term", "A break moves the end of the minimum term", false),
+    // The shop is the only way in: off, nobody can buy it. Off until somebody puts it on sale.
+    bool("on_shop", "On sale", false),
+    bool("active", "In use", true),
+    int("sort", "Position", { default: 0 }),
+    // The offer a new member buys: the level screen writes it in the same save.
+    fk("offer_id", "offer_copies", "Offer valid now", true),
+  ],
+  { keyField: "name" },
+);
+
+/** Which level opens which space. The gate reads it, so no page writes it. */
+export const LEVEL_SPACES: Table = table("level_spaces", "Space a level opens", "Spaces levels open", [id, fk("level_id", "levels", "Level"), fk("space_id", "spaces", "Space")], { unique: [["level_id", "space_id"]] });
+
+export const MEMBERSHIPS_TABLE: Table = table(
+  "memberships",
+  "Membership",
+  "Memberships",
+  [
+    id,
+    fk("person_id", "people", "Member"),
+    text("email", 254, "E-mail", { ...opt, semantic: "email" }),
+    fk("level_id", "levels", "Level"),
+    fk("next_level_id", "levels", "Next level", true),
+    choice("status", "Status", MEMBER_STATUSES, {
+      default: "pending",
+      tones: { pending: "info", scheduled: "info", trial: "info", active: "pos", past_due: "warn", lapsed: "danger", paused: "neutral", ending: "warn", ended: "neutral" },
+    }),
+    // Without the wish to start at once it starts after the withdrawal period, and nothing is paid before.
+    at("starts_at", "Starts", opt),
+    date("paid_through", "Paid up to", opt),
+    at("renews_at", "Renews", opt),
+    at("trial_ends_at", "Trial ends", opt),
+    at("pauses_at", "Break from", opt),
+    at("price_moves_at", "New price from", opt),
+    choice("way", "Pays with", MEMBER_WAYS, { default: "provider" }),
+    text("legal_version", 40, "Legal texts version", opt),
+    at("terms_accepted_at", "Terms accepted", opt),
+    bool("early_start", "Asked to start within the withdrawal period", false),
+    // Filled only then: the welcome e-mail says it, or leaves the line out.
+    int("early_mark", "Asked to start early", { ...opt, rules: { formula: { if: [{ eq: ["early_start", true] }, 1, { div: [1, 0] }] } } }),
+    { ...createdAt, ref: "joined_at", label: l("Joined") },
+    at("ending_at", "Cancelled on", { ...opt, rules: stampNow("status", ["ending"]) }),
+    // The day it ends, once Adminium works out a notice (`waits.ts`); empty: with the paid period.
+    at("ends_at", "Ends", opt),
+    at("ended_at", "Ended", { ...opt, rules: stampNow("status", ["ended", "lapsed"]) }),
+    // The offer as it was sold: copied when the membership starts, never again.
+    fk("offer_id", "offer_copies", "Offer as sold", true, { rules: copied("level_id", "offer_id") }),
+    text("language", 16, "Language", { ...opt, rules: followed("person_id", "language") }),
+    text("staff_note", 500, "Note for the team", { ...opt, rules: { personal: true } }),
+  ],
+  { keyField: "email" },
+);
+
+export const MEMBERSHIP_PERIODS: Table = table(
+  "membership_periods",
+  "Membership payment",
+  "Membership payments",
+  [
+    id,
+    text("ref", 12, "Reference", { ...opt, unique: true, rules: { code: { prefix: "MP-", length: 6 } } }),
+    fk("membership_id", "memberships", "Membership"),
+    fk("person_id", "people", "Member", true, { rules: copied("membership_id", "person_id") }),
+    fk("level_id", "levels", "Level", true),
+    text("level_name", 80, "Level's name", { ...opt, rules: { ...OPEN_WORDS, ...copied("level_id", "name") } }),
+    choice("kind", "Kind", { period: "Period", difference: "Upgrade difference", fee: "Joining fee", trial: "Free trial" }, { default: "period" }),
+    date("starts_on", "From"),
+    date("ends_on", "To"),
+    money("amount", "Amount", { default: 0 }),
+    money("due", "Still to pay", { default: 0 }),
+    choice("state", "Payment state", { due: "Payment due", paid: "Paid", refunded: "Refunded", disputed: "Disputed", void: "Void" }, { default: "due", tones: { due: "warn", paid: "pos", refunded: "neutral", disputed: "danger", void: "neutral" } }),
+    text("holder_email", 254, "Payer's e-mail", { ...opt, semantic: "email", rules: { copy: { via: "membership_id", from: "email", mode: "always" } } }),
+    text("language", 16, "Language", { ...opt, rules: { copy: { via: "membership_id", from: "language", mode: "always" } } }),
+    createdAt,
+  ],
+  { keyField: "ref", keep: KEPT_FOR_TAX },
+);
+
+/** Each break of a membership: what "so many a year" is counted from. */
+export const MEMBERSHIP_PAUSES: Table = table(
+  "membership_pauses",
+  "Break",
+  "Breaks",
+  [
+    id,
+    createdAt,
+    fk("membership_id", "memberships", "Membership"),
+    date("from_on", "From"),
+    date("until_on", "Until", { ...opt, rules: { notBefore: { column: "from_on" } } }),
+    choice("state", "Status", { booked: "Booked", running: "Running", over: "Over", dropped: "Dropped" }, { default: "booked", tones: { booked: "info", running: "neutral", over: "neutral", dropped: "neutral" } }),
+  ],
+);
+
+export const PAYMENTS_TABLE: Table = table(
+  "payments",
+  "Payment",
+  "Payments",
+  [
+    id,
+    createdAt,
+    clientKey,
+    text("ref", 12, "Reference", { ...opt, unique: true, rules: { code: { prefix: "PA-", length: 6 } } }),
+    fk("period_id", "membership_periods", "Membership payment", true),
+    money("amount", "Amount"),
+    text("currency", 3, "Currency", { ...opt, rules: { default: { from: setting("currency") } } }),
+    decimal("vat_rate", "VAT rate (%)", 2, { ...opt, rules: { ...OPEN_WORDS, default: { from: setting("vat_rate") } } }),
+    choice("method", "Paid by", { online: "Online", bank: "Bank transfer" }),
+    at("paid_at", "Paid at"),
+    money("fee", "The payment service's fee", opt),
+    text("country", 2, "Payer's country", opt),
+    money("refunded", "Given back", opt),
+    text("payment_ref", 120, "Payment's reference", { ...opt, unique: true }),
+    text("provider", 40, "Payment service", opt),
+    bool("voided", "Taken back", false),
+  ],
+  { keyField: "ref", keep: KEPT_FOR_TAX },
+);
+
+export const MONEY_EVENTS: Table = table(
+  "money_events",
+  "Money event",
+  "Money events",
+  [
+    id,
+    createdAt,
+    fk("payment_id", "payments", "Payment"),
+    text("ref", 120, "Reference", { unique: true }),
+    choice("kind", "Event", { refund: "Refund", refund_undone: "Refund undone", dispute_opened: "Dispute opened", dispute_won: "Dispute won", dispute_lost: "Dispute lost" }, {
+      tones: { refund: "neutral", refund_undone: "info", dispute_opened: "danger", dispute_won: "pos", dispute_lost: "danger" },
+    }),
+    money("amount", "Amount"),
+    at("at", "When the money moved"),
+    text("currency", 3, "Currency", opt),
+    choice("source", "By", { staff: "The team", member: "The member", app: "The app", auto: "Automatic", provider: "The payment service", dispute: "A dispute" }, opt),
+  ],
+  { keep: KEPT_FOR_TAX },
+);
+
+/** A cancellation for a serious reason, on Adminium's list: the reason itself is never written here. */
+export const SERIOUS_REQUESTS: Table = table(
+  "serious_requests",
+  "Request to end for a serious reason",
+  "Requests to end for a serious reason",
+  [
+    id,
+    createdAt,
+    text("ref", 40, "Reference", { ...opt, unique: true }),
+    fk("membership_id", "memberships", "Membership"),
+    fk("person_id", "people", "Member", true, { rules: copied("membership_id", "person_id") }),
+    choice("state", "Status", { open: "Open", decided: "Decided" }, { default: "open", tones: { open: "warn", decided: "neutral" } }),
+  ],
+  { keyField: "ref" },
+);
+
+/** "Withdraw from contract", typed with no sign-in: kept as typed, looked up by nobody but the team. */
+export const WITHDRAWAL_NOTICES: Table = withdrawalsTable({
+  ref: "withdrawal_notices",
+  orders: null,
+  labels: { orderRef: l("Contract, as typed"), all: l("The whole contract") },
+}) as unknown as Table;
+
+/** What a level was when somebody bought it: name, words, price and the spaces it opened. */
+export const OFFER_COPIES: Table = table(
+  "offer_copies",
+  "Offer as sold",
+  "Offers as sold",
+  [
+    id,
+    createdAt,
+    fk("level_id", "levels", "Level"),
+    text("name", 80, "Name", { rules: OPEN_WORDS }),
+    text("text", 500, "What it gives", { ...opt, rules: OPEN_WORDS }),
+    money("price", "Price"),
+    choice("period", "Billed", LEVEL_PERIODS),
+    int("minimum", "Minimum term (periods)", opt),
+    int("notice_months", "Notice after the first term (months)", opt),
+    text("opens", 1000, "Spaces it opens", { ...opt, rules: OPEN_WORDS }),
+    text("legal_version", 40, "Legal texts version", opt),
+    at("from_at", "Valid from", { ...opt, rules: { stamp: { set: "now", on: "create" } } }),
+  ],
+  { keyField: "name", keep: KEPT_FOR_CONTRACT },
+);
+
+export const CHANGE_NOTICES: Table = table(
+  "change_notices",
+  "Notice of a change",
+  "Notices of a change",
+  [
+    id,
+    createdAt,
+    text("title", 140, "Title", { rules: OPEN_WORDS }),
+    longText("body", "What changes, and why", { rules: OPEN_WORDS }),
+    bool("worse", "Members get less, or pay more", false),
+    date("effective_on", "From"),
+    date("leave_until", "Members may leave until", { ...opt, rules: { stamp: { set: { addDays: { date: "effective_on", days: 30 } }, on: { columns: ["effective_on"] } } } }),
+    at("sent_at", "Sent at", { ...opt, rules: stampNow("state", ["sent"], { strict: true }) }),
+    choice("state", "Status", { draft: "Draft", sent: "Sent" }, { default: "draft", tones: { draft: "neutral", sent: "pos" } }),
+  ],
+  { keyField: "title", keep: KEPT_FOR_CONTRACT },
+);
+export const NOTICE_LEVELS: Table = table("notice_levels", "Level a notice is about", "Levels notices are about", [id, fk("notice_id", "change_notices", "Notice"), fk("level_id", "levels", "Level")], { unique: [["notice_id", "level_id"]] });
+
+export const SELLING_TABLES: Table[] = [LEVELS, LEVEL_SPACES, OFFER_COPIES, MEMBERSHIPS_TABLE, MEMBERSHIP_PERIODS, MEMBERSHIP_PAUSES, PAYMENTS_TABLE, MONEY_EVENTS, SERIOUS_REQUESTS, WITHDRAWAL_NOTICES, CHANGE_NOTICES, NOTICE_LEVELS];

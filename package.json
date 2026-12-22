@@ -1,0 +1,50 @@
+{
+  "name": "community",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Community — spaces, talk, events and a library for paying members, on your own database, for Adminium.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run manifest && tsc -b && vite build",
+    "build:surface:staff": "VITE_ADMINIUM_SURFACE_SIDE=staff tsc -b && VITE_ADMINIUM_SURFACE_SIDE=staff vite build --base=/apps/community/staff/ --outDir dist-surface/community/staff",
+    "build:surface:customer": "VITE_ADMINIUM_SURFACE_SIDE=customer tsc -b && VITE_ADMINIUM_SURFACE_SIDE=customer vite build --base=/apps/community/customer/ --outDir dist-surface/community/customer",
+    "build:surface": "npm run build:surface:staff && npm run build:surface:customer",
+    "build:demo": "npm run manifest && tsc -b && vite build --base=/demo/community/app/ && node scripts/demo-size.mjs",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "visual": "tsc -p tsconfig.e2e.json && playwright test -c e2e/visual/playwright.config.ts",
+    "visual:update": "playwright test -c e2e/visual/playwright.config.ts --update-snapshots",
+    "contract": "ADMINIUM_REQUIRE_CONTRACT=1 vitest run src/contract",
+    "manifest": "vite-node scripts/write-manifest.ts",
+    "manifest:draft": "vite-node scripts/write-manifest.ts --draft",
+    "sample": "vite-node db/write-sample.ts",
+    "manifest:check": "node --experimental-strip-types --no-warnings scripts/check-manifest.ts"
+  },
+  "dependencies": {
+    "@adminiumjs/legal-kit": "0.4.9",
+    "@adminiumjs/public-client": "0.4.9",
+    "@adminiumjs/skin-kit": "0.4.9",
+    "lucide-react": "^0.462.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@adminiumjs/app-kit": "0.4.9",
+    "@adminiumjs/manifest": "0.4.9",
+    "@axe-core/playwright": "4.13.0",
+    "@playwright/test": "1.62.1",
+    "@types/node": "^26.1.2",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "happy-dom": "^18.0.1",
+    "playwright-core": "1.62.1",
+    "typescript": "^5.9.2",
+    "vite": "^7.3.8",
+    "vite-node": "^3.2.4",
+    "vitest": "^5.1.2",
+    "zod": "^4.6.7"
+  }
+}
