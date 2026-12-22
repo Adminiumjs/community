@@ -113,13 +113,16 @@ export const PROFILES: Table = table(
   { keyField: "name", indexes: [["space_id", "listed", "name"]] },
 );
 
-/** Somebody a person would rather not see. Nobody else learns of it, the team included. */
+/**
+ * Somebody a person would rather not see. Nobody else learns of it, the team included. They are named by their card, which is
+ * what a member sees of others; whose card it is Adminium writes beside it, as posts name a person and no card.
+ */
 export const HIDDEN_PEOPLE: Table = table(
   "hidden_people",
   "Person hidden from a view",
   "People hidden from a view",
-  [id, createdAt, fk("person_id", "people", "Who hides"), fk("hidden_id", "people", "Whom"), bool("on", "Hidden", true)],
-  { unique: [["person_id", "hidden_id"]] },
+  [id, createdAt, fk("person_id", "people", "Who hides"), fk("profile_id", "profiles", "Whom"), fk("hidden_id", "people", "Person", true, { rules: copied("profile_id", "person_id") }), bool("on", "Hidden", true)],
+  { unique: [["person_id", "profile_id"]] },
 );
 
 export const JOIN_QUESTIONS: Table = table(

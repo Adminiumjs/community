@@ -81,7 +81,7 @@ export function Answer({ port, row, talk, me, showLikes, editHours, helped, onHe
             port={port} about={{ target: "comment", id, spaceId: idOf(row["space_id"]) ?? "" }} postId={idOf(row["post_id"]) ?? ""} name={by.name} own={own} team={by.team} editHours={editHours}
             {...(own && mayEdit(row, editHours, port.now()) && talk.like !== undefined ? { onEdit: () => setEdit(body ?? "") } : {})}
             {...(own && mayTakeBack(row) && talk.like !== undefined ? { onTakeBack: async () => { await takeBackAnswer(port, id).then(onChanged, (error: unknown) => say(words(troubleOf(error, port.now())))); } } : {})}
-            {...(!own && !by.team && by.name !== null ? { onHide: async () => { await talk.hide(idOf(row["person_id"]) ?? ""); say(t("pt.hidden", { name: by.name! })); } } : {})}
+            {...(!own && !by.team && by.cardId !== null && by.name !== null ? { onHide: async () => { await talk.hide(by.cardId!); say(t("pt.hidden", { name: by.name! })); } } : {})}
           />
         }
       />

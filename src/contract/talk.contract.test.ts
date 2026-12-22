@@ -114,7 +114,7 @@ describe.skipIf(why !== null)(`talk${why === null ? "" : `, skipped: ${why}`}`, 
         expect((await read(ana!)).map((x) => [x.kind, x.row?.["body"]])).toEqual([["mention", body]]);
         expect(await read(bo!)).toEqual([]);
         // Hidden from one's own view, they are not heard of; shown again, they are.
-        await calm(() => hidePerson(ana!.port, bo!.id));
+        await calm(() => hidePerson(ana!.port, people.named.find((n) => n.personId === bo!.id)!.cardId));
         expect(await read(ana!)).toEqual([]);
         await calm(() => showPerson(ana!.port, bo!.id));
         expect(await read(ana!)).toHaveLength(1);

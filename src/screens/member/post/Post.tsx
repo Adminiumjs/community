@@ -212,7 +212,7 @@ export default function Post({ port, community, me, spaces, rest }: MemberScreen
               port={port} about={{ target: "post", id, spaceId }} postId={id} name={by.name} own={own} team={by.team} editHours={community.editHours}
               {...(own && me.standing === "active" && mayEdit(mine!, community.editHours, port.now()) ? { onEdit: () => setEditing(true) } : {})}
               {...(own && me.standing === "active" && mayTakeBack(mine!) ? { onTakeBack: async () => { await takeBackPost(port, id).then(() => { say(t("pt.isBack")); refresh(); }, (error: unknown) => say(words(troubleOf(error, port.now())))); } } : {})}
-              {...(!own && !by.team && by.name !== null ? { onHide: async () => { await talk.hide(idOf(post["person_id"]) ?? ""); say(t("pt.hidden", { name })); go("space", spaceId); } } : {})}
+              {...(!own && !by.team && by.cardId !== null && by.name !== null ? { onHide: async () => { await talk.hide(by.cardId!); say(t("pt.hidden", { name })); go("space", spaceId); } } : {})}
               {...(FOLLOW ? { follow: { on: following, set: follow } } : {})}
             />
           }

@@ -52,7 +52,9 @@ describe("answers", () => {
     const post = w.idOf("post:P4");
     const said = w.list("comments").map((c) => w.open("comments", c)).filter((c) => c["post_id"] === post && c["state"] === "shown" && c["person_id"] !== w.idOf("person:jonas") && c["person_id"] !== w.idOf("person:samuel") && c["by_team"] !== true);
     const one = said[0]!;
-    await sampleMember({ world: w, as: "jonas" }).make("hidden_people", { hidden_id: one["person_id"] });
+    const jonas = sampleMember({ world: w, as: "jonas" });
+    const card = (await jonas.all("cards")).find((c) => c["person_id"] === one["person_id"])!;
+    await jonas.make("hidden_people", { profile_id: card["id"] });
     await open("post", w, "jonas", post);
     expect(textOf(main())).toContain("An answer by someone you hid");
     expect(textOf(main())).not.toContain(String(one["body"]).slice(0, 40));

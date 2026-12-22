@@ -93,6 +93,17 @@ describe.skipIf(why !== null)(`what somebody might try${why === null ? "" : `, s
         await refused(at.write(kim, "make_card", { admission_id: (await at.admissionOf(ana!))["id"], name: "Mara, Team" }), "ana's admission");
         expect(await at.list(kim, "cards")).toEqual([]);
       });
+      it("somebody is hidden from one's own view by their card, once, and nobody else learns of it", async () => {
+        const [card] = await at.list(bo!, "my_card");
+        await refused(at.write(ana!, "hidden_people", { hidden_id: bo!.id }), "by the person");
+        await refused(at.write(ana!, "hidden_people", { profile_id: card!["id"], person_id: bo!.id }), "in another's name");
+        await taken(at.write(ana!, "hidden_people", { profile_id: card!["id"] }), "by the card");
+        await refused(at.write(ana!, "hidden_people", { profile_id: card!["id"] }), "a second time");
+        const [row] = await at.list(ana!, "hidden_people");
+        expect(String(row!["hidden_id"])).toBe(bo!.id);
+        expect(await at.list(bo!, "hidden_people")).toEqual([]);
+        await taken(at.edit(ana!, "show_again", row!["id"], { on: false }), "shown again");
+      });
       it("nothing is written in the team's name, or in another's, or past what the page sends", async () => {
         for (const more of [{ by_team: true }, { person_id: bo!.id }, { team_id: 1 }, { state: "hidden" }, { tell_all: true }, { pinned_at: at.iso(at.now()) }, { nth: 0 }, { likes: 99 }]) await refused(at.write(ana!, "write_post", { space_id: open, body: "x", ...more }), JSON.stringify(more));
         for (const more of [{ by_team: true }, { post_author_id: ana!.id }, { state: "removed" }]) await refused(at.write(ana!, "write_answer", { space_id: open, post_id: bosPost!["id"], body: "x", ...more }), JSON.stringify(more));

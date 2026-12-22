@@ -18,7 +18,8 @@ export interface Talk {
   likesOf: (target: "post" | "comment", row: Row) => number;
   /** Absent: a paused member reads, and likes nothing. */
   like: ((target: "post" | "comment", row: Row) => void) | undefined;
-  hide: (personId: string) => Promise<void>;
+  /** By their card. */
+  hide: (cardId: string) => Promise<void>;
   show: (personId: string) => Promise<void>;
 }
 
@@ -80,8 +81,8 @@ export function useTalk(port: MemberPort, me: Me | null): { talk: Talk | null; f
           },
         ).finally(() => going.current.delete(key));
       },
-      hide: async (personId) => {
-        await hidePerson(port, personId);
+      hide: async (cardId) => {
+        await hidePerson(port, cardId);
         setHidden(await readHidden(port));
       },
       show: async (personId) => {

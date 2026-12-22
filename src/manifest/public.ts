@@ -152,7 +152,7 @@ export const PUBLIC_ACCESS: Entry[] = [
   { table: "decisions", methods: ["GET"], select: ["id", "ref", "state", "basis", "rule", "rules_version", "reason", "given_at", "until", "post_id", "comment_id", "profile_id", "money", "settled", "settled_sum", "settled_reason", "settled_at"], filters: [{ column: "state", op: "neq", value: "draft" }], ...mine() },
   { table: "objections", name: "my_objections", methods: ["GET"], select: ["id", "target", "post_hide_id", "comment_hide_id", "decision_id", "text", "answer", "state", "created_at", "answered_at"], ...mine() },
   { table: "objections", name: "object", methods: ["POST"], select: ["id"], writable: ["target", "post_hide_id", "comment_hide_id", "decision_id", "text"], requires: ["target", "text"], ...mine() },
-  { table: "hidden_people", methods: ["GET", "POST"], select: ["id", "hidden_id", "on"], writable: ["hidden_id"], ...mine() },
+  { table: "hidden_people", methods: ["GET", "POST"], select: ["id", "profile_id", "hidden_id", "on"], writable: ["profile_id"], requires: ["profile_id"], ...mine() },
   { table: "hidden_people", name: "show_again", methods: ["PATCH"], select: ["id", "on"], writable: ["on"], ...mine() },
   { table: "threads", methods: ["GET"], select: ["id", "subject", "state", "notice_id", "created_at"], ...newest, ...mine() },
   {

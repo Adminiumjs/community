@@ -2842,12 +2842,34 @@
             }
           },
           {
+            "ref": "profile_id",
+            "type": "fk",
+            "references": "profiles",
+            "label": {
+              "en-US": "Whom",
+              "de-DE": "Wen"
+            }
+          },
+          {
             "ref": "hidden_id",
             "type": "fk",
             "references": "people",
             "label": {
-              "en-US": "Whom",
-              "de-DE": "Wen"
+              "en-US": "Person",
+              "de-DE": "Person",
+              "fr-FR": "Personne",
+              "da-DK": "Person",
+              "cs-CZ": "Osoba",
+              "ar-EG": "الشخص",
+              "zh-CN": "人员",
+              "zh-TW": "人員"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "profile_id",
+                "from": "person_id"
+              }
             }
           },
           {
@@ -2863,7 +2885,7 @@
         "unique": [
           [
             "person_id",
-            "hidden_id"
+            "profile_id"
           ]
         ]
       },
@@ -16667,11 +16689,15 @@
       ],
       "select": [
         "id",
+        "profile_id",
         "hidden_id",
         "on"
       ],
       "writable": [
-        "hidden_id"
+        "profile_id"
+      ],
+      "requires": [
+        "profile_id"
       ],
       "claimedBy": {
         "table": "people",

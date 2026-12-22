@@ -66,7 +66,7 @@ export default function Card({ port, community, me, spaces, rest }: MemberScreen
   const isHidden = talk.hidden.has(personId);
   const turn = async (how: "hide" | "show") => {
     try {
-      await talk[how](personId);
+      await (how === "hide" ? talk.hide(id) : talk.show(personId));
       say(t(how === "hide" ? "pt.hidden" : "mb.shownAgain", { name: first }));
       setSheet(null);
     } catch (error) {

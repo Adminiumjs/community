@@ -86,4 +86,19 @@ describe("Pencil Harbour in memory", () => {
     expect(url.startsWith("data:image/jpeg;base64,")).toBe(true);
     expect(Buffer.from(url.split(",")[1]!, "base64").equals(Buffer.from(photo))).toBe(true);
   });
+  it("nobody names a row they are not shown: a person, a hidden post, a card, a decision about somebody else", async () => {
+    const at = new World();
+    const lucia = sampleMember({ world: at, as: "lucia" });
+    const mine = new Set((await lucia.all("inside")).map((s) => s["id"]));
+    const shut = at.list("posts").map((p) => at.open("posts", p)).find((p) => p["state"] === "shown" && !mine.has(p["space_id"]))!;
+    const hidden = at.list("posts").map((p) => at.open("posts", p)).find((p) => p["state"] !== "shown")!;
+    const theirs = at.list("decisions").map((d) => at.open("decisions", d)).find((d) => d["person_id"] !== at.idOf("person:lucia"))!;
+    const goneCard = at.list("profiles").map((c) => at.open("profiles", c)).find((c) => c["person_id"] === at.idOf("person:viktor"))!;
+    await expect(lucia.make("follows", { space_id: shut["space_id"], post_id: shut["id"] })).rejects.toMatchObject({ status: 400 });
+    await expect(lucia.make("follows", { space_id: hidden["space_id"], post_id: hidden["id"] })).rejects.toMatchObject({ status: 400 });
+    await expect(lucia.make("object", { target: "decision", decision_id: theirs["id"], text: "Not mine" })).rejects.toMatchObject({ status: 400 });
+    await expect(lucia.make("hidden_people", { profile_id: goneCard["id"] })).rejects.toMatchObject({ status: 400 });
+    const [space] = [...mine];
+    await expect(lucia.make("write_post", { space_id: space, body: "@Viktor" }, { mentions: [{ space_id: space, profile_id: goneCard["id"] }] })).rejects.toMatchObject({ status: 400 });
+  });
 });

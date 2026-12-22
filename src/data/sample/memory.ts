@@ -235,6 +235,18 @@ export function sampleMember({ world = new World(), as = null, offline = false, 
     calendar = next;
     return next === null ? null : `https://pencil-harbour.example.com/calendar/${String(next)}.ics`;
   };
+  /**
+   * Every row a member names must be one some door shows them, as Adminium asks from 0.4.12 on: a sign-in shows each person
+   * their own row only, a list what its gate lets through.
+   */
+  const namesOnlySeen = (table: string, values: Open): void => {
+    for (const { ref, references } of TABLES.find((t) => t.ref === table)!.columns) {
+      const named = references === undefined || values[ref] === undefined || values[ref] === null || values[ref] === "" ? null : { references, row: world.find(references, values[ref]) };
+      if (named === null) continue;
+      const seen = named.row !== undefined && [...ENTRIES.values()].some((e) => e.table === named.references && e.methods.includes("GET") && world.sees(e, named.row!, me));
+      if (!seen) never("VALIDATION_FAILED", 400);
+    }
+  };
   const waiting = async (): Promise<never> => never("NOT_IN_THE_SAMPLE", 501);
   const absent = (own: Record<string, unknown>) => new Proxy(own, { get: (o, k) => (typeof k === "string" && k in o ? o[k] : k === "then" ? undefined : waiting) });
 
@@ -257,6 +269,8 @@ export function sampleMember({ world = new World(), as = null, offline = false, 
       checked(entry, values);
       const claimed = entry["claimedBy"] as { column: string; optional?: true } | undefined;
       if (claimed !== undefined && claimed.optional !== true && me === null) never("PUBLIC_CLAIM_REQUIRED", 401);
+      namesOnlySeen(entry.table, values);
+      for (const [table, rows] of Object.entries(children)) for (const r of rows) namesOnlySeen(table, r);
       const set: Row = { ...((entry["defaults"] ?? {}) as Row), ...(claimed !== undefined && me !== null ? { [claimed.column]: me } : {}) };
       const row = world.insert(entry.table, values, set);
       if (entry["holds"] !== undefined && !world.sees(entry, row, me, false)) {
@@ -274,6 +288,7 @@ export function sampleMember({ world = new World(), as = null, offline = false, 
       if (row === undefined || !world.sees(entry, row, me)) return never("NOT_FOUND", 404);
       checked(entry, values);
       if (!world.mayChange(entry, row)) return never("PUBLIC_WRITE_NOT_ALLOWED");
+      namesOnlySeen(entry.table, values);
       return shown(entry, world.patch(entry.table, row, values));
     },
     file: async (door, id, column, file) => {

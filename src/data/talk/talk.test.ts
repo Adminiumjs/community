@@ -138,13 +138,14 @@ describe("likes and hidden people", () => {
     const world = new World();
     const lucia = as("lucia", world);
     const samuel = personId(lucia, "samuel");
-    await hidePerson(lucia, samuel);
+    const card = (await readPeople(lucia)).named.find((n) => n.personId === samuel)!.cardId;
+    await hidePerson(lucia, card);
     const hidden = await readHidden(lucia);
     expect(byHidden(hidden, { person_id: samuel, by_team: false })).toBe(true);
     expect((await readHidden(as("jonas", world))).size).toBe(0);
     await showPerson(lucia, samuel);
     expect((await readHidden(lucia)).size).toBe(0);
-    await hidePerson(lucia, samuel);
+    await hidePerson(lucia, card);
     expect((await readHidden(lucia)).size).toBe(1);
     expect(await lucia.all("hidden_people")).toHaveLength(1);
   });
