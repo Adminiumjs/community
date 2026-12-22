@@ -140,7 +140,7 @@ describe.skipIf(why !== null)(`who sees what${why === null ? "" : `, skipped: ${
 
       it("who keeps order is told by the card, never by the person or the rest of the list", async () => {
         const rows = await at.list(who.invited, "helpers");
-        const cards = new Map((await at.list(who.invited, "cards")).map((c) => [String(c["id"]), String(c["name"])]));
+        const cards = new Map((await at.rows("profiles")).map((c) => [String(c["id"]), String(c["name"])]));
         expect(rows.map((r) => Object.keys(r).sort())).toEqual(rows.map(() => ["id", "profile_id", "role", "space_id"]));
         // Two in the invited space; the member on its list and the one struck off it are not among them.
         expect(rows.filter((r) => String(r["space_id"]) === things.invited.space).map((r) => cards.get(String(r["profile_id"]))).sort()).toEqual(["helper Card", "keeper Card"]);

@@ -56,7 +56,7 @@ describe.skipIf(why !== null)(`what somebody might try${why === null ? "" : `, s
         await port.calendar.stop();
         expect(await opens(next)).toBeGreaterThanOrEqual(400);
         await expect(stranger!.port.calendar.link()).rejects.toThrow();
-        expect(await startVisit(port)).toBe(true);
+        // Signing up was the first visit, and this is still the same one.
         expect((await port.page("people")).rows[0]!["seen_at"]).not.toBeNull();
         expect(await startVisit(port)).toBe(false);
         const words = pictureWordsOf([null, "A heron"]);
@@ -244,6 +244,13 @@ describe.skipIf(why !== null)(`what somebody might try${why === null ? "" : `, s
         const before = bo!.client.session()!.token;
         expect((await bo!.port.page("feed")).rows.length).toBeGreaterThan(0);
         expect(bo!.client.session()!.token).not.toBe(before);
+        // Back after half an hour is a new visit, counted once, and the one before is kept.
+        const seen = async () => (await bo!.port.page("people")).rows[0]!;
+        const last = Date.parse(String((await seen())["seen_at"]));
+        expect(await startVisit(bo!.port)).toBe(true);
+        expect(Date.parse(String((await seen())["seen_before"]))).toBe(last);
+        expect(Date.parse(String((await seen())["seen_at"]))).toBeGreaterThan(last);
+        expect(await startVisit(bo!.port)).toBe(false);
         // Whoever only writes is still here.
         await at.later(at.now() + 20 * MINUTE);
         await bo!.port.stay();
