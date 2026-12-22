@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { TEAM_MENU } from "../staff/nav.ts";
 import { SURFACE_NAV, SURFACE_PARAMS, type MemberView, type StaffView } from "../surface-nav.ts";
-import { clean, control, openMember, openTeam, textOf } from "../testing/render.tsx";
-import { app } from "../state/app.ts";
+import { clean, control, openMember, openTeam, settle, textOf } from "../testing/render.tsx";
+import { app, lapse } from "../state/app.ts";
 import { OPEN, OWN, ROUTES } from "./MemberApp.tsx";
 import { TEAM_ROUTES } from "./TeamApp.tsx";
 
@@ -34,6 +34,13 @@ describe("the members' side", () => {
   it("in German, and mirrored in Arabic", async () => {
     expect(textOf((await openMember("home", { as: "jonas", locale: "de-DE" })).page)).toContain("Räume");
     expect((await openMember("home", { as: "jonas", locale: "ar-EG" })).page.querySelector(".com")?.getAttribute("dir")).toBe("rtl");
+  });
+  it("takes everything off the screen when the sign-in runs out, says why, and keeps where they were", async () => {
+    const { page } = await openMember("events", { as: "jonas" });
+    lapse();
+    await settle();
+    expect(textOf(page)).toContain("You were away for a while");
+    expect(app.get()).toMatchObject({ me: null, spaces: [], after: { view: "events" } });
   });
   it("says so when Adminium does not answer", async () => expect(textOf((await openMember("home", { as: "jonas", offline: true })).page)).toContain("can't be reached"));
 });

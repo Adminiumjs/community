@@ -46,11 +46,15 @@ describe.skipIf(why !== null)(`what somebody might try${why === null ? "" : `, s
         const { port } = ana!;
         const link = await port.calendar.link();
         expect(link).toMatch(/^https?:/);
-        expect(await port.calendar.link()).toBe(link);
+        // The link is written anew at each look, and every one of them opens the same calendar until it is renewed.
+        const opens = async (it: string | null) => (await fetch(it!.replace(/^https?:\/\/[^/]+/, at.base))).status;
+        expect([await opens(link), await opens(await port.calendar.link())]).toEqual([200, 200]);
         const next = await port.calendar.renew();
         expect(next).toMatch(/^https?:/);
-        expect(next).not.toBe(link);
+        expect(await opens(next)).toBe(200);
+        expect(await opens(link)).toBeGreaterThanOrEqual(400);
         await port.calendar.stop();
+        expect(await opens(next)).toBeGreaterThanOrEqual(400);
         await expect(stranger!.port.calendar.link()).rejects.toThrow();
         expect(await startVisit(port)).toBe(true);
         expect((await port.page("people")).rows[0]!["seen_at"]).not.toBeNull();
@@ -230,6 +234,23 @@ describe.skipIf(why !== null)(`what somebody might try${why === null ? "" : `, s
         expect(pays).toEqual(unknown);
         // Nor does it name a day, a sum or a contract.
         expect(`${known.withdraw}${known.cancel}`).not.toMatch(/paid|refund|membership_id|ends?_?at|amount/i);
+      });
+      it("half an hour away signs somebody out, unless they asked to stay signed in on this device: they never notice", async () => {
+        await at.again(ana!);
+        await at.again(bo!, true);
+        await at.later(at.now() + 31 * MINUTE);
+        await expect(ana!.port.page("feed")).rejects.toMatchObject({ status: 401 });
+        expect(ana!.port.signedIn()).toBe(false);
+        const before = bo!.client.session()!.token;
+        expect((await bo!.port.page("feed")).rows.length).toBeGreaterThan(0);
+        expect(bo!.client.session()!.token).not.toBe(before);
+        // Whoever only writes is still here.
+        await at.later(at.now() + 20 * MINUTE);
+        await bo!.port.stay();
+        const kept = bo!.client.session()!.token;
+        await at.later(at.now() + 20 * MINUTE);
+        expect(await bo!.port.one("one_post", String(teamPost!["id"]))).not.toBeNull();
+        expect(bo!.client.session()!.token).toBe(kept);
       });
     });
 });

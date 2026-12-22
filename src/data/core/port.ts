@@ -75,6 +75,8 @@ export interface MemberPort {
   sendLink(email: string, language: string): Promise<void>;
   enter(how: { token: string } | { email: string; code: string }, keep: boolean): Promise<boolean>;
   signOut(everywhere: boolean): Promise<void>;
+  /** Says that somebody is still at the page, though it asks for nothing: a long post being written. */
+  stay(): Promise<void>;
   download(): Promise<string>;
   /** Asks Adminium to delete the account. Go through `leave.ts`, which looks first whether a membership runs. */
   forget(): Promise<void>;

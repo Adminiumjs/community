@@ -71,6 +71,7 @@
   "signin.sentSub": "Wenn {email} hier geht, sind ein Link und ein Code unterwegs. Sie gelten {n} Minuten.",
   "signin.sentTitle": "Schau in deine E-Mails",
   "signin.sub": "Kein Passwort. Wir schicken dir einen Link, auch beim ersten Mal.",
+  "signin.lapsed": "Du warst eine Weile weg und wurdest abgemeldet. Melde dich an, dann bist du wieder da, wo du warst.",
   "signin.tooSoon": "Das ging schnell. Warte eine Minute und versuch es dann noch einmal.",
   "signin.wrong": "Dieser Code stimmt nicht.",
   "space.new": "neu",

@@ -38,7 +38,7 @@ describe.skipIf(why !== null)(`a ban while a membership runs${why === null ? "" 
       beforeAll(async () => {
         level = await at.level("Harbour");
         harbour = await at.space("Feedback", {}, level);
-        await at.space("Hello");
+        const hello = await at.space("Hello");
         const [settings] = await at.rows("settings");
         const members = await at.space("Members", { kind: "members", post_door: "shut" });
         await at.set("settings", settings!["id"], { members_space_id: members });
@@ -56,6 +56,10 @@ describe.skipIf(why !== null)(`a ban while a membership runs${why === null ? "" 
         await at.write(vik, "likes", { space_id: harbour, target: "post", post_id: post["id"] });
         await at.write(vik, "follows", { space_id: harbour, post_id: post["id"] });
         await at.write(vik, "event_replies", { space_id: harbour, event_id: event["id"] });
+        // Adminium opens the calendar for no membership bought in test mode: an evening for everybody stands in it instead.
+        const forAll = await at.make("events", { space_id: hello, title: "Evening for all", starts_at: at.iso(now + 50 * MINUTE), ends_at: at.iso(now + 3 * HOUR) });
+        await at.set("events", forAll["id"], { state: "published" });
+        await at.write(vik, "event_replies", { space_id: hello, event_id: forAll["id"] });
         const card = (await at.list(vik, "my_card"))[0]!;
         await at.edit(vik, "change_card", card["id"], { listed: true });
         await at.write(vik, "write_post", { space_id: harbour, kind: "post", body: "@vik" }, { mentions: [{ space_id: harbour, profile_id: card["id"] }] });
@@ -66,7 +70,7 @@ describe.skipIf(why !== null)(`a ban while a membership runs${why === null ? "" 
         expect(await inside(vik!)).toEqual(Object.fromEntries(INSIDE.map((door) => [door, true])));
         expect(await picture(vik!)).toBe(200);
         expect(await picture(other!)).not.toBe(200);
-        expect(await calendar()).toEqual(["Paid evening"]);
+        expect(await calendar()).toEqual(["Evening for all"]);
       });
       it("a member of the team bans, and stops the renewal; the money is not theirs", async () => {
         const [row] = (await ben.port.rows("memberships")).filter((m) => m["person_id"] === vik!.id);

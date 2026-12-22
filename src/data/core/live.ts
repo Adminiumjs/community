@@ -96,6 +96,7 @@ export function livePort(client: PublicClient, raw: Raw, config: PublicConfig, c
       return (await client.verifyLinkCode({ email: how.email.trim(), code: how.code.replace(/\s/g, ""), ...remember }).catch(said)).ok;
     },
     signOut: (everywhere) => (everywhere ? client.signOutEverywhere() : client.signOut()),
+    stay: () => client.keepAlive().catch(said),
     download: async () => URL.createObjectURL((await client.downloadMyData().catch(said)).blob),
     forget: async () => {
       await client.forgetMe().catch(said);

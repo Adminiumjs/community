@@ -37,7 +37,7 @@ async function liveMember(): Promise<MemberPort | null> {
     showStartupFailure(mount, config === null ? "startup.noConfig" : "startup.closed");
     return null;
   }
-  const [{ createPublicClient }, { rawCalls }, { livePort }, { keptSession }] = await Promise.all([import("@adminiumjs/public-client"), import("./data/core/raw.ts"), import("./data/core/live.ts"), import("./data/core/kept-session.ts")]);
+  const [{ createPublicClient }, { rawCalls }, { livePort }, { keptSession }, { staysIn }, { lapse }] = await Promise.all([import("@adminiumjs/public-client"), import("./data/core/raw.ts"), import("./data/core/live.ts"), import("./data/core/kept-session.ts"), import("./data/core/stays-in.ts"), import("./state/app.ts")]);
   // Somebody who manages the community's payments and walks its checkout in test mode: known by their own sign-in and this token.
   const rehearsal = (config as { rehearsal?: { csrfToken?: string } }).rehearsal?.csrfToken;
   const client = createPublicClient({ baseUrl: config.baseUrl, publishableKey: config.publishableKey, humanCheck: { claim: true }, ...keptSession(config.publishableKey), ...(rehearsal === undefined ? {} : { csrfToken: rehearsal }) });
@@ -48,7 +48,8 @@ async function liveMember(): Promise<MemberPort | null> {
   const served = await client.config();
   // Whoever chose to stay signed in on this device is, before the first screen asks who is here.
   await client.resume().catch(() => false);
-  return livePort(client, rawCalls({ baseUrl: config.baseUrl, publishableKey: config.publishableKey, client }), served, { zone: served.timezone, currency: served.currency ?? "EUR", offsetMs: served.now === undefined ? 0 : Date.parse(served.now) - Date.now(), baseUrl: config.baseUrl });
+  const held = staysIn(client, rawCalls({ baseUrl: config.baseUrl, publishableKey: config.publishableKey, client }), lapse);
+  return livePort(held.client, held.raw, served, { zone: served.timezone, currency: served.currency ?? "EUR", offsetMs: served.now === undefined ? 0 : Date.parse(served.now) - Date.now(), baseUrl: config.baseUrl });
 }
 
 async function bootMember(): Promise<void> {

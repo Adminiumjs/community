@@ -25,6 +25,8 @@ export interface AppState {
   news: number;
   /** The spaces with something new since then, by number; home sets it with `news`. */
   fresh: ReadonlySet<string>;
+  /** Their sign-in ran out while the page was open: the sign-in says so. */
+  lapsed: boolean;
   /** The token of a sign-in link the page was opened with, taken once. */
   link: string | null;
   theme: "light" | "dark";
@@ -32,7 +34,7 @@ export interface AppState {
   offline: boolean;
   toast: ReactNode | null;
 }
-export const EMPTY: Omit<AppState, "port"> = { view: "home", rest: null, after: null, community: null, legal: { version: null, texts: {} }, me: null, spaces: [], news: 0, fresh: new Set(), link: null, theme: "light", offline: false, toast: null };
+export const EMPTY: Omit<AppState, "port"> = { view: "home", rest: null, after: null, community: null, legal: { version: null, texts: {} }, me: null, spaces: [], news: 0, fresh: new Set(), lapsed: false, link: null, theme: "light", offline: false, toast: null };
 export const app = createStore<AppState>({ port: null, ...EMPTY });
 export const useApp = <T,>(pick: (s: AppState) => T): T => useStore(app, pick);
 
@@ -73,10 +75,17 @@ export function signInThen(view: MemberView, rest: string | null = null): void {
   go("signin");
   app.set({ after: { view, rest } });
 }
+/** The sign-in is over, and not by their wish: nothing of the community stays on the screen, and they come back to where they were. */
+export function lapse(): void {
+  const { me, view, rest } = app.get();
+  if (me === null) return;
+  app.set({ me: null, spaces: [], news: 0, fresh: new Set(), lapsed: true });
+  signInThen(view, rest);
+}
 export async function signOut(everywhere: boolean): Promise<void> {
   const { port } = app.get();
   if (port === null) return;
   await port.signOut(everywhere);
-  app.set({ me: null, spaces: [], news: 0, fresh: new Set(), after: null });
+  app.set({ me: null, spaces: [], news: 0, fresh: new Set(), after: null, lapsed: false });
   go("home");
 }

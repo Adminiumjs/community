@@ -15,6 +15,7 @@ import DOORS from "../data/core/doors.json" with { type: "json" };
 import { livePort } from "../data/core/live.ts";
 import { Refused, type Door, type MemberPort, type OpenDoor } from "../data/core/port.ts";
 import { rawCalls } from "../data/core/raw.ts";
+import { staysIn } from "../data/core/stays-in.ts";
 import { KEY } from "../manifest/build.ts";
 import { liveTeam } from "../staff/live.ts";
 import type { TeamPort } from "../staff/port.ts";
@@ -127,7 +128,7 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}) 
   /** A browser that opens the page. With `buys`, it is the tab of the owner rehearsing: what is bought in it is a test. */
   const visitor = async (key = "visitor", buys = false): Promise<Person> => {
     const doc = ok(await (buys ? owner.caller : new Caller(base)).get<{ publishableKey: string }>(`/apps/${KEY}/customer/surface-config.json`));
-    const kept = new Map<string, string>();
+    let device: string | null = null;
     const go = ((input: string, init: RequestInit = {}) => {
       const headers = new Headers(init.headers);
       headers.set("origin", base);
@@ -138,15 +139,16 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}) 
       baseUrl: base,
       publishableKey: doc.publishableKey,
       humanCheck: { claim: true, refs: [DOORS.sign_ups, DOORS.report_outside, DOORS.withdrawal_notices] },
-      deviceStore: { get: (k: string) => kept.get(k) ?? null, set: (k: string, v: string) => void kept.set(k, v), remove: (k: string) => void kept.delete(k) },
+      deviceStore: { get: () => device, set: (token: string | null) => void (device = token) },
       fetch: go,
     } as never)!;
+    const held = staysIn(client, rawCalls({ baseUrl: base, publishableKey: doc.publishableKey, client, fetch: go }), () => undefined);
     const person: Person = {
       key,
       email: `${key}.${file}.${engine}@community-members.dev`,
       id: "",
       client,
-      port: livePort(client, rawCalls({ baseUrl: base, publishableKey: doc.publishableKey, client, fetch: go }), await client.config(), { zone: ZONE, currency: "EUR", offsetMs: clock - setAt, baseUrl: base }),
+      port: livePort(held.client, held.raw, await client.config(), { zone: ZONE, currency: "EUR", offsetMs: clock - setAt, baseUrl: base }),
       ask: async (method, path, body, more = {}) => {
         const held = client.session();
         const auth: Record<string, string> = { authorization: `Bearer ${doc.publishableKey}`, origin: base, ...(held === null ? {} : { "x-adminium-public-session": held.token }), ...(buys ? owner.caller.sessionHeaders(method) : {}), ...more };
@@ -163,16 +165,16 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}) 
     };
     return person;
   };
-  const signIn = async (person: Person): Promise<void> => {
+  const signIn = async (person: Person, keep = false): Promise<void> => {
     const before = (await mails(person.email)).length;
     await person.port.sendLink(person.email, "en-US");
     const mail = await until(async () => (await mails(person.email)).slice(before).find((m) => /\/c#/.test(m.text)), `the sign-in mail for ${person.key}`, 60_000, 250);
-    if (!(await person.port.enter({ token: /\/c#([A-Za-z0-9_-]{20,})/.exec(mail.text)![1]! }, false))) throw new Error(`the link did not open for ${person.key}`);
+    if (!(await person.port.enter({ token: /\/c#([A-Za-z0-9_-]{20,})/.exec(mail.text)![1]! }, keep))) throw new Error(`the link did not open for ${person.key}`);
   };
-  /** The same person after a day or more: signed in once again, as they would have to be. */
-  const again = async (person: Person): Promise<void> => {
+  /** The same person after half an hour away or more: signed in once again, as they would have to be; `keep`, to stay so on this device. */
+  const again = async (person: Person, keep = false): Promise<void> => {
     await later(now() + 61_000);
-    await signIn(person);
+    await signIn(person, keep);
   };
   /** Signed in by the link in the mail, and 18: with an account, and not in the community yet. */
   const account = async (key: string, buys = false): Promise<Person> => {

@@ -43,6 +43,8 @@ describe.skipIf(why !== null)(`who sees what${why === null ? "" : `, skipped: ${
           const row = await at.make("space_people", { space_id: things.invited.space, person_id: who[key].id, role: key === "helper" ? "helper" : "member" });
           if (key === "struck") await at.set("space_people", row["id"], { left_at: at.iso(at.now()) });
         }
+        // Keeps order in every space, and is on every list for it.
+        const keeper = await at.member("keeper");
         // The two who wait, and one who pays without having been let in: while the team lets people in by hand.
         const [settings] = await at.rows("settings");
         await at.set("settings", settings!["id"], { joining: "approval" });
@@ -56,8 +58,6 @@ describe.skipIf(why !== null)(`who sees what${why === null ? "" : `, skipped: ${
         // ── what stands in each space ──
         const now = at.now();
         const team_id = (await at.make("team", { name: "Mara" }))["id"];
-        // Keeps order in every space, and is on every list for it.
-        const keeper = await at.member("keeper");
         for (const key of KEYS) {
           const space_id = things[key].space;
           const helper = await at.make("space_people", { space_id, person_id: keeper.id, role: "helper" });

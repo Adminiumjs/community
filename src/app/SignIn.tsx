@@ -30,7 +30,7 @@ export function signInProblem(error: unknown): MessageKey {
 
 export default function SignIn({ port }: MemberScreenProps) {
   const { t, rich, locale } = useI18n();
-  const { link, after } = useApp((s) => s);
+  const { link, after, lapsed } = useApp((s) => s);
   const [step, setStep] = useState<"opening" | "email" | "code">(link === null ? "email" : "opening");
   const [email, setEmail] = useState(() => app.get().me?.email ?? "");
   const [code, setCode] = useState("");
@@ -47,7 +47,7 @@ export default function SignIn({ port }: MemberScreenProps) {
   };
   const done = async () => {
     await refresh();
-    app.set({ after: null });
+    app.set({ after: null, lapsed: false });
     go(after?.view ?? "home", after?.rest ?? null);
   };
   useEffect(() => {
@@ -86,6 +86,7 @@ export default function SignIn({ port }: MemberScreenProps) {
       {step === "email" ? (
         <>
           <h1 className="h1">{t("nav.signIn")}</h1>
+          {lapsed ? <Note tone="warn" icon="clock">{t("signin.lapsed")}</Note> : null}
           <p className="p">{t("signin.sub")}</p>
           <TextField label={t("signin.email")} type="email" autoComplete="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} />
           {wrong}

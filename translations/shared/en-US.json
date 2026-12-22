@@ -71,6 +71,7 @@
   "signin.sentSub": "If {email} can be used here, a link and a code are on their way. They work for {n} minutes.",
   "signin.sentTitle": "Look at your e-mail",
   "signin.sub": "No password. We send you a link, the first time as well.",
+  "signin.lapsed": "You were away for a while, so you were signed out. Sign in and you are back where you were.",
   "signin.tooSoon": "That was quick. Wait a minute, then try again.",
   "signin.wrong": "That code is not right.",
   "space.new": "new",

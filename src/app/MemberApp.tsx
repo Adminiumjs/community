@@ -9,6 +9,7 @@ import { useI18n } from "../i18n/index.tsx";
 import { FormatProvider } from "../i18n/useFormat.tsx";
 import { heldAccent } from "../lib/accent.ts";
 import { app, go, refresh, signInThen, useApp } from "../state/app.ts";
+import { useStay } from "../state/useStay.ts";
 import type { MemberView } from "../surface-nav.ts";
 import { MEMBER as JOIN } from "./routes/join.ts";
 import { MEMBER as ORDER } from "./routes/order.ts";
@@ -52,6 +53,7 @@ export function MemberApp() {
   const { port, community, me, spaces, view, rest, offline, theme, toast } = useApp((s) => s);
   const slot = slotFor(view, me);
   const ready = community !== null && !offline;
+  useStay(port, me !== null);
   useEffect(() => {
     if (toast === null) return;
     const id = setTimeout(() => app.set({ toast: null }), 5000);

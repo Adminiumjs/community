@@ -316,6 +316,7 @@ export function sampleMember({ world = new World(), as = null, offline = false, 
       me = link(person["@label"]!);
       return true;
     },
+    stay: async () => undefined,
     signOut: async () => {
       me = null;
     },

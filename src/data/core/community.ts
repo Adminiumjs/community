@@ -67,7 +67,13 @@ export interface Me {
 }
 const STANDINGS: readonly Standing[] = ["applied", "active", "paused", "refused", "banned", "left"];
 
-export async function readMe(port: MemberPort): Promise<Me | null> {
+/** Null also when the sign-in this page held turns out to be over. */
+export const readMe = (port: MemberPort): Promise<Me | null> =>
+  readPerson(port).catch((error: unknown) => {
+    if (port.signedIn()) throw error;
+    return null;
+  });
+async function readPerson(port: MemberPort): Promise<Me | null> {
   if (!port.signedIn()) return null;
   const [person] = (await port.page("people", { limit: 1 })).rows;
   if (person === undefined) return null;

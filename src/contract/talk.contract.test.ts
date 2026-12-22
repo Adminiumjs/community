@@ -144,6 +144,8 @@ describe.skipIf(why !== null)(`talk${why === null ? "" : `, skipped: ${why}`}`, 
         expect(isFull((await events(ana!))[0]!)).toBe(false);
         await expect(calm(() => reply(bo!.port, event!, true))).rejects.toBeInstanceOf(Refused);
         await at.later(Date.parse(String(event!["starts_at"])) - 30 * MINUTE);
+        // Away for longer than a sign-in lasts.
+        for (const who of [ana!, bo!]) await at.again(who);
         expect(await calm(() => callLink(ana!.port, id))).toBe("https://call.example.com/paid");
         expect(await calm(() => callLink(bo!.port, id))).toBeNull();
       });
