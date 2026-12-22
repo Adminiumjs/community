@@ -136,6 +136,16 @@ describe("writing", () => {
     await type(field(main(), /Film link/), "https://youtu.be/dQw4w9WgXcQ");
     expect(post.disabled).toBe(false);
   });
+  it("a name goes to the end of a text nobody has been in yet", async () => {
+    const w = world();
+    await openMember("write", { as: "jonas", rest: id("space:pier"), world: w });
+    await type(main().querySelector("textarea"), "Fog again.");
+    await clean();
+    await openMember("write", { as: "jonas", rest: id("space:pier"), world: w });
+    main().querySelector("textarea")!.setSelectionRange(0, 0);
+    await press(control(main(), "Name somebody"));
+    expect(main().querySelector("textarea")!.value).toBe("Fog again. @");
+  });
   it("a post is changed and taken back by who wrote it, and by nobody else", async () => {
     const w = world();
     const mine = w.list("posts").filter((p) => p["person_id"] !== null && w.open("posts", p)["person_id"] === w.idOf("person:jonas") && p["state"] === "shown");
@@ -207,6 +217,14 @@ describe("events", () => {
     await openMember("event", { as: "henrik", rest: id("event:water"), world: w });
     expect(textOf(main())).toContain("All 21 places are taken.");
     expect(has(main(), "I'm coming")).toBe(false);
+  });
+  it("thanks only those who came", async () => {
+    for (const [as, said] of [["jonas", "Thank you for coming."], ["henrik", "This one is over."]] as const) {
+      const w = world();
+      w.now = Date.parse("2027-01-15T10:00:00+01:00");
+      await openMember("event", { as, rest: id("event:water"), world: w });
+      expect(textOf(main())).toContain(said);
+    }
   });
   it("says a cancelled one is off, and why", async () => {
     await openMember("event", { as: "jonas", rest: id("event:paper") });
