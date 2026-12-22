@@ -80,4 +80,10 @@ describe("Pencil Harbour in memory", () => {
     expect(await port.calendar.renew()).not.toBe(link);
     await expect(sampleMember({ world }).calendar.link()).rejects.toThrow();
   });
+  it("takes a photo as large as a phone makes them, whole", async () => {
+    const photo = new Uint8Array(3_000_001).map((_, i) => i % 251);
+    const url = await sampleMember({ world, as: "jonas" }).upload("write_post", "pictures", new Blob([photo], { type: "image/jpeg" }), "a.jpg");
+    expect(url.startsWith("data:image/jpeg;base64,")).toBe(true);
+    expect(Buffer.from(url.split(",")[1]!, "base64").equals(Buffer.from(photo))).toBe(true);
+  });
 });

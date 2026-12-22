@@ -33,6 +33,14 @@ const never = (code: string, status = 403): never => {
   throw new Refused(status, code, `the sample says ${code}`);
 };
 
+/** A file handed in, as an address. In pieces: a photo has more bytes than one call takes arguments. */
+async function dataUrl(file: Blob): Promise<string> {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let text = "";
+  for (let at = 0; at < bytes.length; at += 8192) text += String.fromCharCode(...bytes.subarray(at, at + 8192));
+  return `data:${file.type};base64,${btoa(text)}`;
+}
+
 export class World {
   readonly rows: Rows = sampleRows();
   now = SAMPLE_MOMENT;
@@ -277,7 +285,7 @@ export function sampleMember({ world = new World(), as = null, offline = false, 
       return pictures[drawingOf(name) ?? ""] ?? (typeof name === "string" && name.startsWith("data:") ? name : never("PUBLIC_REF_NOT_FOUND", 404));
     },
     film: async (itemId, column) => port.file("library_items", itemId, column),
-    upload: async (_door, _column, file) => `data:${file.type};base64,${btoa(String.fromCharCode(...new Uint8Array(await file.arrayBuffer())))}`,
+    upload: async (_door, _column, file) => dataUrl(file),
     picture: (_door, row, column) => pictures[drawingOf(row[column]) ?? ""] ?? null,
 
     signedIn: () => me !== null,
@@ -372,7 +380,7 @@ export function sampleTeam({ world = new World(), as = "mara", offline = false }
     create: async (table, values) => (can(table, "create") ? world.open(table, world.insert(table, values)) : never("FORBIDDEN")),
     update: async (table, id, patch) => world.open(table, world.patch(table, one(table, id, "update"), patch)),
     remove: async (table, id) => world.drop(table, one(table, id, "delete")),
-    upload: async (_table, _column, file) => `data:${file.type};base64,${btoa(String.fromCharCode(...new Uint8Array(await file.arrayBuffer())))}`,
+    upload: async (_table, _column, file) => dataUrl(file),
     file: async () => never("NOT_IN_THE_SAMPLE", 501),
     money: async (id): Promise<MoneyPanel | null> => {
       const row = world.find("memberships", id);
