@@ -48,6 +48,11 @@ describe("the bundle", () => {
     }
     expect(problems.slice(0, 30)).toEqual([]);
   });
+  it("a day is a day: no hour is lost on the way in", () => {
+    for (const t of TABLES)
+      for (const c of t.columns.filter((x) => x.type === "date"))
+        for (const row of rows.get(t.ref) ?? []) if ((row[c.ref] ?? null) !== null) expect(String(row[c.ref]), `${t.ref}.${c.ref}`).toMatch(/^\d{4}-\d\d-\d\d$/);
+  });
   it("links only what may be linked: Adminium asks that of a sample's rows too", () => {
     const wrong: string[] = [];
     for (const { ref, rows: list } of bundle.tables)

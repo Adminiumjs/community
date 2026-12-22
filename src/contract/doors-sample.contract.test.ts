@@ -39,8 +39,10 @@ describe.skipIf(why !== null)(`the sample on Adminium${why === null ? "" : `, sk
       }, 900_000);
       it("works out what the sample says", () => {
         const wrong: string[] = [];
+        // "Most helpful" is not in the sample an owner adds, so nobody has helped yet.
+        const without = ["profiles.helped"];
         for (const t of TABLES.filter((x) => !kept.includes(x.ref)))
-          for (const c of t.columns.filter((x) => ["formula", "rollup"].some((rule) => x.rules?.[rule] !== undefined)))
+          for (const c of t.columns.filter((x) => ["formula", "rollup"].some((rule) => x.rules?.[rule] !== undefined) && !without.includes(`${t.ref}.${x.ref}`)))
             (sample.get(t.ref) ?? []).forEach((row, i) => {
               const [want, have] = [row[c.ref] ?? null, held.get(t.ref)?.[i]?.[c.ref] ?? null];
               // A moment is counted from the day it is added.
