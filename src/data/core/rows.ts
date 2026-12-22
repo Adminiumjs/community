@@ -19,3 +19,23 @@ export function filesOf(v: unknown): { id: string; name: string | null }[] {
     typeof x === "string" && x !== "" ? [{ id: x, name: null }] : typeof x === "object" && x !== null && typeof (x as Row)["id"] === "string" ? [{ id: String((x as Row)["id"]), name: str((x as Row)["name"]) }] : [];
   return Array.isArray(value) ? value.flatMap(one) : one(value);
 }
+
+/** The most a person says about one picture. */
+export const PICTURE_WORDS = 300;
+/** What each of a row's pictures shows, by its place: `picture_words` holds a line for each that somebody described. */
+export function pictureWords(v: unknown): Record<number, string> {
+  const out: Record<number, string> = {};
+  for (const line of (str(v) ?? "").split("\n")) {
+    const [, place, words] = /^([1-4])\. (.+)$/.exec(line.trim()) ?? [];
+    if (place !== undefined) out[Number(place) - 1] = words!;
+  }
+  return out;
+}
+/** The same the other way: what a page writes. Null when nothing was said. The places move with the pictures: write both. */
+export function pictureWordsOf(words: readonly (string | null | undefined)[]): string | null {
+  const lines = words.slice(0, 4).flatMap((w, i) => {
+    const one = (w ?? "").replace(/\s+/g, " ").trim().slice(0, PICTURE_WORDS).trim();
+    return one === "" ? [] : [`${String(i + 1)}. ${one}`];
+  });
+  return lines.length === 0 ? null : lines.join("\n");
+}

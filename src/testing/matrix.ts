@@ -6,7 +6,7 @@
  *   "r"   read
  *   "rw"  read, and write what members write
  */
-import type { Door } from "../data/core/port.ts";
+import type { Door, OpenDoor } from "../data/core/port.ts";
 
 export const SPACES = {
   open: { access: "all", door: "in" },
@@ -52,23 +52,26 @@ export const PEOPLE = Object.keys(EXPECTED) as PersonKey[];
 export const may = (person: PersonKey, space: SpaceKey): May => (EXPECTED[person] as Partial<Record<SpaceKey, May>>)[space] ?? "";
 
 /** What stands in each space, made by the team. */
-export interface Things { space: string; post: string; event: string; collection: string; item: string; comment: string }
+export interface Things { space: string; post: string; event: string; collection: string; item: string; comment: string; helper: string }
 
 /** Every door that shows something of a space: its rows' space (or their own number), and one row of it by its number. */
 export const READS: { door: Door; column: string; of: keyof Things }[] = [
   { door: "inside", column: "id", of: "space" },
   { door: "feed", column: "id", of: "post" },
   { door: "one_post", column: "id", of: "post" },
+  { door: "pinned", column: "id", of: "post" },
+  { door: "helpers", column: "id", of: "helper" },
   { door: "events", column: "id", of: "event" },
   { door: "call", column: "id", of: "event" },
   { door: "collections", column: "id", of: "collection" },
   { door: "library_items", column: "id", of: "item" },
 ];
 /** The files behind the gate: a door, its row and the column that holds them. */
-export const FILES: { door: Door; of: keyof Things; column: string }[] = [
+export const FILES: { door: OpenDoor; of: keyof Things; column: string }[] = [
   { door: "inside", of: "space", column: "picture" },
   { door: "feed", of: "post", column: "pictures" },
   { door: "one_post", of: "post", column: "files" },
+  { door: "pinned", of: "post", column: "pictures" },
   { door: "library_items", of: "item", column: "file" },
   { door: "library_items", of: "item", column: "picture" },
 ];

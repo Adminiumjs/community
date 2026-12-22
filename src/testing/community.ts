@@ -13,7 +13,7 @@ import { createPublicClient, type PublicClient } from "@adminiumjs/public-client
 
 import DOORS from "../data/core/doors.json" with { type: "json" };
 import { livePort } from "../data/core/live.ts";
-import { Refused, type Door, type MemberPort } from "../data/core/port.ts";
+import { Refused, type Door, type MemberPort, type OpenDoor } from "../data/core/port.ts";
 import { rawCalls } from "../data/core/raw.ts";
 import { KEY } from "../manifest/build.ts";
 import { liveTeam } from "../staff/live.ts";
@@ -217,7 +217,7 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}) 
       await later(now() + 61_000);
     }
   };
-  const door = (name: Door, id?: unknown) => `records/${DOORS[name]}${id === undefined ? "" : `/${String(id)}`}`;
+  const door = (name: Door, id?: unknown) => `records/${DOORS[name as OpenDoor]}${id === undefined ? "" : `/${String(id)}`}`;
   const write = (person: Person, name: Door, values: Row, children?: Record<string, Row[]>) => ask(person, "POST", door(name), { values, ...(children === undefined ? {} : { children: Object.fromEntries(Object.entries(children).map(([k, list]) => [k, list.map((v) => ({ values: v }))])) }) });
   const edit = (person: Person, name: Door, id: unknown, values: Row) => ask(person, "PATCH", door(name, id), { values });
   const list = async (person: Person, name: Door): Promise<Row[]> => {

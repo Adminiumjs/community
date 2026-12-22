@@ -16,7 +16,7 @@ export interface Waits {
 const WORDS = "0.4.12";
 export const WAITS = {
   memberLists: { what: "A member sorts, filters and searches a list", untilThen: "Lists come newest first, in pages. No search, and a space filters what is loaded", goesInto: ["public.ts: feed, one's own lists, events, library_items, member_list"], comesWith: WORDS },
-  answers: { what: "Answers seen only together with their post", untilThen: "Nobody reads other people's answers, and no page offers to answer", goesInto: ["public.ts: a read of comments beside my_answers"], comesWith: WORDS },
+  answers: { what: "Answers seen only together with their post", untilThen: "Nobody reads other people's answers, and no page offers to answer", goesInto: ["public.ts: the entry `comments` of later.ts, beside my_answers"], comesWith: WORDS },
   approvalFirst: { what: "Only somebody who was let in may start a membership", untilThen: "No level goes on sale while the team lets people in by hand", goesInto: ["memberships.ts: the mapping"], comesWith: WORDS },
   yearly: { what: "A month's notice after a yearly term, with the unused part given back", untilThen: "No yearly level goes on sale, and the shop shows none", goesInto: ["memberships.ts: plans and member", "public.ts: the filter of levels"], comesWith: WORDS },
   trialStart: { what: "Free days that begin after the fourteen days, for somebody who did not ask to start now", untilThen: "Free days begin at once for everybody, and the page says so with the true dates", goesInto: ["memberships.ts: member.startsAt, once a trial follows it", "src/data/core/first-days.ts"] },

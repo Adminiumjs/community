@@ -35,4 +35,49 @@ describe("Pencil Harbour in memory", () => {
     const port = sampleMember({ world: new World(), as: "jonas" });
     await expect(port.make("write_post", { space_id: "1", body: "x", by_team: true })).rejects.toThrow();
   });
+  it("what somebody writes stands in the space they wrote it in, and can be answered and liked", async () => {
+    const port = sampleMember({ world: new World(), as: "jonas" });
+    const [space] = (await port.all("inside")).filter((s) => s["post_door"] === "in" && s["comment_door"] === "in");
+    const { id } = await port.make("write_post", { space_id: space!["id"], kind: "post", title: "Mine", body: "Two words" });
+    const mine = await port.one("one_post", String(id));
+    expect(mine).toMatchObject({ space_id: space!["id"], title: "Mine", edited_at: mine!["created_at"] });
+    await port.make("write_answer", { space_id: space!["id"], post_id: id, body: "And a third" });
+    await port.make("likes", { space_id: space!["id"], target: "post", post_id: id });
+    expect(await port.one("one_post", String(id))).toMatchObject({ comments: 1, likes: 1 });
+    expect((await port.page("comments", { where: { post_id: String(id) } })).rows.map((r) => r["body"])).toEqual(["And a third"]);
+  });
+  it("answers are there only with a post one may read", async () => {
+    for (const as of ["jonas", "lucia"]) {
+      const port = sampleMember({ world, as });
+      const posts = new Set((await port.all("feed")).map((p) => String(p["id"])));
+      const answers = await port.all("comments");
+      expect(answers.length).toBeGreaterThan(0);
+      expect(answers.every((a) => posts.has(String(a["post_id"])))).toBe(true);
+    }
+    await expect(sampleMember({ world }).all("comments").then((r) => r.length)).resolves.toBe(0);
+  });
+  it("pinned posts and helpers, only of one's own spaces, and a helper by the card alone", async () => {
+    const jonas = sampleMember({ world, as: "jonas" });
+    const mine = new Set((await jonas.all("inside")).map((s) => s["id"]));
+    const pinned = await jonas.all("pinned");
+    expect(pinned.length).toBeGreaterThan(0);
+    expect(pinned.every((p) => p["pinned_at"] !== null && mine.has(p["space_id"]))).toBe(true);
+    const helpers = await jonas.all("helpers");
+    const cards = new Set((await jonas.all("cards")).map((c) => c["id"]));
+    expect(helpers.length).toBeGreaterThan(0);
+    for (const h of helpers) {
+      expect(Object.keys(h).sort()).toEqual(["id", "profile_id", "role", "space_id"]);
+      expect(h["role"] === "helper" && mine.has(h["space_id"]) && cards.has(h["profile_id"])).toBe(true);
+    }
+  });
+  it("finds words, and hands out a calendar link that ends when it is stopped", async () => {
+    const port = sampleMember({ world, as: "jonas" });
+    const found = (await port.page("feed", { search: "HARBOUR", limit: 50 })).rows;
+    expect(found.length).toBeGreaterThan(0);
+    expect(found.every((r) => `${String(r["title"])} ${String(r["body"])}`.toLowerCase().includes("harbour"))).toBe(true);
+    const link = await port.calendar.link();
+    expect(await port.calendar.link()).toBe(link);
+    expect(await port.calendar.renew()).not.toBe(link);
+    await expect(sampleMember({ world }).calendar.link()).rejects.toThrow();
+  });
 });

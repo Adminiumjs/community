@@ -47,13 +47,13 @@ export function RowPicture({ port, file, alt }: { port: MemberPort; file: FileOf
 }
 
 /** The pictures of a post, before anybody's name: one large, or the first large and the others under it. `small`: one row. */
-export function PictureGrid({ port, door, rowId, files, by, small = false }: { port: MemberPort; door: Door; rowId: string; files: readonly { id: string }[]; /** Whose they are, for the words a reader hears. */ by: string; small?: boolean }) {
+export function PictureGrid({ port, door, rowId, files, by, words = {}, small = false }: { port: MemberPort; door: Door; rowId: string; files: readonly { id: string }[]; /** Whose they are, for the words a reader hears. */ by: string; /** What they show, by their place (`pictureWords`). */ words?: Record<number, string>; small?: boolean }) {
   const { t } = useI18n();
   if (files.length === 0) return null;
   return (
     <div className="pics" data-n={Math.min(files.length, 4)} {...(small ? { "data-small": "" } : {})}>
       {files.slice(0, 4).map((f, i) => (
-        <RowPicture key={f.id} port={port} file={{ door, rowId, column: "pictures", fileId: f.id }} alt={t("post.pictureBy", { n: i + 1, of: files.length, name: by })} />
+        <RowPicture key={f.id} port={port} file={{ door, rowId, column: "pictures", fileId: f.id }} alt={words[i] ?? t("post.pictureBy", { n: i + 1, of: files.length, name: by })} />
       ))}
     </div>
   );

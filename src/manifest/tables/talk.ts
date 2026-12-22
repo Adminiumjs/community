@@ -55,7 +55,7 @@ export const SPACE_PEOPLE: Table = table(
   "space_people",
   "Person in a space",
   "People in spaces",
-  [id, createdAt, fk("space_id", "spaces", "Space"), fk("person_id", "people", "Person"), choice("role", "Is a", { member: "Member", helper: "Helper" }, { default: "member" }), at("left_at", "Taken off", opt)],
+  [id, createdAt, fk("space_id", "spaces", "Space"), fk("person_id", "people", "Person"), choice("role", "Is a", { member: "Member", helper: "Helper" }, { default: "member" }), at("left_at", "Taken off", opt), fk("profile_id", "profiles", "Card", true, { rules: { linkBy: { table: "profiles", on: [{ column: "person_id", equals: "person_id" }] } } })],
   { unique: [["space_id", "person_id"]] },
 );
 
@@ -81,11 +81,13 @@ export const POSTS: Table = table(
     text("title", 140, "Title", { ...opt, rules: OPEN_WORDS }),
     text("body", 10000, "Text", { ...opt, rules: OPEN_WORDS }),
     pictures("pictures", "Pictures", 4),
+    // For whoever cannot see them: a line for each, "2. A heron on a post". Left out when nobody wrote one.
+    text("picture_words", 1300, "What the pictures show", { ...opt, rules: OPEN_WORDS }),
     files("files", "Files", 4),
     text("film_link", 300, "Film (YouTube or Vimeo)", { ...opt, rules: { ...OPEN_WORDS, validation: { format: "url" } } }),
     at("pinned_at", "Pinned", opt),
     choice("state", "Status", TALK_STATES, { default: "shown", tones: TALK_TONES }),
-    at("edited_at", "Changed", { ...opt, rules: { stamp: { set: "now", on: { columns: ["title", "body", "pictures", "files", "film_link"] } } } }),
+    at("edited_at", "Changed", { ...opt, rules: { stamp: { set: "now", on: { columns: ["title", "body", "pictures", "picture_words", "files", "film_link"] } } } }),
     at("removed_at", "Removed", { ...opt, rules: stampNow("state", ["removed"], { strict: true }) }),
     int("comments", "Answers", { default: 0, rules: { rollup: { from: "comments", via: "post_id", count: true, where: { column: "state", eq: "shown" } } } }),
     // Shown, never ordered by: it is empty until the first answer.
@@ -123,8 +125,9 @@ export const COMMENTS: Table = table(
     ...writer(),
     text("body", 5000, "Text", { ...opt, rules: OPEN_WORDS }),
     picture("picture", "Picture"),
+    text("picture_words", 1300, "What the picture shows", { ...opt, rules: OPEN_WORDS }),
     choice("state", "Status", TALK_STATES, { default: "shown", tones: TALK_TONES }),
-    at("edited_at", "Changed", { ...opt, rules: { stamp: { set: "now", on: { columns: ["body", "picture"] } } } }),
+    at("edited_at", "Changed", { ...opt, rules: { stamp: { set: "now", on: { columns: ["body", "picture", "picture_words"] } } } }),
     at("removed_at", "Removed", { ...opt, rules: stampNow("state", ["removed"], { strict: true }) }),
     ...counted("comment_id"),
     fk("post_author_id", "people", "Post by", true, { rules: copied("post_id", "person_id") }),

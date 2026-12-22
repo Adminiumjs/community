@@ -6,6 +6,7 @@
 import type { PublicMemberships, PublicPayments, PublicTexts } from "@adminiumjs/public-client";
 
 import type { Column } from "../../manifest/columns.ts";
+import { LATER } from "../../manifest/later.ts";
 import { PUBLIC_ACCESS } from "../../manifest/public.ts";
 import { ROLES } from "../../manifest/roles.ts";
 import { TABLES } from "../../manifest/tables.ts";
@@ -22,7 +23,10 @@ interface Where { column: string; in?: unknown[]; empty?: boolean }
 interface HeldRow { table: string; by: string; where?: Where[]; match?: { column: string; row: string; through?: { table: string; from: string; to: string }[] } }
 interface Holds { membership?: { table: string; cover: { table: string; plan: string; column: string; row: string } }; rows?: HeldRow[]; requires?: { table: string; column: string; row: string; needs: string; done: { table: string; by: string; column: string; where: Where[] } }[] }
 
-const ENTRIES = new Map(PUBLIC_ACCESS.map((e) => [e.name ?? e.table, e]));
+/** The doors that wait for a later Adminium are open here: pages are built on them before it comes. */
+const ENTRIES = new Map([...PUBLIC_ACCESS, ...LATER].map((e) => [e.name ?? e.table, e]));
+/** Where a search looks. */
+const SEARCHED = ["title", "name", "body", "about"];
 /** Paid for, or on trial: what a level opens is open. */
 const RUNNING = new Set(["trial", "active", "past_due", "ending"]);
 const never = (code: string, status = 403): never => {
@@ -73,12 +77,13 @@ export class World {
     for (const [key, v] of Object.entries(values)) {
       const column = TABLES.find((t) => t.ref === table)!.columns.find((c) => c.ref === key);
       if (column === undefined) return never("VALIDATION_FAILED", 400);
-      const parent = (column as { references?: { table: string } }).references?.table;
+      const parent = column.references;
       const label = parent === undefined ? undefined : this.labels.get(`${parent}/${String(v)}`);
       out[key] = v === null || v === "" ? null : label !== undefined ? link(label) : (v as Cell);
     }
     return out;
   }
+  /** As Adminium stamps: one that follows other columns is set when the row is made, too. "Changed" is later than "made", or it was not changed. */
   private stamp(table: string, row: Row, patch: Row): void {
     for (const c of TABLES.find((t) => t.ref === table)!.columns) {
       const stamp = c.rules?.["stamp"] as { set: string; on?: { column?: string; values?: unknown[]; columns?: string[] }; offset?: unknown } | undefined;
@@ -214,6 +219,14 @@ export function sampleMember({ world = new World(), as = null, offline = false, 
     if (Object.keys(values).some((k) => !writable.includes(k)) || Object.entries(only).some(([k, all]) => k in values && !all.includes(values[k]))) never("PUBLIC_WRITE_NOT_ALLOWED");
     if (((entry["requires"] ?? []) as string[]).some((k) => values[k] === undefined || values[k] === null)) never("VALIDATION_FAILED", 400);
   };
+  /** The number of the link a calendar has now. */
+  let calendar: number | null = null;
+  const feed = async (next: number | null): Promise<string | null> => {
+    if (offline) throw new Error("offline");
+    if (me === null) return never("PUBLIC_CLAIM_REQUIRED", 401);
+    calendar = next;
+    return next === null ? null : `https://pencil-harbour.example.com/calendar/${String(next)}.ics`;
+  };
   const waiting = async (): Promise<never> => never("NOT_IN_THE_SAMPLE", 501);
   const absent = (own: Record<string, unknown>) => new Proxy(own, { get: (o, k) => (typeof k === "string" && k in o ? o[k] : k === "then" ? undefined : waiting) });
 
@@ -223,8 +236,10 @@ export function sampleMember({ world = new World(), as = null, offline = false, 
     now: () => world.now,
     zone: SAMPLE_ZONE,
     currency: "EUR",
-    page: async (door, { offset = 0, limit = 20 } = {}) => {
-      const rows = list(door);
+    page: async (door, { offset = 0, limit = 20, where = {}, search = "" } = {}) => {
+      const words = search.trim().toLowerCase();
+      const said = (r: Open) => SEARCHED.some((column) => String(r[column] ?? "").toLowerCase().includes(words));
+      const rows = list(door).filter((r) => Object.entries(where).every(([column, value]) => String(r[column] ?? "") === value) && (words === "" || said(r)));
       return { rows: rows.slice(offset, offset + limit), more: rows.length > offset + limit };
     },
     all: async (door) => list(door),
@@ -261,6 +276,7 @@ export function sampleMember({ world = new World(), as = null, offline = false, 
       const name = Array.isArray(held) ? (held as string[]).find((f) => file === undefined || f === file) : held;
       return pictures[drawingOf(name) ?? ""] ?? (typeof name === "string" && name.startsWith("data:") ? name : never("PUBLIC_REF_NOT_FOUND", 404));
     },
+    film: async (itemId, column) => port.file("library_items", itemId, column),
     upload: async (_door, _column, file) => `data:${file.type};base64,${btoa(String.fromCharCode(...new Uint8Array(await file.arrayBuffer())))}`,
     picture: (_door, row, column) => pictures[drawingOf(row[column]) ?? ""] ?? null,
 
@@ -288,6 +304,13 @@ export function sampleMember({ world = new World(), as = null, offline = false, 
       world.patch("people", row, { name: null, email: null });
       if (admission !== undefined) world.patch("admissions", admission, { state: "left" });
       me = null;
+    },
+    calendar: {
+      link: async () => feed(calendar ?? 1),
+      renew: async () => feed((calendar ?? 0) + 1),
+      stop: async () => {
+        await feed(null);
+      },
     },
     memberships: absent({
       mine: async () => ({

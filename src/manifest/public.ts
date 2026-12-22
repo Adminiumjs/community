@@ -13,7 +13,7 @@ import { withdrawEntry } from "@adminiumjs/legal-kit/manifest";
 import { setting } from "./columns.ts";
 import { changes, gate, helperGate, IN_NOW, inside, READ, WRITE, writes } from "./gate.ts";
 
-type Entry = Record<string, unknown> & { table: string; name?: string; methods: string[] };
+export type Entry = Record<string, unknown> & { table: string; name?: string; methods: string[] };
 
 const eq = (column: string, value: string | number | boolean) => ({ column, op: "eq", value });
 const active = [eq("active", true)];
@@ -25,8 +25,8 @@ const newest = pages("created_at.desc");
 const byPosition = pages("position.asc", 100);
 const EDIT_WINDOW = { before: { plus: { hours: setting("edit_hours") } } };
 
-const POST = ["id", "space_id", "person_id", "by_team", "team_id", "kind", "title", "body", "pictures", "files", "film_link", "pinned_at", "state", "created_at", "edited_at", "comments", "last_comment_at", "likes", "helpful_id", "helped_profile_id", "waiting"];
-const COMMENT = ["id", "space_id", "post_id", "answers_id", "person_id", "by_team", "team_id", "body", "picture", "state", "created_at", "edited_at", "likes"];
+const POST = ["id", "space_id", "person_id", "by_team", "team_id", "kind", "title", "body", "pictures", "picture_words", "files", "film_link", "pinned_at", "state", "created_at", "edited_at", "comments", "last_comment_at", "likes", "helpful_id", "helped_profile_id", "waiting"];
+export const COMMENT = ["id", "space_id", "post_id", "answers_id", "person_id", "by_team", "team_id", "body", "picture", "picture_words", "state", "created_at", "edited_at", "likes"];
 /** What a member may read of a level, for the shop as for their own page. */
 const LEVEL = ["id", "name", "description", "price", "period", "period_count", "trial_days", "joining_fee", "minimum_periods", "minimum_total", "notice_months", "max_periods", "pause_on", "pauses_a_year", "pause_min_periods", "pause_max_periods", "pause_notice_days", "pause_moves_term", "sort", "offer_id"];
 const CARD = ["id", "person_id", "name", "picture", "helped"];
@@ -174,6 +174,10 @@ export const PUBLIC_ACCESS: Entry[] = [
   { table: "spaces", name: "level_space_names", methods: ["GET"], select: ["id", "name", "about", "kind", "position"], filters: [eq("access", "levels"), eq("door", "in")], ...byPosition, ...verified, holds: inside },
   { table: "posts", name: "feed", methods: ["GET"], select: POST, filters: shown, ...newest, ...verified, holds: gate("space_id", READ), files: ["pictures", "files"] },
   { table: "posts", name: "one_post", methods: ["GET"], select: POST, filters: shown, ...verified, holds: gate("space_id", READ), files: ["pictures", "files"] },
+  // What the team keeps at the top of a space, however long ago it was written.
+  { table: "posts", name: "pinned", methods: ["GET"], select: POST, filters: [...shown, { column: "pinned_at", op: "not-after-now" }], ...newest, ...verified, holds: gate("space_id", READ), files: ["pictures", "files"] },
+  // Who keeps order in a space, for whoever is in it: the card alone. Who else is on a space's list is nobody's business.
+  { table: "space_people", name: "helpers", methods: ["GET"], select: ["id", "space_id", "role", "profile_id"], filters: [eq("role", "helper"), { column: "left_at", op: "not-before-now", orEmpty: true }], ...pages("id.asc", 100), ...verified, holds: gate("space_id", READ) },
   // One's own, in any state: whoever's post was hidden reads what it said, and why.
   { table: "posts", name: "my_posts", methods: ["GET"], select: [...POST, "reported"], ...newest, ...mine(), files: ["pictures", "files"] },
   {
@@ -181,7 +185,7 @@ export const PUBLIC_ACCESS: Entry[] = [
     name: "write_post",
     methods: ["POST"],
     select: ["id"],
-    writable: ["space_id", "kind", "title", "body", "pictures", "files", "film_link"],
+    writable: ["space_id", "kind", "title", "body", "pictures", "picture_words", "files", "film_link"],
     requires: ["space_id"],
     uploads: ["pictures", "files"],
     children: { mentions: { via: "post_id", writable: ["space_id", "profile_id"], max: 10 } },
@@ -193,7 +197,7 @@ export const PUBLIC_ACCESS: Entry[] = [
     name: "change_post",
     methods: ["PATCH"],
     select: ["id", "edited_at"],
-    writable: ["kind", "title", "body", "pictures", "files", "film_link"],
+    writable: ["kind", "title", "body", "pictures", "picture_words", "files", "film_link"],
     writableValues: { kind: ["post", "question"] },
     writableWhen: { state: ["shown"], reported: [0], created_at: EDIT_WINDOW },
     uploads: ["pictures", "files"],
@@ -203,23 +207,23 @@ export const PUBLIC_ACCESS: Entry[] = [
   // "This one helped", at any age.
   { table: "posts", name: "mark_helpful", methods: ["PATCH"], select: ["id", "helpful_id"], writable: ["helpful_id"], writableWhen: { state: ["shown"], reported: [0] }, ...mine(), holds: changes },
   // Taking back empties it in the same write, at any age.
-  { table: "posts", name: "take_back_post", methods: ["PATCH"], select: ["id", "state"], writable: ["state", "title", "body", "pictures", "files", "film_link"], requires: ["state"], writableValues: { state: ["taken_back"] }, writableWhen: { state: ["shown"], reported: [0] }, uploads: ["pictures", "files"], ...mine(), holds: changes },
-  // Everybody's answers wait: they must go with their post (`waits.ts`). One's own are always there.
+  { table: "posts", name: "take_back_post", methods: ["PATCH"], select: ["id", "state"], writable: ["state", "title", "body", "pictures", "picture_words", "files", "film_link"], requires: ["state"], writableValues: { state: ["taken_back"] }, writableWhen: { state: ["shown"], reported: [0] }, uploads: ["pictures", "files"], ...mine(), holds: changes },
+  // Everybody's answers wait: they must go with their post (`later.ts`). One's own are always there.
   { table: "comments", name: "my_answers", methods: ["GET"], select: [...COMMENT, "reported"], ...newest, ...mine(), files: ["picture"] },
   {
     table: "comments",
     name: "write_answer",
     methods: ["POST"],
     select: ["id"],
-    writable: ["space_id", "post_id", "answers_id", "body", "picture"],
+    writable: ["space_id", "post_id", "answers_id", "body", "picture", "picture_words"],
     requires: ["space_id", "post_id"],
     uploads: ["picture"],
     children: { mentions: { via: "comment_id", writable: ["space_id", "profile_id"], max: 10 } },
     ...mine(),
     holds: writes("comment_door"),
   },
-  { table: "comments", name: "change_answer", methods: ["PATCH"], select: ["id", "edited_at"], writable: ["body", "picture"], writableWhen: { state: ["shown"], reported: [0], created_at: EDIT_WINDOW }, uploads: ["picture"], ...mine(), holds: changes },
-  { table: "comments", name: "take_back_answer", methods: ["PATCH"], select: ["id", "state"], writable: ["state", "body", "picture"], requires: ["state"], writableValues: { state: ["taken_back"] }, writableWhen: { state: ["shown"], reported: [0] }, uploads: ["picture"], ...mine(), holds: changes },
+  { table: "comments", name: "change_answer", methods: ["PATCH"], select: ["id", "edited_at"], writable: ["body", "picture", "picture_words"], writableWhen: { state: ["shown"], reported: [0], created_at: EDIT_WINDOW }, uploads: ["picture"], ...mine(), holds: changes },
+  { table: "comments", name: "take_back_answer", methods: ["PATCH"], select: ["id", "state"], writable: ["state", "body", "picture", "picture_words"], requires: ["state"], writableValues: { state: ["taken_back"] }, writableWhen: { state: ["shown"], reported: [0] }, uploads: ["picture"], ...mine(), holds: changes },
   { table: "likes", methods: ["GET", "POST"], select: ["id", "target", "post_id", "comment_id", "on", "created_at"], writable: ["space_id", "target", "post_id", "comment_id"], requires: ["space_id", "target"], ...newest, ...mine(), holds: gate("space_id", WRITE) },
   { table: "likes", name: "change_like", methods: ["PATCH"], select: ["id", "on"], writable: ["on"], ...mine(), holds: changes },
   { table: "follows", methods: ["GET", "POST"], select: ["id", "post_id", "on", "created_at"], writable: ["space_id", "post_id"], requires: ["space_id", "post_id"], ...newest, ...mine(), holds: gate("space_id", READ) },
@@ -260,8 +264,8 @@ export const PUBLIC_ACCESS: Entry[] = [
   },
 
   // ── a named helper ── That it was reported; never by whom, how often, or in which words.
-  { table: "posts", name: "reported_posts", methods: ["GET"], select: ["id", "space_id", "person_id", "title", "body", "pictures", "created_at"], filters: [...shown, eq("by_team", false), eq("reported", 1)], ...newest, ...verified, holds: helperGate("space_id"), files: ["pictures"] },
-  { table: "comments", name: "reported_answers", methods: ["GET"], select: ["id", "space_id", "post_id", "person_id", "body", "picture", "created_at"], filters: [...shown, eq("by_team", false), eq("reported", 1)], ...newest, ...verified, holds: helperGate("space_id"), files: ["picture"] },
+  { table: "posts", name: "reported_posts", methods: ["GET"], select: ["id", "space_id", "person_id", "title", "body", "pictures", "picture_words", "created_at"], filters: [...shown, eq("by_team", false), eq("reported", 1)], ...newest, ...verified, holds: helperGate("space_id"), files: ["pictures"] },
+  { table: "comments", name: "reported_answers", methods: ["GET"], select: ["id", "space_id", "post_id", "person_id", "body", "picture", "picture_words", "created_at"], filters: [...shown, eq("by_team", false), eq("reported", 1)], ...newest, ...verified, holds: helperGate("space_id"), files: ["picture"] },
   { table: "hides", name: "hide", methods: ["POST"], select: ["id"], writable: ["space_id", "target", "post_id", "comment_id", "reason", "rule"], requires: ["space_id", "target", "reason"], ...mine("helper_id"), holds: helperGate("space_id") },
 ];
 
