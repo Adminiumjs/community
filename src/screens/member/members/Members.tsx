@@ -5,13 +5,13 @@ import type { MemberScreenProps } from "../../../app/screens.ts";
 import { PersonName, PersonPicture } from "../../../components/people.tsx";
 import type { Person } from "../../../data/core/cards.ts";
 import { Loading, Nothing, Offline } from "../../../components/States.tsx";
-import { Btn, Chips, Find } from "../../../components/ui.tsx";
+import { Btn, Chips, Find, Tag } from "../../../components/ui.tsx";
 import type { MemberPort } from "../../../data/core/port.ts";
 import type { Me } from "../../../data/core/community.ts";
 import { str } from "../../../data/core/rows.ts";
 import { keep, readKept } from "../../../data/talk/drafts.ts";
 import { askedKey, called, FEW, readMembers, readMyCard, type Tile } from "../../../data/talk/members.ts";
-import { team } from "../../../data/talk/people.ts";
+import { readHelpers, team } from "../../../data/talk/people.ts";
 import { troubleOf } from "../../../data/talk/trouble.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
@@ -48,8 +48,9 @@ function AskToBeListed({ port, me, onYes }: { port: MemberPort; me: Me; onYes: (
     </section>
   );
 }
-type Filter = "all" | "team" | "new";
+type Filter = "all" | "team" | "helpers" | "new";
 const AT_ONCE = 40;
+const NOBODY: ReadonlySet<string> = new Set();
 export default function Members({ port, me }: MemberScreenProps) {
   const { t } = useI18n();
   const f = useFormat();
@@ -57,14 +58,15 @@ export default function Members({ port, me }: MemberScreenProps) {
   const [filter, setFilter] = useState<Filter>("all");
   const [shown, setShown] = useState(AT_ONCE);
   const read = useAsync(async () => {
-    const [members, crew] = await Promise.all([readMembers(port), team(port)]);
-    return { members: members.sort((a, b) => a.name.localeCompare(b.name)), crew };
+    const [members, crew, helpers] = await Promise.all([readMembers(port), team(port), readHelpers(port)]);
+    return { members: members.sort((a, b) => a.name.localeCompare(b.name)), crew, helping: new Set([...helpers.values()].flat()) };
   }, [port]);
   const month = f.dayOf(new Date(port.now()).toISOString()).slice(0, 7);
   const members = read.status === "ready" ? read.value.members : [];
   const crew = read.status === "ready" ? read.value.crew : [];
-  const hits = useMemo(() => members.filter((m) => filter !== "team" && (filter !== "new" || (m.since !== null && f.dayOf(m.since).startsWith(month))) && (typed.trim() === "" || called(m.name, typed))), [members, filter, typed, month, f]);
-  const team_ = crew.filter((c) => filter !== "new" && (typed.trim() === "" || called(str(c["name"]) ?? "", typed)));
+  const helping = read.status === "ready" ? read.value.helping : NOBODY;
+  const hits = useMemo(() => members.filter((m) => filter !== "team" && (filter !== "helpers" || helping.has(m.cardId)) && (filter !== "new" || (m.since !== null && f.dayOf(m.since).startsWith(month))) && (typed.trim() === "" || called(m.name, typed))), [members, helping, filter, typed, month, f]);
+  const team_ = crew.filter((c) => filter !== "new" && filter !== "helpers" && (typed.trim() === "" || called(str(c["name"]) ?? "", typed)));
   const few = members.length < FEW;
   const about = (m: Tile) => (
     <>
@@ -82,7 +84,7 @@ export default function Members({ port, me }: MemberScreenProps) {
           {few ? <p>{t("mb.few")}</p> : (
             <div className="row wrap between">
               <div className="tk-find"><Find label={t("mb.find")} value={typed} onChange={(v) => { setTyped(v); setShown(AT_ONCE); }} /></div>
-              <Chips label={t("sp.filter")} value={filter} onPick={(v) => { setFilter(v); setShown(AT_ONCE); }} options={[{ value: "all", label: t("mb.everybody") }, { value: "team", label: t("person.team") }, { value: "new", label: t("mb.new") }]} />
+              <Chips label={t("sp.filter")} value={filter} onPick={(v) => { setFilter(v); setShown(AT_ONCE); }} options={[{ value: "all", label: t("mb.everybody") }, { value: "team", label: t("person.team") }, ...(members.some((m) => helping.has(m.cardId)) ? [{ value: "helpers" as const, label: t("mb.helpers") }] : []), { value: "new", label: t("mb.new") }]} />
             </div>
           )}
           {hits.length + team_.length === 0 ? (
@@ -93,7 +95,7 @@ export default function Members({ port, me }: MemberScreenProps) {
                 const url = port.picture("team", c, "picture");
                 return <Somebody key={`t${String(c["id"])}`} port={port} person={{ cardId: null, name: str(c["name"]), team: true, picture: url === null ? null : { url }, helped: 0 }}><p dir="auto" className="clamp" style={{ WebkitLineClamp: 2 }}>{str(c["about"])}</p></Somebody>;
               })}
-              {hits.slice(0, shown).map((m) => <Somebody key={m.cardId} port={port} person={{ cardId: m.cardId, name: m.name, team: false, picture: { cardId: m.cardId }, helped: m.helped }}>{about(m)}</Somebody>)}
+              {hits.slice(0, shown).map((m) => <Somebody key={m.cardId} port={port} person={{ cardId: m.cardId, name: m.name, team: false, picture: { cardId: m.cardId }, helped: m.helped }} helper={helping.has(m.cardId)}>{about(m)}</Somebody>)}
             </div>
           )}
           {hits.length > shown ? <Btn className="tk-mid" onClick={() => setShown(shown + AT_ONCE)}>{t("mb.more")}</Btn> : null}
@@ -104,12 +106,13 @@ export default function Members({ port, me }: MemberScreenProps) {
     </div>
   );
 }
+const HelperTag = () => <Tag>{useI18n().t("mb.helper")}</Tag>;
 /** A picture as wide as its place, and what they chose to say under it; on a phone beside it. */
-const Somebody = ({ port, person, children }: { port: MemberPort; person: Person; children: ReactNode }) => (
+const Somebody = ({ port, person, helper = false, children }: { port: MemberPort; person: Person; helper?: boolean; children: ReactNode }) => (
   <article className="tk-person">
     <PersonPicture port={port} person={person} size={84} />
     <div className="grow">
-      <h2 className="tk-who"><PersonName person={person} /></h2>
+      <h2 className="tk-who row wrap" style={{ gap: "4px 8px" }}><PersonName person={person} />{helper ? <HelperTag /> : null}</h2>
       {children}
     </div>
   </article>

@@ -5,16 +5,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MemberApp } from "../../../app/MemberApp.tsx";
 import { sampleMember, World } from "../../../data/sample/memory.ts";
 import { forgetMemory } from "../../../data/talk/drafts.ts";
-import { mendLinks, withAnswers } from "../../../data/talk/testing.ts";
 import { app, EMPTY, refresh } from "../../../state/app.ts";
 import type { MemberView } from "../../../surface-nav.ts";
 import { clean, control, draw, has, press, textOf, type } from "../../../testing/render.tsx";
 
 vi.mock("../../../app/features.ts", async (real) => ({ ...(await real<object>()), ANSWERS: true, WEEKLY_MAIL: true }));
-mendLinks();
 const main = () => document.querySelector("main")!;
 const open = async (view: MemberView, w: World, as: string, rest: string | null = null) => {
-  const port = withAnswers(sampleMember({ world: w, as }));
+  const port = sampleMember({ world: w, as });
   app.set({ ...EMPTY, port, view, rest });
   await refresh();
   await draw(<MemberApp />);
@@ -54,7 +52,7 @@ describe("answers", () => {
     const post = w.idOf("post:P4");
     const said = w.list("comments").map((c) => w.open("comments", c)).filter((c) => c["post_id"] === post && c["state"] === "shown" && c["person_id"] !== w.idOf("person:jonas") && c["person_id"] !== w.idOf("person:samuel") && c["by_team"] !== true);
     const one = said[0]!;
-    await withAnswers(sampleMember({ world: w, as: "jonas" })).make("hidden_people", { hidden_id: one["person_id"] });
+    await sampleMember({ world: w, as: "jonas" }).make("hidden_people", { hidden_id: one["person_id"] });
     await open("post", w, "jonas", post);
     expect(textOf(main())).toContain("An answer by someone you hid");
     expect(textOf(main())).not.toContain(String(one["body"]).slice(0, 40));

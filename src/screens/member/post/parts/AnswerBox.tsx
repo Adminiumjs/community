@@ -6,7 +6,7 @@ import { useRef, useState, type ReactNode } from "react";
 
 import { Btn } from "../../../../components/ui.tsx";
 import type { MemberPort } from "../../../../data/core/port.ts";
-import type { Row } from "../../../../data/core/rows.ts";
+import { pictureWordsOf, type Row } from "../../../../data/core/rows.ts";
 import { draftKey, readDraft } from "../../../../data/talk/drafts.ts";
 import { cardsNamed, MOST_NAMES } from "../../../../data/talk/names.ts";
 import type { People } from "../../../../data/talk/people.ts";
@@ -19,6 +19,7 @@ import { NameList, useNaming } from "./Naming.tsx";
 import { Chooser, ShotList } from "./ShotList.tsx";
 import { useTrouble } from "./trouble-words.ts";
 import { useDraft } from "./useDraft.ts";
+import { useSaid } from "./useSaid.ts";
 import { useShots } from "./useShots.ts";
 import { WordBox } from "./WordBox.tsx";
 
@@ -44,7 +45,8 @@ export function AnswerBox({ port, me, people, post, under = null, label, placeho
   const words = useTrouble();
   const key = draftKey(me, under === null ? `answer:${post.id}` : `answer:${post.id}:${under}`);
   const { draft, change, clear } = useDraft(key);
-  const shots = useShots(port, "write_answer", "picture", 1, pictureProblem);
+  const shots = useShots(port, "write_answer", "picture", 1, pictureProblem, [], draft.said);
+  useSaid(shots, 0, change);
   const box = useRef<HTMLTextAreaElement>(null);
   const naming = useNaming(box, people, (body) => change({ body }));
   const [busy, setBusy] = useState(false);
@@ -56,7 +58,7 @@ export function AnswerBox({ port, me, people, post, under = null, label, placeho
     setBusy(true);
     setError(null);
     const body = text.trim();
-    const values: Row = { space_id: post.spaceId, post_id: post.id, ...(under === null ? {} : { answers_id: under }), ...(body === "" ? {} : { body }), ...(shots.values[0] === undefined ? {} : { picture: shots.values[0] }) };
+    const values: Row = { space_id: post.spaceId, post_id: post.id, ...(under === null ? {} : { answers_id: under }), ...(body === "" ? {} : { body }), ...(shots.values[0] === undefined ? {} : { picture: shots.values[0], picture_words: pictureWordsOf(shots.words) }) };
     const sent = await send(port, { key, draft: { ...draft, tried: readDraft(key).tried ?? draft.tried }, door: "write_answer", values, mentions: cardsNamed(body, people.named, me).slice(0, MOST_NAMES).map((id) => ({ space_id: post.spaceId, profile_id: id })) });
     setBusy(false);
     if (sent.ok) {

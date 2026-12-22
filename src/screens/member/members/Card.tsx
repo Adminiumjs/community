@@ -10,7 +10,6 @@ import { Back, Btn, Icon, Tag } from "../../../components/ui.tsx";
 import type { Person } from "../../../data/core/cards.ts";
 import { idOf, num, str, type Row } from "../../../data/core/rows.ts";
 import { ofPerson, readMyCard } from "../../../data/talk/members.ts";
-import { wholeList } from "../../../data/talk/people.ts";
 import { safeLink } from "../../../data/talk/text.ts";
 import { troubleOf } from "../../../data/talk/trouble.ts";
 import { useI18n } from "../../../i18n/index.tsx";
@@ -37,7 +36,7 @@ export default function Card({ port, community, me, spaces, rest }: MemberScreen
     const row = await port.one("cards", id);
     if (row === null) return null;
     // About, place and link come out only of the list, for somebody who is in it.
-    const listed = (await port.one("member_list", id).catch(() => null)) ?? (await wholeList(port, "member_list", 49, 4)).find((r) => String(r["id"]) === id) ?? null;
+    const listed = (await port.one("member_list", id).catch(() => null)) ?? (await port.all("member_list")).find((r) => String(r["id"]) === id) ?? null;
     return { row, listed, mine: null };
   }, [port, id, own]);
   const personId = own ? (me?.id ?? "") : (idOf(read.status === "ready" ? read.value?.row?.["person_id"] : null) ?? "");
@@ -105,7 +104,7 @@ export default function Card({ port, community, me, spaces, rest }: MemberScreen
       {feed.rows.length > 0 ? (
         <section className="col">
           <h2 className="h2">{t(own ? "mb.youWrote" : "mb.wrote", { name: first })}</h2>
-          <div className="tk-wrote"><Posts port={port} talk={talk} spaces={spaces} community={community} rows={feed.rows} large={false} /></div>
+          <div className="tk-wrote"><Posts port={port} talk={talk} spaces={spaces} community={community} rows={feed.rows} large={false} author={false} /></div>
           {feed.more ? <Btn className="tk-mid" busy={feed.busy} onClick={feed.older}>{t("tk.older")}</Btn> : null}
         </section>
       ) : null}

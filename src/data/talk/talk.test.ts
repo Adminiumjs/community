@@ -1,13 +1,13 @@
 /** What the pages read and write, on the sample: as the people themselves, through the same doors. */
 import { beforeEach, describe, expect, it } from "vitest";
 
-import { Refused, type Door, type MemberPort } from "../core/port.ts";
+import { Refused, type MemberPort } from "../core/port.ts";
 import type { Row } from "../core/rows.ts";
 import { sampleMember, World } from "../sample/memory.ts";
 import { readAnswers, threadsOf } from "./answers.ts";
 import { draftKey, forgetMemory, keep, keepDraft, NO_DRAFT, readDraft, type Draft } from "./drafts.ts";
 import { isFull, phaseOf, readEvents, readReplies, reply, shelvesOf } from "./events.ts";
-import { EMPTY_FEED, isNew, lookAgain, readOn, spaceOf } from "./feed.ts";
+import { EMPTY_FEED, freshSpaces, isNew, lookAgain, readOn, readPinned, spaceOf } from "./feed.ts";
 import { filmOf } from "./film.ts";
 import { byHidden, hidePerson, readHidden, showPerson } from "./hidden.ts";
 import { clock, keepPlace, opens, readLibrary, readPlaces } from "./library.ts";
@@ -16,16 +16,15 @@ import { nameProblem } from "./members.ts";
 import { cardsNamed, matching, namesIn, typedName } from "./names.ts";
 import { folded, newOnes, readForMe, type ForMe } from "./news.ts";
 import { latePayment, offerFor } from "./offer.ts";
-import { readPeople, wholeList } from "./people.ts";
+import { readHelpers, readPeople } from "./people.ts";
 import { mayEdit, send, type Letter } from "./send.ts";
-import { mendLinks, withAnswers } from "./testing.ts";
 import { partsOf, safeLink } from "./text.ts";
 import { troubleOf } from "./trouble.ts";
 import { fileProblem, pictureProblem } from "./upload.ts";
-import { startVisit } from "./visit.ts";
+import { startVisit } from "../core/visit.ts";
+import { seenNow } from "./visit.ts";
 import { readMe, readSpaces } from "../core/community.ts";
 
-mendLinks();
 type Port = MemberPort & { world: World };
 const as = (key: string, world = new World()): Port => sampleMember({ world, as: key });
 const spaceId = (p: Port, key: string) => p.world.idOf(`space:${key}`);
@@ -75,6 +74,18 @@ describe("the feed", () => {
     expect(look.feed.rows.some((r) => r["id"] === gone)).toBe(false);
     expect(look.feed.rows).toHaveLength(feed.rows.length - 1);
   });
+  it("gives what is pinned, of one's own spaces only, and marks where others wrote", async () => {
+    const jonas = as("jonas");
+    const lucia = as("lucia");
+    const pinned = await readPinned(jonas);
+    expect(pinned.length).toBeGreaterThan(0);
+    const open = new Set((await readSpaces(lucia, await readMe(lucia))).filter((s) => s.lacks === null).map((s) => s.id));
+    expect((await readPinned(lucia)).filter((r) => !open.has(spaceOf(r)))).toEqual([]);
+    const me = personId(jonas, "jonas");
+    const row = (space: string, person: string, at: string): Row => ({ space_id: space, person_id: person, created_at: at });
+    expect([...freshSpaces([row("1", me, "2027-01-02T00:00:00Z"), row("2", "x", "2027-01-02T00:00:00Z"), row("3", "x", "2026-01-02T00:00:00Z")], "2027-01-01T00:00:00Z", me)]).toEqual(["2"]);
+    expect(freshSpaces([row("2", "x", "2027-01-02T00:00:00Z")], null, me).size).toBe(0);
+  });
   it("is empty at once for somebody who was banned", async () => {
     const world = new World();
     const jonas = as("jonas", world);
@@ -96,6 +107,11 @@ describe("a visit", () => {
     expect(await startVisit(later)).toBe(false);
     expect((await readMe(later))!.seenBefore).toBe(before);
     expect(isNew({ created_at: before }, String(before))).toBe(false);
+  });
+  it("starts anew once everything is marked as seen", async () => {
+    const jonas = as("jonas");
+    await seenNow(jonas, personId(jonas, "jonas"));
+    expect((await readMe(jonas))!.seenBefore).toBe(new Date(jonas.now()).toISOString());
   });
   it("is nobody's when nobody is signed in", async () => {
     expect(await startVisit(sampleMember())).toBe(false);
@@ -230,7 +246,7 @@ describe("names and links in a text", () => {
 
 describe("answers, once they can be read", () => {
   it("are only of this post, oldest first, one step deep", async () => {
-    const jonas = withAnswers(as("jonas"));
+    const jonas = as("jonas");
     const post = (await jonas.all("feed")).find((p) => Number(p["comments"]) >= 7)!;
     const all = await readAnswers(jonas, String(post["id"]), undefined, 200, 20);
     expect(all.rows.length).toBe(Number(post["comments"]));
@@ -249,11 +265,11 @@ describe("answers, once they can be read", () => {
     const without = await readForMe(port, { ...ask, answers: false });
     expect(without.list.every((x) => x.kind === "mention" && x.row !== null)).toBe(true);
     expect(without.list.length).toBeGreaterThan(0);
-    const withThem = await readForMe(withAnswers(port), { ...ask, answers: true });
+    const withThem = await readForMe(port, { ...ask, answers: true });
     expect(new Set(withThem.list.map((x) => x.kind)).size).toBeGreaterThan(1);
     expect(withThem.list.some((x) => x.row?.["person_id"] === ask.me)).toBe(false);
     expect(newOnes(withThem.list, new Date(port.now()).toISOString())).toEqual([]);
-    const nobody = await readForMe(withAnswers(port), { ...ask, answers: true, hidden: new Map(withThem.list.flatMap((x) => (x.row === null ? [] : [[String(x.row["person_id"]), "1"]]))) });
+    const nobody = await readForMe(port, { ...ask, answers: true, hidden: new Map(withThem.list.flatMap((x) => (x.row === null ? [] : [[String(x.row["person_id"]), "1"]]))) });
     expect(nobody.list.filter((x) => x.row !== null && x.row["by_team"] !== true)).toEqual([]);
   });
   it("folds many to one post", () => {
@@ -323,10 +339,13 @@ describe("the rest", () => {
     expect(await latePayment(as("henrik"))).toMatchObject({ level: "Harbour", price: 19 });
     expect(await latePayment(as("jonas"))).toBeNull();
   });
-  it("reads every card of a large community", async () => {
-    const rows = Array.from({ length: 450 }, (_, i) => ({ id: String(i) }));
-    const port = { page: async (_: Door, { offset = 0, limit = 20 } = {}) => ({ rows: rows.slice(offset, offset + limit), more: rows.length > offset + limit }) } as unknown as MemberPort;
-    expect(await wholeList(port, "cards", 99)).toHaveLength(450);
+  it("knows who keeps order in a space, for whoever is in it", async () => {
+    const jonas = as("jonas");
+    const people = await readPeople(jonas);
+    const helpers = await readHelpers(jonas);
+    expect((helpers.get(spaceId(jonas, "feedback")) ?? []).map((id) => people.byCard(id)?.name)).toEqual(["Ines Carvalho"]);
+    const lucia = as("lucia");
+    expect((await readHelpers(lucia)).has(spaceId(lucia, "feedback"))).toBe(false);
   });
   it("looks at a file before it is sent", () => {
     const file = (name: string, type: string, size = 10) => { const f = new File(["x"], name, { type }); Object.defineProperty(f, "size", { value: size }); return f; };

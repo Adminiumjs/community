@@ -8,16 +8,16 @@ import { PersonName, PersonPicture } from "../../../../components/people.tsx";
 import { Go, Icon, Tag } from "../../../../components/ui.tsx";
 import type { Community, Space } from "../../../../data/core/community.ts";
 import type { MemberPort } from "../../../../data/core/port.ts";
-import { filesOf, idOf, num, str, yes, type Row } from "../../../../data/core/rows.ts";
+import { filesOf, idOf, num, pictureWords, str, yes, type Row } from "../../../../data/core/rows.ts";
 import { isWaiting, spaceOf } from "../../../../data/talk/feed.ts";
 import { firstOf } from "../../../../data/talk/names.ts";
 import { useI18n } from "../../../../i18n/index.tsx";
 import { go } from "../../../../state/app.ts";
 import type { Talk } from "./useTalk.ts";
 
-export interface ListOf { port: MemberPort; talk: Talk; spaces: readonly Space[]; community: Community; rows: readonly Row[]; /** Named where posts of many spaces stand together. */ named?: boolean; /** One large picture near the top. */ large?: boolean }
+export interface ListOf { port: MemberPort; talk: Talk; spaces: readonly Space[]; community: Community; rows: readonly Row[]; /** Named where posts of many spaces stand together. */ named?: boolean; /** One large picture near the top. */ large?: boolean; /** False on somebody's own page, where every post is theirs. */ author?: boolean }
 
-export function Posts({ port, talk, spaces, community, rows, named = true, large = true }: ListOf) {
+export function Posts({ port, talk, spaces, community, rows, named = true, large = true, author = true }: ListOf) {
   const name = new Map(spaces.map((s) => [s.id, s.name]));
   const first = large ? rows.findIndex((r) => filesOf(r["pictures"]).length > 0) : -1;
   return (
@@ -26,7 +26,7 @@ export function Posts({ port, talk, spaces, community, rows, named = true, large
         const id = String(row["id"]);
         const space = spaceOf(row);
         const props: PostProps = {
-          port, post: { ...row, likes: talk.likesOf("post", row) }, by: talk.people.of(row), liked: talk.liked("post", id), showLikes: community.showLikes, answers: ANSWERS,
+          port, post: { ...row, likes: talk.likesOf("post", row) }, by: talk.people.of(row), liked: talk.liked("post", id), showLikes: community.showLikes, answers: ANSWERS, author,
           ...(named && name.has(space) ? { space: { id: space, name: name.get(space)! } } : {}), ...(talk.like === undefined ? {} : { onLike: () => talk.like!("post", row) }),
         };
         return i === first && i < 2 ? <PostCard key={id} {...props} /> : <PostRow key={id} {...props} />;
@@ -50,6 +50,7 @@ export function QuestionRow({ port, row, talk, marked = false }: { port: MemberP
   const id = String(row["id"]);
   const by = talk.people.of(row);
   const pictures = filesOf(row["pictures"]);
+  const said = pictureWords(row["picture_words"]);
   const title = str(row["title"]);
   const body = str(row["body"]);
   return (
@@ -66,7 +67,7 @@ export function QuestionRow({ port, row, talk, marked = false }: { port: MemberP
       </div>
       {pictures.length === 0 ? null : (
         <div className="tk-beside" data-n={Math.min(pictures.length, 2)}>
-          {pictures.slice(0, 2).map((x, i) => <RowPicture key={x.id} port={port} file={{ door: "feed", rowId: id, column: "pictures", fileId: x.id }} alt={t("post.pictureBy", { n: i + 1, of: pictures.length, name: by.name ?? t("person.former") })} />)}
+          {pictures.slice(0, 2).map((x, i) => <RowPicture key={x.id} port={port} file={{ door: "feed", rowId: id, column: "pictures", fileId: x.id }} alt={said[i] ?? t("post.pictureBy", { n: i + 1, of: pictures.length, name: by.name ?? t("person.former") })} />)}
         </div>
       )}
     </article>

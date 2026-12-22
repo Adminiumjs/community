@@ -8,7 +8,7 @@ import { Note } from "../../../../components/States.tsx";
 import { Btn, Chips, Icon, TextField } from "../../../../components/ui.tsx";
 import type { Community, Me, Space } from "../../../../data/core/community.ts";
 import type { MemberPort } from "../../../../data/core/port.ts";
-import { filesOf, str, type Row } from "../../../../data/core/rows.ts";
+import { filesOf, pictureWords, pictureWordsOf, str, type Row } from "../../../../data/core/rows.ts";
 import { draftKey, keepDraft, readDraft } from "../../../../data/talk/drafts.ts";
 import { dropFeed } from "../../../../data/talk/feed.ts";
 import { filmOf } from "../../../../data/talk/film.ts";
@@ -23,6 +23,7 @@ import { NameList, useNaming } from "./Naming.tsx";
 import { Chooser, ShotList } from "./ShotList.tsx";
 import { useTrouble } from "./trouble-words.ts";
 import { useDraft } from "./useDraft.ts";
+import { useSaid } from "./useSaid.ts";
 import { useShots } from "./useShots.ts";
 import { WordBox } from "./WordBox.tsx";
 
@@ -50,12 +51,13 @@ export function WriteForm({ port, me, spaces, people, spaceId, post, first = fal
   const words = useTrouble();
   const open = useMemo(() => spaces.filter((s) => s.mayPost), [spaces]);
   const key = draftKey(me.id, post === undefined ? "new" : `edit:${String(post["id"])}`);
-  const start = post === undefined ? undefined : { spaceId: String(post["space_id"]), title: str(post["title"]) ?? "", body: str(post["body"]) ?? "", film: str(post["film_link"]) ?? "", files: 0, tried: null };
+  const start = post === undefined ? undefined : { spaceId: String(post["space_id"]), title: str(post["title"]) ?? "", body: str(post["body"]) ?? "", film: str(post["film_link"]) ?? "", files: 0, said: [], tried: null };
   const { draft, change, clear, found } = useDraft(key, start);
-  const [lost] = useState(() => (found ? readDraft(key).files : 0));
+  const [lost] = useState(() => (found && post === undefined ? draft.files : 0));
   const door = post === undefined ? "write_post" : "change_post";
-  const pictures = useShots(port, door, "pictures", MOST_PICTURES, pictureProblem, post === undefined ? [] : filesOf(post["pictures"]));
+  const pictures = useShots(port, door, "pictures", MOST_PICTURES, pictureProblem, post === undefined ? [] : filesOf(post["pictures"]).map((x, i) => ({ ...x, words: pictureWords(post["picture_words"])[i] ?? "" })), draft.said);
   const files = useShots(port, door, "files", MOST_FILES, fileProblem, post === undefined ? [] : filesOf(post["files"]));
+  useSaid(pictures, files.shots.length, change);
   const [film, setFilm] = useState(draft.film !== "");
   const [busy, setBusy] = useState(false);
   const [trouble, setTrouble] = useState<{ title: string; more: ReactNode; tone: "warn" | "danger" } | null>(null);
@@ -90,7 +92,7 @@ export function WriteForm({ port, me, spaces, people, spaceId, post, first = fal
     const [title, body, film_link] = [text(draft.title), text(draft.body), text(draft.film)];
     if (post !== undefined) {
       try {
-        await port.change("change_post", String(post["id"]), { title, body, film_link, pictures: pictures.values.length === 0 ? null : pictures.values, files: files.values.length === 0 ? null : files.values });
+        await port.change("change_post", String(post["id"]), { title, body, film_link, pictures: pictures.values.length === 0 ? null : pictures.values, picture_words: pictureWordsOf(pictures.words), files: files.values.length === 0 ? null : files.values });
         clear();
         dropFeed(port);
         say(t("wr.changed"));
@@ -104,7 +106,7 @@ export function WriteForm({ port, me, spaces, people, spaceId, post, first = fal
       setBusy(false);
       return;
     }
-    const values: Row = { space_id: at.id, kind: question ? "question" : "post", ...(title === null ? {} : { title }), ...(body === null ? {} : { body }), ...(film_link === null ? {} : { film_link }), ...(pictures.values.length === 0 ? {} : { pictures: pictures.values }), ...(files.values.length === 0 ? {} : { files: files.values }) };
+    const values: Row = { space_id: at.id, kind: question ? "question" : "post", ...(title === null ? {} : { title }), ...(body === null ? {} : { body }), ...(film_link === null ? {} : { film_link }), ...(pictures.values.length === 0 ? {} : { pictures: pictures.values, picture_words: pictureWordsOf(pictures.words) }), ...(files.values.length === 0 ? {} : { files: files.values }) };
     const sent = await send(port, { key, draft: { ...draft, spaceId: at.id, files: pictures.shots.length + files.shots.length, tried: readDraft(key).tried ?? draft.tried }, door: "write_post", values, mentions: cardsNamed(body ?? "", people?.named ?? [], me.id).map((id) => ({ space_id: at.id, profile_id: id })) });
     setBusy(false);
     if (sent.ok) {

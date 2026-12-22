@@ -1,7 +1,6 @@
 /** One's own likes and follows: a row each, switched on and off. A second press while the first is on its way changes nothing. */
 import { Refused, type Door, type MemberPort } from "../core/port.ts";
 import { idOf, yes, type Row } from "../core/rows.ts";
-import { wholeList } from "./people.ts";
 
 export interface Mark { id: string; on: boolean }
 export type Marks = ReadonlyMap<string, Mark>;
@@ -9,8 +8,14 @@ export const likeKey = (target: "post" | "comment", id: string): string => `${ta
 
 const keyOf = (door: "likes" | "follows", r: Row): string => (door === "follows" ? likeKey("post", idOf(r["post_id"]) ?? "") : r["target"] === "comment" ? likeKey("comment", idOf(r["comment_id"]) ?? "") : likeKey("post", idOf(r["post_id"]) ?? ""));
 async function read(port: MemberPort, door: "likes" | "follows"): Promise<Map<string, Mark>> {
-  // Newest first: a like from long ago is not looked for on every page.
-  return new Map((await wholeList(port, door, 49, 4)).map((r) => [keyOf(door, r), { id: String(r["id"]), on: yes(r["on"]) || r["on"] === undefined }]));
+  // Newest first, and only so far: a like from long ago is not looked for on every page.
+  const rows: Row[] = [];
+  for (let n = 0; n < 4; n += 1) {
+    const got = await port.page(door, { offset: rows.length, limit: 49 });
+    rows.push(...got.rows);
+    if (!got.more) break;
+  }
+  return new Map(rows.map((r) => [keyOf(door, r), { id: String(r["id"]), on: yes(r["on"]) || r["on"] === undefined }]));
 }
 export const readLikes = (port: MemberPort): Promise<Map<string, Mark>> => read(port, "likes");
 export const readFollows = (port: MemberPort): Promise<Map<string, Mark>> => read(port, "follows");

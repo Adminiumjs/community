@@ -8,7 +8,7 @@ import type { IconName } from "../../../components/icons.ts";
 import type { MessageKey } from "../../../i18n/en.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useAsync } from "../../../state/useAsync.ts";
-import { isNew, spaceOf } from "../../../data/talk/feed.ts";
+import { freshSpaces } from "../../../data/talk/feed.ts";
 import { go } from "../../../state/app.ts";
 import type { MemberView } from "../../../surface-nav.ts";
 
@@ -18,7 +18,7 @@ const MORE: { view: MemberView; label: MessageKey; icon: IconName }[] = [
 export default function Spaces({ port, me, spaces }: MemberScreenProps) {
   const { t } = useI18n();
   // One read of the newest: a space with something newer than the last visit says so.
-  const fresh = useAsync(async () => new Set((await port.page("feed", { limit: 49 })).rows.filter((r) => isNew(r, me?.seenBefore ?? null)).map(spaceOf)), [port, me?.seenBefore]);
+  const fresh = useAsync(async () => freshSpaces((await port.page("feed", { limit: 49 })).rows, me?.seenBefore ?? null, me?.id ?? ""), [port, me?.seenBefore, me?.id]);
   const list = spaces.filter((s) => s.kind !== "members");
   return (
     <div className="m-main narrow">

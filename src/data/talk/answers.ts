@@ -1,14 +1,11 @@
 /**
- * The answers under a post. Reading other people's waits for Adminium (`manifest/waits.ts`); with it comes a door of its own
- * beside `my_answers`, and `where` in what a page may ask, so only this post's are read. One's own are there today.
+ * The answers under a post. Reading other people's waits for Adminium (`manifest/later.ts`): until then the door says no on a
+ * live community, and no page asks (`app/features.ts`). One's own are there today.
  */
-import type { Door, MemberPort, Page } from "../core/port.ts";
+import type { Door, MemberPort } from "../core/port.ts";
 import { idOf, type Row } from "../core/rows.ts";
 
-/** The door that comes in with the feature. */
-export const ANSWERS_DOOR = "comments" as Door;
-type Asked = { offset?: number; limit?: number; where?: Record<string, string> };
-const pageOf = (port: MemberPort, asked: Asked): Promise<Page> => (port.page as (door: Door, at: Asked) => Promise<Page>)(ANSWERS_DOOR, asked);
+export const ANSWERS_DOOR: Door = "comments";
 const LIMIT = 49;
 
 export interface Answers {
@@ -26,7 +23,7 @@ export async function readAnswers(port: MemberPort, postId: string, from: Answer
   const had = rows.size;
   let { read, more } = from;
   for (let k = 0; k < most && more && rows.size < had + n; k += 1) {
-    const page = await pageOf(port, { offset: read, limit: LIMIT, where: { post_id: postId } });
+    const page = await port.page(ANSWERS_DOOR, { offset: read, limit: LIMIT, where: { post_id: postId } });
     for (const r of page.rows) if (idOf(r["post_id"]) === postId) rows.set(String(r["id"]), r);
     read += page.rows.length;
     more = page.more;
@@ -34,7 +31,7 @@ export async function readAnswers(port: MemberPort, postId: string, from: Answer
   return { rows: [...rows.values()].sort((a, b) => when(a) - when(b)), read, more };
 }
 /** Newest answers of all, for "new for you". */
-export const newestAnswers = async (port: MemberPort): Promise<Row[]> => (await pageOf(port, { limit: LIMIT })).rows;
+export const newestAnswers = async (port: MemberPort): Promise<Row[]> => (await port.page(ANSWERS_DOOR, { limit: LIMIT })).rows;
 
 export interface Thread { top: Row; under: Row[] }
 /** One step deep: an answer to an answer to an answer stands under the first. One whose parent is not there stands by itself. */

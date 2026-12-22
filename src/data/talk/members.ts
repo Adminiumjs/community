@@ -1,13 +1,12 @@
 /** The people who chose to be found, and what somebody wrote. */
 import type { MemberPort } from "../core/port.ts";
 import { idOf, num, str, yes, type Row } from "../core/rows.ts";
-import { wholeList } from "./people.ts";
 
 export interface Tile { cardId: string; personId: string; name: string; place: string | null; about: string | null; askMe: string | null; helped: number; since: string | null }
 /** Fewer than this: said so, and nothing to filter. */
 export const FEW = 5;
 export async function readMembers(port: MemberPort): Promise<Tile[]> {
-  return (await wholeList(port, "member_list", 49)).flatMap((r) => {
+  return (await port.all("member_list")).flatMap((r) => {
     const name = str(r["name"]);
     return name === null ? [] : [{ cardId: String(r["id"]), personId: String(r["person_id"]), name, place: str(r["place"]), about: str(r["about"]), askMe: str(r["ask_me"]), helped: num(r["helped"]) ?? 0, since: str(r["created_at"]) }];
   });

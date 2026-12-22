@@ -22,8 +22,9 @@
 .com .tk-player video { object-fit: contain; background: #101413; }
 .com .tk-player .btn { position: relative; }
 .com .tk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 0 32px; }
-.com .tk-shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
-.com .tk-shots img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-chip); background: var(--surface-3); }
+.com .tk-shot { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid var(--border-strong); } .com .tk-answer .tk-shot { padding: 8px 0 0; border-top: none; }
+.com .tk-thumb { flex-shrink: 0; width: 112px; } .com .tk-thumb > * { display: block; width: 112px; height: 112px; object-fit: cover; border-radius: var(--radius-chip); background: var(--surface-3); }
+.com .tk-up svg { transform: rotate(180deg); }
 .com .tk-names { border: 1px solid var(--border-control); border-radius: var(--radius-control); background: var(--surface); }
 .com .tk-names button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 6px 12px; border: none; background: none; color: inherit; font: 600 16px/1.2 var(--font-text); cursor: pointer; text-align: start; }
 .com .tk-names button:is(:hover, :focus-visible) { background: var(--surface-3); }

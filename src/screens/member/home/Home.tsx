@@ -12,15 +12,14 @@ import type { MemberPort } from "../../../data/core/port.ts";
 import { idOf, str, yes, type Row } from "../../../data/core/rows.ts";
 import { newestAnswers } from "../../../data/talk/answers.ts";
 import { shelvesOf, startOf } from "../../../data/talk/events.ts";
-import { isNew, readOn } from "../../../data/talk/feed.ts";
+import { freshSpaces, isNew, readOn, readPinned } from "../../../data/talk/feed.ts";
 import { byHidden } from "../../../data/talk/hidden.ts";
 import { newOnes, readForMe, type ForMe } from "../../../data/talk/news.ts";
 import { offerFor } from "../../../data/talk/offer.ts";
 import { readMembers } from "../../../data/talk/members.ts";
-import { startVisit } from "../../../data/talk/visit.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
-import { app, go, refreshMe } from "../../../state/app.ts";
+import { app, go } from "../../../state/app.ts";
 import { useAsync } from "../../../state/useAsync.ts";
 import { useEvents } from "../events/Events.tsx";
 import { NextCard } from "../events/pieces.tsx";
@@ -109,8 +108,15 @@ function Inside({ port, community, me, spaces }: { port: MemberPort; community: 
   useEffect(() => {
     if (known) app.set({ news: fresh.length });
   }, [known, fresh.length]);
-  // The first time only: back to the very first posts, where the letter and the first question are.
-  const begun = useAsync(async () => (since === null && has ? (await readOn(port, { rows: feed.all, read: feed.all.length, more: feed.more }, () => true, 200)).rows : null), [port, has, since === null]);
+  useEffect(() => {
+    if (!feed.loading && !feed.failed) app.set({ fresh: freshSpaces(feed.all, since, me.id) });
+  }, [feed.loading, feed.failed, feed.all, since, me.id]);
+  // The first time only: the letter is pinned; the first question lies far back, among the very first posts.
+  const begun = useAsync(async () => {
+    if (since !== null || !has) return null;
+    const [pinned, back] = await Promise.all([readPinned(port), ANSWERS ? readOn(port, { rows: feed.all, read: feed.all.length, more: feed.more }, () => true, 200) : null]);
+    return { pinned, rows: back?.rows ?? feed.all };
+  }, [port, has, since === null]);
   if (feed.failed || (failed && talk === null)) return <><h1 className="vh">{t("nav.home")}</h1><Offline onRetry={() => { feed.reload(); reload(); }} /></>;
   if (!has || (since === null && begun.status === "loading")) return <><h1 className="vh">{t("nav.home")}</h1><Loading /></>;
 
@@ -126,8 +132,8 @@ function Inside({ port, community, me, spaces }: { port: MemberPort; community: 
   const nextCard = next === null ? null : <NextCard event={next} zone={me.timeZone} coming={coming} writes={me.standing === "active"} />;
 
   if (since === null) {
-    const all = (begun.status === "ready" ? begun.value : null) ?? feed.all;
-    const letter = letterOf(all, spaces);
+    const { pinned, rows: all } = (begun.status === "ready" ? begun.value : null) ?? { pinned: feed.all, rows: feed.all };
+    const letter = letterOf(pinned, spaces);
     const rest = feed.rows.filter((r) => String(r["id"]) !== String(letter?.["id"]));
     return (
       <div className="m-main">
@@ -200,17 +206,6 @@ function Inside({ port, community, me, spaces }: { port: MemberPort; community: 
 }
 
 export default function Home({ port, community, me, spaces }: MemberScreenProps) {
-  const { t } = useI18n();
-  // First whether this is a new visit: what is new depends on it.
-  const [counted, setCounted] = useState(false);
-  useEffect(() => {
-    let live = true;
-    startVisit(port).then((fresh) => (fresh ? refreshMe() : undefined), () => undefined).finally(() => live && setCounted(true));
-    return () => {
-      live = false;
-    };
-  }, [port]);
   if (me === null) return null;
-  if (!counted) return <><h1 className="vh">{t("nav.home")}</h1><Loading /></>;
   return <Inside port={port} community={community} me={me} spaces={spaces} />;
 }

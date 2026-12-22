@@ -14,7 +14,7 @@ import { likeKey, readLikes, setLike } from "../data/talk/marks.ts";
 import { readMembers, readMyCard } from "../data/talk/members.ts";
 import { cardsNamed } from "../data/talk/names.ts";
 import { readForMe } from "../data/talk/news.ts";
-import { readPeople } from "../data/talk/people.ts";
+import { readHelpers, readPeople } from "../data/talk/people.ts";
 import { send, type Letter } from "../data/talk/send.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
 import { communityOn, HOUR, MINUTE, why, type Person, type Row } from "../testing/community.ts";
@@ -62,6 +62,7 @@ describe.skipIf(why !== null)(`talk${why === null ? "" : `, skipped: ${why}`}`, 
           await at.make("library_items", { space_id: harbour, collection_id: shelf["id"], title: `Thing ${String(n)}`, position: n, published_at: at.iso(now - HOUR), ...more });
         ana = await at.member("ana", level);
         bo = await at.member("bo");
+        for (const space_id of [hello, harbour]) await at.make("space_people", { space_id, person_id: ana.id, role: "helper" });
         const card = (await at.list(ana, "my_card"))[0]!;
         await at.edit(ana, "change_card", card["id"], { listed: true, place: "Kiel", ask_me: "ink" });
       }, 900_000);
@@ -70,8 +71,14 @@ describe.skipIf(why !== null)(`talk${why === null ? "" : `, skipped: ${why}`}`, 
         expect((await whole(ana!)).rows.map((r) => r["title"]).sort()).toEqual(["Paid title", "Welcome"]);
         const bos = await whole(bo!);
         expect(bos.rows.map((r) => r["title"])).toEqual(["Welcome"]);
-        expect((await calm(() => readPinned(bo!.port, bos))).map((r) => r["title"])).toEqual(["Welcome"]);
+        expect((await calm(() => readPinned(bo!.port))).map((r) => r["title"])).toEqual(["Welcome"]);
         expect(await calm(() => bo!.port.one("one_post", String(paid!["id"])))).toBeNull();
+      });
+      it("who keeps order is told where somebody may read, and nowhere else", async () => {
+        const [card] = await calm(() => at.list(ana!, "my_card"));
+        const seen = async (who: Person) => Object.fromEntries(await calm(() => readHelpers(who.port)));
+        expect(await seen(ana!)).toEqual({ [hello]: [String(card!["id"])], [harbour]: [String(card!["id"])] });
+        expect(await seen(bo!)).toEqual({ [hello]: [String(card!["id"])] });
       });
       it("a text is in once: after a second press, and after an answer that got lost", async () => {
         forgetMemory();

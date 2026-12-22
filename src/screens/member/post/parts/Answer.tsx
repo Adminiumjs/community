@@ -10,7 +10,7 @@ import { LikeButton, Where } from "../../../../components/posts.tsx";
 import { Byline } from "../../../../components/people.tsx";
 import { Btn, Tag, TextBox } from "../../../../components/ui.tsx";
 import type { MemberPort } from "../../../../data/core/port.ts";
-import { idOf, str, yes, type Row } from "../../../../data/core/rows.ts";
+import { idOf, pictureWords, str, yes, type Row } from "../../../../data/core/rows.ts";
 import { ANSWERS_DOOR } from "../../../../data/talk/answers.ts";
 import { byHidden } from "../../../../data/talk/hidden.ts";
 import { firstOf } from "../../../../data/talk/names.ts";
@@ -93,7 +93,7 @@ export function Answer({ port, row, talk, me, showLikes, editHours, helped, onHe
           <span className="row"><Btn type="submit" kind="primary" busy={busy} disabled={edit.trim() === ""}>{t("wr.save")}</Btn><Btn kind="quiet" onClick={() => setEdit(null)}>{t("tk.leaveIt")}</Btn></span>
         </form>
       ) : body !== null ? <Words text={body} named={talk.people.named} /> : null}
-      {str(row["picture"]) !== null ? <WholePictures port={port} door={door} rowId={id} column="picture" files={[{ id }]} by={by.name ?? t("person.former")} /> : null}
+      {str(row["picture"]) !== null ? <WholePictures port={port} door={door} rowId={id} column="picture" files={[{ id }]} by={by.name ?? t("person.former")} words={pictureWords(row["picture_words"])} /> : null}
       <div className="post-acts">
         {answer !== undefined ? <Btn kind="quiet" icon="reply" aria-expanded={answering} onClick={() => setAnswering(!answering)}>{t("tk.answer")}</Btn> : null}
         <LikeButton count={talk.likesOf("comment", row)} on={talk.liked("comment", id)} shown={showLikes} {...(talk.like === undefined ? {} : { onPress: () => talk.like!("comment", row) })} />

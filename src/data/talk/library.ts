@@ -3,7 +3,6 @@ import type { MemberPort } from "../core/port.ts";
 import { idOf, num, str, type Row } from "../core/rows.ts";
 import { filmOf } from "./film.ts";
 import { keep, readKept } from "./drafts.ts";
-import { wholeList } from "./people.ts";
 import { safeLink } from "./text.ts";
 
 export type ItemKind = "film" | "film_link" | "sound" | "file" | "link" | "post";
@@ -19,7 +18,7 @@ export const opens = (i: Row): boolean => {
   }
 };
 export async function readLibrary(port: MemberPort): Promise<{ shelves: Shelf[]; items: Row[] }> {
-  const [collections, all] = await Promise.all([port.all("collections"), wholeList(port, "library_items", 99)]);
+  const [collections, all] = await Promise.all([port.all("collections"), port.all("library_items")]);
   const items = all.filter(opens);
   const byPlace = (a: Row, b: Row) => (num(a["position"]) ?? 0) - (num(b["position"]) ?? 0);
   const shelves = [...collections].sort(byPlace).map((c): Shelf => ({ id: String(c["id"]), title: str(c["title"]) ?? "", about: str(c["about"]), items: items.filter((i) => idOf(i["collection_id"]) === String(c["id"])).sort(byPlace) })).filter((s) => s.items.length > 0);

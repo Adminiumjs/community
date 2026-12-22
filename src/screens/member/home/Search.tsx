@@ -1,6 +1,6 @@
 /**
  * One search over everything somebody may open. It waits for Adminium to search a list for a member (`manifest/waits.ts`);
- * `port.page` is given the words then. Until that is in, nobody is led here, and the address says so.
+ * until that is in, nobody is led here, and the address says so.
  */
 import { useState, type FormEvent } from "react";
 
@@ -29,8 +29,7 @@ export default function Search({ port, community, me, spaces }: MemberScreenProp
   const { talk } = useTalk(port, me);
   const found = useAsync(async (): Promise<Page[] | null> => {
     if (!SEARCH || words === "") return null;
-    const ask = port.page as (door: Door, at: { limit: number; search: string }) => Promise<Page>;
-    return Promise.all(WHERE.map((door) => ask(door, { limit: 10, search: words })));
+    return Promise.all(WHERE.map((door) => port.page(door, { limit: 10, search: words })));
   }, [port, words]);
   const submit = (e: FormEvent) => {
     e.preventDefault();

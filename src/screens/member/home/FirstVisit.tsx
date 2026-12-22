@@ -5,7 +5,7 @@ import { Byline } from "../../../components/people.tsx";
 import { Btn, Go } from "../../../components/ui.tsx";
 import type { Me, Space } from "../../../data/core/community.ts";
 import type { MemberPort } from "../../../data/core/port.ts";
-import { filesOf, num, str, yes, type Row } from "../../../data/core/rows.ts";
+import { filesOf, num, pictureWords, str, yes, type Row } from "../../../data/core/rows.ts";
 import { ANSWERS_DOOR, readAnswers } from "../../../data/talk/answers.ts";
 import { isPinned, spaceOf } from "../../../data/talk/feed.ts";
 import { firstOf } from "../../../data/talk/names.ts";
@@ -32,7 +32,7 @@ export function Letter({ port, row, talk }: { port: MemberPort; row: Row; talk: 
   const at = String(row["created_at"]);
   return (
     <article className="card">
-      <WholePictures port={port} door="feed" rowId={String(row["id"])} files={filesOf(row["pictures"]).slice(0, 1)} by={by.name ?? t("person.team")} />
+      <WholePictures port={port} door="feed" rowId={String(row["id"])} files={filesOf(row["pictures"]).slice(0, 1)} by={by.name ?? t("person.team")} words={pictureWords(row["picture_words"])} />
       <div className="post-body col" style={{ gap: 18 }}>
         <Words text={str(row["body"]) ?? ""} named={talk.people.named} />
         <Byline port={port} person={by} sub={t("home.wrote", { when: f.dayOf(at) === f.dayOf(now) ? f.time(at) : f.date(at) })} />
@@ -60,7 +60,7 @@ export function FirstThing({ port, me, spaces, row, talk, onDone }: { port: Memb
                 <div key={String(r["id"])} className="col" style={{ gap: 6 }}>
                   <Byline port={port} person={who} size={32} />
                   <p dir="auto">{firstWords(r, 200)}</p>
-                  {str(r["picture"]) !== null ? <WholePictures port={port} door={ANSWERS_DOOR} rowId={String(r["id"])} column="picture" files={[{ id: String(r["id"]) }]} by={who.name ?? t("person.former")} /> : null}
+                  {str(r["picture"]) !== null ? <WholePictures port={port} door={ANSWERS_DOOR} rowId={String(r["id"])} column="picture" files={[{ id: String(r["id"]) }]} by={who.name ?? t("person.former")} words={pictureWords(r["picture_words"])} /> : null}
                 </div>
               );
             })}

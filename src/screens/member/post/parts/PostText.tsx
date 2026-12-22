@@ -1,6 +1,6 @@
 /** A post's own words, pictures, files and film. The same for a reader and for its author's own hidden one. */
 import type { MemberPort } from "../../../../data/core/port.ts";
-import { filesOf, str, type Row } from "../../../../data/core/rows.ts";
+import { filesOf, pictureWords, str, type Row } from "../../../../data/core/rows.ts";
 import { filmOf } from "../../../../data/talk/film.ts";
 import type { Named } from "../../../../data/talk/people.ts";
 import { FileList } from "./Files.tsx";
@@ -15,7 +15,7 @@ export function PostText({ port, post, door, by, named }: { port: MemberPort; po
   return (
     <>
       {body !== null ? <Words text={body} named={named} /> : null}
-      <WholePictures port={port} door={door} rowId={id} files={filesOf(post["pictures"])} by={by} />
+      <WholePictures port={port} door={door} rowId={id} files={filesOf(post["pictures"])} by={by} words={pictureWords(post["picture_words"])} />
       {film !== null ? <Player film={film} title={str(post["title"]) ?? by} /> : null}
       <FileList port={port} door={door} rowId={id} files={filesOf(post["files"])} />
     </>

@@ -1,17 +1,21 @@
 /** One space: what it is for, what was written, and, where it is not theirs, which level holds it. */
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { hrefOf } from "../../../app/address.ts";
 import { ANSWERS, SEARCH } from "../../../app/features.ts";
 import type { MemberScreenProps } from "../../../app/screens.ts";
+import { Byline } from "../../../components/people.tsx";
 import { WithAside } from "../../../components/Shell.tsx";
 import { Loading, Note, Nothing, Offline } from "../../../components/States.tsx";
 import { Back, Btn, Chips, Find } from "../../../components/ui.tsx";
 import type { Community, Me, Space as SpaceOf } from "../../../data/core/community.ts";
-import type { MemberPort } from "../../../data/core/port.ts";
+import type { Person } from "../../../data/core/cards.ts";
+import type { MemberPort, Page } from "../../../data/core/port.ts";
 import { idOf, num, str, type Row } from "../../../data/core/rows.ts";
 import { shelvesOf } from "../../../data/talk/events.ts";
-import { isPinned, isWaiting, readPinned, saysAll, spaceOf } from "../../../data/talk/feed.ts";
+import { byHidden } from "../../../data/talk/hidden.ts";
+import { isWaiting, readPinned, saysAll, spaceOf } from "../../../data/talk/feed.ts";
+import { readHelpers } from "../../../data/talk/people.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
 import { go } from "../../../state/app.ts";
@@ -56,6 +60,27 @@ function HiddenOnes({ port, me, spaceId, talk }: { port: MemberPort; me: Me; spa
   );
 }
 
+/** Who to turn to here: members the team named. */
+function KeepsOrder({ port, people, space }: { port: MemberPort; people: readonly Person[]; space: string }) {
+  const { t } = useI18n();
+  return people.length === 0 ? null : (
+    <section className="col" style={{ gap: 12 }}>
+      <h2 className="lab">{t("sp.order")}</h2>
+      {people.map((p) => <Byline key={p.cardId} port={port} person={p} sub={t("sp.helperIn", { space })} />)}
+    </section>
+  );
+}
+/** Looked for in everything of this space, once Adminium searches for a member; null: what is loaded is looked through. */
+function useSearch(port: MemberPort, spaceId: string, words: string): Page | null {
+  const [still, setStill] = useState("");
+  useEffect(() => {
+    const wait = setTimeout(() => setStill(words), 300);
+    return () => clearTimeout(wait);
+  }, [words]);
+  const read = useAsync(async () => (SEARCH && still.length > 1 ? { still, page: await port.page("feed", { limit: 49, where: { space_id: spaceId }, search: still }) } : null), [port, spaceId, still]);
+  return read.status === "ready" && read.value !== null && read.value.still === words ? read.value.page : null;
+}
+
 type Filter = "all" | "waiting" | "answered";
 function Talking({ port, community, me, spaces, space, head }: { head: ReactNode; port: MemberPort; community: Community; me: Me; spaces: readonly SpaceOf[]; space: SpaceOf }) {
   const { t } = useI18n();
@@ -69,22 +94,25 @@ function Talking({ port, community, me, spaces, space, head }: { head: ReactNode
   const events = useEvents(port);
   const coming = useReply(port, me, events.reload);
   const next = shelvesOf((events.rows ?? []).filter((e) => spaces.some((s) => s.id === idOf(e["space_id"]) && s.lacks === null)), port.now()).next;
-  const read = !feed.loading && !feed.failed;
-  const deep = useAsync(async () => (read ? readPinned(port, { rows: feed.all, read: feed.all.length, more: feed.more }) : []), [port, read]);
+  // Asked again whenever the posts are: what the team hid or took down is not left standing.
+  const kept = useAsync(() => readPinned(port), [port, feed.all]);
+  const helpers = useAsync(() => readHelpers(port), [port]);
+  const everywhere = useSearch(port, space.id, words);
   if (feed.failed || (failed && talk === null)) return <>{head}<Offline onRetry={() => { feed.reload(); reload(); }} /></>;
   if (talk === null || feed.loading) return <>{head}<Loading /></>;
-  const here = (r: Row) => isPinned(r) && spaceOf(r) === space.id;
-  const pins = feed.all.filter(here);
-  const old = (deep.status === "ready" ? deep.value : []).filter((r) => here(r) && !feed.all.some((x) => String(x["id"]) === String(r["id"])));
-  const pinned = words === "" && filter === "all" ? [...pins, ...old] : [];
-  const rows = feed.rows.filter((r) => !pinned.includes(r));
+  const pinned = words === "" && filter === "all" && kept.status === "ready" ? kept.value.filter((r) => spaceOf(r) === space.id) : [];
+  const top = new Set(pinned.map((r) => String(r["id"])));
+  const found = everywhere === null ? feed.rows : everywhere.rows.filter((r) => !byHidden(talk.hidden, r));
+  const older = everywhere === null && feed.more;
+  const rows = found.filter((r) => !top.has(String(r["id"])));
+  const order = (helpers.status === "ready" ? (helpers.value.get(space.id) ?? []) : []).flatMap((id) => talk.people.byCard(id) ?? []);
   const plain = words === "" && filter === "all";
   const start = space.mayPost ? <Btn kind="primary" onClick={() => go("write", space.id)}>{t("sp.start")}</Btn> : undefined;
   // An evening with one post in it: that one, large, with the field open under it.
   const only = ANSWERS && plain && !feed.more && feed.rows.length === 1 && space.mayAnswer ? feed.rows[0]! : null;
   const firstWaiting = rows.find(isWaiting);
   return (
-    <WithAside aside={next === null ? null : <NextCard event={next} zone={me.timeZone} coming={coming} writes={me.standing === "active"} />}>
+    <WithAside aside={next === null && order.length === 0 ? null : <><KeepsOrder port={port} people={order} space={space.name} />{next === null ? null : <NextCard event={next} zone={me.timeZone} coming={coming} writes={me.standing === "active"} />}</>}>
       {head}
       <PausedNote me={me} />
       <FreshStrip n={feed.fresh} onShow={feed.showFresh} />
@@ -94,14 +122,14 @@ function Talking({ port, community, me, spaces, space, head }: { head: ReactNode
       {feed.rows.length >= 8 || !plain || feed.more ? <Find label={t("sp.search", { space: space.name })} value={typed} onChange={setTyped} /> : null}
       {words !== "" ? (
         <p className="s mu" role="status">
-          {feed.rows.length === 0 ? null : t("sp.hits", { n: feed.rows.length, words })} {feed.more ? t("sp.searched", { n: feed.all.length }) : null}
+          {found.length === 0 ? null : t("sp.hits", { n: found.length, words })} {older ? t("sp.searched", { n: feed.all.length }) : null}
         </p>
       ) : null}
       {pinned.map((r) => <PinnedRow key={String(r["id"])} row={r} />)}
-      {rows.length === 0 && pinned.length > 0 ? null : feed.rows.length === 0 ? (
+      {rows.length === 0 && pinned.length > 0 ? null : found.length === 0 ? (
         words !== "" ? <Nothing title={t("sp.noHit", { words, space: space.name })} action={<>{SEARCH ? <Btn onClick={() => go("search")}>{t("sp.everywhere")}</Btn> : null}<Btn onClick={() => setTyped("")}>{t("tk.clear")}</Btn></>} />
           : filter !== "all" ? <Nothing title={t(filter === "waiting" ? "sp.noneWaiting" : "sp.noneAnswered")} />
-            : feed.more ? <Nothing title={t("sp.notNew")}>{t("sp.notNewSub")}</Nothing>
+            : older ? <Nothing title={t("sp.notNew")}>{t("sp.notNewSub")}</Nothing>
               : space.kind === "announcements" || !space.mayPost ? <Nothing title={t("sp.emptyTeam")} action={<Btn onClick={() => go("home")}>{t("nav.home")}</Btn>} />
                 : <Nothing title={t("sp.empty")} action={start}>{t("sp.emptySub")}</Nothing>
       ) : only !== null ? (
@@ -114,7 +142,7 @@ function Talking({ port, community, me, spaces, space, head }: { head: ReactNode
       ) : (
         <Posts port={port} talk={talk} spaces={spaces} community={community} rows={rows} named={false} />
       )}
-      {feed.more ? <Btn className="tk-mid" busy={feed.busy} onClick={feed.older}>{t("tk.older")}</Btn> : null}
+      {older ? <Btn className="tk-mid" busy={feed.busy} onClick={feed.older}>{t("tk.older")}</Btn> : null}
     </WithAside>
   );
 }

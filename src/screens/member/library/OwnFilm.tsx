@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Note } from "../../../components/States.tsx";
 import { Btn } from "../../../components/ui.tsx";
-import type { MemberPort } from "../../../data/core/port.ts";
+import { Refused, type MemberPort } from "../../../data/core/port.ts";
 import { str, type Row } from "../../../data/core/rows.ts";
 import { keepPlace, readPlaces } from "../../../data/talk/library.ts";
 import { useI18n } from "../../../i18n/index.tsx";
@@ -19,13 +19,13 @@ export function OwnFilm({ port, me, item, poster }: { port: MemberPort; me: stri
   const player = useRef<HTMLVideoElement & HTMLAudioElement>(null);
   const [address, setAddress] = useState<string | null>(null);
   const [captions, setCaptions] = useState<string | null>(null);
-  const [state, setState] = useState<"" | "slow" | "ran-out" | "cannot">("");
+  const [state, setState] = useState<"" | "slow" | "ran-out" | "cannot" | "making">("");
   const [speed, setSpeed] = useState(1);
   const [n, setN] = useState(0);
   const hasCaptions = str(item["captions"]) !== null;
   useEffect(() => {
     let live = true;
-    port.file("library_items", id, sound ? "sound" : "film").then((url) => { if (live) { setAddress(url); setState(""); } }, () => live && setState("ran-out"));
+    port.film(id, sound ? "sound" : "film").then((url) => { if (live) { setAddress(url); setState(""); } }, (error: unknown) => live && setState(error instanceof Refused && error.code === "FILM_NOT_READY" ? "making" : "ran-out"));
     if (hasCaptions) port.file("library_items", id, "captions").then((url) => live && setCaptions(url), () => undefined);
     return () => { live = false; };
   }, [port, id, sound, hasCaptions, n]);
@@ -50,6 +50,7 @@ export function OwnFilm({ port, me, item, poster }: { port: MemberPort; me: stri
     onError: () => setState(player.current?.error?.code === 4 && last.current === 0 ? "cannot" : "ran-out"),
   };
   if (state === "cannot") return <Note icon="film" title={t("li.cannot")}>{t("li.cannotSub")}</Note>;
+  if (state === "making") return <Note icon="film" title={t("li.making")} action={<Btn icon="refresh-cw" onClick={() => setN(n + 1)}>{t("common.tryAgain")}</Btn>}>{t("li.makingSub")}</Note>;
   return (
     <div className="col" style={{ gap: 8 }} dir="ltr">
       {sound ? <audio {...shared} style={{ width: "100%" }} /> : (

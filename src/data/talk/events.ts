@@ -75,7 +75,3 @@ export function callService(link: string): string | null {
   const known: [RegExp, string][] = [[/(^|\.)zoom\.(us|com)$/, "Zoom"], [/^meet\.google\.com$/, "Google Meet"], [/(^|\.)teams\.(microsoft|live)\.com$/, "Teams"], [/(^|\.)webex\.com$/, "Webex"], [/(^|\.)whereby\.com$/, "Whereby"], [/^meet\.jit\.si$/, "Jitsi"]];
   return known.find(([re]) => re.test(host))?.[1] ?? null;
 }
-
-/** The link a calendar reads. The port gets it from the keeper of the shared files; until it has one, nothing is offered. */
-export interface CalendarLink { link(): Promise<string | null>; renew(): Promise<string | null> }
-export const calendarOf = (port: MemberPort): CalendarLink | null => (port as { calendar?: CalendarLink }).calendar ?? null;

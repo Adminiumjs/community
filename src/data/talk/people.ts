@@ -1,21 +1,7 @@
-/**
- * Everybody's cards, for the names beside what they wrote. `readCards` stops at a few hundred; here every card is read, so
- * nobody who is still in is called "Former member". And the names as they may be written into a post.
- */
+/** Everybody's cards, for the names beside what they wrote, and the names as they may be written into a post. */
 import { readCards, type Cards } from "../core/cards.ts";
-import type { Door, MemberPort } from "../core/port.ts";
-import { str, type Row } from "../core/rows.ts";
-
-/** A list to its end, or to its twentieth page. `limit` is one less than the door gives at most: the page asks for one more. */
-export async function wholeList(port: MemberPort, door: Door, limit: number, most = 20): Promise<Row[]> {
-  const out: Row[] = [];
-  for (let n = 0; n < most; n += 1) {
-    const got = await port.page(door, { offset: out.length, limit });
-    out.push(...got.rows);
-    if (!got.more) break;
-  }
-  return out;
-}
+import type { MemberPort } from "../core/port.ts";
+import { idOf, str, type Row } from "../core/rows.ts";
 
 export interface Named { cardId: string; personId: string; name: string }
 export interface People extends Cards {
@@ -23,7 +9,8 @@ export interface People extends Cards {
   named: Named[];
 }
 export async function readPeople(port: MemberPort): Promise<People> {
-  const rows = await wholeList(port, "cards", 99);
+  const rows = await port.all("cards");
+  // The same rows for both, and the team once.
   const cards = await readCards({ ...port, all: async (door) => (door === "cards" ? rows : team(port)) });
   const named = rows.flatMap((c) => {
     const name = str(c["name"]);
@@ -42,4 +29,14 @@ export function team(port: MemberPort): Promise<Row[]> {
     read.catch(() => teams.delete(port));
   }
   return read;
+}
+
+/** Who keeps order, by space: their cards. One without a card any more is gone or was banned, and is not named. */
+export async function readHelpers(port: MemberPort): Promise<ReadonlyMap<string, readonly string[]>> {
+  const out = new Map<string, string[]>();
+  for (const r of await port.all("helpers")) {
+    const [space, card] = [idOf(r["space_id"]), idOf(r["profile_id"])];
+    if (space !== null && card !== null) out.set(space, [...(out.get(space) ?? []), card]);
+  }
+  return out;
 }

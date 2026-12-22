@@ -13,7 +13,7 @@ import { Loading, Note, Nothing, Offline } from "../../../components/States.tsx"
 import { Back, Btn, Go, TextBox } from "../../../components/ui.tsx";
 import { takeBackPost } from "../../../data/core/leave.ts";
 import type { MemberPort } from "../../../data/core/port.ts";
-import { filesOf, idOf, num, str, yes, type Row } from "../../../data/core/rows.ts";
+import { filesOf, idOf, num, pictureWords, str, yes, type Row } from "../../../data/core/rows.ts";
 import { NO_ANSWERS, readAnswers, threadsOf, type Answers } from "../../../data/talk/answers.ts";
 import { dropFeed, keptFeed, spaceOf } from "../../../data/talk/feed.ts";
 import { byHidden } from "../../../data/talk/hidden.ts";
@@ -52,7 +52,7 @@ function MoreOf({ port, row, space, by }: { port: MemberPort; row: Row; space: s
   const words = str(row["title"]) ?? firstWords(row, 60);
   return (
     <div className="col" style={{ gap: 6 }}>
-      {picture !== undefined ? <div className="tk-small"><RowPicture port={port} file={{ door: "feed", rowId: id, column: "pictures", fileId: picture.id }} alt={t("post.pictureBy", { n: 1, of: filesOf(row["pictures"]).length, name: by })} /></div> : null}
+      {picture !== undefined ? <div className="tk-small"><RowPicture port={port} file={{ door: "feed", rowId: id, column: "pictures", fileId: picture.id }} alt={pictureWords(row["picture_words"])[0] ?? t("post.pictureBy", { n: 1, of: filesOf(row["pictures"]).length, name: by })} /></div> : null}
       <Go href={hrefOf("post", id)} onGo={() => go("post", id)}><bdi>{words === "" ? t("tk.aPost") : words}</bdi></Go>
       <p className="s mu"><bdi>{space}</bdi> · <Where port={port} at={String(row["created_at"])} /></p>
     </div>

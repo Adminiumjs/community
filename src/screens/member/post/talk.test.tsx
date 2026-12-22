@@ -6,12 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Refused } from "../../../data/core/port.ts";
 import { World } from "../../../data/sample/memory.ts";
 import { forgetMemory } from "../../../data/talk/drafts.ts";
-import { mendLinks } from "../../../data/talk/testing.ts";
 import { app, refreshMe } from "../../../state/app.ts";
 import type { MemberView } from "../../../surface-nav.ts";
 import { clean, control, dialog, field, has, openMember, press, settle, textOf, type } from "../../../testing/render.tsx";
 
-mendLinks();
 const world = () => new World();
 const id = (label: string, w = world()) => w.idOf(label);
 /** The page looks again, as it does once a minute. */
@@ -122,6 +120,32 @@ describe("writing", () => {
     await press(control(main(), "Post"));
     expect(written(w, "In the tunnel.")).toBe(1);
   });
+  it("what is said about a picture is written with it, moves with it, and is still there after a reload", async () => {
+    const w = world();
+    const picture = (name: string) => new File(["x"], name, { type: "image/png" });
+    const choose = async (files: File[]) => {
+      const input = main().querySelector<HTMLInputElement>('input[type="file"][accept*="image"]')!;
+      Object.defineProperty(input, "files", { value: files, configurable: true });
+      await act(async () => input.dispatchEvent(new Event("change", { bubbles: true })));
+      await settle();
+    };
+    const boxes = () => [...main().querySelectorAll<HTMLTextAreaElement>(".tk-shot textarea")];
+    await openMember("write", { as: "jonas", rest: id("space:pier"), world: w });
+    await type(main().querySelector("textarea"), "Two birds.");
+    await choose([picture("a.png"), picture("b.png")]);
+    expect(boxes()).toHaveLength(2);
+    await type(boxes()[1]!, "A heron");
+    await clean();
+    await openMember("write", { as: "jonas", rest: id("space:pier"), world: w });
+    expect(textOf(main())).toContain("Choose them again: 2.");
+    await choose([picture("a.png"), picture("b.png")]);
+    expect(boxes().map((b) => b.value)).toEqual(["", "A heron"]);
+    await press(control(main(), "Move picture 2 up"));
+    expect(boxes().map((b) => b.value)).toEqual(["A heron", ""]);
+    await press(control(main(), "Post"));
+    expect(w.list("posts").find((p) => p["body"] === "Two birds.")!["picture_words"]).toBe("1. A heron");
+    expect(main().querySelector('img[alt="A heron"]')).not.toBeNull();
+  });
   it("a question needs its question, and a film a film's address", async () => {
     await openMember("write", { as: "jonas", rest: id("space:feedback") });
     const post = control(main(), "Post") as HTMLButtonElement;
@@ -191,6 +215,19 @@ describe("what strangers write", () => {
 });
 
 describe("events", () => {
+  it("gives a link for one's calendar, a new one, and none any more", async () => {
+    await openMember("events", { as: "jonas" });
+    await press(control(main(), "Put them in my calendar"));
+    const link = () => (field(main(), "Your link") as HTMLInputElement).value;
+    const first = link();
+    expect(first).toMatch(/^https:/);
+    await press(control(main(), "Make a new one"));
+    await press(control(dialog(), "Make a new one"));
+    expect(link()).not.toBe(first);
+    await press(control(main(), "Stop this link"));
+    await press(control(dialog(), "Stop this link"));
+    expect(has(main(), "Copy the link")).toBe(false);
+  });
   it("the way to the call is there for its hours only", async () => {
     const at = async (now: string) => {
       const w = world();
@@ -245,6 +282,14 @@ describe("the other members", () => {
     expect(textOf(main())).toContain("Samuel Brandt");
     expect(textOf(main())).not.toContain("Aiko");
     expect(listed).toContain("Samuel Brandt");
+  });
+  it("names who keeps order: in the space, and in the list", async () => {
+    await openMember("space", { as: "jonas", rest: id("space:feedback") });
+    expect(textOf(main())).toContain("Helper in Feedback");
+    await openMember("members", { as: "jonas" });
+    await press(control(main(), "Helpers"));
+    expect(textOf(main())).toContain("Ines Carvalho");
+    expect(textOf(main())).not.toContain("Samuel Brandt");
   });
   it("asks once whether somebody wants to be in it, and does as they say", async () => {
     const w = world();

@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { Refused, type Door, type MemberPort } from "../../../../data/core/port.ts";
+import { type Said } from "../../../../data/talk/drafts.ts";
 import type { NotTaken } from "../../../../data/talk/upload.ts";
 
 export interface Shot {
@@ -13,10 +14,14 @@ export interface Shot {
   value: string | null;
   state: "waiting" | "going" | "there" | "failed";
   file: File | null;
+  /** What it shows, for people who can't see it. */
+  words: string;
 }
 let counter = 0;
-export function useShots(port: MemberPort, door: Door, column: string, most: number, problemOf: (file: File) => NotTaken | null, start: readonly { id: string; name: string | null }[] = []) {
-  const [shots, setShots] = useState<Shot[]>(() => start.map((f) => ({ key: `held:${f.id}`, name: f.name ?? "", preview: null, value: f.id, state: "there", file: null })));
+export function useShots(port: MemberPort, door: Door, column: string, most: number, problemOf: (file: File) => NotTaken | null, start: readonly { id: string; name: string | null; words?: string }[] = [], kept: readonly Said[] = []) {
+  const [shots, setShots] = useState<Shot[]>(() => start.map((f) => ({ key: `held:${f.id}`, name: f.name ?? "", preview: null, value: f.id, state: "there", file: null, words: kept.find((s) => s.of === f.id)?.words ?? f.words ?? "" })));
+  // Said before a reload, about pictures that have to be chosen again: they go to the next ones, in their order.
+  const [later, setLater] = useState<readonly string[]>(() => kept.filter((s) => s.of === null).map((s) => s.words));
   const [problems, setProblems] = useState<(NotTaken & { name: string })[]>([]);
   const [tooMany, setTooMany] = useState(false);
   const urls = useRef<string[]>([]);
@@ -50,26 +55,35 @@ export function useShots(port: MemberPort, door: Door, column: string, most: num
       }
       const preview = file.type.startsWith("image/") ? URL.createObjectURL(file) : null;
       if (preview !== null) urls.current.push(preview);
-      good.push({ key: `new:${String((counter += 1))}`, name: file.name, preview, value: null, state: "waiting", file });
+      good.push({ key: `new:${String((counter += 1))}`, name: file.name, preview, value: null, state: "waiting", file, words: later[good.length] ?? "" });
     }
     setProblems(bad);
+    setLater(later.slice(good.length));
     setShots((all) => {
       if (all.length + good.length > most) setTooMany(true);
       return [...all, ...good].slice(0, most);
     });
-  }, [most, problemOf]);
+  }, [most, problemOf, later]);
   return {
     shots, problems, tooMany, add,
     remove: (key: string) => setShots((all) => all.filter((s) => s.key !== key)),
     again: (key: string) => setShots((all) => all.map((s) => (s.key === key ? { ...s, state: "waiting" } : s))),
-    /** One place towards the start. */
-    earlier: (key: string) => setShots((all) => {
+    describe: (key: string, words: string) => setShots((all) => all.map((s) => (s.key === key ? { ...s, words } : s))),
+    /** One place towards the start (-1) or the end (1). */
+    move: (key: string, by: -1 | 1) => setShots((all) => {
       const i = all.findIndex((s) => s.key === key);
-      return i < 1 ? all : [...all.slice(0, i - 1), all[i]!, all[i - 1]!, ...all.slice(i + 1)];
+      const to = i + by;
+      if (i < 0 || to < 0 || to >= all.length) return all;
+      const next = [...all];
+      [next[i], next[to]] = [next[to]!, next[i]!];
+      return next;
     }),
-    clear: () => setShots([]),
+    clear: () => { setShots([]); setLater([]); },
     /** Every one is there, or none is asked for. */
     ready: shots.every((s) => s.state === "there"),
+    /** What was said, in the order of `values`, and what is for the draft. */
+    words: shots.flatMap((s) => (s.value === null ? [] : [s.words])),
+    said: [...shots.map((s): Said => ({ of: s.key.startsWith("held:") ? s.value : null, words: s.words })), ...later.map((words): Said => ({ of: null, words }))],
     values: shots.flatMap((s) => (s.value === null ? [] : [s.value])),
   };
 }
