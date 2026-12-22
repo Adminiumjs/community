@@ -1,0 +1,118 @@
+/** The team's port on a live install: the person's own Adminium session, so every read and write is held to their rights. */
+import { createSessionTransport, type StaffConfig } from "@adminiumjs/app-kit/staff";
+
+import { APP_KEY } from "../surface-nav.ts";
+import type { MoneyPanel, Row, RowsQuery, TableAction, TeamMe, TeamPort } from "./port.ts";
+
+/** Adminium's data route answers at most this many rows at once. */
+const PAGE = 200;
+/** The longest list of keys asked about in one question. */
+const ASK = 100;
+
+/** Whoever may change the settings is the owner, whichever role else they hold. */
+export const roleOf = (slugs: readonly string[], ownsSettings: boolean): TeamMe["role"] => (ownsSettings ? "owner" : slugs.includes(`${APP_KEY}-team`) ? "team" : null);
+
+// A key is text everywhere in this app, as it stands in an address; Adminium hands it out as a number.
+const keyed = (row: Row): Row => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, typeof v === "number" && (k === "id" || k.endsWith("_id")) ? String(v) : v]));
+
+export function liveTeam(config: StaffConfig, refreshToken: () => Promise<string | null>, fetchImpl?: typeof fetch): TeamPort {
+  const { tables } = config;
+  const transport = createSessionTransport({
+    tableOfRef: tables,
+    connectionId: config.connectionId ?? undefined,
+    installId: config.installId,
+    staff: { csrfToken: config.csrfToken, timezone: config.timezone, timezoneSource: config.timezoneSource, serverTimezone: config.serverTimezone, currency: config.currency },
+    refreshToken,
+    ...(fetchImpl === undefined ? {} : { fetchImpl }),
+  });
+  const offset = config.now === null ? 0 : Date.parse(config.now) - Date.now();
+  // A write needs the session's token, which `config()` reads: asked once.
+  let ready: Promise<unknown> | null = null;
+  const send = async <T,>(path: string, method: "POST" | "PUT" | "PATCH" | "DELETE", body?: unknown): Promise<T> => {
+    await (ready ??= transport.port.config());
+    return transport.mutate<T>(path, method, body);
+  };
+  const real = (table: string): string => {
+    const name = tables[table];
+    if (name === undefined) throw new Error(`the app has no table "${table}" here`);
+    return name;
+  };
+  const path = async (table: string) => `/api/v1/data/${encodeURIComponent(await transport.connection())}/${encodeURIComponent(real(table))}`;
+  const allowed = config.access?.tables;
+  const can = (table: string, action: TableAction) => (allowed === undefined ? tables[table] !== undefined : (allowed[table] ?? allowed[tables[table] ?? ""] ?? []).includes(action));
+  const me: TeamMe = {
+    id: config.user?.id ?? null, name: config.user?.name ?? "", email: config.user?.email ?? "", secondFactorNeeded: config.secondFactorNeeded, can,
+    role: roleOf((config.access?.roles ?? []).map((r) => r.slug), can("settings", "update")),
+  };
+
+  const read = async (table: string, { where = [], order = "id.asc", most = Number.POSITIVE_INFINITY }: RowsQuery): Promise<Row[]> => {
+    const out: Row[] = [];
+    while (out.length < most) {
+      const limit = Math.min(PAGE, most - out.length);
+      const { data } = await transport.port.list<Row>(table, { limit, offset: out.length, order, ...(where.length === 0 ? {} : { where: { and: where } }) });
+      out.push(...data.map(keyed));
+      if (data.length < limit) break;
+    }
+    return out;
+  };
+  const sampleAt = `/api/v1/apps/${APP_KEY}/sample-data`;
+
+  return {
+    source: "live",
+    me: () => me,
+    now: () => Date.now() + offset,
+    zone: () => config.timezone ?? config.serverTimezone ?? "UTC",
+    currency: () => config.currency ?? "EUR",
+    rows: async (table, query = {}) => {
+      const where = query.where ?? [];
+      if (where.some((w) => w.op === "in" && (w.value as unknown[]).length === 0)) return [];
+      // A long list of keys is asked about in parts.
+      const long = where.find((w) => w.op === "in" && (w.value as unknown[]).length > ASK);
+      if (long === undefined) return read(table, query);
+      const keys = long.value as unknown[];
+      const parts: Row[][] = [];
+      for (let i = 0; i < keys.length; i += ASK) parts.push(await read(table, { ...query, where: where.map((w) => (w === long ? { ...w, value: keys.slice(i, i + ASK) } : w)) }));
+      return parts.flat();
+    },
+    create: async (table, values) => keyed((await send<{ data: Row }>(await path(table), "POST", { values })).data),
+    update: async (table, id, patch) => keyed((await send<{ data: Row }>(`${await path(table)}/${encodeURIComponent(id)}`, "PATCH", { values: patch })).data),
+    remove: async (table, id) => {
+      await send(`${await path(table)}/${encodeURIComponent(id)}`, "DELETE");
+    },
+    upload: async (table, column, file, name) => (await transport.upload(file, { filename: name, connectionId: await transport.connection(), table: real(table), column })).file.id,
+    file: async (id) => URL.createObjectURL((await transport.bytes(`/api/v1/files/${encodeURIComponent(id)}/content`)).blob),
+    money: async (id) => {
+      const ask = new URLSearchParams({ connectionId: await transport.connection(), table: await transport.tableId(real("memberships")), memberKey: id });
+      interface Reply { membership: { id: string; status: string; cancelAtPeriodEnd: boolean; paidThrough: string | null; endedAt: string | null }; actions: string[]; unused: { amount: string } | null }
+      let reply: Reply | null;
+      try {
+        reply = (await transport.get<{ data: Reply | null }>(`/api/v1/payments/memberships/member?${ask.toString()}`)).data;
+      } catch (error) {
+        if ((error as { status?: number }).status === 404) return null;
+        throw error;
+      }
+      if (reply === null) return null;
+      const m = reply.membership;
+      return { id: m.id, status: m.status, endsAt: m.endedAt ?? (m.cancelAtPeriodEnd ? m.paidThrough : null), actions: reply.actions, unused: reply.unused === null ? null : Number(reply.unused.amount) } satisfies MoneyPanel;
+    },
+    act: async (id, input) => {
+      await send("/api/v1/payments/memberships/action", "POST", { id, ...input });
+    },
+    payments: () => ({ on: config.payments?.on ?? false, online: config.payments?.online ?? false, services: Object.keys(config.addOns ?? {}).filter((k) => k.startsWith("payments-")).map((k) => k.slice("payments-".length)) }),
+    sample: async () => ({ loaded: (await transport.get<{ loaded?: boolean }>(sampleAt)).loaded === true }),
+    setSample: async (on) => {
+      if (!on) return void (await send(`${sampleAt}/remove`, "POST", { keepChanged: true }));
+      await send(sampleAt, "POST", {});
+      for (let i = 0; i < 150; i += 1) {
+        if ((await transport.get<{ loaded?: boolean }>(sampleAt)).loaded === true) return;
+        await new Promise((r) => setTimeout(r, 2000));
+      }
+      throw new Error("the sample is still being added");
+    },
+    signOut: async () => {
+      await send("/api/v1/auth/logout", "POST").catch(() => undefined);
+      // The whole window, when Adminium frames the page: signing out ends that page's sign-in too.
+      (window.top ?? window).location.assign(`/login?next=${encodeURIComponent(window.location.pathname)}`);
+    },
+  };
+}

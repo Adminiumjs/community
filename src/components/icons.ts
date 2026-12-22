@@ -1,0 +1,19 @@
+/** The icons the app draws, by their lucide names, so only these are in a bundle. Both sides use this map. */
+import {
+  ArrowLeft, ArrowRight, AtSign, Ban, Bell, BookOpen, CalendarDays, CalendarPlus, Check, ChevronDown, ChevronRight, CircleAlert, CircleCheck, CirclePause, CircleHelp, Clock, Copy, CreditCard, DoorOpen, Download, Ellipsis, ExternalLink, EyeOff, FileText, FileUp,
+  Film, Flag, Globe, Heart, House, Image, Inbox, Info, Layers, LayoutGrid, Library, Link, LoaderCircle, Lock, LogOut, Mail, MapPin, Megaphone, Menu, MessageSquare, MessagesSquare, Pencil, Pin, Play, Plus, RefreshCw, Reply, Rocket, Scale, Search, Send,
+  Settings, ShieldCheck, Trash2, TriangleAlert, Undo2, UserPlus, UserRound, Users, Video, WifiOff, X,
+  type LucideIcon,
+} from "lucide-react";
+
+export const ICONS = {
+  "arrow-left": ArrowLeft, "arrow-right": ArrowRight, "at-sign": AtSign, ban: Ban, bell: Bell, "book-open": BookOpen, "calendar-days": CalendarDays, "calendar-plus": CalendarPlus, check: Check, "chevron-down": ChevronDown, "chevron-right": ChevronRight, "circle-alert": CircleAlert, "circle-check": CircleCheck,
+  "circle-pause": CirclePause, "circle-help": CircleHelp, clock: Clock, copy: Copy, "credit-card": CreditCard, "door-open": DoorOpen, download: Download, ellipsis: Ellipsis, "external-link": ExternalLink, "eye-off": EyeOff, "file-text": FileText, "file-up": FileUp, film: Film, flag: Flag, globe: Globe, heart: Heart, house: House,
+  image: Image, inbox: Inbox, info: Info, layers: Layers, "layout-grid": LayoutGrid, library: Library, link: Link, "loader-circle": LoaderCircle, lock: Lock, "log-out": LogOut, mail: Mail, "map-pin": MapPin, megaphone: Megaphone, menu: Menu, "message-square": MessageSquare, "messages-square": MessagesSquare, pencil: Pencil,
+  pin: Pin, play: Play, plus: Plus, "refresh-cw": RefreshCw, reply: Reply, rocket: Rocket, scale: Scale, search: Search, send: Send, settings: Settings, "shield-check": ShieldCheck, "trash-2": Trash2, "triangle-alert": TriangleAlert, "undo-2": Undo2, "user-plus": UserPlus, "user-round": UserRound, users: Users, video: Video,
+  "wifi-off": WifiOff, x: X,
+} satisfies Record<string, LucideIcon>;
+export type IconName = keyof typeof ICONS;
+
+/** Icons that point a way turn round when the page reads right to left. */
+export const FLIPPED: ReadonlySet<IconName> = new Set(["arrow-left", "arrow-right", "chevron-right", "log-out", "send", "undo-2", "external-link", "reply"]);

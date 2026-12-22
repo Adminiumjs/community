@@ -5,8 +5,8 @@
  * theme always keeps the look's own accent (a light accent for dark grounds is the look's to choose).
  */
 const HEX = /^#([0-9a-f]{6})$/i;
-/** The lightest page of the three looks, the hardest one for an accent to read on. */
-const LIGHTEST = "#fff8e6";
+/** The page's own light ground. */
+const LIGHTEST = "#f2f4f3";
 
 function luminance(hex: string): number {
   const n = Number.parseInt(hex.slice(1), 16);

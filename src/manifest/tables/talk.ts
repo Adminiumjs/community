@@ -4,7 +4,7 @@
  *
  * A post holds no name of its author: the page reads the name cards beside it. A comment holds no copy of its post's state.
  */
-import { at, bool, choice, copied, createdAt, fk, id, int, longText, OPEN_WORDS, opt, picture, pictures, sameSpace, table, text, type Column, type Table } from "../columns.ts";
+import { at, bool, choice, copied, createdAt, fk, id, int, OPEN_WORDS, opt, picture, pictures, sameSpace, table, text, type Column, type Table } from "../columns.ts";
 import { l } from "../labels.ts";
 
 const MIB = 1024 * 1024;

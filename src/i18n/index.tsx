@@ -1,6 +1,6 @@
 /**
  * The words at run time: `t(key, params)` with `{name}` holes, the language and its direction, and `rich` for a sentence
- * whose dates, times and amounts are set in the figures' face. A language the app has no words for reads English, and a
+ * whose dates, times and amounts are set as figures. A language the app has no words for reads English, and a
  * key is never shown.
  */
 import { createContext, Fragment, useContext, useMemo, type ReactNode } from "react";
@@ -10,7 +10,7 @@ import { EN, type MessageKey } from "./en.ts";
 
 export type Params = Record<string, string | number>;
 export type T = (key: MessageKey, params?: Params) => string;
-/** The same sentence with each hole drawn: a string or number in the figures' face, a node as it is. */
+/** The same sentence with each hole drawn: a string or number as a figure, a node as it is. */
 export type Rich = (key: MessageKey, params?: Record<string, ReactNode>) => ReactNode;
 
 const RTL = new Set(["ar", "he", "fa", "ur"]);
@@ -30,11 +30,8 @@ export function translator(locale: string): T {
   return (key, params) => fill(wordFor(locale, key), params);
 }
 
-/**
- * A figure, code, date or time: the figures' face, never broken by the direction of the text around it. That face has no
- * Arabic letters, so a date written in Arabic keeps the text's own.
- */
-export const Mono = ({ children }: { children: ReactNode }) => <bdi className={typeof children === "string" && /[\u0600-\u06ff]/.test(children) ? undefined : "m"}>{children}</bdi>;
+/** A figure, code, date or time: figures of one width, never broken by the direction of the text around it. */
+export const Mono = ({ children }: { children: ReactNode }) => <bdi className="num">{children}</bdi>;
 
 /** `*so*` in a sentence is bold; `{name}` takes what was given. */
 export function richly(raw: string, params: Record<string, ReactNode> = {}): ReactNode {

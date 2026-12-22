@@ -117,7 +117,7 @@ function letter(kind: OwnKind, tag: Tag): Letter {
 const WRITTEN = Object.keys(MAIL_WORDS) as Tag[];
 const OWN_KINDS = (Object.keys(MAIL_KINDS) as MailKind[]).filter((kind): kind is OwnKind => kind !== "withdrawal");
 /** The community's own name and address, its logo where Adminium has one, and the app's ink in place of Adminium's accent. */
-export const BRAND = { name: "", mark: "logo", accent: "#6b2a5b", fromName: "", fromEmail: "" };
+export const BRAND = { name: "", mark: "logo", accent: "#6a2c5f", fromName: "", fromEmail: "" };
 /** What must stay in a copy the owner edits: Adminium puts a dropped one back. */
 const MUST_CARRY: Partial<Record<OwnKind, string[]>> = { welcome: ["terms", "withdraw", "form"] };
 

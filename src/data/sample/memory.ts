@@ -1,0 +1,368 @@
+/**
+ * Pencil Harbour in memory: the members' port and the team's, over the same rows. A door answers what `src/manifest/public.ts`
+ * says it answers, for whoever is signed in: its filters, whose rows, and the gate are read from there and judged here, so a
+ * page that works on the sample sees no more than it would on a live install. Nothing leaves the browser.
+ */
+import type { PublicMemberships, PublicPayments, PublicTexts } from "@adminiumjs/public-client";
+
+import type { Column } from "../../manifest/columns.ts";
+import { PUBLIC_ACCESS } from "../../manifest/public.ts";
+import { ROLES } from "../../manifest/roles.ts";
+import { TABLES } from "../../manifest/tables.ts";
+import type { MoneyPanel, RowsQuery, TeamPort } from "../../staff/port.ts";
+import { Refused, type Door, type MemberPort } from "../core/port.ts";
+import { num, yes, type Row as Open } from "../core/rows.ts";
+import { samplePeople, sampleRows, SAMPLE_MOMENT, SAMPLE_ZONE, toIso } from "./harbour.ts";
+import { drawingOf } from "./pictures.ts";
+import { link, linked, workOut, type Cell, type Row, type Rows } from "./worked.ts";
+
+type Loose = Record<string, unknown>;
+type Entry = (typeof PUBLIC_ACCESS)[number];
+interface Where { column: string; in?: unknown[]; empty?: boolean }
+interface HeldRow { table: string; by: string; where?: Where[]; match?: { column: string; row: string; through?: { table: string; from: string; to: string }[] } }
+interface Holds { membership?: { table: string; cover: { table: string; plan: string; column: string; row: string } }; rows?: HeldRow[]; requires?: { table: string; column: string; row: string; needs: string; done: { table: string; by: string; column: string; where: Where[] } }[] }
+
+const ENTRIES = new Map(PUBLIC_ACCESS.map((e) => [e.name ?? e.table, e]));
+/** Paid for, or on trial: what a level opens is open. */
+const RUNNING = new Set(["trial", "active", "past_due", "ending"]);
+const never = (code: string, status = 403): never => {
+  throw new Refused(status, code, `the sample says ${code}`);
+};
+
+export class World {
+  readonly rows: Rows = sampleRows();
+  now = SAMPLE_MOMENT;
+  private ids = new Map<string, string>();
+  private labels = new Map<string, string>();
+  constructor() {
+    for (const [table, list] of this.rows) list.forEach((row) => this.name(table, row));
+  }
+  private name(table: string, row: Row): void {
+    row["@label"] ??= `${table}:n${String(this.ids.size)}`;
+    const id = String(this.ids.size + 1);
+    this.ids.set(row["@label"], id);
+    this.labels.set(`${table}/${id}`, row["@label"]);
+  }
+  list(table: string): Row[] {
+    return this.rows.get(table) ?? [];
+  }
+  idOf(label: string): string {
+    return this.ids.get(label) ?? "";
+  }
+  find(table: string, id: unknown): Row | undefined {
+    const label = this.labels.get(`${table}/${String(id)}`);
+    return label === undefined ? undefined : this.list(table).find((r) => r["@label"] === label);
+  }
+  /** A cell as Adminium answers it: a link by its number, a moment in ISO, a drawing by its name. */
+  cell(column: Column, value: Cell | undefined): unknown {
+    if (value === undefined || value === null) return null;
+    const to = linked(value);
+    if (to !== null) return this.idOf(to);
+    if (column.type === "timestamptz") return String(value).includes("T") ? value : toIso(String(value));
+    if (Array.isArray(value)) return (value as string[]).map((f) => ({ id: f, name: `${drawingOf(f) ?? "file"}.jpg` }));
+    return value;
+  }
+  open(table: string, row: Row, only?: readonly string[]): Open {
+    const out: Open = {};
+    for (const c of TABLES.find((t) => t.ref === table)!.columns) if (only === undefined || only.includes(c.ref)) out[c.ref] = c.role === "pk" ? this.idOf(row["@label"]!) : this.cell(c, row[c.ref]);
+    return out;
+  }
+  /** Values as a page sends them, as cells. */
+  private taken(table: string, values: Loose): Row {
+    const out: Row = {};
+    for (const [key, v] of Object.entries(values)) {
+      const column = TABLES.find((t) => t.ref === table)!.columns.find((c) => c.ref === key);
+      if (column === undefined) return never("VALIDATION_FAILED", 400);
+      const parent = (column as { references?: { table: string } }).references?.table;
+      const label = parent === undefined ? undefined : this.labels.get(`${parent}/${String(v)}`);
+      out[key] = v === null || v === "" ? null : label !== undefined ? link(label) : (v as Cell);
+    }
+    return out;
+  }
+  private stamp(table: string, row: Row, patch: Row): void {
+    for (const c of TABLES.find((t) => t.ref === table)!.columns) {
+      const stamp = c.rules?.["stamp"] as { set: string; on?: { column?: string; values?: unknown[]; columns?: string[] }; offset?: unknown } | undefined;
+      if (stamp?.set !== "now" || stamp.offset !== undefined) continue;
+      const { on } = stamp;
+      const hit = on === undefined ? row[c.ref] == null : on.columns !== undefined ? on.columns.some((x) => x in patch) : on.column !== undefined && on.column in patch && (on.values ?? []).includes(row[on.column]);
+      if (hit) row[c.ref] = new Date(this.now).toISOString();
+    }
+  }
+  settle(): void {
+    workOut(TABLES, this.rows);
+  }
+  insert(table: string, values: Loose, set: Row = {}): Row {
+    const row: Row = { created_at: new Date(this.now).toISOString(), ...this.taken(table, values), ...set };
+    if (!TABLES.find((t) => t.ref === table)!.columns.some((c) => c.ref === "created_at")) delete row["created_at"];
+    for (const c of TABLES.find((t) => t.ref === table)!.columns) {
+      const from = (c.rules?.["default"] as { from?: { table: string; column: string } } | undefined)?.from;
+      if (from !== undefined && row[c.ref] === undefined) row[c.ref] = this.list(from.table)[0]?.[from.column] ?? null;
+      else if (row[c.ref] === undefined && c.default !== undefined && c.default !== "now" && c.rules?.["copy"] === undefined && c.rules?.["formula"] === undefined) row[c.ref] = c.default as Cell;
+    }
+    if (!this.rows.has(table)) this.rows.set(table, []);
+    this.stamp(table, row, row);
+    this.name(table, row);
+    this.list(table).push(row);
+    this.settle();
+    return row;
+  }
+  patch(table: string, row: Row, values: Loose): Row {
+    const patch = this.taken(table, values);
+    Object.assign(row, patch);
+    this.stamp(table, row, patch);
+    this.settle();
+    return row;
+  }
+  drop(table: string, row: Row): void {
+    this.rows.set(table, this.list(table).filter((r) => r !== row));
+    this.settle();
+  }
+
+  // ── the gate ──
+  private meets(row: Row, where: readonly Where[] = []): boolean {
+    return where.every((w) => (w.in === undefined || w.in.includes(row[w.column])) && (w.empty === undefined || ((row[w.column] ?? null) === null) === w.empty));
+  }
+  private holds(rule: Holds, row: Row, me: string): boolean {
+    const at = (column: string): Cell => (column === "id" ? link(row["@label"]!) : (row[column] ?? null));
+    const ways: boolean[] = [];
+    if (rule.membership !== undefined) {
+      const { cover } = rule.membership;
+      const levels = this.list(rule.membership.table).filter((m) => m["person_id"] === me && RUNNING.has(String(m["status"]))).map((m) => m["level_id"]);
+      ways.push(at(cover.row) !== null && this.list(cover.table).some((c) => levels.includes(c[cover.plan] ?? null) && c[cover.column] === at(cover.row)));
+    }
+    for (const way of rule.rows ?? []) {
+      const mine = this.list(way.table).filter((r) => r[way.by] === me && this.meets(r, way.where));
+      const { match } = way;
+      if (match === undefined) {
+        ways.push(mine.length > 0);
+        continue;
+      }
+      let values: Cell[] = mine.map((r) => r[match.column] ?? null).filter((v) => v !== null);
+      for (const step of match.through ?? []) values = this.list(step.table).filter((r) => values.includes(r[step.from] ?? null)).map((r) => (step.to === "id" ? link(r["@label"]!) : (r[step.to] ?? null)));
+      ways.push(at(match.row) !== null && values.includes(at(match.row)));
+    }
+    if (!ways.some(Boolean)) return false;
+    return (rule.requires ?? []).every(({ table, row: column, needs, done }) => {
+      const space = this.list(table).find((s) => link(s["@label"]!) === at(column));
+      return space !== undefined && this.list(done.table).some((d) => d[done.by] === me && this.meets(d, done.where) && d[done.column] === space[needs]);
+    });
+  }
+  private passes(entry: Entry, row: Row): boolean {
+    return ((entry["filters"] ?? []) as { column: string; op: string; value?: unknown; orEmpty?: boolean }[]).every((f) => {
+      const v = row[f.column] ?? null;
+      const when = () => Date.parse(String(v).includes("T") ? String(v) : toIso(String(v)));
+      switch (f.op) {
+        case "eq": return v === f.value || Number(v) === f.value;
+        case "neq": return v !== f.value;
+        case "in": return (f.value as unknown[]).includes(v);
+        case "not-after-now": return v === null ? f.orEmpty === true : when() <= this.now;
+        case "not-before-now": return v === null ? f.orEmpty === true : when() >= this.now;
+        default: throw new Error(`the sample does not judge the filter "${f.op}"`);
+      }
+    });
+  }
+  sees(entry: Entry, row: Row, me: string | null, filters = true): boolean {
+    if (filters && !this.passes(entry, row)) return false;
+    const claimed = entry["claimedBy"] as { column: string } | undefined;
+    if (entry["claim"] !== undefined) return me !== null && link(row["@label"]!) === me;
+    if (claimed !== undefined && (me === null || (claimed.column === "id" ? link(row["@label"]!) : row[claimed.column]) !== me)) return false;
+    const beside = entry["visibleWith"] as { table: string; via: string; entry?: string } | undefined;
+    if (beside !== undefined) {
+      const parent = this.list(beside.table).find((r) => link(r["@label"]!) === row[beside.via]);
+      const door = ENTRIES.get(beside.entry ?? beside.table);
+      if (parent === undefined || door === undefined || !this.sees(door, parent, me)) return false;
+    }
+    if (entry["holds"] !== undefined && (me === null || !this.holds(entry["holds"] as Holds, row, me))) return false;
+    return true;
+  }
+  /** Whether a change may reach this row now (`writableWhen`): its state, that nobody reported it, how old it is. */
+  mayChange(entry: Entry, row: Row): boolean {
+    return Object.entries((entry["writableWhen"] ?? {}) as Record<string, unknown>).every(([column, rule]) => {
+      if (Array.isArray(rule)) return rule.includes(row[column]);
+      const hours = num(this.list("settings")[0]?.["edit_hours"]) ?? 0;
+      const made = String(row[column]);
+      return this.now < Date.parse(made.includes("T") ? made : toIso(made)) + hours * 3_600_000;
+    });
+  }
+}
+
+export interface MemberOptions { world?: World; /** Who is signed in, by their key in the sample; nobody when absent. */ as?: string | null; offline?: boolean; pictures?: Record<string, string> }
+
+export function sampleMember({ world = new World(), as = null, offline = false, pictures = {} }: MemberOptions = {}): MemberPort & { world: World } {
+  const known = (key: string | null) => (key !== null && world.list("people").some((p) => p["@label"] === `person:${key}`) ? link(`person:${key}`) : null);
+  let me = known(as);
+  let asked = "";
+  const entryOf = (door: Door, method: string): Entry => {
+    if (offline) throw new Error("offline");
+    const entry = ENTRIES.get(door);
+    return entry !== undefined && entry.methods.includes(method) ? entry : never("PUBLIC_REF_NOT_FOUND", 404);
+  };
+  const shown = (entry: Entry, row: Row) => world.open(entry.table, row, entry["select"] as string[]);
+  const ordered = (entry: Entry, rows: Row[]): Row[] => {
+    const [column = "", way = "asc"] = String((entry["pagination"] as { order?: string } | undefined)?.order ?? "").split(".");
+    if (column === "" || column === "id") return rows;
+    const key = (r: Row) => (typeof r[column] === "number" ? r[column] : String(r[column] ?? ""));
+    return [...rows].sort((a, b) => (key(a) === key(b) ? 0 : key(a) < key(b) ? -1 : 1) * (way === "desc" ? -1 : 1));
+  };
+  const list = (door: Door): Open[] => {
+    const entry = entryOf(door, "GET");
+    return ordered(entry, world.list(entry.table).filter((r) => world.sees(entry, r, me))).map((r) => shown(entry, r));
+  };
+  const checked = (entry: Entry, values: Open): void => {
+    const writable = entry["writable"] as string[];
+    const only = (entry["writableValues"] ?? {}) as Record<string, unknown[]>;
+    if (Object.keys(values).some((k) => !writable.includes(k)) || Object.entries(only).some(([k, all]) => k in values && !all.includes(values[k]))) never("PUBLIC_WRITE_NOT_ALLOWED");
+    if (((entry["requires"] ?? []) as string[]).some((k) => values[k] === undefined || values[k] === null)) never("VALIDATION_FAILED", 400);
+  };
+  const waiting = async (): Promise<never> => never("NOT_IN_THE_SAMPLE", 501);
+  const absent = (own: Record<string, unknown>) => new Proxy(own, { get: (o, k) => (typeof k === "string" && k in o ? o[k] : k === "then" ? undefined : waiting) });
+
+  const port: MemberPort & { world: World } = {
+    world,
+    source: "sample",
+    now: () => world.now,
+    zone: SAMPLE_ZONE,
+    currency: "EUR",
+    page: async (door, { offset = 0, limit = 20 } = {}) => {
+      const rows = list(door);
+      return { rows: rows.slice(offset, offset + limit), more: rows.length > offset + limit };
+    },
+    all: async (door) => list(door),
+    one: async (door, id) => list(door).find((r) => r["id"] === id) ?? null,
+    make: async (door, values, children = {}) => {
+      const entry = entryOf(door, "POST");
+      checked(entry, values);
+      const claimed = entry["claimedBy"] as { column: string; optional?: true } | undefined;
+      if (claimed !== undefined && claimed.optional !== true && me === null) never("PUBLIC_CLAIM_REQUIRED", 401);
+      const set: Row = { ...((entry["defaults"] ?? {}) as Row), ...(claimed !== undefined && me !== null ? { [claimed.column]: me } : {}) };
+      const row = world.insert(entry.table, values, set);
+      if (entry["holds"] !== undefined && !world.sees(entry, row, me, false)) {
+        world.drop(entry.table, row);
+        never("PUBLIC_WRITE_NOT_ALLOWED");
+      }
+      for (const [table, rows] of Object.entries(children)) for (const r of rows) world.insert(table, r, { [(entry["children"] as Record<string, { via: string }>)[table]!.via]: link(row["@label"]!) });
+      // What the community's own rule does at once while anybody may join.
+      if (door === "ask" && world.list("settings")[0]?.["joining"] === "open") world.patch("admissions", row, { state: "active" });
+      return shown(entry, row);
+    },
+    change: async (door, id, values) => {
+      const entry = entryOf(door, "PATCH");
+      const row = world.find(entry.table, id);
+      if (row === undefined || !world.sees(entry, row, me)) return never("NOT_FOUND", 404);
+      checked(entry, values);
+      if (!world.mayChange(entry, row)) return never("PUBLIC_WRITE_NOT_ALLOWED");
+      return shown(entry, world.patch(entry.table, row, values));
+    },
+    file: async (door, id, column, file) => {
+      const entry = entryOf(door, "GET");
+      const row = world.find(entry.table, id);
+      if (row === undefined || !world.sees(entry, row, me) || !((entry["files"] ?? []) as string[]).includes(column)) return never("PUBLIC_REF_NOT_FOUND", 404);
+      const held = row[column] as unknown;
+      const name = Array.isArray(held) ? (held as string[]).find((f) => file === undefined || f === file) : held;
+      return pictures[drawingOf(name) ?? ""] ?? (typeof name === "string" && name.startsWith("data:") ? name : never("PUBLIC_REF_NOT_FOUND", 404));
+    },
+    upload: async (_door, _column, file) => `data:${file.type};base64,${btoa(String.fromCharCode(...new Uint8Array(await file.arrayBuffer())))}`,
+    picture: (_door, row, column) => pictures[drawingOf(row[column]) ?? ""] ?? null,
+
+    signedIn: () => me !== null,
+    sendLink: async (email) => {
+      asked = email.trim().toLowerCase();
+    },
+    enter: async (how) => {
+      // Any six digits do: nothing was sent.
+      const email = "email" in how ? how.email.trim().toLowerCase() : asked;
+      let person = world.list("people").find((p) => p["email"] === email);
+      if (email === "") return false;
+      person ??= world.insert("people", { email });
+      me = link(person["@label"]!);
+      return true;
+    },
+    signOut: async () => {
+      me = null;
+    },
+    download: async () => `data:application/json,${encodeURIComponent(JSON.stringify(list("people")))}`,
+    forget: async () => {
+      const row = world.list("people").find((p) => link(p["@label"]!) === me);
+      if (row === undefined) return;
+      const admission = world.list("admissions").find((a) => a["person_id"] === me);
+      world.patch("people", row, { name: null, email: null });
+      if (admission !== undefined) world.patch("admissions", admission, { state: "left" });
+      me = null;
+    },
+    memberships: absent({
+      mine: async () => ({
+        memberships: world.list("memberships").filter((m) => m["person_id"] === me).map((m) => {
+          const row = world.open("memberships", m);
+          const status = { trial: "trialing", ending: "cancelling" }[String(row["status"])] ?? row["status"];
+          return { ...row, status, paidThrough: row["paid_through"], endsAt: row["ends_at"], plan: { key: row["level_id"] } };
+        }),
+      }),
+    }) as unknown as PublicMemberships,
+    payments: absent({}) as unknown as PublicPayments,
+    texts: absent({}) as unknown as PublicTexts,
+    legal: async () => ({ version: "1", texts: {} }),
+  };
+  return port;
+}
+
+/** The team's side of the same world, as the owner or as a member of the team (`ben`). */
+export function sampleTeam({ world = new World(), as = "mara", offline = false }: { world?: World; as?: string; offline?: boolean } = {}): TeamPort & { world: World } {
+  const person = samplePeople().find((p) => p.key === as);
+  const role = person === undefined ? "owner" : "team";
+  const may = new Set(ROLES.find((r) => r.key === "team")!.permissions);
+  const can = (table: string, action: string) => role === "owner" || may.has(`table:@${table}:${action}`);
+  const reached = (table: string, action: string): Row[] => {
+    if (offline) throw new Error("offline");
+    if (!can(table, action)) never("FORBIDDEN");
+    return world.list(table).filter((r) => role === "owner" || table !== "reports" || r["source"] !== "police");
+  };
+  const fits = (row: Open, { column, op, value }: NonNullable<RowsQuery["where"]>[number]): boolean => {
+    const v = row[column] ?? null;
+    const [a, b] = typeof v === "boolean" ? [Number(v), Number(yes(value))] : [v as string | number, value as string | number];
+    switch (op) {
+      case "eq": return a === b || String(a) === String(b);
+      case "neq": return String(a) !== String(b);
+      case "in": return (value as unknown[]).map(String).includes(String(v));
+      case "gt": return v !== null && a > b;
+      case "gte": return v !== null && a >= b;
+      case "lt": return v !== null && a < b;
+      case "lte": return v !== null && a <= b;
+    }
+  };
+  const one = (table: string, id: string, action: string): Row => reached(table, action).find((r) => world.idOf(r["@label"]!) === id) ?? never("NOT_FOUND", 404);
+  let sample = true;
+  return {
+    world,
+    source: "sample",
+    me: () => ({ id: as, name: person?.name ?? "Mara Lindqvist", email: `${as}@example.com`, role, can, secondFactorNeeded: false }),
+    now: () => world.now,
+    zone: () => SAMPLE_ZONE,
+    currency: () => "EUR",
+    rows: async (table, { where = [], order, most } = {}) => {
+      const rows = reached(table, "read").map((r) => world.open(table, r)).filter((r) => where.every((w) => fits(r, w)));
+      if (order !== undefined) {
+        const [column = "id", way] = order.split(".");
+        rows.sort((a, b) => (String(a[column] ?? "") < String(b[column] ?? "") ? -1 : 1) * (way === "desc" ? -1 : 1));
+      }
+      return rows.slice(0, most);
+    },
+    create: async (table, values) => (can(table, "create") ? world.open(table, world.insert(table, values)) : never("FORBIDDEN")),
+    update: async (table, id, patch) => world.open(table, world.patch(table, one(table, id, "update"), patch)),
+    remove: async (table, id) => world.drop(table, one(table, id, "delete")),
+    upload: async (_table, _column, file) => `data:${file.type};base64,${btoa(String.fromCharCode(...new Uint8Array(await file.arrayBuffer())))}`,
+    file: async () => never("NOT_IN_THE_SAMPLE", 501),
+    money: async (id): Promise<MoneyPanel | null> => {
+      const row = world.find("memberships", id);
+      if (row === undefined) return null;
+      const m = world.open("memberships", row);
+      return { id, status: String(m["status"]), endsAt: (m["ends_at"] as string | null) ?? null, actions: role === "owner" ? ["stop-renewal", "end"] : ["stop-renewal"], unused: null };
+    },
+    act: async () => never("NOT_IN_THE_SAMPLE", 501),
+    payments: () => ({ on: true, online: true, services: ["demo"] }),
+    sample: async () => ({ loaded: sample }),
+    setSample: async (on) => {
+      sample = on;
+    },
+    signOut: async () => undefined,
+  };
+}

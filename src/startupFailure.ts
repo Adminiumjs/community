@@ -11,12 +11,12 @@ export function showStartupFailure(mount: HTMLElement, what: MessageKey, code: s
     el.textContent = text;
     return el;
   };
-  const root = make("div", "fs member");
+  const root = make("div", "com");
   const main = make("main", "m-main");
   const box = make("div", "narrow col");
   box.setAttribute("role", "alert");
-  box.append(make("h1", "h1", t(what)), make("p", "sub", t(`${what}Sub` as MessageKey)));
-  if (code !== null) box.append(make("p", "tiny m", code));
+  box.append(make("h1", "h1", t(what)), make("p", "mu", t(`${what}Sub` as MessageKey)));
+  if (code !== null) box.append(make("p", "s su num", code));
   main.append(box);
   root.append(main);
   mount.replaceChildren(root);
