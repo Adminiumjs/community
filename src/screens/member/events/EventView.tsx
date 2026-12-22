@@ -50,7 +50,7 @@ export default function EventView({ event, spaceName, now, onReply, coming, call
           {call ?? (inCall(event) ? <p className="s">{t("ev.linkComing")}</p> : null)}
         </section>
       ) : phase === "after" ? (
-        <section className="yellow col" style={{ gap: 4 }}><h2 className="h3">{t("ev.thanks")}</h2><p>{t("ev.thanksSub")}</p></section>
+        <section className="yellow col" style={{ gap: 4 }}><h2 className="h3">{t(coming ? "ev.thanks" : "ev.over")}</h2><p>{t("ev.thanksSub")}</p></section>
       ) : phase === "past" ? null : (
         <section className="yellow col">
           {coming ? <h2 className="h3">{t("ev.youCome")}</h2> : isFull(event) ? null : <h2 className="h3">{t("ev.soon")}</h2>}

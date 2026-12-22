@@ -68,7 +68,7 @@ export function PostMenu({ port, about, postId, name, own, team, editHours, onEd
             {about.target === "post" ? <Choice icon="link" title={t("pt.copy")} sub={t("pt.copySub")} onClick={() => void copy()} /> : null}
             {onTakeBack !== undefined ? <Choice icon="undo-2" title={t("pt.back")} sub={t(about.target === "post" ? "pt.backSub" : "pt.backAnswer")} onClick={() => setOpen("back")} /> : null}
             {onHide !== undefined ? <Choice icon="eye-off" title={t("pt.hide", { name: who })} sub={t("pt.hideSub")} onClick={() => setOpen("hide")} /> : null}
-            {!own && !team ? <Choice icon="flag" title={t("pt.report")} sub={t("pt.reportSub", { name: who })} onClick={() => setOpen("report")} /> : null}
+            {!own ? <Choice icon="flag" title={t("pt.report")} sub={team ? t("pt.reportTeam") : t("pt.reportSub", { name: who })} onClick={() => setOpen("report")} /> : null}
           </div>
         </Sheet>
       ) : null}
