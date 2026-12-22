@@ -104,7 +104,7 @@ export default function Card({ port, community, me, spaces, rest }: MemberScreen
         <section className="col">
           <h2 className="h2">{t(own ? "mb.youWrote" : "mb.wrote", { name: first })}</h2>
           <Posts port={port} talk={talk} spaces={spaces} community={community} rows={feed.rows} large={false} />
-          {feed.more ? <Btn className="start" busy={feed.busy} onClick={feed.older}>{t("tk.older")}</Btn> : null}
+          {feed.more ? <Btn className="tk-mid" busy={feed.busy} onClick={feed.older}>{t("tk.older")}</Btn> : null}
         </section>
       ) : null}
       {sheet === "hide" ? <SureSheet title={t("pt.hideSure", { name: first })} body={t("pt.hideSub")} yes={t("pt.hideYes", { name: first })} no={t("pt.hideNo")} onClose={() => setSheet(null)} onYes={() => turn("hide")} /> : null}

@@ -12,7 +12,7 @@ import type { MemberPort } from "../../../data/core/port.ts";
 import { idOf, str, yes, type Row } from "../../../data/core/rows.ts";
 import { newestAnswers } from "../../../data/talk/answers.ts";
 import { shelvesOf, startOf } from "../../../data/talk/events.ts";
-import { isNew } from "../../../data/talk/feed.ts";
+import { isNew, readOn } from "../../../data/talk/feed.ts";
 import { byHidden } from "../../../data/talk/hidden.ts";
 import { newOnes, readForMe, type ForMe } from "../../../data/talk/news.ts";
 import { offerFor } from "../../../data/talk/offer.ts";
@@ -109,8 +109,10 @@ function Inside({ port, community, me, spaces }: { port: MemberPort; community: 
   useEffect(() => {
     if (known) app.set({ news: fresh.length });
   }, [known, fresh.length]);
+  // The first time only: back to the very first posts, where the letter and the first question are.
+  const begun = useAsync(async () => (since === null && has ? (await readOn(port, { rows: feed.all, read: feed.all.length, more: feed.more }, () => true, 200)).rows : null), [port, has, since === null]);
   if (feed.failed || (failed && talk === null)) return <><h1 className="vh">{t("nav.home")}</h1><Offline onRetry={() => { feed.reload(); reload(); }} /></>;
-  if (!has) return <><h1 className="vh">{t("nav.home")}</h1><Loading /></>;
+  if (!has || (since === null && begun.status === "loading")) return <><h1 className="vh">{t("nav.home")}</h1><Loading /></>;
 
   const next = shelvesOf((events.rows ?? []).filter((e) => spaces.some((s) => s.id === idOf(e["space_id"]) && s.lacks === null)), port.now()).next;
   const notes = (
@@ -124,20 +126,26 @@ function Inside({ port, community, me, spaces }: { port: MemberPort; community: 
   const nextCard = next === null ? null : <NextCard event={next} zone={me.timeZone} coming={coming} writes={me.standing === "active"} />;
 
   if (since === null) {
-    const letter = letterOf(feed.all, spaces);
-    const rest = feed.rows.filter((r) => r !== letter);
+    const all = (begun.status === "ready" ? begun.value : null) ?? feed.all;
+    const letter = letterOf(all, spaces);
+    const rest = feed.rows.filter((r) => String(r["id"]) !== String(letter?.["id"]));
     return (
-      <div className="m-main narrow">
+      <div className="m-main">
         <h1 className="h1">{done ? t("home.in") : firstName(me) === "" ? t("home.hello") : t("home.helloName", { name: firstName(me) })}</h1>
         {notes}
-        {done ? null : letter !== undefined ? <Letter port={port} row={letter} talk={talk} /> : community.about !== null ? <p className="p" dir="auto">{community.about}</p> : null}
-        {me.standing !== "active" ? null : done ? <p>{t("home.inSub")}</p> : <FirstThing port={port} me={me} spaces={spaces} row={askedOf(feed.all, spaces)} talk={talk} onDone={() => { setDone(true); window.scrollTo?.(0, 0); }} />}
-        {nextCard}
+        <div className="tk-two">
+          {done || letter === undefined ? null : <Letter port={port} row={letter} talk={talk} />}
+          <div className="col" style={{ gap: 28 }}>
+            {done || letter !== undefined || community.about === null ? null : <p className="p" dir="auto">{community.about}</p>}
+            {me.standing !== "active" ? null : done ? <p>{t("home.inSub")}</p> : <FirstThing port={port} me={me} spaces={spaces} row={askedOf(all, spaces)} talk={talk} onDone={() => { setDone(true); window.scrollTo?.(0, 0); }} />}
+            {nextCard}
+          </div>
+        </div>
         {rest.length > 0 ? (
-          <section className="col">
+          <section className="col narrow">
             <h2 className="h2">{t("home.whatsOn")}</h2>
             <Posts port={port} talk={talk} spaces={spaces} community={community} rows={rest} />
-            {feed.more ? <Btn className="start" busy={feed.busy} onClick={feed.older}>{t("tk.older")}</Btn> : null}
+            {feed.more ? <Btn className="tk-mid" busy={feed.busy} onClick={feed.older}>{t("tk.older")}</Btn> : null}
           </section>
         ) : null}
       </div>
@@ -183,7 +191,7 @@ function Inside({ port, community, me, spaces }: { port: MemberPort; community: 
               <Posts {...lists} rows={older} large={fresher.length === 0} />
             </section>
           ) : null}
-          {feed.more ? <Btn className="start" busy={feed.busy} onClick={feed.older}>{t("tk.older")}</Btn> : null}
+          {feed.more ? <Btn className="tk-mid" busy={feed.busy} onClick={feed.older}>{t("tk.older")}</Btn> : null}
         </>
       )}
       <Offer port={port} spaces={spaces} />

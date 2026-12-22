@@ -44,7 +44,7 @@ export function AsOf({ at }: { at: number | null }) {
 export function FreshStrip({ n, onShow }: { n: number; onShow: () => void }) {
   const { t } = useI18n();
   return (
-    <div role="status">
+    <div role="status" className={n === 0 ? "vh" : undefined}>
       {n === 0 ? null : (
         <div className="note row between" style={{ alignItems: "center", padding: "8px 16px" }}>
           <span className="b">{n === 1 ? t("tk.freshOne") : t("tk.fresh", { n })}</span>

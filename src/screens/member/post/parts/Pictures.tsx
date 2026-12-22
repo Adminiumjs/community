@@ -1,4 +1,4 @@
-/** Pictures as they are: whole, one under the other, never cut to a square. */
+/** Pictures as they are: whole, never cut to a square; from two on, two in a row. */
 import type { MemberPort } from "../../../../data/core/port.ts";
 import { RowPicture, type FileOfRow } from "../../../../components/Pictures.tsx";
 import { useI18n } from "../../../../i18n/index.tsx";
@@ -7,7 +7,7 @@ export function WholePictures({ port, door, rowId, column = "pictures", files, b
   const { t } = useI18n();
   if (files.length === 0) return null;
   return (
-    <div className="tk-whole tk-edge">
+    <div className="tk-whole tk-edge" data-n={Math.min(files.length, 2)}>
       {files.map((f, i) => <RowPicture key={f.id} port={port} file={{ door, rowId, column, ...(column === "pictures" ? { fileId: f.id } : {}) }} alt={t("post.pictureBy", { n: i + 1, of: files.length, name: by })} />)}
     </div>
   );

@@ -6,16 +6,19 @@ import { ANSWERS, WEEKLY_MAIL } from "../../../app/features.ts";
 import type { MemberScreenProps } from "../../../app/screens.ts";
 import { LikeButton, Where } from "../../../components/posts.tsx";
 import { Byline } from "../../../components/people.tsx";
+import { RowPicture } from "../../../components/Pictures.tsx";
 import { Sheet } from "../../../components/Sheet.tsx";
 import { WithAside } from "../../../components/Shell.tsx";
 import { Loading, Note, Nothing, Offline } from "../../../components/States.tsx";
 import { Back, Btn, Go, TextBox } from "../../../components/ui.tsx";
 import { takeBackPost } from "../../../data/core/leave.ts";
-import { idOf, num, str, yes, type Row } from "../../../data/core/rows.ts";
+import type { MemberPort } from "../../../data/core/port.ts";
+import { filesOf, idOf, num, str, yes, type Row } from "../../../data/core/rows.ts";
 import { NO_ANSWERS, readAnswers, threadsOf, type Answers } from "../../../data/talk/answers.ts";
 import { dropFeed, keptFeed, spaceOf } from "../../../data/talk/feed.ts";
 import { byHidden } from "../../../data/talk/hidden.ts";
 import { likeKey, readFollows, setFollow, type Marks } from "../../../data/talk/marks.ts";
+import { firstOf } from "../../../data/talk/names.ts";
 import { firstWords } from "../../../data/talk/news.ts";
 import { mayEdit, mayTakeBack } from "../../../data/talk/send.ts";
 import { troubleOf } from "../../../data/talk/trouble.ts";
@@ -40,6 +43,21 @@ import "./parts/talk.css";
 export const FOLLOW = ANSWERS && WEEKLY_MAIL;
 
 interface Read { post: Row | null; /** One's own, in whatever state. */ mine: Row | null; hide: Row | null }
+
+/** Something else by them, beside the post: its picture, or its first words. */
+function MoreOf({ port, row, space, by }: { port: MemberPort; row: Row; space: string; by: string }) {
+  const { t } = useI18n();
+  const id = String(row["id"]);
+  const [picture] = filesOf(row["pictures"]);
+  const words = str(row["title"]) ?? firstWords(row, 60);
+  return (
+    <div className="col" style={{ gap: 6 }}>
+      {picture !== undefined ? <div className="tk-small"><RowPicture port={port} file={{ door: "feed", rowId: id, column: "pictures", fileId: picture.id }} alt={t("post.pictureBy", { n: 1, of: filesOf(row["pictures"]).length, name: by })} /></div> : null}
+      <Go href={hrefOf("post", id)} onGo={() => go("post", id)}><bdi>{words === "" ? t("tk.aPost") : words}</bdi></Go>
+      <p className="s mu"><bdi>{space}</bdi> · <Where port={port} at={String(row["created_at"])} /></p>
+    </div>
+  );
+}
 
 export default function Post({ port, community, me, spaces, rest }: MemberScreenProps) {
   const { t } = useI18n();
@@ -149,9 +167,11 @@ export default function Post({ port, community, me, spaces, rest }: MemberScreen
   const title = str(post["title"]);
   const helpfulId = idOf(post["helpful_id"]);
   const best = answers.rows.find((r) => String(r["id"]) === helpfulId);
+  const helpful = best === undefined ? "" : firstWords(best, 400);
   const threads = threadsOf(answers.rows);
   const mayAnswer = ANSWERS && spaceRow?.mayAnswer === true;
   const name = by.name ?? t(by.team ? "person.team" : "person.former");
+  const first = firstOf(by.name) ?? name;
   const following = follows.get(likeKey("post", id))?.on === true;
   const follow = (on: boolean) => {
     setFollow(port, follows, id, spaceId, on).then((mark) => setFollows((m) => new Map(m).set(likeKey("post", id), mark)), (error: unknown) => say(words(troubleOf(error, port.now()))));
@@ -207,24 +227,24 @@ export default function Post({ port, community, me, spaces, rest }: MemberScreen
       {!ANSWERS ? null : (
         <>
           {best !== undefined && !byHidden(talk.hidden, best) ? (
-            <section className="yellow col" style={{ gap: 8 }}>
-              <h2 className="h3">{t("pt.helpedSays", { name })}</h2>
-              <p dir="auto">{firstWords(best, 400)}</p>
-              <p className="s"><a href={`#a-${helpfulId!}`} onClick={(e) => { e.preventDefault(); document.getElementById(`a-${helpfulId!}`)?.scrollIntoView({ block: "center" }); }}>{talk.people.of(best).name ?? t("person.former")}</a></p>
+            <section className="yellow col">
+              <h2 className="b" style={{ font: "600 17px/1.4 var(--font-text)", letterSpacing: 0 }}>{t("pt.helpedSays", { name: first })}</h2>
+              {helpful.length <= 140 ? <p className="h2" style={{ fontFamily: "var(--font-heading)", fontWeight: 700 }} dir="auto">{helpful}</p> : <p className="p" dir="auto">{helpful}</p>}
+              <Byline port={port} person={talk.people.of(best)} size={40} sub={<a href={`#a-${helpfulId!}`} onClick={(e) => { e.preventDefault(); document.getElementById(`a-${helpfulId!}`)?.scrollIntoView({ block: "center" }); }}><Where port={port} at={String(best["created_at"])} /></a>} />
             </section>
           ) : null}
           {number > 0 ? <h2 className="h3">{number === 1 ? t("post.oneAnswer") : t("post.answers", { n: number })}</h2> : <h2 className="h3">{mayAnswer ? t("pt.first") : t("pt.none")}</h2>}
           {answersOut ? <Offline onRetry={() => void newest()} /> : null}
           {answers.more && number > answers.rows.length && answers.rows.length > 0 ? <Btn className="start" onClick={() => { readAnswers(port, id, answers).then(setAnswers, () => setAnswersOut(true)); }}>{t("pt.older", { n: number - answers.rows.length })}</Btn> : null}
-          <div className="col" style={{ gap: 24 }}>
+          <div className="col" style={{ gap: 32 }}>
             {threads.map((x) => (
-              <div key={String(x.top["id"])} className="col" style={{ gap: 18, borderTop: "1px solid var(--border-strong)", paddingTop: 18 }}>
+              <div key={String(x.top["id"])} className="col" style={{ gap: 18 }}>
                 {answer(x.top)}
                 {x.under.map((u) => <div key={String(u["id"])} className="tk-under">{answer(u)}</div>)}
               </div>
             ))}
           </div>
-          {mayAnswer ? <div className="tk-foot"><AnswerBox {...box} label={t("tk.answerTo", { name })} placeholder={t("tk.yourAnswer")} onSent={refresh} /></div> : null}
+          {mayAnswer ? <div className="tk-foot"><AnswerBox {...box} label={t("tk.answerTo", { name: first })} placeholder={t("tk.answerTo", { name: first })} onSent={refresh} /></div> : null}
         </>
       )}
       {editing && own ? (
@@ -237,10 +257,8 @@ export default function Post({ port, community, me, spaces, rest }: MemberScreen
   return (
     <WithAside aside={more.length === 0 ? null : (
       <section className="col">
-        <h2 className="lab">{t("pt.moreBy", { name })}</h2>
-        <ul className="col">
-          {more.map((r) => <li key={String(r["id"])}><Go href={hrefOf("post", String(r["id"]))} onGo={() => go("post", String(r["id"]))}><bdi>{str(r["title"]) ?? firstWords(r, 60)}</bdi></Go></li>)}
-        </ul>
+        <h2 className="lab">{t("pt.moreBy", { name: first })}</h2>
+        {more.map((r) => <MoreOf key={String(r["id"])} port={port} row={r} space={spaces.find((x) => x.id === spaceOf(r))?.name ?? ""} by={name} />)}
       </section>
     )}>
       {article}

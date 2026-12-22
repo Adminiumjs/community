@@ -140,7 +140,7 @@ export function WriteForm({ port, me, spaces, people, spaceId, post, first = fal
           {at?.about != null ? <p className="s mu" dir="auto">{at.about}</p> : null}
         </div>
       )}
-      <TextField label={question ? t("wr.question") : t("wr.title")} placeholder={question ? t("wr.oneQuestion") : undefined} dir="auto" maxLength={140} value={draft.title} onChange={(e) => change({ title: e.target.value })} />
+      <TextField className="tk-title" label={question ? t("wr.question") : t("wr.title")} placeholder={question ? t("wr.oneQuestion") : undefined} dir="auto" maxLength={140} value={draft.title} onChange={(e) => change({ title: e.target.value })} />
       <WordBox
         box={box} label={question ? t("wr.know") : t("wr.text")} rows={5} maxLength={MOST_LETTERS} value={draft.body}
         hint={draft.body.length >= MOST_LETTERS ? t("wr.full") : draft.body.length > MOST_LETTERS - 500 ? t("tk.lettersLeft", { n: MOST_LETTERS - draft.body.length }) : undefined}
@@ -157,12 +157,12 @@ export function WriteForm({ port, me, spaces, people, spaceId, post, first = fal
         <Btn icon="at-sign" onClick={naming.begin}>{t("wr.name")}</Btn>
       </div>
       {trouble === null ? null : <Note tone={trouble.tone} alert title={trouble.title}>{trouble.more ?? undefined}</Note>}
-      <div className="row wrap between">
-        <span className="s mu row" style={{ gap: 6 }}>{empty || post !== undefined ? null : <><Icon name="check" size={16} />{t("wr.keptHere")}</>}</span>
+      <div className="row wrap between" style={{ borderTop: "1px solid var(--border-strong)", paddingTop: 20 }}>
         <span className="row wrap">
           <Btn onClick={later}>{t(post === undefined ? "wr.later" : "tk.leaveIt")}</Btn>
-          <Btn type="submit" kind="primary" busy={busy} disabled={!ready}>{t(post === undefined ? "wr.post" : "wr.save")}</Btn>
+          <span className="s mu row" style={{ gap: 6 }}>{empty || post !== undefined ? null : <><Icon name="check" size={16} />{t("wr.keptHere")}</>}</span>
         </span>
+        <Btn type="submit" kind="primary" large busy={busy} disabled={!ready}>{t(post === undefined ? "wr.post" : "wr.save")}</Btn>
       </div>
     </form>
   );

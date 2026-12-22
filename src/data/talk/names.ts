@@ -35,3 +35,5 @@ export function matching(all: readonly Named[], typed: string, most = 6): Named[
   const hit = (n: Named) => n.name.toLocaleLowerCase().split(/\s+/).some((w) => w.startsWith(t)) || n.name.toLocaleLowerCase().startsWith(t);
   return all.filter(hit).slice(0, most);
 }
+/** "Samuel" of "Samuel Brandt": how the pages speak of somebody once their whole name was said. */
+export const firstOf = (name: string | null): string | null => (name === null ? null : (name.trim().split(/\s+/)[0] ?? name));

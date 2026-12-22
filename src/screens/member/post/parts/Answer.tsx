@@ -13,6 +13,7 @@ import type { MemberPort } from "../../../../data/core/port.ts";
 import { idOf, str, yes, type Row } from "../../../../data/core/rows.ts";
 import { ANSWERS_DOOR } from "../../../../data/talk/answers.ts";
 import { byHidden } from "../../../../data/talk/hidden.ts";
+import { firstOf } from "../../../../data/talk/names.ts";
 import { mayEdit, mayTakeBack } from "../../../../data/talk/send.ts";
 import { takeBackAnswer } from "../../../../data/core/leave.ts";
 import { troubleOf } from "../../../../data/talk/trouble.ts";
@@ -72,7 +73,7 @@ export function Answer({ port, row, talk, me, showLikes, editHours, helped, onHe
     setBusy(false);
   };
   return (
-    <article className="col" style={{ gap: 8 }} id={`a-${id}`}>
+    <article className="col tk-said" style={{ gap: 8 }} id={`a-${id}`}>
       <Byline
         port={port} person={by} size={36} sub={<><Where port={port} at={String(row["created_at"])} /><Edited row={row} /></>}
         aside={
@@ -84,6 +85,7 @@ export function Answer({ port, row, talk, me, showLikes, editHours, helped, onHe
           />
         }
       />
+      <div className="col" style={{ gap: 8 }}>
       {helped ? <span><Tag tone="pos">{t("pt.helped")}</Tag></span> : null}
       {edit !== null ? (
         <form className="col" onSubmit={(e) => { e.preventDefault(); void save(); }}>
@@ -97,7 +99,8 @@ export function Answer({ port, row, talk, me, showLikes, editHours, helped, onHe
         <LikeButton count={talk.likesOf("comment", row)} on={talk.liked("comment", id)} shown={showLikes} {...(talk.like === undefined ? {} : { onPress: () => talk.like!("comment", row) })} />
         {onHelped !== undefined ? <Btn kind="quiet" icon="circle-check" aria-pressed={helped} onClick={onHelped}>{t("pt.helped")}</Btn> : null}
       </div>
-      {answering && answer !== undefined ? <AnswerBox {...answer} under={id} autoFocus label={t("tk.answerTo", { name: by.name ?? t("person.former") })} onCancel={() => setAnswering(false)} onSent={() => { setAnswering(false); answer.onSent(); }} /> : null}
+      {answering && answer !== undefined ? <AnswerBox {...answer} under={id} autoFocus label={t("tk.answerTo", { name: firstOf(by.name) ?? t("person.former") })} onCancel={() => setAnswering(false)} onSent={() => { setAnswering(false); answer.onSent(); }} /> : null}
+      </div>
     </article>
   );
 }

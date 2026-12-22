@@ -6,8 +6,9 @@ import { Btn, Go } from "../../../components/ui.tsx";
 import type { Me, Space } from "../../../data/core/community.ts";
 import type { MemberPort } from "../../../data/core/port.ts";
 import { filesOf, num, str, yes, type Row } from "../../../data/core/rows.ts";
-import { readAnswers } from "../../../data/talk/answers.ts";
+import { ANSWERS_DOOR, readAnswers } from "../../../data/talk/answers.ts";
 import { isPinned, spaceOf } from "../../../data/talk/feed.ts";
+import { firstOf } from "../../../data/talk/names.ts";
 import { firstWords } from "../../../data/talk/news.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
@@ -18,8 +19,8 @@ import { WholePictures } from "../post/parts/Pictures.tsx";
 import type { Talk } from "../post/parts/useTalk.ts";
 import { Words } from "../post/parts/Words.tsx";
 
-/** The team's pinned post in the space only the team writes in; without one there is no letter. */
-export const letterOf = (rows: readonly Row[], spaces: readonly Space[]): Row | undefined => rows.find((r) => isPinned(r) && yes(r["by_team"]) && spaces.find((s) => s.id === spaceOf(r))?.kind === "announcements");
+/** The team's first pinned post in the space only the team writes in; without one there is no letter. */
+export const letterOf = (rows: readonly Row[], spaces: readonly Space[]): Row | undefined => rows.filter((r) => isPinned(r) && yes(r["by_team"]) && spaces.find((s) => s.id === spaceOf(r))?.kind === "announcements").at(-1);
 /** What the team asks everybody: its oldest post in a space where members may answer. */
 export const askedOf = (rows: readonly Row[], spaces: readonly Space[]): Row | undefined => rows.filter((r) => yes(r["by_team"]) && str(r["title"]) !== null && spaces.find((s) => s.id === spaceOf(r))?.mayAnswer === true && ["talk", "questions"].includes(spaces.find((s) => s.id === spaceOf(r))!.kind)).at(-1);
 
@@ -30,10 +31,12 @@ export function Letter({ port, row, talk }: { port: MemberPort; row: Row; talk: 
   const now = new Date(port.now()).toISOString();
   const at = String(row["created_at"]);
   return (
-    <article className="col" style={{ gap: 18 }}>
+    <article className="card">
       <WholePictures port={port} door="feed" rowId={String(row["id"])} files={filesOf(row["pictures"]).slice(0, 1)} by={by.name ?? t("person.team")} />
-      <Words text={str(row["body"]) ?? ""} named={talk.people.named} />
-      <Byline port={port} person={by} sub={t("home.wrote", { when: f.dayOf(at) === f.dayOf(now) ? f.time(at) : f.day(at) })} />
+      <div className="post-body col" style={{ gap: 18 }}>
+        <Words text={str(row["body"]) ?? ""} named={talk.people.named} />
+        <Byline port={port} person={by} sub={t("home.wrote", { when: f.dayOf(at) === f.dayOf(now) ? f.time(at) : f.date(at) })} />
+      </div>
     </article>
   );
 }
@@ -48,8 +51,21 @@ export function FirstThing({ port, me, spaces, row, talk, onDone }: { port: Memb
     return (
       <section className="yellow col" style={{ gap: 14 }}>
         <h2 className="h2" dir="auto"><Go href={hrefOf("post", id)} onGo={() => go("post", id)} className="plain">{str(row["title"])}</Go></h2>
-        <p>{(num(row["comments"]) ?? 0) === 0 ? t("home.early") : <>{by.name !== null ? `${t("home.asks", { name: by.name.split(" ")[0]! })} ` : ""}<span dir="auto">{firstWords(row, 120)}</span></>}</p>
-        {some.map((r) => <div key={String(r["id"])} className="col" style={{ gap: 4 }}><Byline port={port} person={talk.people.of(r)} size={32} /><p dir="auto">{firstWords(r, 200)}</p></div>)}
+        <p>{(num(row["comments"]) ?? 0) === 0 ? t("home.early") : <>{by.name !== null ? `${t("home.asks", { name: firstOf(by.name)! })} ` : ""}<span dir="auto">{firstWords(row, 120)}</span></>}</p>
+        {some.length === 0 ? null : (
+          <div className="tk-grid" style={{ gap: 20, gridTemplateColumns: "repeat(auto-fill, minmax(min(200px, 100%), 1fr))" }}>
+            {some.map((r) => {
+              const who = talk.people.of(r);
+              return (
+                <div key={String(r["id"])} className="col" style={{ gap: 6 }}>
+                  <Byline port={port} person={who} size={32} />
+                  <p dir="auto">{firstWords(r, 200)}</p>
+                  {str(r["picture"]) !== null ? <WholePictures port={port} door={ANSWERS_DOOR} rowId={String(r["id"])} column="picture" files={[{ id: String(r["id"]) }]} by={who.name ?? t("person.former")} /> : null}
+                </div>
+              );
+            })}
+          </div>
+        )}
         <AnswerBox port={port} me={me.id} people={talk.people} post={{ id, spaceId: spaceOf(row) }} label={t("tk.yourAnswer")} onSent={onDone} />
       </section>
     );

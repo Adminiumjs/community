@@ -73,20 +73,20 @@ export function AnswerBox({ port, me, people, post, under = null, label, placeho
   };
   return (
     <form
-      className="col"
+      className="col tk-answer"
       onSubmit={(e) => {
         e.preventDefault();
         void submit();
       }}
     >
       <WordBox
-        box={box} label={label} rows={2} maxLength={MOST_LETTERS} placeholder={placeholder} value={text} autoFocus={autoFocus}
+        box={box} label={label} rows={3} maxLength={MOST_LETTERS} placeholder={placeholder} value={text} autoFocus={autoFocus}
         error={error} hint={text.length > MOST_LETTERS - 200 ? t("tk.lettersLeft", { n: MOST_LETTERS - text.length }) : undefined}
         onChange={(e) => { change({ body: e.target.value }); naming.look(); }} onClick={naming.look} onKeyUp={naming.look}
       />
       <NameList port={port} people={people} naming={naming} hint={t("wr.namesHint", { n: MOST_NAMES })} />
       <ShotList port={port} shots={shots} pictures />
-      <div className="row wrap between">
+      <div className="row wrap between tk-acts">
         <span className="row wrap" style={{ gap: 4 }}>
           <Chooser label={t("tk.addPicture")} icon="image" accept={PICTURE_TYPES} multiple={false} kind="quiet" disabled={shots.shots.length > 0} onFiles={shots.add} />
           {aside}

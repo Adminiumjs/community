@@ -5,11 +5,12 @@ import { Where, type PostProps } from "../../../../components/posts.tsx";
 import { PostCard, PostRow } from "../../../../components/posts.tsx";
 import { RowPicture } from "../../../../components/Pictures.tsx";
 import { PersonName, PersonPicture } from "../../../../components/people.tsx";
-import { Go, Tag } from "../../../../components/ui.tsx";
+import { Go, Icon, Tag } from "../../../../components/ui.tsx";
 import type { Community, Space } from "../../../../data/core/community.ts";
 import type { MemberPort } from "../../../../data/core/port.ts";
-import { filesOf, idOf, num, str, type Row } from "../../../../data/core/rows.ts";
-import { isPinned, isWaiting, spaceOf } from "../../../../data/talk/feed.ts";
+import { filesOf, idOf, num, str, yes, type Row } from "../../../../data/core/rows.ts";
+import { isWaiting, spaceOf } from "../../../../data/talk/feed.ts";
+import { firstOf } from "../../../../data/talk/names.ts";
 import { useI18n } from "../../../../i18n/index.tsx";
 import { go } from "../../../../state/app.ts";
 import type { Talk } from "./useTalk.ts";
@@ -33,42 +34,58 @@ export function Posts({ port, talk, spaces, community, rows, named = true, large
     </div>
   );
 }
-/** "7 answers · Most helpful: Ines" */
-export function AnswersLine({ row, talk }: { row: Row; talk: Talk }) {
+/** "7 answers · Most helpful: Ines"; nobody yet: an invitation, and the one that stands first is marked. */
+export function AnswersLine({ row, talk, marked = false }: { row: Row; talk: Talk; marked?: boolean }) {
   const { t } = useI18n();
   if (!ANSWERS) return null;
   const n = num(row["comments"]) ?? 0;
   const helper = talk.people.byCard(idOf(row["helped_profile_id"]) ?? "")?.name ?? null;
   const id = String(row["id"]);
-  return (
-    <span className="s">
-      <Go href={hrefOf("post", id)} onGo={() => go("post", id)}>{n === 0 ? t("post.firstAnswer") : n === 1 ? t("post.oneAnswer") : t("post.answers", { n })}</Go>
-      {helper !== null ? <span className="mu"> · {t("tk.helpedBy", { name: helper })}</span> : null}
-    </span>
-  );
+  if (n === 0) return <p><Go href={hrefOf("post", id)} onGo={() => go("post", id)} className={marked ? "tk-marked" : "b"}>{t("post.firstAnswer")}</Go></p>;
+  return <p className="b">{n === 1 ? t("post.oneAnswer") : t("post.answers", { n })}{helper !== null ? <> · {t("tk.helpedBy", { name: firstOf(helper)! })}</> : null}</p>;
 }
-/** A question in its space: title first, then who asks. The one that waits longest for somebody is marked. */
+/** A question in its space: title first, then who asks, its pictures beside it. */
 export function QuestionRow({ port, row, talk, marked = false }: { port: MemberPort; row: Row; talk: Talk; marked?: boolean }) {
   const { t } = useI18n();
   const id = String(row["id"]);
   const by = talk.people.of(row);
-  const [picture] = filesOf(row["pictures"]);
+  const pictures = filesOf(row["pictures"]);
   const title = str(row["title"]);
   const body = str(row["body"]);
   return (
-    <article className={marked && isWaiting(row) ? "tk-line tk-mark" : "tk-line"}>
-      <div className="grow col" style={{ gap: 6 }}>
-        {isPinned(row) ? <span><Tag>{t("tk.pinned")}</Tag></span> : null}
-        <h3 className="h3" dir="auto"><Go href={hrefOf("post", id)} onGo={() => go("post", id)} className="plain">{title ?? body?.slice(0, 90) ?? t("tk.aPost")}</Go></h3>
+    <article className="tk-line tk-question">
+      <div className="grow col" style={{ gap: 10 }}>
+        <h3 className="post-title" dir="auto"><Go href={hrefOf("post", id)} onGo={() => go("post", id)} className="plain">{title ?? body?.slice(0, 90) ?? t("tk.aPost")}</Go></h3>
         {title !== null && body !== null ? <p className="p clamp mu" style={{ WebkitLineClamp: 2 }} dir="auto">{body}</p> : null}
-        <div className="row wrap s" style={{ gap: "4px 10px" }}>
+        <div className="row wrap mu" style={{ gap: "4px 8px" }}>
           <PersonPicture port={port} person={by} size={24} />
           <PersonName person={by} />
-          <span className="su"><Where port={port} at={String(row["created_at"])} /></span>
+          <span>· <Where port={port} at={String(row["created_at"])} /></span>
         </div>
-        <AnswersLine row={row} talk={talk} />
+        <AnswersLine row={row} talk={talk} marked={marked && isWaiting(row)} />
       </div>
-      {picture !== undefined ? <div className="tk-side"><RowPicture port={port} file={{ door: "feed", rowId: id, column: "pictures", fileId: picture.id }} alt={t("post.pictureBy", { n: 1, of: filesOf(row["pictures"]).length, name: by.name ?? t("person.former") })} /></div> : null}
+      {pictures.length === 0 ? null : (
+        <div className="tk-beside" data-n={Math.min(pictures.length, 2)}>
+          {pictures.slice(0, 2).map((x, i) => <RowPicture key={x.id} port={port} file={{ door: "feed", rowId: id, column: "pictures", fileId: x.id }} alt={t("post.pictureBy", { n: i + 1, of: pictures.length, name: by.name ?? t("person.former") })} />)}
+        </div>
+      )}
+    </article>
+  );
+}
+/** What the team pinned: one quiet line above the others. */
+export function PinnedRow({ row }: { row: Row }) {
+  const { t } = useI18n();
+  const id = String(row["id"]);
+  const title = str(row["title"]);
+  const body = str(row["body"]);
+  return (
+    <article className="note">
+      <Icon name="pin" />
+      <div className="grow" style={{ minWidth: 0 }}>
+        <h3 className="b" style={{ font: "inherit", fontWeight: 600, letterSpacing: 0 }} dir="auto"><Go href={hrefOf("post", id)} onGo={() => go("post", id)} className="plain">{title ?? body?.slice(0, 90) ?? t("tk.aPost")}</Go></h3>
+        {title !== null && body !== null ? <p className="s mu clamp" style={{ WebkitLineClamp: 2 }} dir="auto">{body}</p> : null}
+      </div>
+      <Tag>{t(yes(row["by_team"]) ? "person.team" : "tk.pinned")}</Tag>
     </article>
   );
 }

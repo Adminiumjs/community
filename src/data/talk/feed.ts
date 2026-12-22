@@ -71,6 +71,19 @@ export function saysAll(row: Row, words: string): boolean {
   return words.toLocaleLowerCase().split(/\s+/).every((w) => text.includes(w));
 }
 
+/**
+ * The pinned posts, however old. No door gives them alone, so the feed is read on once while the page is open; from then on the
+ * ones found are asked for by themselves, and one that was hidden or unpinned meanwhile is not there any more.
+ */
+const pins = new WeakMap<MemberPort, string[]>();
+export async function readPinned(port: MemberPort, feed: Feed): Promise<Row[]> {
+  const known = pins.get(port);
+  if (known !== undefined) return (await Promise.all(known.map((id) => port.one("one_post", id)))).filter((r): r is Row => r !== null && isPinned(r));
+  const rows = (await readOn(port, feed, () => true, 200)).rows.filter(isPinned);
+  pins.set(port, rows.map((r) => String(r["id"])));
+  return rows;
+}
+
 /** Kept while the page is open, so going back shows what was read; the page asks again at once all the same. */
 const memory = new WeakMap<MemberPort, Feed>();
 export const keptFeed = (port: MemberPort): Feed | null => memory.get(port) ?? null;
