@@ -28,6 +28,7 @@ beforeEach(() => {
 afterEach(async () => {
   await clean();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 const PAGES: [MemberView, string | null][] = [["home", null], ["spaces", null], ["space", "space:hello"], ["space", "space:feedback"], ["space", "space:announcements"], ["space", "space:recordings"], ["post", "post:P4"], ["write", null], ["replies", null], ["events", null], ["event", "event:water"], ["event", "event:paper"], ["event", "event:hands"], ["event", "event:altona"], ["library", null], ["item", "item:1"], ["item", "item:4"], ["members", null], ["card", "card:samuel"], ["card", "card:jonas"], ["search", null]];
@@ -121,6 +122,8 @@ describe("writing", () => {
     expect(written(w, "In the tunnel.")).toBe(1);
   });
   it("what is said about a picture is written with it, moves with it, and is still there after a reload", async () => {
+    // Nothing scrolls here, so every picture counts as near.
+    vi.stubGlobal("IntersectionObserver", undefined);
     const w = world();
     const picture = (name: string) => new File(["x"], name, { type: "image/png" });
     const choose = async (files: File[]) => {

@@ -2,14 +2,14 @@
  * Writing a post, or changing one's own. The words are kept on this device from the first letter; what is refused says why,
  * and nothing typed is lost over it.
  */
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { Note } from "../../../../components/States.tsx";
 import { Btn, Chips, Icon, TextField } from "../../../../components/ui.tsx";
 import type { Community, Me, Space } from "../../../../data/core/community.ts";
 import type { MemberPort } from "../../../../data/core/port.ts";
 import { filesOf, pictureWords, pictureWordsOf, str, type Row } from "../../../../data/core/rows.ts";
-import { draftKey, keepDraft, readDraft } from "../../../../data/talk/drafts.ts";
+import { type Draft, draftKey, keepDraft, readDraft } from "../../../../data/talk/drafts.ts";
 import { dropFeed } from "../../../../data/talk/feed.ts";
 import { filmOf } from "../../../../data/talk/film.ts";
 import { cardsNamed, MOST_NAMES } from "../../../../data/talk/names.ts";
@@ -52,7 +52,10 @@ export function WriteForm({ port, me, spaces, people, spaceId, post, first = fal
   const open = useMemo(() => spaces.filter((s) => s.mayPost), [spaces]);
   const key = draftKey(me.id, post === undefined ? "new" : `edit:${String(post["id"])}`);
   const start = post === undefined ? undefined : { spaceId: String(post["space_id"]), title: str(post["title"]) ?? "", body: str(post["body"]) ?? "", film: str(post["film_link"]) ?? "", files: 0, said: [], tried: null };
-  const { draft, change, clear, found } = useDraft(key, start);
+  const { draft, change: put, clear, found } = useDraft(key, start);
+  // The words keep the space they were begun in, however somebody comes back to them.
+  const from = post === undefined && draft.spaceId === null && open.some((x) => x.id === spaceId) ? spaceId : null;
+  const change = useCallback((more: Partial<Draft>) => put(from === null ? more : { spaceId: from, ...more }), [put, from]);
   const [lost] = useState(() => (found && post === undefined ? draft.files : 0));
   const door = post === undefined ? "write_post" : "change_post";
   const pictures = useShots(port, door, "pictures", MOST_PICTURES, pictureProblem, post === undefined ? [] : filesOf(post["pictures"]).map((x, i) => ({ ...x, words: pictureWords(post["picture_words"])[i] ?? "" })), draft.said);
