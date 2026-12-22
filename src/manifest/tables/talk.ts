@@ -227,8 +227,8 @@ export const LIBRARY_ITEMS: Table = table(
     text("title", 140, "Title", { rules: OPEN_WORDS }),
     text("about", 1000, "About", { ...opt, rules: OPEN_WORDS }),
     choice("kind", "Kind", { film: "Film", film_link: "Film at YouTube or Vimeo", sound: "Sound", file: "File", link: "Link", post: "A post" }),
-    // Not on any page yet: a link to a film would outlive the gate (`waits.ts`).
-    oneFile("film", "Film", ["mp4", "webm"], 2048),
+    // Not on any page yet: a link to a film would outlive the gate, and more than 100 MB is not taken (`waits.ts`).
+    oneFile("film", "Film", ["mp4", "webm"], 100),
     oneFile("captions", "Captions", ["vtt"], 5),
     oneFile("sound", "Sound", ["mp3", "m4a", "wav"], 100),
     text("film_link", 300, "Film (YouTube or Vimeo)", { ...opt, rules: { ...OPEN_WORDS, validation: { format: "url" } } }),

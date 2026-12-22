@@ -21,7 +21,11 @@ export function livePort(client: PublicClient, raw: Raw, config: PublicConfig, c
   const ref = (door: Door): string => DOORS[door];
   const page: MemberPort["page"] = async (door, { offset = 0, limit = PAGE } = {}) => {
     // One more than asked says whether there is more: nothing is counted.
-    const { data } = await client.list<Row>(ref(door), { limit: limit + 1, offset }).catch(said);
+    const { data } = await client.list<Row>(ref(door), { limit: limit + 1, offset }).catch((error: unknown) => {
+      // Somebody who may see no space at all is refused the list, where others get a shorter one: to a page both are "nothing here".
+      if (error instanceof PublicApiError && error.code === "PUBLIC_NOT_HOLDING") return { data: [] as Row[] };
+      return said(error);
+    });
     return { rows: data.slice(0, limit), more: data.length > limit };
   };
   return {
