@@ -98,7 +98,11 @@ export function appBundle(options: { version?: string; edit?: (manifest: Record<
     "staff/index.html": Buffer.from('<!doctype html><html><body data-app="community-staff"></body></html>'),
     "customer/index.html": Buffer.from('<!doctype html><html><body data-app="community-customer"></body></html>'),
   };
-  if (manifest.sampleData !== undefined) files[manifest.sampleData.file] = readFileSync(join(REPO, manifest.sampleData.file));
+  if (manifest.sampleData !== undefined) {
+    const sample = (files[manifest.sampleData.file] = readFileSync(join(REPO, manifest.sampleData.file)));
+    // Its pictures travel in the package beside it.
+    for (const { file } of Object.values((JSON.parse(sample.toString("utf8")) as { assets: Record<string, { file: string }> }).assets)) files[file] = readFileSync(join(REPO, file));
+  }
   return { ...bundle(files), key: manifest.key, version };
 }
 

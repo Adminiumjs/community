@@ -43,7 +43,8 @@ describe.skipIf(why !== null)(`starting and leaving${why === null ? "" : `, skip
         expect(await has(later!)).toEqual(["Open"]);
         expect((await at.ask(later!, "GET", at.door("one_post", post!["id"]))).status).toBeGreaterThanOrEqual(400);
         expect((await at.rows("membership_periods")).filter((p) => p["membership_id"] === held!["id"] && p["state"] === "paid")).toEqual([]);
-        expect((await at.rows("payments")).filter((p) => String(p["payment_ref"]).includes(String(held!["id"])))).toEqual([]);
+        const own = (await at.rows("membership_periods")).filter((p) => String(p["membership_id"]) === String(held!["id"])).map((p) => p["id"]);
+        expect((await at.rows("payments")).filter((p) => own.includes(p["period_id"]))).toEqual([]);
         expect(await mayLeave(later!.port)).toMatchObject({ may: false, why: "starts-later" });
       });
       it("free days begin at once, whatever they ticked: the page says the same", async () => {

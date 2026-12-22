@@ -6,7 +6,7 @@
  * Each file has a community of its own, so the files run beside each other. The server's clock starts on a Tuesday evening
  * and moves only when a test moves it.
  */
-import { afterAll, beforeAll, expect } from "vitest";
+import { afterAll, beforeAll, expect, vi } from "vitest";
 
 import { parseStaffConfig } from "@adminiumjs/app-kit/staff";
 import { createPublicClient, type PublicClient } from "@adminiumjs/public-client";
@@ -60,6 +60,9 @@ export const refusal = async (work: Promise<unknown>): Promise<string> =>
   );
 
 /** Opens the community before the file's tests and closes it after. Call it inside a `describe`, once for each engine. */
+// Clocks are moved and e-mails waited for: thirty seconds are not enough for a person's whole story.
+vi.setConfig({ testTimeout: 300_000 });
+
 export function communityOn(engine: Engine, file: FileName, settings: Row = {}) {
   const port = PORT_BASE + FILES.indexOf(file) * 12 + (["sqlite", "postgres", "mysql"] as const).indexOf(engine) * 4;
   const base = `http://127.0.0.1:${String(port)}`;
@@ -76,8 +79,11 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}) 
   const now = () => clock + (Date.now() - setAt);
   const iso = (at: number) => new Date(at).toISOString();
   const later = async (at: number) => {
+    const far = at - now() > 3 * HOUR;
     await up().setClock(at);
     [clock, setAt] = [at, Date.now()];
+    // A day's sign-in is over by then. Whoever else is needed after a long way signs in again themselves (`again`).
+    if (far) await owner.caller.signIn(ADMIN.email, ADMIN.password);
   };
 
   // ── rows, as the owner unless said otherwise ──
@@ -150,16 +156,24 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}) 
     };
     return person;
   };
+  const signIn = async (person: Person): Promise<void> => {
+    const before = (await mails(person.email)).length;
+    await person.port.sendLink(person.email, "en-US");
+    const mail = await until(async () => (await mails(person.email)).slice(before).find((m) => /\/c#/.test(m.text)), `the sign-in mail for ${person.key}`, 60_000, 250);
+    if (!(await person.port.enter({ token: /\/c#([A-Za-z0-9_-]{20,})/.exec(mail.text)![1]! }, false))) throw new Error(`the link did not open for ${person.key}`);
+  };
+  /** The same person after a day or more: signed in once again, as they would have to be. */
+  const again = async (person: Person): Promise<void> => {
+    await later(now() + 61_000);
+    await signIn(person);
+  };
   /** Signed in by the link in the mail, and 18: with an account, and not in the community yet. */
   const account = async (key: string, buys = false): Promise<Person> => {
     // Adminium takes five sign-ins a minute from one address: each waits its minute, on the server's clock.
     await later(now() + 61_000);
     if (buys) ok(await owner.caller.put("/api/v1/payments/rehearsal", { on: true }));
     const person = await visitor(key, buys);
-    const before = (await mails(person.email)).length;
-    await person.port.sendLink(person.email, "en-US");
-    const mail = await until(async () => (await mails(person.email)).slice(before).find((m) => /\/c#/.test(m.text)), `the sign-in mail for ${key}`, 60_000, 250);
-    if (!(await person.port.enter({ token: /\/c#([A-Za-z0-9_-]{20,})/.exec(mail.text)![1]! }, false))) throw new Error(`the link did not open for ${key}`);
+    await signIn(person);
     const [me] = (await person.port.page("people")).rows;
     person.id = String(me!["id"]);
     await person.port.change("me", person.id, { adult: true, name: `${key} Legal-Name` });
@@ -215,7 +229,12 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}) 
     if (level !== undefined) await make("level_spaces", { level_id: level["id"], space_id: made["id"] });
     return String(made["id"]);
   };
-  const level = (name: string, more: Row = {}) => make("levels", { name, price: "19.00", period: "month", active: true, on_shop: true, ...more });
+  /** On sale, with the copy of its offer that whoever buys it keeps. */
+  const level = async (name: string, more: Row = {}): Promise<Row> => {
+    const made = await make("levels", { name, price: "19.00", period: "month", active: true, on_shop: true, ...more });
+    const offer = await make("offer_copies", { level_id: made["id"], name, text: `What ${name} opens`, price: made["price"], period: made["period"], legal_version: "1" });
+    return set("levels", made["id"], { offer_id: offer["id"] });
+  };
 
   // ── the team's side ──
   const portOf = async (caller: Caller): Promise<TeamPort> => {
@@ -270,6 +289,6 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}) 
     await booted?.stop();
   });
 
-  return { base, owner, now, later, iso, url, rows, row, make, set, upload, mails, visitor, account, asks, admissionOf, member, buys, ask, door, write, edit, list, decide, space, level, hire, portOf, log: () => up().log() };
+  return { base, owner, now, later, again, iso, url, rows, row, make, set, upload, mails, visitor, account, asks, admissionOf, member, buys, ask, door, write, edit, list, decide, space, level, hire, portOf, log: () => up().log() };
 }
 export type Community = ReturnType<typeof communityOn>;

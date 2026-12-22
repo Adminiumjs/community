@@ -87,6 +87,7 @@ describe.skipIf(why !== null)(`who sees what${why === null ? "" : `, skipped: ${
 
       for (const person of PEOPLE)
         describe(person, () => {
+          it("is who they say: signed in, or a stranger", async () => expect((await at.ask(who[person], "GET", at.door("people"))).status === 200).toBe(person !== "visitor"));
           for (const { door, column, of } of READS)
             it(`${door}: in the list and by its number, only what is theirs`, async () => {
               const seen = new Set((await at.list(who[person], door)).map((r) => String(r[column])));

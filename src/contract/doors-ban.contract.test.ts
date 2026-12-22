@@ -106,7 +106,6 @@ describe.skipIf(why !== null)(`a ban while a membership runs${why === null ? "" 
         // The others' e-mail is what tells that the post has gone out by now.
         await at.make("posts", { space_id: await at.space("For all"), by_team: true, team_id, title: "To everybody", body: "News", tell_all: true });
         await at.later(at.now() + 5 * MINUTE);
-        await at.later(at.now() + 14 * HOUR);
         await until(async () => (await at.mails(other!.email)).find((m) => /^News from/.test(m.subject)), "the news to the others", 90_000, 500);
         const since = (await at.mails(vik!.email)).slice(before).map((m) => m.subject);
         expect(since.filter((s) => !/objection|cancelled/i.test(s) || /event/i.test(s))).toEqual([]);

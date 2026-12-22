@@ -21,8 +21,12 @@ describe.skipIf(why !== null)(`what e-mail says${why === null ? "" : `, skipped:
       const told = async (subject: RegExp) => Object.fromEntries(await Promise.all((Object.keys(who) as (keyof typeof who)[]).map(async (key) => [key, await got(key, subject)])));
       /** Moves the clock until this many e-mails are there, and a little on, so that one too many would show. */
       const wait = async (key: keyof typeof who, subject: RegExp, n: number) => {
-        await until(async () => { await at.later(at.now() + 5 * MINUTE); return (await got(key, subject)) >= n ? true : undefined; }, `${String(n)} of ${String(subject)} to ${key}`, 120_000, 2000);
-        await at.later(at.now() + 5 * MINUTE);
+        await at.later(at.now() + 3 * MINUTE);
+        await until(async () => ((await got(key, subject)) >= n ? true : undefined), `${String(n)} of ${String(subject)} to ${key}`, 45_000, 1000).catch(async (error: unknown) => {
+          const queued = (await at.rows("outbox")).map((m) => [m["kind"], m["to_address"], m["status"], m["due_at"], m["skip_reason"], m["error"]].join(" "));
+          throw new Error(`${String(error)}\nthe clock says ${at.iso(at.now())}, the outbox:\n${queued.slice(-30).join("\n")}`);
+        });
+        await at.later(at.now() + 3 * MINUTE);
         await new Promise((r) => setTimeout(r, 2500));
       };
 
