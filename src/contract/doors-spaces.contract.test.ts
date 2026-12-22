@@ -38,6 +38,7 @@ describe.skipIf(why !== null)(`who sees what${why === null ? "" : `, skipped: ${
         for (const key of ["free", "invited", "helper", "struck"] as const) who[key] = await at.member(key);
         for (const key of ["paying", "ended", "paused", "banned"] as const) who[key] = await at.member(key, levels.level);
         who.trial = await at.member("trial", levels.trial);
+        who.scheduled = await at.member("scheduled", levels.level, false);
         for (const key of ["invited", "helper", "struck"] as const) {
           const row = await at.make("space_people", { space_id: things.invited.space, person_id: who[key].id, role: key === "helper" ? "helper" : "member" });
           if (key === "struck") await at.set("space_people", row["id"], { left_at: at.iso(at.now()) });
@@ -62,7 +63,7 @@ describe.skipIf(why !== null)(`who sees what${why === null ? "" : `, skipped: ${
           const event = await at.make("events", { space_id, title: `Evening of ${key}`, starts_at: at.iso(now + 55 * MINUTE), ends_at: at.iso(now + 4 * HOUR), call_link: `https://call.example.com/${key}` });
           await at.set("events", event["id"], { state: "published" });
           const collection = await at.make("collections", { space_id, title: `Shelf of ${key}` });
-          const item = await at.make("library_items", { space_id, collection_id: collection["id"], title: `Sheet of ${key}`, kind: "file", file: await at.upload("library_items", "file", PDF, "b.pdf"), published_at: at.iso(now - DAY) });
+          const item = await at.make("library_items", { space_id, collection_id: collection["id"], title: `Sheet of ${key}`, kind: "file", file: await at.upload("library_items", "file", PDF, "b.pdf"), picture: await at.upload("library_items", "picture"), published_at: at.iso(now - DAY) });
           Object.assign(things[key], { post: String(post["id"]), comment: String(comment["id"]), event: String(event["id"]), collection: String(collection["id"]), item: String(item["id"]) });
         }
         await at.decide(who.paused, "paused", { days: 7 });
@@ -73,7 +74,13 @@ describe.skipIf(why !== null)(`who sees what${why === null ? "" : `, skipped: ${
 
       it("the ones who pay, pay: also whoever is banned, paused or was never let in", async () => {
         const status = async (key: PersonKey) => (await at.rows("memberships")).find((m) => String(m["person_id"]) === who[key].id)?.["status"];
-        expect({ paying: await status("paying"), trial: await status("trial"), notin: await status("notin"), paused: await status("paused"), ended: await status("ended") }).toEqual({ paying: "active", trial: "trial", notin: "active", paused: "active", ended: "ended" });
+        expect({ paying: await status("paying"), trial: await status("trial"), scheduled: await status("scheduled"), notin: await status("notin"), paused: await status("paused"), ended: await status("ended") }).toEqual({ paying: "active", trial: "trial", scheduled: "scheduled", notin: "active", paused: "active", ended: "ended" });
+        // Nothing is charged before the first day.
+        const [paid, waiting] = [who.paying, who.scheduled].map((p) => p.id);
+        const periods = await at.rows("membership_periods");
+        const of = new Map((await at.rows("memberships")).map((m) => [String(m["id"]), String(m["person_id"])]));
+        expect(periods.filter((p) => p["state"] === "paid").map((p) => of.get(String(p["membership_id"])))).toContain(paid);
+        expect(periods.map((p) => of.get(String(p["membership_id"])))).not.toContain(waiting);
         // A ban stops the renewal, or leaves it to the owner; it does not end what is paid.
         expect(["active", "ending"]).toContain(await status("banned"));
       });

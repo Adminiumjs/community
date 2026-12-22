@@ -28,10 +28,7 @@ describe.skipIf(why !== null)(`starting and leaving${why === null ? "" : `, skip
         const paid = await at.space("Paid", {}, level);
         const team_id = (await at.make("team", { name: "Mara" }))["id"];
         post = await at.make("posts", { space_id: paid, by_team: true, team_id, title: "Paid", body: "Paid words" });
-        later = await at.member("later");
-        const buyer = await at.account("later", true);
-        await at.buys(buyer, level, false);
-        later = buyer;
+        later = await at.member("later", level, false);
         pays = await at.member("pays", level);
         free = await at.member("free");
       }, 900_000);

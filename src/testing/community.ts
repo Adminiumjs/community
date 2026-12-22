@@ -171,12 +171,12 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}) 
     const [rules] = await rows("house_rules");
     return person.port.make("ask", { rules_version: rules?.["version"] ?? 1, ...values } as never);
   };
-  const member = async (key: string, level?: Row): Promise<Person> => {
+  const member = async (key: string, level?: Row, startNow = true): Promise<Person> => {
     const person = await account(key, level !== undefined);
     await asks(person);
     const admission = await until(async () => { const a = await admissionOf(person); return a["let_in_at"] === null ? undefined : a; }, `${key} to be let in`, 30_000, 200);
     await person.port.make("make_card", { admission_id: String(admission["id"]), name: `${key} Card` });
-    if (level !== undefined) await buys(person, level);
+    if (level !== undefined) await buys(person, level, startNow);
     return person;
   };
   /** Buys a level on the community's page and pays on the demo service; back when it runs, or waits for its first day. */

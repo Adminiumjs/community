@@ -33,6 +33,8 @@ export const EXPECTED = {
   free: FREE,
   trial: PAYING,
   paying: PAYING,
+  /** Bought without "start now": the level opens after fourteen days. */
+  scheduled: FREE,
   ended: FREE,
   invited: { ...FREE, invited: "rw" },
   helper: { ...FREE, invited: "rw" },
@@ -68,6 +70,7 @@ export const FILES: { door: Door; of: keyof Things; column: string }[] = [
   { door: "feed", of: "post", column: "pictures" },
   { door: "one_post", of: "post", column: "files" },
   { door: "library_items", of: "item", column: "file" },
+  { door: "library_items", of: "item", column: "picture" },
 ];
 type Values = Record<string, unknown>;
 /** What members write. `open` is what the space itself must allow besides. */
