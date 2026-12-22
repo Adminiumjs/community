@@ -1,0 +1,56 @@
+// @vitest-environment happy-dom
+/** Both sides on the sample: every address draws a page, whoever comes to it, and nobody is offered what they may not open. */
+import { afterEach, describe, expect, it } from "vitest";
+
+import { TEAM_MENU } from "../staff/nav.ts";
+import { SURFACE_NAV, SURFACE_PARAMS, type MemberView, type StaffView } from "../surface-nav.ts";
+import { clean, control, openMember, openTeam, textOf } from "../testing/render.tsx";
+import { app } from "../state/app.ts";
+import { OPEN, OWN, ROUTES } from "./MemberApp.tsx";
+import { TEAM_ROUTES } from "./TeamApp.tsx";
+
+afterEach(clean);
+const all = [...SURFACE_NAV, ...SURFACE_PARAMS];
+const MEMBER_VIEWS = [...new Set(all.filter((e) => e.side === "customer").map((e) => e.view as MemberView))];
+const TEAM_VIEWS = [...new Set(all.filter((e) => e.side === "staff").map((e) => e.view as StaffView))];
+
+describe("the members' side", () => {
+  it("has a page for every address", () => expect(MEMBER_VIEWS.filter((v) => v !== "signin" && ROUTES[v] === undefined)).toEqual([]));
+  for (const view of MEMBER_VIEWS)
+    it(`${view}: a member, and a visitor`, async () => {
+      const { page } = await openMember(view, { as: "jonas" });
+      expect(page.querySelectorAll("h1"), textOf(page)).toHaveLength(1);
+      expect(page.querySelector("main")).not.toBeNull();
+      await openMember(view);
+      // What is not open to everybody asks for a sign-in, and keeps where they were going.
+      expect(app.get().view).toBe(OPEN.has(view) || view === "home" ? view : "signin");
+      if (!OPEN.has(view) && view !== "home") expect(app.get().after).toMatchObject({ view });
+    });
+  it("somebody who still waits reads how it stands, and opens nothing inside", async () => {
+    const { page } = await openMember("space", { as: "malte", rest: "1" });
+    expect(OWN.has("space")).toBe(false);
+    expect(textOf(page)).not.toContain("The Pier");
+  });
+  it("in German, and mirrored in Arabic", async () => {
+    expect(textOf((await openMember("home", { as: "jonas", locale: "de-DE" })).page)).toContain("Räume");
+    expect((await openMember("home", { as: "jonas", locale: "ar-EG" })).page.querySelector(".com")?.getAttribute("dir")).toBe("rtl");
+  });
+  it("says so when Adminium does not answer", async () => expect(textOf((await openMember("home", { as: "jonas", offline: true })).page)).toContain("can't be reached"));
+});
+
+describe("the team's side", () => {
+  it("has a page for every address", () => expect(TEAM_VIEWS.filter((v) => TEAM_ROUTES[v] === undefined)).toEqual([]));
+  for (const view of TEAM_VIEWS)
+    it(`${view}: the owner`, async () => {
+      const { page } = await openTeam(view, { as: "mara" });
+      expect(page.querySelectorAll("h1"), textOf(page)).toHaveLength(1);
+    });
+  it("offers a member of the team neither the prices nor the settings, and opens neither", async () => {
+    const { page } = await openTeam("today", { as: "ben" });
+    const menu = [...page.querySelectorAll("nav a")].map((a) => textOf(a));
+    expect(menu).toEqual(["Today", "Spaces", "Members", "Events", "Library", "Reports"]);
+    expect(TEAM_MENU).toHaveLength(8);
+    for (const view of ["levels", "settings", "start"] as const) expect(textOf((await openTeam(view, { as: "ben" })).page.querySelector("h1"))).toBe("Today");
+    expect(control(page.ownerDocument, "Today")).toBeDefined();
+  });
+});
