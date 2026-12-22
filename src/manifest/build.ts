@@ -21,7 +21,7 @@ import { TABLES } from "./tables.ts";
 export const KEY = "community";
 export const VERSION = "0.1.0";
 /** The Adminium release that first reads everything below; the validator's pin moves with it. */
-export const MIN_ADMINIUM = "0.4.9";
+export const MIN_ADMINIUM = "0.4.10";
 
 const LEGAL = {
   kinds: ["legal_notice", "privacy", "terms", "withdrawal_info", "accessibility"],

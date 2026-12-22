@@ -19,7 +19,7 @@
     "operations"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.9",
+    "minAdminiumVersion": "0.4.10",
     "engines": [
       "sqlite",
       "postgres",

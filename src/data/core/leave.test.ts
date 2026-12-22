@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { leaveForGood } from "./leave.ts";
-import type { MemberPort } from "./port.ts";
+import { Refused, type MemberPort } from "./port.ts";
 
 /** A port that writes down what it is asked to do. */
 function port(statuses: string[], posts: Record<string, unknown>[] = []) {
@@ -27,6 +27,13 @@ describe("deleting an account", () => {
     (of as { memberships: unknown }).memberships = { mine: () => Promise.reject(new Error("no answer")) };
     await expect(leaveForGood(of)).rejects.toThrow("no answer");
     expect(did).toEqual([]);
+  });
+  it("says why when Adminium refuses it, and passes on every other refusal", async () => {
+    const { of } = port(["pending"]);
+    const refusing = (code: string, details = {}) => Object.assign(of, { forget: () => Promise.reject(new Refused(409, code, "no", details)) });
+    expect(await leaveForGood(refusing("PUBLIC_MEMBERSHIP_RUNNING", { reason: "starting", until: "2027-01-12T20:00:00.000Z" }))).toEqual({ may: false, why: "starting", until: "2027-01-12T20:00:00.000Z" });
+    expect(await leaveForGood(refusing("PUBLIC_MEMBERSHIP_RUNNING", { reason: "running" }))).toEqual({ may: false, why: "runs", until: null });
+    await expect(leaveForGood(refusing("SOMETHING_ELSE"))).rejects.toThrow("no");
   });
   it("takes back what has a picture first, never one the team is looking at", async () => {
     const { of, did } = port(["ended"], [
