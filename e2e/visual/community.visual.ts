@@ -1,0 +1,66 @@
+/**
+ * THE COMMUNITY'S PAGES, DRAWN IN A REAL BROWSER: a picture and an axe sweep for each line of `STATES`. The unit tests draw no
+ * colour and no size; here a moved box, a changed colour or a contrast that slipped shows.
+ *
+ * It opens the sample build with no Adminium anywhere: the made-up community has a clock of its own, so nothing here depends on
+ * the day it runs. A change that is meant to show brings its new pictures in the same commit.
+ */
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+interface Look { theme: "light" | "dark"; width: 390 | 768 | 1280; lang: "en-US" | "de-DE" | "ar-EG" }
+const at = (width: Look["width"], theme: Look["theme"] = "light", lang: Look["lang"] = "en-US"): Look => ({ width, theme, lang });
+const WIDE = at(1280);
+const DARK = at(1280, "dark");
+const PHONE = at(390);
+
+type State = [name: string, path: string, look: Look];
+const STATES: State[] = [
+  ["parts", "?parts&as=jonas", WIDE],
+  ["parts-dark", "?parts&as=jonas", DARK],
+  ["parts-phone", "?parts&as=jonas", PHONE],
+  ["parts-phone-dark-ar", "?parts&as=jonas", at(390, "dark", "ar-EG")],
+  ["visitor", "", WIDE],
+  ["sign-in", "sign-in", PHONE],
+  ["home", "?as=jonas", WIDE],
+  ["home-dark", "?as=jonas", DARK],
+  ["home-phone-de", "?as=jonas", at(390, "light", "de-DE")],
+  ["offline", "?as=jonas&offline", PHONE],
+  ["team-today", "today?side=team&as=mara", WIDE],
+  ["team-today-dark", "today?side=team&as=ben", DARK],
+  ["team-reports-tablet", "reports?side=team&as=ben", at(768)],
+];
+
+async function open(page: Page, path: string, look: Look): Promise<void> {
+  await page.setViewportSize({ width: look.width, height: look.width === 390 ? 844 : 900 });
+  await page.emulateMedia({ colorScheme: look.theme, reducedMotion: "reduce" });
+  await page.addInitScript((lang) => localStorage.setItem("community-language", lang), look.lang);
+  await page.goto(`./${path}`);
+  await expect(page.locator("#main, .com main").first()).toBeVisible();
+  await expect(page.locator(".spin:visible").and(page.locator("[role=status] *"))).toHaveCount(0);
+  await expect(page.locator(".com").first()).toHaveAttribute("dir", look.lang === "ar-EG" ? "rtl" : "ltr");
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForLoadState("networkidle");
+  // Pictures come when they are near: the page is gone through once, and back.
+  for (let y = 0; y < (await page.evaluate(() => document.documentElement.scrollHeight)); y += 700) {
+    await page.evaluate((to) => window.scrollTo(0, to), y);
+    await page.waitForTimeout(40);
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
+
+for (const [name, path, look] of STATES) {
+  test(name, async ({ page }) => {
+    const wrong: string[] = [];
+    page.on("pageerror", (e) => wrong.push(String(e)));
+    await open(page, path, look);
+    const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(wide, "scrolls sideways").toBeLessThanOrEqual(0);
+    await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: true });
+    // As tall as the page is, so that no control is half under the bar at a phone's foot when its size is measured.
+    await page.setViewportSize({ width: look.width, height: Math.max(844, await page.evaluate(() => document.documentElement.scrollHeight)) });
+    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]).analyze();
+    expect(violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.target.join(" ")}`))).toEqual([]);
+    expect(wrong).toEqual([]);
+  });
+}

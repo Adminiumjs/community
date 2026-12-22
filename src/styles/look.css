@@ -150,14 +150,14 @@ html[data-theme="dark"] body { background: #101413; }
 .com .pics[data-n="2"] { grid-template-columns: 1fr 1fr; } .com .pics[data-n="2"] img { aspect-ratio: 4 / 5; }
 .com .pics[data-n="3"] { grid-template-columns: 1fr 1fr; } .com .pics[data-n="4"] { grid-template-columns: repeat(3, 1fr); }
 .com .pics:is([data-n="3"], [data-n="4"]) > * { aspect-ratio: 4 / 3; } .com .pics:is([data-n="3"], [data-n="4"]) > :first-child { grid-column: 1 / -1; }
-.com .pics[data-small] { grid-template-columns: repeat(4, 1fr); gap: 10px; } .com .pics[data-small] img { aspect-ratio: 1; border-radius: var(--radius-chip); }
+.com .pics[data-small][data-n] { grid-template-columns: repeat(4, 1fr); gap: 10px; } .com .pics[data-small][data-n] > * { grid-column: auto; aspect-ratio: 1; border-radius: var(--radius-chip); }
 .com .pics .hole { background: var(--surface-3); min-height: 60px; display: block; width: 100%; height: 100%; }
 .com .post-body { padding: 20px 24px 12px; }
 .com .post-title { font-size: 26px; }
 .com .post-line { border-top: 1px solid var(--border-strong); padding: 24px 0 8px; }
 .com .post-line .one { width: 168px; flex-shrink: 0; }
 .com .post-line .one img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-chip); }
-.com .post-acts { display: flex; flex-wrap: wrap; gap: 2px 8px; margin-inline: -8px; }
+.com .post-acts { display: flex; flex-wrap: wrap; gap: 2px 8px; margin-inline-start: -8px; }
 .com .post-acts .btn { padding-inline: 8px; }
 .com .person { display: flex; gap: 14px; align-items: center; min-height: 64px; padding: 10px 0; border-top: 1px solid var(--border-strong); }
 
@@ -220,9 +220,9 @@ html[data-theme="dark"] body { background: #101413; }
   .com .not-phone { display: none; }
   .com .only-phone { display: block; }
   .com .brand { font-size: 19px; } .com .brand img, .com .brand .av { width: 28px; height: 28px; }
-  .com .three, .com .three.no-right { display: flex; flex-direction: column; gap: 28px; padding: 10px 0 28px; align-items: stretch; }
+  .com .three, .com .three.no-right { display: flex; flex-direction: column; gap: 28px; padding-block: 10px 28px; align-items: stretch; }
   .com .three > nav { display: none; }
-  .com .plain-page, .com .t-main { padding: 14px 0 40px; }
+  .com .plain-page, .com .t-main { padding-block: 14px 40px; }
   .com .bar { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; position: sticky; bottom: 0; z-index: 20; background: var(--surface); border-top: 1px solid var(--border-strong); padding-bottom: env(safe-area-inset-bottom); }
   .com .bar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 60px; font: 600 13px/1.2 var(--font-text); color: var(--fg-muted); }
   .com .bar a > span { padding: 2px 14px; border-radius: var(--radius-pill); }

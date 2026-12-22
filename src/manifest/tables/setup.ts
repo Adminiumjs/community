@@ -6,7 +6,7 @@ import { euSettingsColumns } from "@adminiumjs/legal-kit/manifest";
 import { at, bool, choice, createdAt, date, decimal, fk, hhmm, id, int, longText, OPEN_WORDS, opt, picture, staffUser, table, text, WEEKDAYS, type Column, type Table } from "../columns.ts";
 
 export const JOINING = { open: "Anyone may join", approval: "The team says yes first", invitation: "By invitation only" };
-export const LOOKS = { sketchbook: "Sketchbook", evening: "Evening", plain: "Plain" };
+export const LOOKS = { sketchbook: "Sketchbook", soft: "Soft", editorial: "Editorial" };
 
 export const SETTINGS: Table = table(
   "settings",

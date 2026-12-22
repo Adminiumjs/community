@@ -26,6 +26,8 @@ const UNDER: Partial<Record<MemberView, MemberView>> = { space: "spaces", post: 
 const BESIDE: ReadonlySet<MemberView> = new Set(["home", "space", "post", "write", "replies", "events", "event", "library", "item", "members", "card", "search", "reported"]);
 
 export function Brand({ name, logo, onGo, href }: { name: string; logo: string | null; onGo: () => void; href: string }) {
+  // Before the community is known there is no name to draw, and nothing to press.
+  if (name === "") return <span className="brand" />;
   return (
     <Go href={href} onGo={onGo} className="plain brand">
       {logo === null ? <span className="av" aria-hidden="true" style={{ fontSize: 15 }}>{initialsOf(name)}</span> : <img src={logo} alt="" />}

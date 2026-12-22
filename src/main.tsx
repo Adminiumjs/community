@@ -9,6 +9,7 @@ import { connectToHost } from "@adminiumjs/app-kit/embed";
 import { linkFromFragment } from "@adminiumjs/public-client";
 
 import "./styles/look.css";
+import "./skin/looks.css";
 
 import type { MemberPort } from "./data/core/port.ts";
 import { LanguageRoot } from "./i18n/index.tsx";
@@ -70,6 +71,11 @@ async function bootMember(): Promise<void> {
   app.subscribe(sync.reflect);
   await refresh();
   await setLanguage(pickLanguage(keptLanguage(), app.get().me?.language, ...browserLanguages()));
+  if (SAMPLE && new URLSearchParams(location.search).has("parts")) {
+    const { Parts } = await import("./dev/Parts.tsx");
+    render(<Parts />);
+    return;
+  }
   render(<MemberApp />);
 }
 

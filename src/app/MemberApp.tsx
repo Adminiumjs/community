@@ -70,7 +70,7 @@ export function MemberApp() {
   const accent = theme === "light" ? heldAccent(community?.accent ?? null) : null;
   const Screen = slot === "sign-in-first" ? undefined : slot === "signin" ? SignIn : SCREENS[slot];
   return (
-    <div className="com" data-side="member" data-theme={theme} dir={dir} lang={locale} style={accent === null ? undefined : ({ "--accent": accent } as CSSProperties)}>
+    <div className="com" data-side="member" data-theme={theme} data-look={community?.look ?? "sketchbook"} dir={dir} lang={locale} style={accent === null ? undefined : ({ "--accent": accent } as CSSProperties)}>
       <FormatProvider zone={port.zone} currency={community?.currency ?? port.currency}>
         <Shell>
           {offline ? (

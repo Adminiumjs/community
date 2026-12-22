@@ -295,8 +295,8 @@
             "type": "enum",
             "enum": [
               "sketchbook",
-              "evening",
-              "plain"
+              "soft",
+              "editorial"
             ],
             "label": {
               "en-US": "Look",
@@ -316,13 +316,13 @@
                     "en-US": "Sketchbook",
                     "de-DE": "Skizzenbuch"
                   },
-                  "evening": {
-                    "en-US": "Evening",
-                    "de-DE": "Abend"
+                  "soft": {
+                    "en-US": "Soft",
+                    "de-DE": "Weich"
                   },
-                  "plain": {
-                    "en-US": "Plain",
-                    "de-DE": "Schlicht"
+                  "editorial": {
+                    "en-US": "Editorial",
+                    "de-DE": "Editorial"
                   }
                 }
               }

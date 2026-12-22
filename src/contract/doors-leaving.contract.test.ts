@@ -4,6 +4,7 @@
  */
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { firstDays } from "../data/core/first-days.ts";
 import { leaveForGood, mayLeave } from "../data/core/leave.ts";
 import { ENGINES, until } from "../testing/contract-harness.ts";
 import { aPicture, communityOn, DAY, MINUTE, why, type Person, type Row } from "../testing/community.ts";
@@ -44,6 +45,14 @@ describe.skipIf(why !== null)(`starting and leaving${why === null ? "" : `, skip
         expect((await at.rows("membership_periods")).filter((p) => p["membership_id"] === held!["id"] && p["state"] === "paid")).toEqual([]);
         expect((await at.rows("payments")).filter((p) => String(p["payment_ref"]).includes(String(held!["id"])))).toEqual([]);
         expect(await mayLeave(later!.port)).toMatchObject({ may: false, why: "starts-later" });
+      });
+      it("free days begin at once, whatever they ticked: the page says the same", async () => {
+        const tries = await at.member("tries", await at.level("Tried", { trial_days: 7 }), false);
+        const [held] = await at.list(tries, "memberships");
+        const days = firstDays({ trial_days: 7 }, false, at.now(), "Europe/Berlin");
+        expect(held).toMatchObject({ status: "trial" });
+        expect(String(held!["trial_ends_at"]).slice(0, 10)).toBe(days.charged);
+        expect(Date.parse(String(held!["starts_at"] ?? at.iso(at.now())))).toBeLessThanOrEqual(at.now() + MINUTE);
       });
       it("somebody who pays cannot delete their account, and the app does not even ask", async () => {
         const { sent, port } = watched(pays!);

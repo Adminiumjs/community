@@ -1,0 +1,8 @@
+/*
+ * The other looks a community can choose (`settings.look`), as other values for the variables of `styles/look.css`:
+ *
+ *   .com[data-side="member"][data-look="soft"] { --accent: …; }
+ *   .com[data-side="member"][data-look="soft"][data-theme="dark"] { … }
+ *
+ * A look changes colours, corners and letters; no field, word or step. The team's side keeps the first one.
+ */
