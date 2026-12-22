@@ -20,12 +20,13 @@ const talk = (own: string, more: Record<string, unknown> = {}) =>
       taken_back: [],
     },
     {
-      lock: { when: ["hidden", "removed", "taken_back"], except: ["edited_at"] },
+      lock: { when: ["hidden", "removed", "taken_back"], except: ["edited_at", "removed_at"] },
       children: { hides: { via: own, moveOnCreate: "hidden" } },
       ...more,
     },
   );
 
+const SIX_MONTHS = { days: 184 };
 const REASON = { column: "reason", isNull: false };
 const filled = (column: string) => ({ column, isNull: false });
 const NEEDS: Record<string, unknown[]> = {
@@ -105,9 +106,19 @@ export const STATES: Record<string, Record<string, unknown>> = {
     },
   ),
   // An objection that is right is answered with a new decision ("put back" or "lifted"); one that is not, in words.
-  objections: states("open", { open: ["upheld", { to: "kept", requires: { where: [filled("answer")] } }], upheld: [], kept: [] }, { lock: { when: ["upheld", "kept"] } }),
+  objections: states(
+    "open",
+    { open: ["upheld", { to: "kept", requires: { where: [filled("answer")] } }], upheld: [], kept: [] },
+    {
+      // Within six months of what it is about.
+      create: { requires: { time: { before: { column: "given_at", via: "decision_id", plus: SIX_MONTHS, or: ["post_hide_id", "comment_hide_id"].map((via) => ({ column: "created_at", via, plus: SIX_MONTHS })) } } } },
+      lock: { when: ["upheld", "kept"] },
+    },
+  ),
   threads: states(
     "open",
     { open: ["answered", "closed"], answered: ["open", "closed"], closed: ["open"] },
+    // A new message opens it again, the team's too: the page marks it answered after the team wrote.
+    { children: { thread_messages: { via: "thread_id", moveOnCreate: "open" } } },
   ),
 };

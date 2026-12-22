@@ -4,7 +4,7 @@
  *
  * A post holds no name of its author: the page reads the name cards beside it. A comment holds no copy of its post's state.
  */
-import { at, bool, choice, copied, createdAt, fk, id, int, OPEN_WORDS, opt, picture, pictures, sameSpace, table, text, type Column, type Table } from "../columns.ts";
+import { at, bool, choice, copied, createdAt, fk, id, int, OPEN_WORDS, opt, picture, pictures, sameSpace, stampNow, table, text, type Column, type Table } from "../columns.ts";
 import { l } from "../labels.ts";
 
 const MIB = 1024 * 1024;
@@ -86,6 +86,7 @@ export const POSTS: Table = table(
     at("pinned_at", "Pinned", opt),
     choice("state", "Status", TALK_STATES, { default: "shown", tones: TALK_TONES }),
     at("edited_at", "Changed", { ...opt, rules: { stamp: { set: "now", on: { columns: ["title", "body", "pictures", "files", "film_link"] } } } }),
+    at("removed_at", "Removed", { ...opt, rules: stampNow("state", ["removed"], { strict: true }) }),
     int("comments", "Answers", { default: 0, rules: { rollup: { from: "comments", via: "post_id", count: true, where: { column: "state", eq: "shown" } } } }),
     // Shown, never ordered by: it is empty until the first answer.
     at("last_comment_at", "Last answer", { ...opt, rules: { rollup: { from: "comments", via: "post_id", latest: { of: "created_at", by: "created_at" }, where: { column: "state", eq: "shown" } } } }),
@@ -124,6 +125,7 @@ export const COMMENTS: Table = table(
     picture("picture", "Picture"),
     choice("state", "Status", TALK_STATES, { default: "shown", tones: TALK_TONES }),
     at("edited_at", "Changed", { ...opt, rules: { stamp: { set: "now", on: { columns: ["body", "picture"] } } } }),
+    at("removed_at", "Removed", { ...opt, rules: stampNow("state", ["removed"], { strict: true }) }),
     ...counted("comment_id"),
     fk("post_author_id", "people", "Post by", true, { rules: copied("post_id", "person_id") }),
     int("own", "By the post's author", { default: 0, rules: { formula: { if: [{ same: ["person_id", "post_author_id"] }, 1, 0] } } }),

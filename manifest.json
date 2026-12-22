@@ -1698,7 +1698,7 @@
           {
             "ref": "weekly_ok",
             "type": "bool",
-            "default": false,
+            "nullable": true,
             "label": {
               "en-US": "Wants the weekly e-mail",
               "de-DE": "Möchte die Wochenmail"
@@ -7443,6 +7443,33 @@
             }
           },
           {
+            "ref": "removed_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Removed",
+              "de-DE": "Entfernt",
+              "fr-FR": "Retiré",
+              "da-DK": "Fjernet",
+              "cs-CZ": "Odstraněno",
+              "ar-EG": "أُزيل",
+              "zh-CN": "已删除",
+              "zh-TW": "已移除"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "removed"
+                  ]
+                },
+                "strict": true
+              }
+            }
+          },
+          {
             "ref": "comments",
             "type": "int",
             "label": {
@@ -7822,7 +7849,8 @@
               "taken_back"
             ],
             "except": [
-              "edited_at"
+              "edited_at",
+              "removed_at"
             ]
           },
           "children": {
@@ -8099,6 +8127,33 @@
             }
           },
           {
+            "ref": "removed_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Removed",
+              "de-DE": "Entfernt",
+              "fr-FR": "Retiré",
+              "da-DK": "Fjernet",
+              "cs-CZ": "Odstraněno",
+              "ar-EG": "أُزيل",
+              "zh-CN": "已删除",
+              "zh-TW": "已移除"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "removed"
+                  ]
+                },
+                "strict": true
+              }
+            }
+          },
+          {
             "ref": "likes",
             "type": "int",
             "label": {
@@ -8301,7 +8356,8 @@
               "taken_back"
             ],
             "except": [
-              "edited_at"
+              "edited_at",
+              "removed_at"
             ]
           },
           "children": {
@@ -11939,6 +11995,35 @@
             "upheld": [],
             "kept": []
           },
+          "create": {
+            "requires": {
+              "time": {
+                "before": {
+                  "column": "given_at",
+                  "via": "decision_id",
+                  "plus": {
+                    "days": 184
+                  },
+                  "or": [
+                    {
+                      "column": "created_at",
+                      "via": "post_hide_id",
+                      "plus": {
+                        "days": 184
+                      }
+                    },
+                    {
+                      "column": "created_at",
+                      "via": "comment_hide_id",
+                      "plus": {
+                        "days": 184
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
           "lock": {
             "when": [
               "upheld",
@@ -12115,6 +12200,12 @@
             "closed": [
               "open"
             ]
+          },
+          "children": {
+            "thread_messages": {
+              "via": "thread_id",
+              "moveOnCreate": "open"
+            }
           }
         }
       },
@@ -14702,6 +14793,7 @@
             "pinned_at",
             "state",
             "edited_at",
+            "removed_at",
             "comments",
             "last_comment_at",
             "likes",
@@ -14769,6 +14861,7 @@
             "picture",
             "state",
             "edited_at",
+            "removed_at",
             "likes",
             "reported",
             "post_author_id",
@@ -14978,6 +15071,10 @@
       "email": "email",
       "name": "name",
       "language": "language",
+      "consent": {
+        "column": "weekly_ok",
+        "purpose": "newsletter"
+      },
       "copies": [
         {
           "table": "sign_ups",
@@ -15229,6 +15326,59 @@
         ]
       },
       "then": "delete"
+    },
+    {
+      "key": "removed-posts",
+      "label": {
+        "en-US": "Posts that were removed",
+        "de-DE": "Entfernte Beiträge"
+      },
+      "tables": [
+        "posts"
+      ],
+      "person": {
+        "posts": "person_id"
+      },
+      "keep": {
+        "n": 12,
+        "unit": "months",
+        "from": [
+          "removed_at"
+        ]
+      },
+      "then": "empty",
+      "empties": [
+        "title",
+        "body",
+        "pictures",
+        "files",
+        "film_link"
+      ]
+    },
+    {
+      "key": "removed-answers",
+      "label": {
+        "en-US": "Answers that were removed",
+        "de-DE": "Entfernte Antworten"
+      },
+      "tables": [
+        "comments"
+      ],
+      "person": {
+        "comments": "person_id"
+      },
+      "keep": {
+        "n": 12,
+        "unit": "months",
+        "from": [
+          "removed_at"
+        ]
+      },
+      "then": "empty",
+      "empties": [
+        "body",
+        "picture"
+      ]
     },
     {
       "key": "mail",
@@ -22725,14 +22875,14 @@
       },
       "locales": {
         "en-US": {
-          "subject": "Soon: {{event.title}}",
-          "preheader": "{{event.starts_at.date}}, {{event.starts_at.time}}",
+          "subject": "An event starts soon",
+          "preheader": "You said yes to it",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "{{event.title}}"
+                "text": "An event starts soon"
               }
             },
             {
@@ -22740,7 +22890,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "You said yes to this one. The page of the event has everything, also the link to the call: it is there from an hour before the start."
+                  "You said yes to this one. Its page has everything, also the link to the call: it is there from an hour before the start."
                 ]
               }
             },
@@ -22768,14 +22918,14 @@
           "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
         },
         "de-DE": {
-          "subject": "Bald: {{event.title}}",
-          "preheader": "{{event.starts_at.date}}, {{event.starts_at.time}}",
+          "subject": "Bald geht es los",
+          "preheader": "Ein Termin, bei dem du zugesagt hast",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "{{event.title}}"
+                "text": "Bald geht es los"
               }
             },
             {
@@ -22783,7 +22933,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Du hast zugesagt. Auf der Seite des Termins steht alles, auch der Link zum Gespräch: ab einer Stunde vor Beginn."
+                  "Du hast bei diesem Termin zugesagt. Auf seiner Seite steht alles, auch der Link zum Gespräch: ab einer Stunde vor Beginn."
                 ]
               }
             },
@@ -22827,14 +22977,14 @@
       },
       "locales": {
         "en-US": {
-          "subject": "Moved: {{event.title}}",
-          "preheader": "Now {{event.starts_at.date}}, {{event.starts_at.time}}",
+          "subject": "An event has moved",
+          "preheader": "You said yes to it",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "{{event.title}} has moved"
+                "text": "An event has moved"
               }
             },
             {
@@ -22842,7 +22992,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "The time or the place has changed. If that no longer suits you, say no on the page of the event."
+                  "The time or the place of an event you said yes to has changed. If that no longer suits you, say no on its page."
                 ]
               }
             },
@@ -22870,14 +23020,14 @@
           "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
         },
         "de-DE": {
-          "subject": "Verschoben: {{event.title}}",
-          "preheader": "Jetzt {{event.starts_at.date}}, {{event.starts_at.time}}",
+          "subject": "Ein Termin wurde verschoben",
+          "preheader": "Du hattest zugesagt",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "{{event.title}} wurde verschoben"
+                "text": "Ein Termin wurde verschoben"
               }
             },
             {
@@ -22885,7 +23035,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Zeit oder Ort haben sich geändert. Passt es dir nicht mehr, sag auf der Seite des Termins ab."
+                  "Bei einem Termin, zu dem du zugesagt hast, haben sich Zeit oder Ort geändert. Passt es dir nicht mehr, sag auf seiner Seite ab."
                 ]
               }
             },
@@ -22929,14 +23079,14 @@
       },
       "locales": {
         "en-US": {
-          "subject": "Cancelled: {{event.title}}",
-          "preheader": "It does not take place",
+          "subject": "An event does not take place",
+          "preheader": "You said yes to it",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "{{event.title}} does not take place"
+                "text": "An event does not take place"
               }
             },
             {
@@ -22944,7 +23094,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "We are sorry."
+                  "An event you said yes to does not take place. We are sorry."
                 ]
               }
             },
@@ -22964,22 +23114,22 @@
               "block": "email.button",
               "id": "button",
               "data": {
-                "label": "Other events",
-                "url": "{{booking_url}}events"
+                "label": "See which one",
+                "url": "{{booking_url}}events/{{event.id}}"
               }
             }
           ],
           "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
         },
         "de-DE": {
-          "subject": "Abgesagt: {{event.title}}",
-          "preheader": "Der Termin findet nicht statt",
+          "subject": "Ein Termin findet nicht statt",
+          "preheader": "Du hattest zugesagt",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "{{event.title}} findet nicht statt"
+                "text": "Ein Termin findet nicht statt"
               }
             },
             {
@@ -22987,7 +23137,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Das tut uns leid."
+                  "Ein Termin, zu dem du zugesagt hast, findet nicht statt. Das tut uns leid."
                 ]
               }
             },
@@ -23007,8 +23157,8 @@
               "block": "email.button",
               "id": "button",
               "data": {
-                "label": "Andere Termine",
-                "url": "{{booking_url}}events"
+                "label": "Nachsehen, welcher",
+                "url": "{{booking_url}}events/{{event.id}}"
               }
             }
           ],

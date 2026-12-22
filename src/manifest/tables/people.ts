@@ -8,6 +8,7 @@
  *   - `profiles` is the name card. It lives in the members' space, so the member list has the same gate as every space.
  */
 import { at, bool, choice, copied, createdAt, date, fk, followed, id, int, OPEN_WORDS, opt, picture, setting, stampNow, table, text, type Table } from "../columns.ts";
+import { l } from "../labels.ts";
 import { JOINING } from "./setup.ts";
 
 export const ADMISSION_STATES = { applied: "Asked to join", active: "Member", refused: "Not let in", paused: "Paused by the team", banned: "Banned", left: "Left" };
@@ -27,7 +28,7 @@ export const PEOPLE_TABLE: Table = table(
     bool("adult", "Says they are 18 or older", false),
     at("adult_at", "Said so", { ...opt, rules: stampNow("adult", [true], { strict: true }) }),
     // Empty until asked: neither answer is chosen for anybody.
-    bool("weekly_ok", "Wants the weekly e-mail", false),
+    { ref: "weekly_ok", type: "bool", nullable: true, label: l("Wants the weekly e-mail") },
     at("weekly_asked_at", "Asked about the weekly e-mail", opt),
     // ── one switch an e-mail ──
     bool("reply_mails", "E-mail: a reply to me", true),

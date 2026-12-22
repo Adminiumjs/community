@@ -23,6 +23,9 @@ export const RECORD_CLASSES = [
   cls("decisions", "Decisions", { decisions: "person_id" }, { n: 12, unit: "months", from: ["given_at"] }),
   cls("objections", "Objections", { objections: "person_id" }, { n: 12, unit: "months", from: ["answered_at"] }),
   cls("hides", "Quick hidings", { hides: "post_author_id" }, { n: 12, unit: "months", from: ["created_at"] }),
+  // What a removed post said stays with its decision, and goes with it; that there was one stays.
+  cls("removed-posts", "Posts that were removed", { posts: "person_id" }, { n: 12, unit: "months", from: ["removed_at"] }, { then: "empty", empties: ["title", "body", "pictures", "files", "film_link"] }),
+  cls("removed-answers", "Answers that were removed", { comments: "person_id" }, { n: 12, unit: "months", from: ["removed_at"] }, { then: "empty", empties: ["body", "picture"] }),
   cls("mail", "E-mails sent", { outbox: "person_id" }, { n: 12, unit: "months", from: ["created_at"] }),
   cls("offers", "Offers as sold", { offer_copies: "" }, { n: 13, unit: "years", from: ["created_at"] }, { person: undefined }),
 ];

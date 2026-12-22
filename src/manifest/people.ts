@@ -14,6 +14,7 @@ export const PEOPLE = [
     email: "email",
     name: "name",
     language: "language",
+    consent: { column: "weekly_ok", purpose: "newsletter" },
     copies: [
       { table: "sign_ups", column: "email", holds: "email", via: "person_id" },
       { table: "outbox", column: "to_address", holds: "email", via: "person_id" },
