@@ -1,5 +1,5 @@
 /** The names offered while somebody types `@`. Members with a name on their card; whoever may not open the space hears nothing. */
-import { useState, type RefObject } from "react";
+import { useRef, useState, type RefObject } from "react";
 
 import { PersonPicture } from "../../../../components/people.tsx";
 import type { MemberPort } from "../../../../data/core/port.ts";
@@ -17,6 +17,8 @@ export interface Naming {
   close: () => void;
 }
 export function useNaming(box: RefObject<HTMLTextAreaElement | null>, people: People | null, setText: (text: string) => void): Naming {
+  // A field nobody has been in yet has its caret at the start, before what was kept: names go to the end then.
+  const been = useRef(false);
   const [typed, setTyped] = useState<{ from: number; typed: string } | null>(null);
   const put = (from: number, to: number, words: string) => {
     const el = box.current;
@@ -31,15 +33,17 @@ export function useNaming(box: RefObject<HTMLTextAreaElement | null>, people: Pe
   const list = typed === null || people === null ? [] : matching(people.named, typed.typed);
   return {
     look: () => {
+      been.current = true;
       const el = box.current;
       setTyped(el === null ? null : typedName(el.value, el.selectionStart));
     },
     begin: () => {
       const el = box.current;
       if (el === null) return;
-      const at = el.selectionStart;
+      const [at, to] = been.current ? [el.selectionStart, el.selectionEnd] : [el.value.length, el.value.length];
+      been.current = true;
       const gap = at > 0 && !/\s/.test(el.value[at - 1]!) ? " " : "";
-      put(at, el.selectionEnd, `${gap}@`);
+      put(at, to, `${gap}@`);
       setTyped({ from: at + gap.length, typed: "" });
     },
     list,

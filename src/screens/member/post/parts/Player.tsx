@@ -30,7 +30,7 @@ export function Player({ film, title, poster }: { film: Film; title: string; pos
     <figure className="col" style={{ gap: 8 }}>
       <div className="tk-player">
         {on ? (
-          <iframe ref={frame} src={film.player} title={title} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" />
+          <iframe ref={frame} src={film.player} title={title} allow="autoplay; encrypted-media; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" sandbox="allow-scripts allow-same-origin allow-presentation allow-popups" />
         ) : (
           <>
             {poster}

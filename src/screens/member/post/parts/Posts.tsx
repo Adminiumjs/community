@@ -60,7 +60,7 @@ export function QuestionRow({ port, row, talk, marked = false }: { port: MemberP
         <div className="row wrap mu" style={{ gap: "4px 8px" }}>
           <PersonPicture port={port} person={by} size={24} />
           <PersonName person={by} />
-          <span>· <Where port={port} at={String(row["created_at"])} /></span>
+          <span className="s"><Where port={port} at={String(row["created_at"])} /></span>
         </div>
         <AnswersLine row={row} talk={talk} marked={marked && isWaiting(row)} />
       </div>

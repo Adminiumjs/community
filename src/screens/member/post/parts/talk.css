@@ -102,5 +102,9 @@
   .com .tk-people { display: block; } .com .tk-person { display: flex; gap: 16px; align-items: flex-start; border-top: 1px solid var(--border-strong); padding: 16px 0; } .com .tk-person > .av { width: 84px !important; height: 84px !important; font-size: 30px !important; margin: 0; }
   .com .tk-event .tk-small { display: none; } .com .tk-tile[data-square="true"] .tk-tile-pic :is(img, .hole) { aspect-ratio: 1; }
 .com .tk-shelf[data-tiles="true"] { gap: 0; } .com .tk-tiles { padding-bottom: 20px; }
-  .com .tk-tiles:not(:has([data-wide="true"])) > :nth-child(3) { grid-column: 1 / -1; } .com .tk-tiles:not(:has([data-wide="true"])) > :nth-child(3) p { margin-inline-start: 106px; } .com .tk-item { display: flex; flex-direction: column; gap: 28px; } .com .tk-edge > p, .com .tk-edge > * > p { padding-inline: 16px; } .com .tk-tiles:not(:has([data-wide="true"])) > :nth-child(3) a { display: flex; align-items: center; gap: 14px; } .com .tk-tiles:not(:has([data-wide="true"])) > :nth-child(3) .tk-tile-pic { width: 92px; margin: 0; }
+  .com .tk-tiles:not(:has([data-wide="true"])) > :nth-child(3) { grid-column: 1 / -1; } .com .tk-tiles:not(:has([data-wide="true"])) > :nth-child(3) p { margin-inline-start: 106px; } .com .tk-item { display: flex; flex-direction: column; gap: 28px; } .com .tk-edge figcaption { padding-inline: 16px; } .com .tk-tiles:not(:has([data-wide="true"])) > :nth-child(3) a { display: flex; align-items: center; gap: 14px; } .com .tk-tiles:not(:has([data-wide="true"])) > :nth-child(3) .tk-tile-pic { width: 92px; margin: 0; }
 }
+/* A title in another script keeps to the page's own side; longer texts read from theirs. */
+.com[dir="rtl"] :is(h1, h2, h3, .tk-quote)[dir="auto"] { text-align: right; } .com[dir="ltr"] :is(h1, h2, h3, .tk-quote)[dir="auto"] { text-align: left; }
+/* A name without a gap in it breaks rather than push the page wide. */
+.com .grow > .row.wrap > *, .com .tk-who .row.wrap > *, .com .tk-question .row.wrap > * { min-width: 0; overflow-wrap: anywhere; }
