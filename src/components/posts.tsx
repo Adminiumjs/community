@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { hrefOf } from "../app/address.ts";
 import type { Person } from "../data/core/cards.ts";
 import type { MemberPort } from "../data/core/port.ts";
-import { filesOf, num, str, type Row } from "../data/core/rows.ts";
+import { filesOf, num, pictureWords, str, type Row } from "../data/core/rows.ts";
 import { agoText } from "../i18n/ago.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { useFormat } from "../i18n/useFormat.tsx";
@@ -26,6 +26,8 @@ export interface PostProps {
   showLikes: boolean;
   /** False while answers cannot be read: no number is shown, and none is asked for. */
   answers: boolean;
+  /** False on somebody's own page, where every post is theirs: only when, and in which space. */
+  author?: boolean;
 }
 
 export const LikeButton = ({ count, on, onPress, shown }: { count: number; on: boolean; onPress?: () => void; shown: boolean }) => {
@@ -83,16 +85,20 @@ function Words({ post }: { post: Row }) {
     </div>
   );
 }
+function Author({ port, post, by, space, author = true, size }: PostProps & { size?: number }) {
+  const when = <Where port={port} at={String(post["created_at"])} space={space} />;
+  return author ? <Byline port={port} person={by} size={size} sub={when} /> : <p className="s mu">{when}</p>;
+}
 /** Large, with its pictures over everything. At most one a list. */
 export function PostCard(props: PostProps) {
   const { t } = useI18n();
-  const { port, post, by, space } = props;
+  const { port, post, by } = props;
   const id = String(post["id"]);
   return (
     <article className="card">
-      <PictureGrid port={port} door="feed" rowId={id} files={filesOf(post["pictures"])} by={by.name ?? t("person.former")} />
+      <PictureGrid port={port} door="feed" rowId={id} files={filesOf(post["pictures"])} by={by.name ?? t("person.former")} words={pictureWords(post["picture_words"])} />
       <div className="post-body col">
-        <Byline port={port} person={by} sub={<Where port={port} at={String(post["created_at"])} space={space} />} />
+        <Author {...props} />
         <Words post={post} />
         <Acts {...props} />
       </div>
@@ -102,20 +108,21 @@ export function PostCard(props: PostProps) {
 /** Small, between two lines: one picture stands beside it, more stand in a row under it. */
 export function PostRow(props: PostProps) {
   const { t } = useI18n();
-  const { port, post, by, space } = props;
+  const { port, post, by } = props;
   const id = String(post["id"]);
   const pictures = filesOf(post["pictures"]);
+  const words = pictureWords(post["picture_words"]);
   const name = by.name ?? t("person.former");
   return (
     <article className="post-line col">
       <div className="row" style={{ alignItems: "flex-start", gap: 24 }}>
         <div className="grow col">
-          <Byline port={port} person={by} size={36} sub={<Where port={port} at={String(post["created_at"])} space={space} />} />
+          <Author {...props} size={36} />
           <Words post={post} />
         </div>
-        {pictures.length === 1 ? <div className="one"><RowPicture port={port} file={{ door: "feed", rowId: id, column: "pictures", fileId: pictures[0]!.id }} alt={t("post.pictureBy", { n: 1, of: 1, name })} /></div> : null}
+        {pictures.length === 1 ? <div className="one"><RowPicture port={port} file={{ door: "feed", rowId: id, column: "pictures", fileId: pictures[0]!.id }} alt={words[0] ?? t("post.pictureBy", { n: 1, of: 1, name })} /></div> : null}
       </div>
-      {pictures.length > 1 ? <PictureGrid port={port} door="feed" rowId={id} files={pictures} by={name} small /> : null}
+      {pictures.length > 1 ? <PictureGrid port={port} door="feed" rowId={id} files={pictures} by={name} words={words} small /> : null}
       <Acts {...props} />
     </article>
   );

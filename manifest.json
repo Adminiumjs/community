@@ -7128,6 +7128,27 @@
               "de-DE": "Entfernt"
             },
             "nullable": true
+          },
+          {
+            "ref": "profile_id",
+            "type": "fk",
+            "references": "profiles",
+            "label": {
+              "en-US": "Card",
+              "de-DE": "Karte"
+            },
+            "nullable": true,
+            "rules": {
+              "linkBy": {
+                "table": "profiles",
+                "on": [
+                  {
+                    "column": "person_id",
+                    "equals": "person_id"
+                  }
+                ]
+              }
+            }
           }
         ],
         "unique": [
@@ -7310,6 +7331,21 @@
             }
           },
           {
+            "ref": "picture_words",
+            "type": "text",
+            "label": {
+              "en-US": "What the pictures show",
+              "de-DE": "Was auf den Bildern zu sehen ist"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "validation": {
+                "maxLength": 1300
+              }
+            }
+          },
+          {
             "ref": "files",
             "type": "json",
             "nullable": true,
@@ -7440,6 +7476,7 @@
                     "title",
                     "body",
                     "pictures",
+                    "picture_words",
                     "files",
                     "film_link"
                   ]
@@ -8064,6 +8101,21 @@
             }
           },
           {
+            "ref": "picture_words",
+            "type": "text",
+            "label": {
+              "en-US": "What the picture shows",
+              "de-DE": "Was auf dem Bild zu sehen ist"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false,
+              "validation": {
+                "maxLength": 1300
+              }
+            }
+          },
+          {
             "ref": "state",
             "type": "enum",
             "enum": [
@@ -8132,7 +8184,8 @@
                 "on": {
                   "columns": [
                     "body",
-                    "picture"
+                    "picture",
+                    "picture_words"
                   ]
                 }
               }
@@ -14952,6 +15005,7 @@
             "title",
             "body",
             "pictures",
+            "picture_words",
             "files",
             "film_link",
             "pinned_at",
@@ -14979,6 +15033,7 @@
             "title",
             "body",
             "pictures",
+            "picture_words",
             "files",
             "film_link",
             "pinned_at",
@@ -14995,6 +15050,7 @@
             "title",
             "body",
             "pictures",
+            "picture_words",
             "files",
             "film_link",
             "tell_all"
@@ -15017,6 +15073,7 @@
             "team_id",
             "body",
             "picture",
+            "picture_words",
             "state",
             "edited_at",
             "removed_at",
@@ -15033,7 +15090,8 @@
             "by_team",
             "team_id",
             "body",
-            "picture"
+            "picture",
+            "picture_words"
           ],
           "creatableValues": {
             "by_team": [
@@ -15042,7 +15100,8 @@
           },
           "writable": [
             "body",
-            "picture"
+            "picture",
+            "picture_words"
           ]
         },
         "reports": {
@@ -15195,6 +15254,14 @@
             "state"
           ]
         },
+        "space_people": {
+          "writable": [
+            "space_id",
+            "person_id",
+            "role",
+            "left_at"
+          ]
+        },
         "events": {
           "writable": [
             "space_id",
@@ -15308,6 +15375,12 @@
         },
         {
           "table": "posts",
+          "column": "picture_words",
+          "holds": "name",
+          "via": "person_id"
+        },
+        {
+          "table": "posts",
           "column": "film_link",
           "holds": "name",
           "via": "person_id"
@@ -15315,6 +15388,12 @@
         {
           "table": "comments",
           "column": "body",
+          "holds": "name",
+          "via": "person_id"
+        },
+        {
+          "table": "comments",
+          "column": "picture_words",
           "holds": "name",
           "via": "person_id"
         },
@@ -15509,6 +15588,7 @@
         "title",
         "body",
         "pictures",
+        "picture_words",
         "files",
         "film_link"
       ]
@@ -15535,7 +15615,8 @@
       "then": "empty",
       "empties": [
         "body",
-        "picture"
+        "picture",
+        "picture_words"
       ]
     },
     {
@@ -16898,6 +16979,7 @@
         "title",
         "body",
         "pictures",
+        "picture_words",
         "files",
         "film_link",
         "pinned_at",
@@ -17026,6 +17108,7 @@
         "title",
         "body",
         "pictures",
+        "picture_words",
         "files",
         "film_link",
         "pinned_at",
@@ -17135,6 +17218,251 @@
     },
     {
       "table": "posts",
+      "name": "pinned",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "space_id",
+        "person_id",
+        "by_team",
+        "team_id",
+        "kind",
+        "title",
+        "body",
+        "pictures",
+        "picture_words",
+        "files",
+        "film_link",
+        "pinned_at",
+        "state",
+        "created_at",
+        "edited_at",
+        "comments",
+        "last_comment_at",
+        "likes",
+        "helpful_id",
+        "helped_profile_id",
+        "waiting"
+      ],
+      "filters": [
+        {
+          "column": "state",
+          "op": "eq",
+          "value": "shown"
+        },
+        {
+          "column": "pinned_at",
+          "op": "not-after-now"
+        }
+      ],
+      "pagination": {
+        "defaultLimit": 20,
+        "maxLimit": 50,
+        "order": "created_at.desc"
+      },
+      "level": "verified",
+      "holds": {
+        "membership": {
+          "table": "memberships",
+          "cover": {
+            "table": "level_spaces",
+            "plan": "level_id",
+            "column": "space_id",
+            "row": "space_id"
+          }
+        },
+        "rows": [
+          {
+            "table": "admissions",
+            "by": "person_id",
+            "where": [
+              {
+                "column": "let_in_at",
+                "empty": false
+              },
+              {
+                "column": "state",
+                "in": [
+                  "active",
+                  "paused"
+                ]
+              }
+            ],
+            "match": {
+              "column": "opens",
+              "row": "space_id",
+              "through": [
+                {
+                  "table": "spaces",
+                  "from": "access",
+                  "to": "id"
+                }
+              ]
+            }
+          },
+          {
+            "table": "space_people",
+            "by": "person_id",
+            "where": [
+              {
+                "column": "left_at",
+                "empty": true
+              }
+            ],
+            "match": {
+              "column": "space_id",
+              "row": "space_id"
+            }
+          }
+        ],
+        "requires": [
+          {
+            "table": "spaces",
+            "column": "id",
+            "row": "space_id",
+            "needs": "door",
+            "done": {
+              "table": "admissions",
+              "by": "person_id",
+              "column": "door",
+              "where": [
+                {
+                  "column": "let_in_at",
+                  "empty": false
+                },
+                {
+                  "column": "state",
+                  "in": [
+                    "active",
+                    "paused"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "files": [
+        "pictures",
+        "files"
+      ]
+    },
+    {
+      "table": "space_people",
+      "name": "helpers",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "space_id",
+        "role",
+        "profile_id"
+      ],
+      "filters": [
+        {
+          "column": "role",
+          "op": "eq",
+          "value": "helper"
+        },
+        {
+          "column": "left_at",
+          "op": "not-before-now",
+          "orEmpty": true
+        }
+      ],
+      "pagination": {
+        "defaultLimit": 20,
+        "maxLimit": 100,
+        "order": "id.asc"
+      },
+      "level": "verified",
+      "holds": {
+        "membership": {
+          "table": "memberships",
+          "cover": {
+            "table": "level_spaces",
+            "plan": "level_id",
+            "column": "space_id",
+            "row": "space_id"
+          }
+        },
+        "rows": [
+          {
+            "table": "admissions",
+            "by": "person_id",
+            "where": [
+              {
+                "column": "let_in_at",
+                "empty": false
+              },
+              {
+                "column": "state",
+                "in": [
+                  "active",
+                  "paused"
+                ]
+              }
+            ],
+            "match": {
+              "column": "opens",
+              "row": "space_id",
+              "through": [
+                {
+                  "table": "spaces",
+                  "from": "access",
+                  "to": "id"
+                }
+              ]
+            }
+          },
+          {
+            "table": "space_people",
+            "by": "person_id",
+            "where": [
+              {
+                "column": "left_at",
+                "empty": true
+              }
+            ],
+            "match": {
+              "column": "space_id",
+              "row": "space_id"
+            }
+          }
+        ],
+        "requires": [
+          {
+            "table": "spaces",
+            "column": "id",
+            "row": "space_id",
+            "needs": "door",
+            "done": {
+              "table": "admissions",
+              "by": "person_id",
+              "column": "door",
+              "where": [
+                {
+                  "column": "let_in_at",
+                  "empty": false
+                },
+                {
+                  "column": "state",
+                  "in": [
+                    "active",
+                    "paused"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "table": "posts",
       "name": "my_posts",
       "methods": [
         "GET"
@@ -17149,6 +17477,7 @@
         "title",
         "body",
         "pictures",
+        "picture_words",
         "files",
         "film_link",
         "pinned_at",
@@ -17193,6 +17522,7 @@
         "title",
         "body",
         "pictures",
+        "picture_words",
         "files",
         "film_link"
       ],
@@ -17337,6 +17667,7 @@
         "title",
         "body",
         "pictures",
+        "picture_words",
         "files",
         "film_link"
       ],
@@ -17578,6 +17909,7 @@
         "title",
         "body",
         "pictures",
+        "picture_words",
         "files",
         "film_link"
       ],
@@ -17704,6 +18036,7 @@
         "team_id",
         "body",
         "picture",
+        "picture_words",
         "state",
         "created_at",
         "edited_at",
@@ -17738,7 +18071,8 @@
         "post_id",
         "answers_id",
         "body",
-        "picture"
+        "picture",
+        "picture_words"
       ],
       "requires": [
         "space_id",
@@ -17878,7 +18212,8 @@
       ],
       "writable": [
         "body",
-        "picture"
+        "picture",
+        "picture_words"
       ],
       "writableWhen": {
         "state": [
@@ -18001,7 +18336,8 @@
       "writable": [
         "state",
         "body",
-        "picture"
+        "picture",
+        "picture_words"
       ],
       "requires": [
         "state"
@@ -19705,6 +20041,7 @@
         "title",
         "body",
         "pictures",
+        "picture_words",
         "created_at"
       ],
       "filters": [
@@ -19796,6 +20133,7 @@
         "person_id",
         "body",
         "picture",
+        "picture_words",
         "created_at"
       ],
       "filters": [

@@ -22,8 +22,8 @@ export const PEOPLE = [
       { table: "invite_list", column: "email", holds: "email", via: "person_id" },
       { table: "invite_list", column: "name", holds: "name", via: "person_id" },
       ...words("profiles", ["name", "about", "place", "ask_me", "link"]),
-      ...words("posts", ["title", "body", "film_link"]),
-      ...words("comments", ["body"]),
+      ...words("posts", ["title", "body", "picture_words", "film_link"]),
+      ...words("comments", ["body", "picture_words"]),
       // Found by the address they hold: a withdrawal sent with no sign-in names nobody's account.
       ...withdrawalPeopleCopies("withdrawal_notices"),
     ],

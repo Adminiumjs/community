@@ -56,15 +56,18 @@ describe.skipIf(why !== null)(`who sees what${why === null ? "" : `, skipped: ${
         // ── what stands in each space ──
         const now = at.now();
         const team_id = (await at.make("team", { name: "Mara" }))["id"];
+        // Keeps order in every space, and is on every list for it.
+        const keeper = await at.member("keeper");
         for (const key of KEYS) {
           const space_id = things[key].space;
-          const post = await at.make("posts", { space_id, by_team: true, team_id, title: `Secret of ${key}`, body: `Body of ${key}`, pictures: [await at.upload("posts", "pictures")], files: [await at.upload("posts", "files", PDF, "a.pdf")] });
+          const helper = await at.make("space_people", { space_id, person_id: keeper.id, role: "helper" });
+          const post = await at.make("posts", { space_id, by_team: true, team_id, title: `Secret of ${key}`, body: `Body of ${key}`, pinned_at: at.iso(now - MINUTE), pictures: [await at.upload("posts", "pictures")], files: [await at.upload("posts", "files", PDF, "a.pdf")] });
           const comment = await at.make("comments", { space_id, post_id: post["id"], by_team: true, team_id, body: `Answer in ${key}` });
           const event = await at.make("events", { space_id, title: `Evening of ${key}`, starts_at: at.iso(now + 55 * MINUTE), ends_at: at.iso(now + 4 * HOUR), call_link: `https://call.example.com/${key}` });
           await at.set("events", event["id"], { state: "published" });
           const collection = await at.make("collections", { space_id, title: `Shelf of ${key}` });
           const item = await at.make("library_items", { space_id, collection_id: collection["id"], title: `Sheet of ${key}`, kind: "file", file: await at.upload("library_items", "file", PDF, "b.pdf"), picture: await at.upload("library_items", "picture"), published_at: at.iso(now - DAY) });
-          Object.assign(things[key], { post: String(post["id"]), comment: String(comment["id"]), event: String(event["id"]), collection: String(collection["id"]), item: String(item["id"]) });
+          Object.assign(things[key], { post: String(post["id"]), comment: String(comment["id"]), event: String(event["id"]), collection: String(collection["id"]), item: String(item["id"]), helper: String(helper["id"]) });
         }
         await at.decide(who.paused, "paused", { days: 7 });
         await at.decide(who.banned, "banned", { money: "keep" });
@@ -135,6 +138,13 @@ describe.skipIf(why !== null)(`who sees what${why === null ? "" : `, skipped: ${
           });
         });
 
+      it("who keeps order is told by the card, never by the person or the rest of the list", async () => {
+        const rows = await at.list(who.invited, "helpers");
+        const cards = new Map((await at.list(who.invited, "cards")).map((c) => [String(c["id"]), String(c["name"])]));
+        expect(rows.map((r) => Object.keys(r).sort())).toEqual(rows.map(() => ["id", "profile_id", "role", "space_id"]));
+        // Two in the invited space; the member on its list and the one struck off it are not among them.
+        expect(rows.filter((r) => String(r["space_id"]) === things.invited.space).map((r) => cards.get(String(r["profile_id"]))).sort()).toEqual(["helper Card", "keeper Card"]);
+      });
       it("nobody's door shows the call link among the events, nor any of them the comments of others", async () => {
         const [event] = await at.list(who.paying, "events");
         expect(Object.keys(event!)).not.toContain("call_link");

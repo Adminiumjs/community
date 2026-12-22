@@ -23,7 +23,7 @@ const MENU: { view: MemberView; label: MessageKey; icon: IconName; phone?: true 
 /** The menu item a screen reached from another one stands under. */
 const UNDER: Partial<Record<MemberView, MemberView>> = { space: "spaces", post: "spaces", write: "spaces", event: "events", item: "library", membership: "account", notices: "account", decisions: "account", messages: "account", message: "account", cancel: "account" };
 /** Pages with the spaces beside them; every other one has its width to itself. */
-const BESIDE: ReadonlySet<MemberView> = new Set(["home", "space", "post", "write", "replies", "events", "event", "library", "item", "members", "card", "search", "reported"]);
+const BESIDE: ReadonlySet<MemberView> = new Set(["home", "space", "post", "write", "replies", "search", "reported"]);
 
 export function Brand({ name, logo, onGo, href }: { name: string; logo: string | null; onGo: () => void; href: string }) {
   // Before the community is known there is no name to draw, and nothing to press.
@@ -75,7 +75,7 @@ function Foot() {
 
 export function Shell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
-  const { community, me, spaces, view, rest, news } = useApp((s) => s);
+  const { community, me, spaces, view, rest, news, fresh } = useApp((s) => s);
   const inside = isIn(me);
   const at = UNDER[view] ?? view;
   const beside = inside && BESIDE.has(view);
@@ -110,7 +110,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="wide three no-right">
           <nav className="col" aria-label={t("nav.spaces")}>
             <h2 className="lab">{t("nav.spaces")}</h2>
-            <SpaceList spaces={spaces} active={view === "space" ? rest : null} />
+            <SpaceList spaces={spaces} active={view === "space" ? rest : null} fresh={fresh} />
             <Go href={hrefOf("members")} onGo={() => go("members")} className="s mu">{t("nav.members")}</Go>
             <Go href={hrefOf("messages")} onGo={() => go("messages")} className="s mu">{t("nav.writeToTeam")}</Go>
           </nav>

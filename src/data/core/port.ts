@@ -6,16 +6,37 @@
  */
 import type { PublicMemberships, PublicPayments, PublicTexts } from "@adminiumjs/public-client";
 
+import type { LaterDoor } from "../../manifest/later.ts";
 import type DOORS from "./doors.json";
 import type { Row } from "./rows.ts";
 
-export type Door = keyof typeof DOORS;
+/** A door as `public.ts` names it. */
+export type OpenDoor = keyof typeof DOORS;
+/** Or one that waits (`later.ts`): Adminium says no to that one until it is in the manifest. */
+export type Door = OpenDoor | LaterDoor;
 export type { Row };
 
 export interface Page {
   rows: Row[];
   /** There is more after these. */
   more: boolean;
+}
+export interface Asked {
+  offset?: number;
+  /** At most what the door gives, less one: the port asks for one more, to know whether there is more. */
+  limit?: number;
+  /** Only rows with these values. For a door that waits, or once members may filter (`waits.ts`, memberLists). */
+  where?: Record<string, string>;
+  /** Words to look for; the same wait. */
+  search?: string;
+}
+/** The link a person's own calendar reads. Null: there is none. */
+export interface CalendarLink {
+  /** Theirs, made the first time it is asked for. */
+  link(): Promise<string | null>;
+  /** A new one; the old one stops at once. */
+  renew(): Promise<string | null>;
+  stop(): Promise<void>;
 }
 export type LegalKind = "legal_notice" | "privacy" | "terms" | "withdrawal_info" | "accessibility";
 export interface LegalText { body: string; language: string | null }
@@ -29,8 +50,8 @@ export interface MemberPort {
   readonly currency: string;
 
   /** One page of a list, in the order its door gives. */
-  page(door: Door, at?: { offset?: number; limit?: number }): Promise<Page>;
-  /** The whole of a short list (levels, spaces, one's own rows): at most 20 pages of it. */
+  page(door: Door, at?: Asked): Promise<Page>;
+  /** A list to its end, in the longest pages its door gives. Not for one that grows without end (the feed). */
   all(door: Door): Promise<Row[]>;
   /** One row by its key, or null when it is not there for this person: whichever the reason. */
   one(door: Door, id: string): Promise<Row | null>;
@@ -38,6 +59,11 @@ export interface MemberPort {
   change(door: Door, id: string, values: Row): Promise<Row>;
   /** A file of a row, as an address this page can show until it is closed; `file` names one of a list. */
   file(door: Door, id: string, column: string, file?: string): Promise<string>;
+  /**
+   * The address a player plays a library item's film or sound from, piece by piece; `file` would load all of it first. It
+   * lasts as long as the film and a while. Refused with `FILM_NOT_READY` while a video service still makes it.
+   */
+  film(itemId: string, column: string): Promise<string>;
   /** Hands a file in for a column; what it answers is the value to write there. */
   upload(door: Door, column: string, file: Blob, name: string): Promise<string>;
   /** The address of a picture anybody may see (the shop's), or null. */
@@ -53,6 +79,7 @@ export interface MemberPort {
   /** Asks Adminium to delete the account. Go through `leave.ts`, which looks first whether a membership runs. */
   forget(): Promise<void>;
 
+  readonly calendar: CalendarLink;
   readonly memberships: PublicMemberships;
   readonly payments: PublicPayments;
   readonly texts: PublicTexts;

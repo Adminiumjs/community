@@ -8,10 +8,11 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { buildManifest, doorsText, manifestText } from "../src/manifest/build.ts";
+import { buildManifest, doorPagesText, doorsText, manifestText } from "../src/manifest/build.ts";
 import { untranslated } from "../src/manifest/labels.ts";
 
 writeFileSync(join(import.meta.dirname, "..", "src", "data", "core", "doors.json"), doorsText());
+writeFileSync(join(import.meta.dirname, "..", "src", "data", "core", "door-pages.json"), doorPagesText());
 const draft = process.argv.includes("--draft");
 const file = join(import.meta.dirname, "..", "manifest.json");
 if (draft) {

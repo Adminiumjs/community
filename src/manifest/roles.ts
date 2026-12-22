@@ -73,8 +73,8 @@ const TEAM_LIMITS: Record<string, Limit> = {
   admissions: { writable: ["state", "refusal_note"], writableValues: { state: ["active", "refused"] }, writableFrom: { state: ["applied"] } },
   // How many reports are open counts orders by the police too, so the team reads that there is one, not how many.
   // Nobody's words are somebody else's to change, a member's or a colleague's: only the owner may.
-  posts: { rows: { update: OWN }, readable: allBut("posts", ["open_reports"]), creatable: ownWords("posts", ["person_id", "state", "helpful_id"]), ...BY_TEAM, writable: ["pinned_at", "helpful_id", "title", "body", "pictures", "files", "film_link", "tell_all"] },
-  comments: { rows: { update: OWN }, readable: allBut("comments", ["open_reports"]), creatable: ownWords("comments", ["person_id", "state"]), ...BY_TEAM, writable: ["body", "picture"] },
+  posts: { rows: { update: OWN }, readable: allBut("posts", ["open_reports"]), creatable: ownWords("posts", ["person_id", "state", "helpful_id"]), ...BY_TEAM, writable: ["pinned_at", "helpful_id", "title", "body", "pictures", "picture_words", "files", "film_link", "tell_all"] },
+  comments: { rows: { update: OWN }, readable: allBut("comments", ["open_reports"]), creatable: ownWords("comments", ["person_id", "state"]), ...BY_TEAM, writable: ["body", "picture", "picture_words"] },
   // An order by the police is the owner's to type in, to read and to decide.
   reports: { rows: { read: NOT_POLICE, update: NOT_POLICE }, creatable: ownWords("reports", ["state", "acted", "reporter_id"]), creatableValues: { source: ["outside"] }, writable: ["state", "acted"] },
   hides: { creatable: ["space_id", "target", "post_id", "comment_id", "reason", "rule"] },

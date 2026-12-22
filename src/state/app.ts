@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 
 import { communityOf, readMe, readSpaces, type Community, type Me, type Space } from "../data/core/community.ts";
 import type { LegalShelf, MemberPort } from "../data/core/port.ts";
+import { startVisit } from "../data/core/visit.ts";
 import type { MemberView } from "../surface-nav.ts";
 import { createStore, useStore } from "./store.ts";
 
@@ -22,6 +23,8 @@ export interface AppState {
   spaces: Space[];
   /** What came since the last visit, once home has counted it. */
   news: number;
+  /** The spaces with something new since then, by number; home sets it with `news`. */
+  fresh: ReadonlySet<string>;
   /** The token of a sign-in link the page was opened with, taken once. */
   link: string | null;
   theme: "light" | "dark";
@@ -29,7 +32,7 @@ export interface AppState {
   offline: boolean;
   toast: ReactNode | null;
 }
-export const EMPTY: Omit<AppState, "port"> = { view: "home", rest: null, after: null, community: null, legal: { version: null, texts: {} }, me: null, spaces: [], news: 0, link: null, theme: "light", offline: false, toast: null };
+export const EMPTY: Omit<AppState, "port"> = { view: "home", rest: null, after: null, community: null, legal: { version: null, texts: {} }, me: null, spaces: [], news: 0, fresh: new Set(), link: null, theme: "light", offline: false, toast: null };
 export const app = createStore<AppState>({ port: null, ...EMPTY });
 export const useApp = <T,>(pick: (s: AppState) => T): T => useStore(app, pick);
 
@@ -39,12 +42,15 @@ export const go = (view: MemberView, rest: string | null = null): void => {
 };
 export const say = (toast: ReactNode): void => app.set({ toast });
 
-/** The community, who is here and what is theirs, read again: at the start, after a sign-in, after Try again. */
+/**
+ * The community, who is here and what is theirs, read again: at the start, after a sign-in, after Try again. A visit is counted
+ * first, whichever page was opened: `seenBefore` is then when they were here the time before.
+ */
 export async function refresh(): Promise<void> {
   const { port } = app.get();
   if (port === null) return;
   try {
-    const [[row], me, legal] = await Promise.all([port.page("settings", { limit: 1 }).then((p) => p.rows), readMe(port), port.legal().catch(() => EMPTY.legal)]);
+    const [[row], me, legal] = await Promise.all([port.page("settings", { limit: 1 }).then((p) => p.rows), startVisit(port).catch(() => false).then(() => readMe(port)), port.legal().catch(() => EMPTY.legal)]);
     app.set({ community: communityOf(port, row ?? {}), me, legal, spaces: await readSpaces(port, me), offline: false });
   } catch {
     app.set({ offline: true });
@@ -61,14 +67,6 @@ export async function refreshMe(): Promise<void> {
     app.set({ offline: true });
   }
 }
-/** Counts this visit once a tab, and keeps when the last one was: what is newer than that is new. */
-export async function countVisit(): Promise<void> {
-  const { port, me } = app.get();
-  if (port === null || me === null) return;
-  const [person] = (await port.page("people", { limit: 1 })).rows;
-  await port.change("me", me.id, { visit: Math.floor(port.now() / 60_000) % 2_000_000_000, ...(typeof person?.["seen_at"] === "string" ? { seen_before: person["seen_at"] } : {}) });
-  await refreshMe();
-}
 
 /** Send a visitor to the sign-in, and back to where they were once signed in. */
 export function signInThen(view: MemberView, rest: string | null = null): void {
@@ -79,6 +77,6 @@ export async function signOut(everywhere: boolean): Promise<void> {
   const { port } = app.get();
   if (port === null) return;
   await port.signOut(everywhere);
-  app.set({ me: null, spaces: [], news: 0, after: null });
+  app.set({ me: null, spaces: [], news: 0, fresh: new Set(), after: null });
   go("home");
 }

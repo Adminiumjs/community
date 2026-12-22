@@ -1,14 +1,18 @@
 /** The member's port on a live install: Adminium's public client on the community's browser key, as the signed-in person. */
 import { PublicApiError, pictureUrl, type PublicClient, type PublicConfig } from "@adminiumjs/public-client";
 
+import MOST from "./door-pages.json" with { type: "json" };
 import DOORS from "./doors.json" with { type: "json" };
-import { Refused, type Door, type LegalKind, type LegalShelf, type MemberPort } from "./port.ts";
+import { Refused, type Door, type LegalKind, type LegalShelf, type MemberPort, type OpenDoor } from "./port.ts";
 import type { Raw } from "./raw.ts";
 import { idOf, type Row } from "./rows.ts";
 
-const MOST_PAGES = 20;
 const PAGE = 20;
+/** Adminium counts how often a list is read in a minute: a long one goes on after the wait it names. */
+const LONGEST_WAIT_S = 60;
+const pause = (seconds: number) => new Promise((done) => setTimeout(done, seconds * 1000));
 
+interface Feed { data: { link: string | null } }
 const said = (error: unknown): never => {
   if (error instanceof PublicApiError) {
     const wait = (error as { retryAfterSeconds?: number | null }).retryAfterSeconds;
@@ -18,10 +22,19 @@ const said = (error: unknown): never => {
 };
 
 export function livePort(client: PublicClient, raw: Raw, config: PublicConfig, clock: { zone: string; currency: string; offsetMs: number; baseUrl: string }): MemberPort {
-  const ref = (door: Door): string => DOORS[door];
-  const page: MemberPort["page"] = async (door, { offset = 0, limit = PAGE } = {}) => {
+  const ref = (door: Door): string => {
+    if (door in DOORS) return DOORS[door as OpenDoor];
+    throw new Refused(404, "PUBLIC_REF_NOT_FOUND", `${door} waits for a later Adminium`);
+  };
+  /** The most rows a page of this door can hold, one of them being the one that says there is more. */
+  const longest = (door: Door): number => ((MOST as Record<string, number>)[door] ?? PAGE + 1) - 1;
+  const page: MemberPort["page"] = async (door, { offset = 0, limit: asked = PAGE, where, search } = {}) => {
+    // A door that gives one row gives one: nothing can be asked besides.
+    const limit = Math.max(1, Math.min(asked, longest(door)));
+    const only = Object.entries(where ?? {}).map(([column, value]) => ({ column, op: "eq" as const, value }));
+    const words = search?.trim() ?? "";
     // One more than asked says whether there is more: nothing is counted.
-    const { data } = await client.list<Row>(ref(door), { limit: limit + 1, offset }).catch((error: unknown) => {
+    const { data } = await client.list<Row>(ref(door), { limit: Math.min(limit + 1, longest(door) + 1), offset, ...(only.length === 0 ? {} : { where: { and: only } }), ...(words === "" ? {} : { q: words }) }).catch((error: unknown) => {
       // Somebody who may see no space at all is refused the list, where others get a shorter one: to a page both are "nothing here".
       if (error instanceof PublicApiError && error.code === "PUBLIC_NOT_HOLDING") return { data: [] as Row[] };
       return said(error);
@@ -36,12 +49,17 @@ export function livePort(client: PublicClient, raw: Raw, config: PublicConfig, c
     page,
     all: async (door) => {
       const out: Row[] = [];
-      for (let n = 0; n < MOST_PAGES; n += 1) {
-        const got = await page(door, { offset: out.length, limit: PAGE - 1 });
-        out.push(...got.rows);
-        if (!got.more) break;
+      for (;;) {
+        try {
+          const got = await page(door, { offset: out.length, limit: longest(door) });
+          out.push(...got.rows);
+          if (!got.more) return out;
+        } catch (error) {
+          // Half a list would make strangers of the other half. The first page says no like any other call.
+          if (out.length === 0 || !(error instanceof Refused) || error.status !== 429) throw error;
+          await pause(Math.min(error.retryAfter ?? LONGEST_WAIT_S, LONGEST_WAIT_S));
+        }
       }
-      return out;
     },
     one: (door, id) =>
       client.get<Row>(ref(door), id).catch((error: unknown) => {
@@ -55,6 +73,11 @@ export function livePort(client: PublicClient, raw: Raw, config: PublicConfig, c
     },
     change: (door, id, values) => client.update<Row>(ref(door), id, values).catch(said),
     file: async (door, id, column, file) => URL.createObjectURL(await raw.bytes(`/public/files/${ref(door)}/${encodeURIComponent(id)}/${column}${file === undefined ? "" : `?file=${encodeURIComponent(file)}`}`)),
+    film: async (itemId, column) => {
+      const film = await client.mediaLink(ref("library_items"), itemId, column).catch(said);
+      if (film.url === null) throw new Refused(409, "FILM_NOT_READY", "the film is still being made");
+      return film.url;
+    },
     upload: async (door, column, file, name) => (await client.upload(ref(door), column, file, name).catch(said)).id,
     picture: (door, row, column) => pictureUrl(clock.baseUrl, config, ref(door), idOf(row["id"]) ?? "", column, row[column]),
 
@@ -76,6 +99,13 @@ export function livePort(client: PublicClient, raw: Raw, config: PublicConfig, c
     download: async () => URL.createObjectURL((await client.downloadMyData().catch(said)).blob),
     forget: async () => {
       await client.forgetMe().catch(said);
+    },
+    calendar: {
+      link: async () => (await raw.json<Feed>("GET", "/public/calendar-feed")).data.link,
+      renew: async () => (await raw.json<Feed>("POST", "/public/calendar-feed/renew")).data.link,
+      stop: async () => {
+        await raw.json<Feed>("DELETE", "/public/calendar-feed");
+      },
     },
     memberships: client.memberships,
     payments: client.payments,

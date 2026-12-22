@@ -19,10 +19,10 @@ export async function mayLeave(port: MemberPort): Promise<MayLeave> {
   return { may: false, why: running.status === "scheduled" ? "starts-later" : running.status === "cancelling" ? "ends-later" : "runs", until };
 }
 
-const EMPTY_POST: Row = { state: "taken_back", title: null, body: null, pictures: null, files: null, film_link: null };
+const EMPTY_POST: Row = { state: "taken_back", title: null, body: null, pictures: null, picture_words: null, files: null, film_link: null };
 /** Takes back a post with everything that hangs on it; Adminium keeps none of its files. */
 export const takeBackPost = (port: MemberPort, id: string): Promise<Row> => port.change("take_back_post", id, EMPTY_POST);
-export const takeBackAnswer = (port: MemberPort, id: string): Promise<Row> => port.change("take_back_answer", id, { state: "taken_back", body: null, picture: null });
+export const takeBackAnswer = (port: MemberPort, id: string): Promise<Row> => port.change("take_back_answer", id, { state: "taken_back", body: null, picture: null, picture_words: null });
 
 /**
  * Leaves for good. Adminium empties the names and the words; pictures it does not know as words, so everything with a picture

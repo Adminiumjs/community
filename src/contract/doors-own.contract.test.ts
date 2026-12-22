@@ -5,6 +5,8 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
 import type { Door } from "../data/core/port.ts";
+import { pictureWords, pictureWordsOf } from "../data/core/rows.ts";
+import { startVisit } from "../data/core/visit.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
 import { communityOn, HOUR, MINUTE, why, type Person, type Row } from "../testing/community.ts";
 
@@ -40,6 +42,27 @@ describe.skipIf(why !== null)(`what somebody might try${why === null ? "" : `, s
         anasAnswer = await taken(at.write(ana, "write_answer", { space_id: open, post_id: bosPost["id"], body: "Which paper" }), "an answer");
       }, 900_000);
 
+      it("the page's own calls: a link for the calendar, a visit counted once, words for a picture, what waits", async () => {
+        const { port } = ana!;
+        const link = await port.calendar.link();
+        expect(link).toMatch(/^https?:/);
+        expect(await port.calendar.link()).toBe(link);
+        const next = await port.calendar.renew();
+        expect(next).toMatch(/^https?:/);
+        expect(next).not.toBe(link);
+        await port.calendar.stop();
+        await expect(stranger!.port.calendar.link()).rejects.toThrow();
+        expect(await startVisit(port)).toBe(true);
+        expect((await port.page("people")).rows[0]!["seen_at"]).not.toBeNull();
+        expect(await startVisit(port)).toBe(false);
+        const words = pictureWordsOf([null, "A heron"]);
+        const post = await port.make("write_post", { space_id: open, kind: "post", body: "Two of them", picture_words: words });
+        expect(pictureWords((await port.one("one_post", String(post["id"])))!["picture_words"])).toEqual({ 1: "A heron" });
+        await port.change("take_back_post", String(post["id"]), { state: "taken_back", title: null, body: null, picture_words: null });
+        expect((await port.all("cards")).length).toBeGreaterThanOrEqual(2);
+        await expect(port.page("comments", { where: { post_id: String(teamPost!["id"]) } })).rejects.toMatchObject({ code: "PUBLIC_REF_NOT_FOUND" });
+        await expect(port.film("1", "film")).rejects.toThrow();
+      });
       it("a stranger reads and writes nothing that asks for a sign-in", async () => {
         for (const door of ["people", "my_admission", "feed", "memberships", "decisions", "threads", "cards", "my_posts"] as Door[]) await refused(at.ask(stranger!, "GET", at.door(door)), door);
         for (const [door, values] of [["ask", { rules_version: 1 }], ["write_post", { space_id: open, body: "x" }], ["write_to_team", { subject: "x" }], ["hide", { space_id: open, target: "post", post_id: teamPost!["id"], reason: "x" }]] as [Door, Row][]) await refused(at.write(stranger!, door, values), door);

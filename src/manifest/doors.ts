@@ -5,6 +5,11 @@
  */
 import { PUBLIC_ACCESS } from "./public.ts";
 
+/** What Adminium gives at most where an entry says nothing. */
+const LONGEST = 100;
+/** How many rows each door gives at most, so that a page asks for no more, and for a whole list in as few steps as it can. */
+export const doorPages = (): Record<string, number> => Object.fromEntries(PUBLIC_ACCESS.filter((e) => e.methods.includes("GET")).map((e) => [e.name ?? e.table, (e["pagination"] as { maxLimit?: number } | undefined)?.maxLimit ?? LONGEST]));
+
 export function doorNames(key: string): Record<string, string> {
   const taken = new Set<string>();
   const out: Record<string, string> = {};
