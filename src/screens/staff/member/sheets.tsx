@@ -6,6 +6,7 @@ import { Loading, Note, Offline } from "../../../components/States.tsx";
 import { Btn, Check, Radio, SelectField, TextBox, TextField } from "../../../components/ui.tsx";
 import { endNow, lift, NotGivenBack, openByHand, readByHand, settleBan, type MoneyOpen, type OneMember } from "../../../data/people/member.ts";
 import { refusedBy } from "../../../data/people/ask.ts";
+import type { MessageKey } from "../../../i18n/en.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
 import type { MoneyPanel, TeamPort } from "../../../staff/port.ts";
@@ -14,9 +15,8 @@ import { useAsync } from "../../../state/useAsync.ts";
 
 /** What a membership may do now, as far as this page offers it; Adminium says which of them for whom. */
 export type Act = "change" | "pause" | "resume" | "cancel" | "undo-cancel" | "end" | "paid";
-export interface Plan { id: string; name: string; amount: number }
-/** The parts of Adminium's answer the page also uses once the port carries them. */
-export type Money = MoneyPanel & { plans?: Plan[]; due?: { periodId: string; amount: number } | null; graceEndsAt?: string | null };
+/** Until when a level stays open while a payment is late comes with a later part of the port. */
+export type Money = MoneyPanel & { graceEndsAt?: string | null };
 
 type Fail = "line" | "refused" | "back" | null;
 function useDo() {
@@ -42,6 +42,8 @@ const Foot = ({ label, danger = false, busy, disabled, onDo, onClose }: { label:
   const { t } = useI18n();
   return <><Btn kind={danger ? "danger" : "primary"} large busy={busy} disabled={disabled === true} onClick={onDo}>{label}</Btn><Btn large onClick={onClose}>{t("pe.leaveIt")}</Btn></>;
 };
+/** How money can come by hand, in Adminium's names. */
+const WAY: Record<string, MessageKey> = { card: "pe.w.card", cash: "pe.w.cash", "bank-transfer": "pe.w.transfer", transfer: "pe.w.transfer", "till-receipt": "pe.w.till" };
 interface Props { port: TeamPort; one: OneMember; name: string; money: Money; onClose: () => void }
 
 export function MoneySheet({ act, ...props }: Props & { act: Act }) {
@@ -56,10 +58,11 @@ function Plain({ act, port, one, name, money, onClose }: Props & { act: Exclude<
   const level = one.membership?.level ?? "";
   const through = one.membership?.trialEndsAt ?? one.membership?.paidThrough ?? null;
   const day = through === null ? null : f.day(through);
-  const due = money.due ?? null;
+  const { due } = money;
   const [reference, setReference] = useState("");
+  const [way, setWay] = useState(money.ways.find((w) => w.endsWith("transfer")) ?? money.ways[0] ?? "");
   const [key] = useState(() => crypto.randomUUID().replaceAll("-", "").slice(0, 24));
-  const input = act === "paid" ? { action: "desk-payment", periodId: due?.periodId, way: "bank-transfer", reference: reference.trim() === "" ? null : reference.trim(), key } : { action: act };
+  const input = act === "paid" ? { action: "desk-payment", periodId: due?.periodId, way, reference: reference.trim() === "" ? null : reference.trim(), key } : { action: act };
   const begun = one.membership?.status === "paused";
   const texts: Record<typeof act, [title: string, words: string, label: string, done: string]> = {
     cancel: [t("pe.stopTitle", { level }), day === null ? t("pe.stopSubNow", { name, level }) : t("pe.stopSub", { name, level, day }), t("pe.stopDo"), t("pe.stopDone")],
@@ -72,6 +75,7 @@ function Plain({ act, port, one, name, money, onClose }: Props & { act: Exclude<
   return (
     <Sheet title={title} onClose={onClose} foot={<Foot label={label} danger={act === "cancel"} busy={busy} onClose={onClose} onDo={() => void go(() => port.act(money.id, input), () => { tell(done); onClose(); })} />}>
       <p style={{ fontSize: 18 }}>{words}</p>
+      {act === "paid" && money.ways.length > 1 ? <SelectField label={t("pe.paidWay")} value={way} onPick={setWay} options={money.ways.map((w) => ({ value: w, label: t(WAY[w] ?? "pe.w.transfer") }))} /> : null}
       {act === "paid" ? <TextField label={t("pe.paidRef")} aside={t("pe.ifYouLike")} value={reference} maxLength={64} onChange={(e) => setReference(e.target.value)} /> : null}
       {act === "undo-cancel" || act === "pause" || act === "resume" ? <p className="mu">{t("pe.onlyIfAsked", { name })}</p> : null}
       {said}
@@ -82,7 +86,7 @@ function Change({ port, one, name, money, onClose }: Props) {
   const { t } = useI18n();
   const f = useFormat();
   const { busy, go, said } = useDo();
-  const plans = money.plans ?? [];
+  const { plans } = money;
   const [plan, setPlan] = useState(plans[0]?.id ?? "");
   const to = plans.find((p) => p.id === plan);
   const when = one.membership?.renewsAt ?? one.membership?.paidThrough ?? null;
@@ -125,7 +129,7 @@ function useRefund(port: TeamPort, one: OneMember, money: MoneyPanel | null, sta
   const refund = back === "none" ? null : back === "unused" ? unused : typed;
   return { refund, ready: back !== "other" || (typed !== null && !wrong), field: { unused, paid, back, onBack: setBack, sum, onSum: setSum, wrong } };
 }
-function EndNow({ port, one, name, money, onClose }: Props) {
+export function EndNow({ port, one, name, money, onClose }: Props) {
   const { t } = useI18n();
   const f = useFormat();
   const { busy, go, said } = useDo();

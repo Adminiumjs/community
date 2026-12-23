@@ -52,8 +52,8 @@ export interface OneMember extends Face {
   asked: { question: string; answer: string }[];
   spaces: MemberSpace[];
   threads: ThreadLine[];
-  /** The team's note; undefined while there is no place for one. */
-  note: string | null | undefined;
+  /** The team's note. */
+  note: string | null;
 }
 
 const byDate = (column: string) => (a: Row, b: Row) => String(b[column] ?? "").localeCompare(String(a[column] ?? ""));
@@ -105,7 +105,7 @@ export async function readMember(port: TeamPort, id: string): Promise<OneMember 
       return s["access"] === "all" || covered.includes(key) || list !== undefined ? [{ id: key, name: str(s["name"]) ?? "", listed: list === undefined ? null : String(list["id"]), helper: list?.["role"] === "helper", open: s["door"] === "in" }] : [];
     }),
     threads,
-    note: admission === undefined || !("staff_note" in admission) ? undefined : str(admission["staff_note"]),
+    note: str(admission?.["staff_note"]),
   };
 }
 

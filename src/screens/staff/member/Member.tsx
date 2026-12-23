@@ -60,7 +60,7 @@ function One({ port, one }: { port: TeamPort; one: OneMember }) {
   const state = admission?.state ?? "";
   const inside = state === "active" || state === "paused";
   const me = port.me();
-  const acts = money === null || state === "banned" ? [] : ACTS.filter((a) => money.actions.includes(a.needs) && (a.act !== "change" || (money.plans ?? []).length > 0) && (a.act !== "paid" || (money.due ?? null) !== null));
+  const acts = money === null || state === "banned" ? [] : ACTS.filter((a) => money.actions.includes(a.needs) && (a.act !== "change" || money.plans.length > 0) && (a.act !== "paid" || money.due !== null));
   const settle = one.moneyOpen !== null && me.can("payments", "read");
   const facts = [
     one.place, one.email === null ? null : <bdi key="mail">{one.email}</bdi>, one.language === null ? null : (NATIVE[one.language as Language] ?? one.language),
@@ -103,7 +103,7 @@ function One({ port, one }: { port: TeamPort; one: OneMember }) {
           </div>
           {one.money === "unknown" ? <Note tone="warn" icon="credit-card" action={<Btn onClick={changed}>{t("common.tryAgain")}</Btn>}>{t("pe.moneyUnknown")}</Note> : null}
           {one.asked.length === 0 ? null : <Block title={t("pe.whenJoining")}>{one.asked.map((a, i) => <div key={i}><p className="s mu">{a.question}</p><p dir="auto">{t("pe.quote", { text: a.answer })}</p></div>)}</Block>}
-          {one.note === undefined || admission === null ? null : <NoteBlock port={port} admissionId={admission.id} note={one.note} name={name} />}
+          {admission === null ? null : <NoteBlock port={port} admissionId={admission.id} note={one.note} name={name} />}
         </aside>
       </div>
       {open === "write" ? <NewMessage port={port} to={[one]} onClose={(id) => { close(); if (id !== null) goTeam("message", id); }} /> : null}

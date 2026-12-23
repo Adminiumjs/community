@@ -50,3 +50,19 @@
 @media (max-width: 767px) { .com .pe-head { gap: 14px; align-items: flex-start; } .com .pe-head h1 { font-size: 34px; } .com .pe-head .av { width: 72px !important; height: 72px !important; } .com .pe-block > h2 { font-size: 23px; } }
 .com .pe-decided { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 4px 16px; }
 @media (max-width: 767px) { .com .pe-decided { grid-template-columns: minmax(0, 1fr); } }
+.com .pe-talks { display: grid; grid-template-columns: 500px minmax(0, 1fr); gap: 70px; align-items: start; }
+.com .pe-inbox { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.com .clamp1 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; overflow-wrap: anywhere; }
+.com .pe-talk { display: flex; flex-direction: column; gap: 16px; padding: 20px 22px; }
+.com .pe-said { display: flex; flex-direction: column; gap: 16px; list-style: none; padding: 0; margin: 0; }
+.com .pe-said > .team { border-inline-start: 3px solid var(--accent); padding-inline-start: 14px; }
+.com .pe-words { font-size: 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.com .pe-only-small { display: none; }
+.com .pe-weekly { gap: 18px; }
+@media (max-width: 1200px) { .com .pe-talks { grid-template-columns: 340px minmax(0, 1fr); gap: 32px; } }
+@media (max-width: 900px) {
+  .com .pe-talks { grid-template-columns: minmax(0, 1fr); }
+  .com .pe-talks.one > .pe-inbox { display: none; }
+  .com .pe-only-small { display: block; }
+  .com .pe-talk { padding: 16px; }
+}

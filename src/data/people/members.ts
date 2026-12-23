@@ -35,7 +35,7 @@ export interface Member extends Face {
   since: string;
   seen: string | null;
   posts: number;
-  answers: number | null;
+  answers: number;
 }
 export interface Members { rows: Member[]; total: number; /** Where the next page begins; null at the end. */ next: number | null }
 export interface Head {
@@ -79,7 +79,7 @@ async function askAdmissions(port: TeamPort, q: Question, offset: number, limit:
   if (q.any === undefined) return askPage(port, "admissions", { where, order, offset, limit });
   const [probe] = await port.rows("admissions", { most: 1 });
   if (probe === undefined || "seen_at" in probe) return askPage(port, "admissions", { where, any: q.any, order, offset, limit });
-  const [{ rows }, people] = await Promise.all([askPage(port, "admissions", { where, order, limit: 100_000 }), port.rows("people")]);
+  const [rows, people] = await Promise.all([port.rows("admissions", { where, order }), port.rows("people")]);
   const seen = new Map(people.map((p) => [String(p["id"]), str(p["seen_at"])]));
   const line = String(q.any[0]!.value);
   const fit = rows.filter((a) => (seen.get(String(a["person_id"])) ?? "") < line);
@@ -143,7 +143,7 @@ async function described(port: TeamPort, admissions: Row[]): Promise<Member[]> {
       admissionId: String(a["id"]), since, seen,
       helper: lists.some((l) => String(l["person_id"]) === id && (l["left_at"] ?? null) === null),
       level: str((m === undefined ? free : levels.find((l) => String(l["id"]) === idOf(m["level_id"])))?.["name"]),
-      posts: num(person["posts_made"]) ?? 0, answers: num(person["answers_made"]),
+      posts: num(person["posts_made"]) ?? 0, answers: num(person["answers_made"]) ?? 0,
       standing: standingOf(a, m, { open: open.has(id), quiet: a["state"] === "active" && Date.parse(seen ?? since) < port.now() - days * DAY }),
     };
   });
