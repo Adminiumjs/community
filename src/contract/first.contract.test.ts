@@ -127,7 +127,8 @@ describe.skipIf(why !== null)(`the first weeks${why === null ? "" : `, skipped: 
         const asked = await at.write(iris!, "write_post", { space_id: talk, kind: "question", title: "Who has the notes?", body: "For Tuesday." });
         expect(asked.status, JSON.stringify(asked.body)).toBe(201);
         const post = { id: String((asked.body.data as Row)["id"]), spaceId: talk };
-        expect(nothingWaits(await readToday(team()))).toBe(false);
+        // Questions stand on Today once the team can answer there.
+        expect(nothingWaits(await readToday(team(), { answers: true }))).toBe(false);
         await answer(team(), post, "I have them.", (await readStart(team())).card!.id);
 
         const evening = await saveDraft(team(), null, { ...newEvent(team(), await readPlaces(team()), null), title: "Open rehearsal", kind: "place", place: "The old mill", spaceId: talk }, false);
@@ -138,10 +139,12 @@ describe.skipIf(why !== null)(`the first weeks${why === null ? "" : `, skipped: 
         const rude = await at.write(tomas!, "write_post", { space_id: talk, kind: "post", title: "Buy my records", body: "Cheap." });
         const id = String((rude.body.data as Row)["id"]);
         await sendFromInside(iris!.port, { target: "post", id, spaceId: talk }, "spam", "");
+        expect(nothingWaits(await readToday(team()))).toBe(false);
         const [open] = (await readDesk(team())).open;
         await decide(team(), (await readCase(team(), open!.rest))!, { step: "removed", law: false, rule: "No advertising.", version: 1, reason: "It sells something.", days: null, answer: "" } as never);
         expect((await at.list(iris!, "feed")).map((p) => p["title"])).not.toContain("Buy my records");
         expect((await readDesk(team())).open).toEqual([]);
+        expect(nothingWaits(await readToday(team()))).toBe(true);
       });
       it("the month is over: one more charge, the room stays open, and a cancellation is kept", async () => {
         await at.later(at.now() + 25 * DAY);
