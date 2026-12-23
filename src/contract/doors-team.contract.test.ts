@@ -73,9 +73,18 @@ describe.skipIf(why !== null)(`what the team may${why === null ? "" : `, skipped
         const [held] = await ben!.port.rows("memberships");
         await refused(ben!, "PATCH", "memberships", held!["id"], { status: "ended" });
         const money = (await ben!.port.money(String(held!["id"])))!;
+        expect(money.priceOffer).toBeNull();
+        expect(money.actions).not.toContain("move-price");
+        await expect(ben!.port.act(money.id, { action: "move-price" })).rejects.toThrow();
         for (const input of [{ action: "cancel-now", refund: null }, { action: "cancel-now", refund: "19.00" }]) await expect(ben!.port.act(money.id, input)).rejects.toThrow();
         await ben!.port.act(money.id, { action: "cancel" });
         expect((await ben!.port.money(String(held!["id"])))!.status).toBe("cancelling");
+      });
+      it("does not hear how far the owner is with the legal texts and with selling; the owner does", async () => {
+        expect(await ben!.port.readiness()).toBeNull();
+        const ready = (await at.owner.port.readiness())!;
+        expect(ready.selling).toBe(true);
+        expect(ready.legal.find((k) => k.kind === "terms")).toEqual({ kind: "terms", published: false });
       });
       it("never changes a member's words, nor takes them for its own", async () => {
         await refused(ben!, "PATCH", "posts", row.membersPost["id"], { body: "Put in their mouth" });

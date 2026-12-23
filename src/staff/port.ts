@@ -5,6 +5,7 @@
  */
 import type { TableAction } from "@adminiumjs/app-kit/staff";
 
+import type { LegalKind } from "../data/core/port.ts";
 import type { Row } from "../data/core/rows.ts";
 
 export type { Row, TableAction };
@@ -36,10 +37,21 @@ export interface MoneyPanel {
   status: string;
   /** The last day, once it is known that there is one. */
   endsAt: string | null;
-  /** What this person may do with it now, by Adminium's names (`stop-renewal`, `end`, `refund` …). */
+  /** What this person may do with it now, by Adminium's names (`cancel`, `cancel-now`, `move-price` …). */
   actions: string[];
   /** What the days not used would come to, or null when nobody can say. */
   unused: number | null;
+  /** A dearer price waits for this member's yes: by the community's setting, or because it is in Germany. */
+  priceConsent: boolean;
+  /** The last price that was put to them for a yes, or null when none ever was. */
+  priceOffer: { amount: number; accepted: boolean } | null;
+}
+
+/** What has to be there before anything can be sold. */
+export interface Readiness {
+  legal: { kind: LegalKind; published: boolean }[];
+  /** Memberships are switched on in Adminium. */
+  selling: boolean;
 }
 
 export interface TeamPort {
@@ -60,9 +72,12 @@ export interface TeamPort {
   file(id: string): Promise<string>;
   /** A member's membership: null when none was ever started. `id` is the key of the `memberships` row. */
   money(id: string): Promise<MoneyPanel | null>;
-  act(moneyId: string, input: { action: string } & Row): Promise<void>;
+  /** `offered`: a dearer price was put to the member and moves only with their yes. */
+  act(moneyId: string, input: { action: string } & Row): Promise<{ offered: boolean }>;
   /** Whether payments are set up, and which services. */
   payments(): { on: boolean; online: boolean; services: string[] };
+  /** Null for whoever may not know, as the team may not. */
+  readiness(): Promise<Readiness | null>;
   /** The sample people and posts: there or not, and putting them in or taking them out. */
   sample(): Promise<{ loaded: boolean }>;
   setSample(on: boolean): Promise<void>;

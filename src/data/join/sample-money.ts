@@ -19,7 +19,8 @@ function plus(day: string, n: number, period: unknown): string {
   const months = period === "year" ? 12 * n : n;
   return dayOf(Date.UTC(y, m - 1 + months, Math.min(d, new Date(Date.UTC(y, m + months, 0)).getUTCDate())));
 }
-const STATUS: Record<string, PublicMembershipStatus> = { trial: "trialing", ending: "cancelling" };
+/** A copy's status by the name Adminium itself has for it. */
+export const STATUS: Record<string, PublicMembershipStatus> = { trial: "trialing", ending: "cancelling" };
 const no = (reason: string): never => {
   throw new Refused(409, "PUBLIC_MEMBERSHIP_REFUSED", reason, { reason });
 };
