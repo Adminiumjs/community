@@ -11,7 +11,7 @@ import { endNow } from "../people/member.ts";
 import { filesOf, idOf, num, str, yes, type Row } from "../core/rows.ts";
 import { askAbout, CARDS, countOf, IN, namer, PEOPLE, rowsOf } from "./crowd.ts";
 import { DUE, dueOf as dueNotices, type Due } from "./due.ts";
-import { mine, START, startOf, tonightLeft, type Card } from "./start.ts";
+import { mine, START, startOf, tonightLeft, type Card, type StartNow } from "./start.ts";
 import { BOUND } from "./who.ts";
 
 /** A part of the page: what it read, or that it could not be read. */
@@ -206,10 +206,12 @@ export async function readToday(port: TeamPort, { answers = ANSWERS }: { answers
   };
 }
 /** What only the owner's page has besides: whether anybody ever knocked, how much of the start list is open, whether the sample is in. */
-export async function readOwners(port: TeamPort): Promise<{ nobody: boolean; left: number; sample: boolean } | null> {
+export async function readOwners(port: TeamPort): Promise<{ nobody: boolean; left: number; sample: boolean; start: StartNow } | null> {
   if (!port.me().can("settings", "update")) return null;
   const [a, reach, ready, sample] = await Promise.all([port.ask({ ...START, anybody: { table: "admissions", count: true } }), port.reach(), port.readiness(), port.sample()]);
-  return { nobody: countOf(a.anybody) === 0, left: tonightLeft(startOf(port, a, reach, ready)), sample: sample.loaded };
+  // Nobody ever knocked: then this is the whole start list. Else the names of the first ones are not asked for, and only the count of what is left is read from it.
+  const start = startOf(port, a, reach, ready);
+  return { nobody: countOf(a.anybody) === 0, left: tonightLeft(start), sample: sample.loaded, start };
 }
 
 /** What Adminium says may be done with a membership of somebody who is not in. */

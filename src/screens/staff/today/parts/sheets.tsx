@@ -87,7 +87,8 @@ export function OutSheet({ port, out, name, onClose }: { port: TeamPort; out: Pi
     ...(may("cancel") ? [{ wish: "stop" as const, label: t("rn.outStop"), sub: t("rn.outStopSub") }] : []),
     { wish: "leave" as const, label: t("rn.outLeave"), sub: t(out.renews ? "rn.outLeaveRuns" : "rn.outLeaveSub") },
   ];
-  const chosen = wish ?? ways[0]!.wish;
+  // Unasked, nothing is chosen that takes days from somebody without giving their money back.
+  const chosen = wish ?? (ways.find((w) => w.wish !== "end") ?? ways[0]!).wish;
   const press = () => {
     setTried(true);
     if (chosen === "leave" && why.trim() === "") return;

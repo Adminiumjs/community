@@ -25,21 +25,23 @@ import { goTeam, useTeam } from "../../../staff/state.ts";
 import { useAsync } from "../../../state/useAsync.ts";
 import { CardSheet } from "../settings/parts/CardSheet.tsx";
 import { TeamPicture } from "../settings/parts/shared.tsx";
-import { SampleBand } from "../start/Start.tsx";
+import { SampleBand } from "../start/parts/SampleBand.tsx";
 import { AnswerForm, OutSheet, PostSheet, WithdrawalSheet } from "./parts/sheets.tsx";
 
-const Start = piece(() => import("../start/Start.tsx"));
+const StartList = piece(async () => ({ default: (await import("../start/Start.tsx")).StartList }));
 /** From this many on, the oldest come first and the rest is counted by space. */
 const BUSY = 13;
 const TEN = 10;
 
-export default function Today({ port, rest }: TeamScreenProps) {
+export default function Today({ port }: TeamScreenProps) {
   const { locale } = useI18n();
   const f = useFormat();
   const version = useTeam((s) => s.version);
   // A save here moves what waits, not how far the start list is: that is asked once for each visit, and when the sample goes.
+  // While nobody ever knocked, the start list is the page: then it is what a save moves.
   const [round, setRound] = useState(0);
-  const first = useAsync(() => readOwners(port).catch(() => null), [round]);
+  const [nobody, setNobody] = useState(false);
+  const first = useAsync(async () => { const read = await readOwners(port).catch(() => null); setNobody(read?.nobody === true); return read; }, [round, nobody ? version : 0]);
   const held = useAsync(() => readToday(port), [version]);
   const today = f.dayOf(new Date(port.now()).toISOString());
   const noon = new Date(`${today}T12:00:00Z`);
@@ -49,7 +51,7 @@ export default function Today({ port, rest }: TeamScreenProps) {
   const [now, owners] = [held.value, first.value];
   if (allFailed(now)) return <Page title={title}><Offline onRetry={held.reload} /></Page>;
   // The first evening: nobody ever knocked, and nothing waits. The start list is what there is to do today.
-  if (owners?.nobody === true && nothingWaits(now)) return <Caught at="start" page={(said) => <Page title={title}>{said}</Page>}><Suspense fallback={<Page title={title}><Loading /></Page>}><Start port={port} rest={rest} /></Suspense></Caught>;
+  if (owners?.nobody === true && nothingWaits(now)) return <Caught at="start" page={(said) => <Page title={title}>{said}</Page>}><Suspense fallback={<Page title={title}><Loading /></Page>}><StartList port={port} now={owners.start} sample={owners.sample} /></Suspense></Caught>;
   return (
     <>
       <Police now={now} today={today} />

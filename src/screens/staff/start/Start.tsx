@@ -21,7 +21,8 @@ import { Page } from "../../../staff/Frame.tsx";
 import type { TeamPort } from "../../../staff/port.ts";
 import { changed, goTeam, tell, useTeam } from "../../../staff/state.ts";
 import { useAsync } from "../../../state/useAsync.ts";
-import { Ask, TeamPicture, usePeople, useSave } from "../settings/parts/shared.tsx";
+import { TeamPicture, usePeople, useSave } from "../settings/parts/shared.tsx";
+import { SampleBand } from "./parts/SampleBand.tsx";
 import { QuestionSheet, WelcomeSheet, WhoSheet } from "./parts/sheets.tsx";
 
 const QUESTIONS = ["rn.ask1", "rn.ask2", "rn.ask3"] as const;
@@ -40,25 +41,29 @@ function useGreeting(port: TeamPort) {
 }
 
 export default function Start({ port }: TeamScreenProps) {
-  const { t } = useI18n();
   const greet = useGreeting(port);
-  const people = usePeople();
   const version = useTeam((s) => s.version);
   const held = useAsync(() => Promise.all([readStart(port), port.sample()]), [version]);
-  const me = firstName(port.me().name);
   if (held.status !== "ready")
     return (
-      <Page title={<span className="rn-start-title">{greet(me)}</span>}>
+      <Page title={<span className="rn-start-title">{greet(firstName(port.me().name))}</span>}>
         {held.status === "error" ? <Offline onRetry={held.reload} /> : <><span className="vh"><Loading /></span><Bones /></>}
       </Page>
     );
   const [now, sample] = held.value;
+  return <StartList port={port} now={now} sample={sample.loaded} />;
+}
+/** The list itself, of what was read: Today shows it as its own page while nobody ever knocked. */
+export function StartList({ port, now, sample }: { port: TeamPort; now: StartNow; sample: boolean }) {
+  const { t } = useI18n();
+  const greet = useGreeting(port);
+  const people = usePeople();
   const left = tonightLeft(now);
-  const name = firstName(now.card?.name ?? "") || me;
+  const name = firstName(now.card?.name ?? "") || firstName(port.me().name);
   const [title, sub] = left === 0 ? [now.members === 1 ? t("rn.oneIn") : now.members === 0 ? t("rn.whatStands") : t("rn.manyIn", { people: people(now.members) }), undefined] : left === 1 ? [t("rn.oneMore"), now.done.invite ? undefined : t("rn.oneMoreSub")] : [greet(name), t("rn.sixThings")];
   return (
     <>
-      {sample.loaded ? <SampleBand port={port} /> : null}
+      {sample ? <SampleBand port={port} /> : null}
       <Page title={<span className="rn-start-title">{title}</span>} sub={sub === undefined ? undefined : <span className="rn-lead" style={{ display: "block" }}>{sub}</span>}>
         <div className="rn-main">
           <div className="rn-stack" style={{ gap: 56 }}>
@@ -68,7 +73,7 @@ export default function Start({ port }: TeamScreenProps) {
           </div>
           <aside className="rn-aside">
             <Places now={now} />
-            {sample.loaded ? null : <LoadSample port={port} />}
+            {sample ? null : <LoadSample port={port} />}
           </aside>
         </div>
       </Page>
@@ -182,7 +187,7 @@ function ReachStep({ now, on }: { now: StartNow; on: boolean }) {
           </li>
         ))}
       </ul>
-      <Btn kind={on ? "line" : "plain"} className="start" icon="refresh-cw" onClick={() => changed()}>{t("rn.lookAgain")}</Btn>
+      <Btn kind={on ? "line" : "plain"} className="start" style={{ marginTop: 10 }} icon="refresh-cw" onClick={() => changed()}>{t("rn.lookAgain")}</Btn>
     </Step>
   );
 }
@@ -306,20 +311,5 @@ function LoadSample({ port }: { port: TeamPort }) {
       <Btn className="start" busy={save.busy} onClick={() => void save.run(() => port.setSample(true))}>{t("rn.loadSample")}</Btn>
       {save.failed}
     </section>
-  );
-}
-export function SampleBand({ port, onGone }: { port: TeamPort; onGone?: () => void }) {
-  const { t } = useI18n();
-  const save = useSave();
-  const [sure, setSure] = useState(false);
-  return (
-    <div className="band" role="status">
-      <div className="wide row wrap" style={{ gap: 18 }}>
-        <Icon name="info" />
-        <p className="grow"><b className="b">{t("rn.isSample")}</b> {t("rn.isSampleSub")}</p>
-        <Btn onClick={() => setSure(true)}>{t("rn.removeIt")}</Btn>
-      </div>
-      {sure ? <Ask title={t("rn.removeSample")} label={t("rn.removeIt")} busy={save.busy} failed={save.failed} onClose={() => setSure(false)} onDo={() => void save.run(() => port.setSample(false), () => { setSure(false); onGone?.(); })}><p>{t("rn.removeSampleSub")}</p></Ask> : null}
-    </div>
   );
 }
