@@ -169,7 +169,7 @@
   "jn.outRuns": "{level} is still there. You can end it under Your membership.",
   "jn.outReceipts": "Payments and what you can still do",
   "jn.yourData": "Your data",
-  "jn.yourDataSub": "Everything you wrote and uploaded, in one file.",
+  "jn.yourDataSub": "One file with what you wrote and uploaded, your pictures included, your membership and payments, the team's decisions about you, and the e-mails we sent you.",
   "jn.signOut": "Sign out",
   "jn.loadData": "Load my data",
   "jn.loaded": "Your file is on its way.",
@@ -469,5 +469,6 @@
   "jn.weGiveBack": "We give back what you paid, less the days you used, if you asked us to start before the 14 days were over.",
   "jn.exactSum": "Signed in, you see the exact sum first, under Your membership.",
   "jn.haveWithdraw": "We have your withdrawal",
-  "jn.haveWithdrawSub": "The mail is your proof that it reached us."
+  "jn.haveWithdrawSub": "The mail is your proof that it reached us.",
+  "jn.loadedMissing": "Your file is ready. Pictures or files that could not be loaded: {n}. Try again later."
 }

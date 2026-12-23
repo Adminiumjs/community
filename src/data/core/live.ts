@@ -101,7 +101,7 @@ export function livePort(client: PublicClient, raw: Raw, config: PublicConfig, c
     stay: () => client.keepAlive().catch(said),
     devices: () => client.devices().catch(said),
     endDevice: (id) => client.endDevice(id).catch(said),
-    download: async () => URL.createObjectURL((await client.downloadMyData().catch(said)).blob),
+    download: async () => (await client.downloadMyData().catch(said)).blob,
     forget: async () => {
       await client.forgetMe().catch(said);
     },

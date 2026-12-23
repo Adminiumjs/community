@@ -42,7 +42,7 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
       }, 900_000);
 
       it("a contract is confirmed the moment it is made: from today, with the price agreed and what to know about withdrawing", async () => {
-        const who = await at.member("nia");
+        const who = await at.member("nia", undefined, true, true);
         const mail = await letter(who, "welcome", /Harbour/, () => at.buys(who, harbour));
         expect(flat(mail)).toContain("open to you from today");
         expect(flat(mail)).toContain("€19.00 · a month");
@@ -52,7 +52,7 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
         expect(flat(mail)).not.toMatch(/\{\{|\{[A-Z]+\}|It starts on|It is free until/);
       });
       it("one that starts in fourteen days says so, and that nothing is charged until then", async () => {
-        const who = await at.member("sam");
+        const who = await at.member("sam", undefined, true, true);
         const mail = await letter(who, "welcome", /Harbour/, () => at.buys(who, harbour, false));
         expect(flat(mail)).toMatch(/It starts on [^{.]*\d{4}\. Until then nothing is charged/);
         expect(flat(mail)).toContain("€19.00 is charged for the first time on that day");
@@ -63,7 +63,7 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
       });
       it("free days: the day of the first charge stands in the confirmation, and the day they end in the cancellation", async () => {
         const free = await at.level("Free days", { trial_days: 7 });
-        const who = await at.member("tri");
+        const who = await at.member("tri", undefined, true, true);
         const mail = await letter(who, "welcome", /Free days/, () => at.buys(who, free));
         expect(flat(mail)).toMatch(/It is free until [^{.]*\d{4}\. €19\.00 is charged for the first time then/);
         expect(flat(mail)).toContain("the free days cost nothing");
@@ -82,7 +82,10 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
           expect(await refusal(who.port.make("withdrawals", { membership_id: String(row["id"]) }))).not.toBe("nothing refused");
           await who.port.memberships.withdraw(id);
         });
-        const now = await contract(who);
+        const now = await until(async () => { const c = await contract(who); return Number(c["given_back"]) > 0 ? c : undefined; }, "the money to go back", 40_000, 1000).catch(async (e: unknown) => {
+          const periods = (await at.rows("membership_periods")).filter((p) => String(p["membership_id"]) === String(row["id"]));
+          throw new Error(`${String(e)} ${JSON.stringify({ contract: await contract(who), periods, payments: (await at.rows("payments")).filter((p) => periods.some((x) => String(x["id"]) === String(p["period_id"]))), mail: mail.text })}`);
+        });
         expect(now["status"]).toBe("ended");
         expect(now["withdrew_at"]).not.toBeNull();
         const back = Number(now["given_back"]);
@@ -94,7 +97,7 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
       });
       it("a contract that ended without a withdrawal is not called one", async () => {
         const who = await at.member("end", harbour);
-        await at.owner.port.act((await at.owner.port.money(String((await contract(who))["id"])))!.id, { action: "cancel-now", refund: "unused" });
+        await at.owner.port.act((await at.owner.port.money(String((await contract(who))["id"])))!.id, { action: "cancel-now", refund: null });
         await until(async () => ((await contract(who))["status"] === "ended" ? true : undefined), "the end", 30_000, 300);
         await at.later(at.now() + 5 * MINUTE);
         await new Promise((r) => setTimeout(r, 3000));

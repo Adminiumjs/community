@@ -11,6 +11,7 @@ import { heldAccent } from "../lib/accent.ts";
 import { piece } from "../lib/pieces.tsx";
 import { app, go, refresh, signInThen, useApp } from "../state/app.ts";
 import { useStay } from "../state/useStay.ts";
+import { useStillIn } from "../state/useStillIn.ts";
 import type { MemberView } from "../surface-nav.ts";
 import { Caught } from "./Caught.tsx";
 import { MEMBER as JOIN } from "./routes/join.ts";
@@ -56,6 +57,7 @@ export function MemberApp() {
   const slot = slotFor(view, me);
   const ready = community !== null && !offline;
   useStay(port, me !== null);
+  useStillIn(port, me !== null);
   useEffect(() => {
     if (toast === null) return;
     const id = setTimeout(() => app.set({ toast: null }), 5000);

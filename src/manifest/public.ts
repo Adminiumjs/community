@@ -10,6 +10,7 @@
  */
 import { withdrawEntry } from "@adminiumjs/legal-kit/manifest";
 
+import { LANGUAGES } from "../i18n/languages.ts";
 import { setting } from "./columns.ts";
 import { changes, gate, helperGate, IN_NOW, inside, READ, WRITE, writes } from "./gate.ts";
 
@@ -64,6 +65,7 @@ export const PUBLIC_ACCESS: Entry[] = [
     methods: ["POST"],
     select: ["id"],
     writable: ["email", "language"],
+    writableValues: { language: [...LANGUAGES] },
     requires: ["email"],
     claimedBy: { table: "people", column: "person_id", optional: true },
     ...verified,
@@ -79,7 +81,7 @@ export const PUBLIC_ACCESS: Entry[] = [
     select: ["ref"],
     writable: ["link", "reason", "note", "reporter_email", "reporter_name", "language", "good_faith"],
     requires: ["link", "reason", "good_faith"],
-    writableValues: { good_faith: [true] },
+    writableValues: { good_faith: [true], language: [...LANGUAGES] },
     defaults: { source: "outside" },
     humanCheck: true,
     anonymous: { perValue: { columns: ["reporter_email"], n: 5 }, perIpHour: 20, perKeyHour: 300, plainText: ["reporter_name"] },
@@ -112,7 +114,7 @@ export const PUBLIC_ACCESS: Entry[] = [
     methods: ["PATCH"],
     select: ["id", "name", "language", "time_zone", "adult", "weekly_ok", "seen_at"],
     writable: ["name", "language", "time_zone", "adult", "weekly_ok", "weekly_asked_at", "reply_mails", "mention_mails", "announce_mails", "event_mails", "recording_mails", "visit", "seen_before"],
-    writableValues: { adult: [true] },
+    writableValues: { adult: [true], language: [...LANGUAGES] },
     ...mine("id"),
   },
   { table: "admissions", name: "my_admission", methods: ["GET"], select: ["id", "person_id", "state", "asked_way", "let_in_at", "refused_at", "refusal_note", "paused_until", "wants_level_id", "rules_version", "created_at"], ...mine() },

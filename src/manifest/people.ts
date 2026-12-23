@@ -27,9 +27,18 @@ export const PEOPLE = [
       ...details("join_answers", ["answer"]),
       ...details("threads", ["subject"]),
       ...details("thread_messages", ["body"]),
+      // What they reported and what they objected, in their words. The reasons of a decision stay as long as the decision does:
+      // the team has to be able to say later why somebody was shut out (`record-classes.ts`).
+      { table: "reports", column: "reporter_email", holds: "email", via: "reporter_id" },
+      { table: "reports", column: "reporter_name", holds: "name", via: "reporter_id" },
+      ...details("reports", ["note", "link"], "reporter_id"),
+      ...details("objections", ["text"]),
       ...words("profiles", ["name", "about", "place", "ask_me", "link"]),
+      ...details("profiles", ["picture"]),
       ...words("posts", ["title", "body", "picture_words", "film_link"]),
+      ...details("posts", ["pictures", "files"]),
       ...words("comments", ["body", "picture_words"]),
+      ...details("comments", ["picture"]),
       // Found by the address they hold: a withdrawal sent with no sign-in names nobody's account.
       ...withdrawalPeopleCopies("withdrawal_notices"),
     ],

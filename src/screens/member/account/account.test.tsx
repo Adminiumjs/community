@@ -297,11 +297,11 @@ describe("deleting the account", () => {
   });
   it("asks for a fresh code before it hands out the data", async () => {
     const { port } = await open("account", "jonas");
-    const download = vi.fn(() => Promise.reject(new Refused(403, "PUBLIC_CODE_STEP_UP", "prove it")) as Promise<string>);
+    const download = vi.fn(() => Promise.reject(new Refused(403, "PUBLIC_CODE_STEP_UP", "prove it")) as Promise<Blob>);
     port.download = download;
     await press(control(main(), "Load my data"));
     expect(textOf(dialog())).toContain("First a code from your mail");
-    download.mockResolvedValue("data:application/zip,");
+    download.mockResolvedValue(new Blob([]));
     await type(field(dialog(), /six digits/), "123456");
     await press(control(dialog(), "Load my data"));
     expect(download).toHaveBeenCalledTimes(2);
