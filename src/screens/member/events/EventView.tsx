@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import type { EventViewProps } from "../../../app/pieces.tsx";
 import { Icon } from "../../../components/ui.tsx";
 import { str } from "../../../data/core/rows.ts";
-import { callService, inCall, mustWait, phaseOf } from "../../../data/talk/events.ts";
+import { callService, inCall, mayCall, mustWait, phaseOf } from "../../../data/talk/events.ts";
 import { safeLink } from "../../../data/talk/text.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
@@ -19,7 +19,8 @@ export default function EventView({ event, spaceName, now, onReply, coming, wait
   const f = useFormat();
   const zone = useApp((s) => s.me?.timeZone ?? null);
   const phase = phaseOf(event, now);
-  const link = callLink === null ? null : safeLink(callLink);
+  const seated = mayCall(event, coming);
+  const link = callLink === null || !seated ? null : safeLink(callLink);
   const service = link === null ? null : callService(link.href);
   const [start, end, from] = [String(event["starts_at"]), str(event["ends_at"]), str(event["link_from"])];
   const place = inCall(event) ? null : str(event["place"]);
@@ -48,7 +49,8 @@ export default function EventView({ event, spaceName, now, onReply, coming, wait
             <h2 className="h3">{t(phase === "on" ? "ev.onNow" : inCall(event) ? "ev.open" : "ev.soon")}</h2>
             {phase === "on" ? <p>{end === null ? opens : `${opens}${t("ev.until", { time: f.time(end) })}`}</p> : <p>{`${opens}${t("ev.startsAt", { time: f.time(start) })}`}</p>}
           </div>
-          {call ?? (inCall(event) ? <p className="s">{t("ev.linkComing")}</p> : null)}
+          {call ?? (inCall(event) ? <p className="s">{t(seated ? "ev.linkComing" : "ev.linkSeats")}</p> : null)}
+          {phase === "open" ? <div className="tk-full"><ComingButton event={event} coming={coming} waiting={waiting} kind={call === null ? "ink" : "plain"} quiet {...(onReply === undefined ? {} : { onReply })} /></div> : null}
         </section>
       ) : phase === "after" ? (
         <section className="yellow col" style={{ gap: 4 }}><h2 className="h3">{t(coming ? "ev.thanks" : "ev.over")}</h2><p>{t("ev.thanksSub")}</p></section>

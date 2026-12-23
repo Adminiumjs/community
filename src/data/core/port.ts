@@ -82,7 +82,8 @@ export interface MemberPort {
   /** The devices they chose to stay signed in on. */
   devices(): Promise<KeptDevice[]>;
   endDevice(id: string): Promise<void>;
-  download(): Promise<string>;
+  /** What Adminium keeps under their address, as a zip; empty in the sample. Go through `everything` (`data/join/archive.ts`). */
+  download(): Promise<Blob>;
   /** Asks Adminium to delete the account. Go through `leave.ts`, which looks first whether a membership runs. */
   forget(): Promise<void>;
 

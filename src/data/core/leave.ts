@@ -25,15 +25,23 @@ export const takeBackPost = (port: MemberPort, id: string): Promise<Row> => port
 export const takeBackAnswer = (port: MemberPort, id: string): Promise<Row> => port.change("take_back_answer", id, { state: "taken_back", body: null, picture: null, picture_words: null });
 
 /**
- * Leaves for good. Adminium empties the names and the words; pictures it does not know as words, so everything with a picture
- * or a file is taken back first. One that waits for a decision, or that the team hid, stays with the team until it is decided.
+ * Leaves for good. Adminium empties the names, the words and the columns with pictures, and leaves empty posts behind. So the
+ * app goes first: a post nobody answered is taken back, and so is everything with a picture or a file, since only a change by
+ * its writer takes the file itself away. A post with answers and nothing but words stays for their sake, under "Former member".
+ * What waits for a decision, or the team hid, stays with the team until it is decided.
  */
 export async function leaveForGood(port: MemberPort): Promise<MayLeave> {
   const may = await mayLeave(port);
   if (!may.may) return may;
   const free = (r: Row) => str(r["state"]) === "shown" && !yes(r["by_team"]) && (num(r["reported"]) ?? 0) === 0;
-  for (const p of (await port.all("my_posts")).filter((r) => free(r) && filesOf(r["pictures"]).length + filesOf(r["files"]).length > 0)) await takeBackPost(port, String(p["id"]));
-  for (const c of (await port.all("my_answers")).filter((r) => free(r) && str(r["picture"]) !== null)) await takeBackAnswer(port, String(c["id"]));
+  // In a space that is shut to them by now nothing can be changed: that is no reason to keep somebody here.
+  const shut = (error: unknown) => {
+    if (!(error instanceof Refused) || ![403, 404, 409].includes(error.status)) throw error;
+  };
+  for (const p of (await port.all("my_posts")).filter((r) => free(r) && ((num(r["comments"]) ?? 0) === 0 || filesOf(r["pictures"]).length + filesOf(r["files"]).length > 0))) await takeBackPost(port, String(p["id"])).catch(shut);
+  const pictured = (await port.all("my_card")).find((c) => str(c["picture"]) !== null);
+  if (pictured !== undefined) await port.change("change_card", String(pictured["id"]), { picture: null }).catch(shut);
+  for (const c of (await port.all("my_answers")).filter(free)) await takeBackAnswer(port, String(c["id"])).catch(shut);
   // Asked again right before: somebody may have bought a level in another tab meanwhile.
   const still = await mayLeave(port);
   if (!still.may) return still;

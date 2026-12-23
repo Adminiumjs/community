@@ -2,13 +2,15 @@ import { describe, expect, it } from "vitest";
 
 import { sampleMember, sampleTeam, World } from "../sample/memory.ts";
 import { firstRun } from "../core/first-run.ts";
-import { askable } from "./testing.ts";
+import { askable, counting, crowded } from "./testing.ts";
 import { changeOf, firstNoticeDay, forkLevel, levelDraftOf, levelProblems, makeLevel, mayDoNow, movePrices, NEW_LEVEL, priceStep, readLevels, saveLevel, sendNotice, sumOf } from "./levels.ts";
 import { fieldProblem, moveToLevels, publishRules, readJoining, readRules, settingsPatch } from "./settings.ts";
 import { draftOf, makeSpace, moveSpace, NEW_SPACE, putOnList, readSpaces, rulesWith, saveSpace, setOpen, spaceProblem, takeOffList } from "./spaces.ts";
-import { inviteAddress, makeInvitation, readStart, saveQuestion, saveWelcome, saveWho, tonightLeft } from "./start.ts";
-import { allFailed, answer, nothingWaits, readPost, readToday } from "./today.ts";
-import { whoMoves, whoSees } from "./who.ts";
+import { inviteAddress, LAW_FIRST, makeInvitation, published, reachable, readStart, saveQuestion, saveWelcome, saveWho, tonightLeft } from "./start.ts";
+import { allFailed, answer, nothingWaits, readOut, readOwners, readPost, readToday, settleOut, type Out } from "./today.ts";
+import { readCrowd, whoMoves, whoSees, without } from "./crowd.ts";
+import { countHears } from "./hears.ts";
+import { sees } from "./who.ts";
 
 const WORDS = { newsName: "Announcements", talkName: "Talk" };
 const FIRST = { hello: "Hello", helloAbout: "", talk: "Talk", talkAbout: "", news: "Announcements", newsAbout: "", members: "Members" };
@@ -22,24 +24,67 @@ const empty = async () => {
 describe("who can see a space", () => {
   it("counts exactly the people whom the doors show it to", async () => {
     const world = new World();
-    const { spaces, people } = await readSpaces(sampleTeam({ world }));
+    const { spaces, crowd } = await readSpaces(sampleTeam({ world }));
     for (const s of spaces) {
-      const says = whoSees(people, s.rules).see.map((p) => p.id).sort();
+      const says = crowd.known.filter((p) => sees(p, s.rules)).map((p) => p.id).sort();
+      expect(whoSees(crowd, s.rules).see, s.name).toBe(says.length);
       const doors: string[] = [];
       for (const key of askable(world)) if ((await sampleMember({ world, as: key }).all("inside")).some((r) => r["id"] === s.id)) doors.push(world.idOf(`person:${key}`));
       expect(says, s.name).toEqual(doors.sort());
     }
   });
   it("names who gains and who loses by a change", async () => {
-    const { spaces, people, levels } = await readSpaces(sampleTeam());
+    const { spaces, crowd, levels } = await readSpaces(sampleTeam());
     const talk = spaces.find((s) => s.rules.access === "all" && s.kind === "talk")!;
-    const level = levels.find((l) => l.paying > 0)!;
+    const level = levels.find((l) => l.bound > 0)!;
     const after = rulesWith({ ...draftOf(talk), access: "levels", levels: [level.id] }, talk.id, true);
-    const { gain, lose } = whoMoves(people, talk.rules, after);
-    expect(gain).toEqual([]);
-    expect(lose.length).toBe(people.length - whoSees(people, after).see.length);
-    expect(whoSees(people, { ...after, open: false }).see).toEqual([]);
+    const { gain, lose } = whoMoves(crowd, talk.rules, after);
+    expect(gain).toEqual({ n: 0, some: [] });
+    expect([lose.n, lose.some.length]).toEqual([crowd.n - whoSees(crowd, after).see, lose.n]);
+    expect(whoSees(crowd, { ...after, open: false }).see).toBe(0);
   });
+  it("counts as exactly when most people are only counted", async () => {
+    const world = crowded(new World(), 300);
+    const { spaces, crowd } = await readSpaces(sampleTeam({ world }));
+    const all = await sampleTeam({ world }).rows("admissions", { where: [{ column: "state", op: "in", value: ["active", "paused"] }, { column: "let_in_at", op: "not_null" }] });
+    expect(crowd.n).toBe(all.length);
+    expect(crowd.known.length).toBeLessThan(200);
+    const small = (await readSpaces(sampleTeam())).crowd;
+    const [first] = world.list("levels");
+    for (const s of spaces) {
+      const more = s.rules.access === "all" ? 300 : s.rules.access === "levels" && s.rules.levels.includes(world.idOf(first!["@label"]!)) ? 60 : 0;
+      expect(whoSees(crowd, s.rules).see, s.name).toBe(whoSees(small, s.rules).see + more);
+    }
+    expect(without(crowd)).toBe(without(small) + 240);
+  });
+  it("says how many hear of a post, as many as see the space and have not switched it off", async () => {
+    const port = sampleTeam();
+    const { spaces, crowd } = await readSpaces(port);
+    const deaf = new Set((await port.rows("admissions", { where: [{ column: "announce_mails", op: "eq", value: false }] })).map((x) => String(x["person_id"])));
+    for (const s of spaces) expect(await countHears(port, s.id), s.name).toBe(crowd.known.filter((p) => sees(p, s.rules) && !deaf.has(p.id)).length);
+  });
+});
+
+describe("a page asks little, however many people are in", () => {
+  // Adminium answers a person three hundred requests a minute. The frame around a page asks for a few of its own.
+  const MOST = 9;
+  it.each([["nobody", () => new World({ empty: true })], ["the sample", () => new World()], ["some hundreds more", () => crowded(new World(), 600)]] as const)("%s", async (_, make) => {
+    const world = make();
+    const { port, sent, reset } = counting(sampleTeam({ world }));
+    const cost: Record<string, number> = {};
+    const of = async (page: string, work: () => Promise<unknown>) => { reset(); await work(); cost[page] = sent(); };
+    await of("today", () => readToday(port, { answers: true }));
+    await of("owners", () => readOwners(port));
+    await of("start", () => readStart(port));
+    await of("spaces", () => readSpaces(port));
+    await of("crowd", () => readCrowd(port));
+    await of("hears", async () => countHears(port, String((await port.page("spaces", { limit: 1 })).rows[0]?.["id"] ?? "1")));
+    await of("joining", () => readJoining(port));
+    expect(cost["today"]! + cost["owners"]!).toBeLessThanOrEqual(MOST);
+    // After a save only what waits is asked for again.
+    expect(cost["today"]).toBeLessThanOrEqual(3);
+    for (const [page, n] of Object.entries(cost)) expect(n, page).toBeLessThanOrEqual(MOST);
+  }, 60_000);
 });
 
 describe("spaces", () => {
@@ -51,17 +96,17 @@ describe("spaces", () => {
     let line = now.spaces.find((s) => s.id === id)!;
     expect(line).toMatchObject({ name: "Life drawing", rules: { access: "levels", open: true, levels: [levels[0]!.id] } });
     await saveSpace(port, line, { ...draftOf(line), access: "invited" });
-    await putOnList(port, id, now.people[0]!.id, "helper");
+    await putOnList(port, id, now.crowd.known[0]!.id, "helper");
     now = await readSpaces(port);
     line = now.spaces.find((s) => s.id === id)!;
     expect(line.rules.levels).toEqual([]);
-    expect(whoSees(now.people, line.rules).see.map((p) => p.id)).toEqual([now.people[0]!.id]);
+    expect(now.crowd.known.filter((p) => sees(p, line.rules)).map((p) => p.id)).toEqual([now.crowd.known[0]!.id]);
     await takeOffList(port, line.list[0]!.rowId);
-    await putOnList(port, id, now.people[0]!.id, "member");
+    await putOnList(port, id, now.crowd.known[0]!.id, "member");
     expect((await port.rows("space_people")).filter((r) => r["space_id"] === id)).toHaveLength(1);
     await setOpen(port, id, false);
     now = await readSpaces(port);
-    expect(whoSees(now.people, now.spaces.find((s) => s.id === id)!.rules).see).toEqual([]);
+    expect(whoSees(now.crowd, now.spaces.find((s) => s.id === id)!.rules).see).toBe(0);
     await moveSpace(port, now.spaces, id, -1);
     expect((await readSpaces(port)).spaces.findIndex((s) => s.id === id)).toBe(now.spaces.findIndex((s) => s.id === id) - 1);
   });
@@ -139,7 +184,7 @@ describe("from nothing", () => {
   it("a community that a first member can join: name, welcome, question, link, level", async () => {
     const { world, port } = await empty();
     let now = await readStart(port);
-    expect(now.done).toEqual({ who: false, welcome: false, question: false, invite: false });
+    expect(now.done).toEqual({ reach: true, who: false, welcome: false, question: false, law: published(now.ready, LAW_FIRST), invite: false });
     await saveWho(port, now, { community: "Monday choir", name: "Rosa", about: "I conduct." });
     now = await readStart(port);
     expect(now.card).toMatchObject({ name: "Rosa", userId: "mara" });
@@ -147,8 +192,8 @@ describe("from nothing", () => {
     await saveQuestion(port, now, { title: "Which song do you know by heart?", body: "" }, WORDS);
     await makeInvitation(port, { label: "First ten", levelId: null, most: "", endsOn: "" });
     now = await readStart(port);
-    expect(now.done).toEqual({ who: true, welcome: true, question: true, invite: false });
-    expect(tonightLeft(now)).toBe(1);
+    expect(now.done).toMatchObject({ reach: true, who: true, welcome: true, question: true, invite: false });
+    expect(tonightLeft(now)).toBe(now.done.law ? 1 : 2);
     const levels = await readLevels(port);
     await makeLevel(port, levels, { ...NEW_LEVEL, name: "Friends", price: "5" });
     expect((await readLevels(port)).levels[0]).toMatchObject({ name: "Friends", price: 5, onShop: false, offerId: expect.any(String) });
@@ -161,6 +206,11 @@ describe("from nothing", () => {
     expect((await member.all("feed")).map((p) => p["title"]).sort()).toEqual(["Welcome", "Which song do you know by heart?"]);
     expect((await readStart(port)).people).toHaveLength(1);
   });
+  it("nobody is reached before the door, the address and the mail are there", async () => {
+    const all = { open: true, address: "https://choir.example", mails: true };
+    expect([reachable(all), reachable({ ...all, open: false }), reachable({ ...all, address: null }), reachable({ ...all, mails: false }), reachable(null)]).toEqual([true, false, false, false, false]);
+    expect((await readStart(sampleTeam({ reach: { ...all, address: null } }))).done.reach).toBe(false);
+  });
   it("a second press changes what the first one wrote", async () => {
     const { port } = await empty();
     await saveWelcome(port, await readStart(port), { title: "", body: "One" }, WORDS);
@@ -168,36 +218,84 @@ describe("from nothing", () => {
     expect((await port.rows("posts")).map((p) => p["body"])).toEqual(["Two"]);
   });
   it("sends people to the members' side", () => {
-    expect(inviteAddress("ABC", "/apps/community/staff/today", "https://x.example")).toBe("https://x.example/apps/community/customer/join/ABC");
-    expect(inviteAddress("ABC", "/today", "https://x.example")).toBe("https://x.example/join/ABC");
+    const reach = { open: true, address: "https://choir.example/", mails: true };
+    // The team may sit at another address than the people outside do.
+    expect(inviteAddress("ABC", "/apps/community/staff/today", "http://192.168.1.5:4600", reach)).toBe("https://choir.example/apps/community/customer/join/ABC");
+    expect(inviteAddress("ABC", "/today", "https://x.example", reach)).toBe("https://x.example/join/ABC");
   });
 });
 
 describe("today", () => {
   it("shows the owner what waits, and the team no money and no police", async () => {
-    const [mara, ben] = [await readToday(sampleTeam()), await readToday(sampleTeam({ as: "ben" }))];
-    expect(Object.values(mara).every((p) => p.ok)).toBe(true);
-    expect(Object.values(ben).every((p) => p.ok)).toBe(true);
+    const [mara, ben] = [await readToday(sampleTeam(), { answers: true }), await readToday(sampleTeam({ as: "ben" }), { answers: true })];
+    for (const now of [mara, ben]) expect([now.decide, now.settle, now.waiting, now.asking, now.messages, now.quiet, now.week].every((p) => p.ok)).toBe(true);
     expect(nothingWaits(mara)).toBe(false);
-    expect(mara.waiting.ok && mara.waiting.value.some((w) => w.first)).toBe(true);
+    expect(mara.waiting.ok && mara.waiting.value.list.some((w) => w.first)).toBe(true);
     expect(ben.settle.ok && ben.settle.value.withdrawals).toEqual([]);
     expect(ben.decide.ok && ben.decide.value.reports.some((r) => r.police)).toBe(false);
   });
+  /** Somebody in this state, with a level that runs. */
+  const outside = (world: World, state: string | null, more: Record<string, unknown> = {}) => {
+    const level = world.list("levels").find((l) => l["on_shop"] === true || l["on_shop"] === 1)!;
+    const person = world.insert("people", { email: `out-${state ?? "none"}@example.org`, name: `Out ${state ?? "none"}`, adult: state !== null });
+    const id = world.idOf(person["@label"]!);
+    if (state !== null) world.insert("admissions", { person_id: id, state });
+    const row = world.insert("memberships", { person_id: id, level_id: world.idOf(level["@label"]!), status: "active", renews_at: "2027-02-01T11:00:00.000Z", ...more });
+    return { person: id, membership: world.idOf(row["@label"]!) };
+  };
+  const listed = async (port: Parameters<typeof readToday>[0]) => { const { settle } = await readToday(port); if (!settle.ok) throw new Error("not read"); return settle.value; };
+  it("lists everybody who is not in and has a level all the same", async () => {
+    const world = new World();
+    const port = sampleTeam({ world });
+    const before = (await listed(port)).out.length;
+    const all = Object.fromEntries((["applied", "refused", "banned", "left", null] as const).map((state) => [String(state), outside(world, state)]));
+    const { out } = await listed(port);
+    const by = (state: string) => out.find((o) => o.personId === all[state]!.person);
+    expect([by("applied")?.by, by("refused")?.by, by("banned")?.by, by("left")?.by, by("null")?.by]).toEqual(["waiting", "refused", "banned", "left", "young"]);
+    expect(out).toHaveLength(before + 5);
+    expect(by("applied")).toMatchObject({ renews: true, name: "Out applied", nextOn: expect.stringContaining("2027-02-01"), next: expect.any(Number) });
+    // The team sees it as well, since somebody of them may be the one who knows them.
+    expect((await listed(sampleTeam({ world, as: "ben" }))).out).toHaveLength(before + 5);
+  });
+  it("is quiet about whoever left and has what they paid for until its end", async () => {
+    const world = new World();
+    const { person } = outside(world, "left", { status: "ending", ends_at: "2027-02-01T11:00:00.000Z", renews_at: null });
+    expect((await listed(sampleTeam({ world }))).out.some((o) => o.personId === person)).toBe(false);
+  });
+  it("takes one off when it is ended, stopped and left alone, or left with a reason, and lists it again when it renews", async () => {
+    const world = new World();
+    const port = sampleTeam({ world });
+    const one = outside(world, "refused");
+    const find = async (): Promise<Out | undefined> => (await listed(port)).out.find((o) => o.personId === one.person);
+    await settleOut(port, (await find())!, await readOut(port, one.membership), "stop", "");
+    expect(await find()).toMatchObject({ renews: false });
+    await settleOut(port, (await find())!, null, "leave", " Agreed on the phone. ");
+    expect(world.open("memberships", world.find("memberships", one.membership)!)).toMatchObject({ let_run: "ending", let_run_reason: "Agreed on the phone." });
+    expect(await find()).toBeUndefined();
+    await port.act((await port.money(one.membership))!.id, { action: "undo-cancel" });
+    expect(await find()).toMatchObject({ renews: true });
+    await settleOut(port, (await find())!, await readOut(port, one.membership), "end", "");
+    expect(await find()).toBeUndefined();
+  });
   it("one part that cannot be read takes no other with it", async () => {
     const port = sampleTeam();
-    const now = await readToday({ ...port, rows: async (t, q) => { if (t === "join_answers") throw new Error("down"); return port.rows(t, q); } });
+    const now = await readToday({ ...port, ask: async (q) => { const a = await port.ask(q); for (const k of Object.keys(q) as (keyof typeof q)[]) if (q[k].table === "join_answers") a[k] = { ok: false }; return a; } });
     expect(now.asking.ok).toBe(false);
     expect(now.week.ok && now.waiting.ok).toBe(true);
-    expect(allFailed(await readToday(sampleTeam({ offline: true })))).toBe(true);
+    expect(allFailed(now)).toBe(false);
+    // Nothing at all came back: the page says so, and tries again.
+    await expect(readToday(sampleTeam({ offline: true }))).rejects.toThrow();
   });
   it("an answer stands under the card of whoever gave it", async () => {
     const port = sampleTeam();
-    const now = await readToday(port);
-    const [post] = now.waiting.ok ? now.waiting.value : [];
+    // Not before the team can answer from here.
+    expect((await readToday(port)).waiting).toEqual({ ok: true, value: { n: 0, list: [] } });
+    const now = await readToday(port, { answers: true });
+    const [post] = now.waiting.ok ? now.waiting.value.list : [];
     await answer(port, post!, " Welcome! ", port.world.idOf("team:mara"));
     expect((await readPost(port, post!.id))!.answers.at(-1)).toMatchObject({ team: true, by: "Mara Lindqvist", body: "Welcome!" });
-    const after = await readToday(port);
-    expect(after.waiting.ok && after.waiting.value.some((w) => w.id === post!.id)).toBe(false);
+    const after = await readToday(port, { answers: true });
+    expect(after.waiting.ok && after.waiting.value.list.some((w) => w.id === post!.id)).toBe(false);
   });
 });
 

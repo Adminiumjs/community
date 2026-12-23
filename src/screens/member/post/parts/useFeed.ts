@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Space } from "../../../../data/core/community.ts";
 import type { MemberPort } from "../../../../data/core/port.ts";
 import type { Row } from "../../../../data/core/rows.ts";
-import { dropFeed, EMPTY_FEED, isNew, keepFeed, keptFeed, lookAgain, readOn, spaceOf, type Feed } from "../../../../data/talk/feed.ts";
+import { dropFeed, EMPTY_FEED, isLeftOver, isNew, keepFeed, keptFeed, lookAgain, readOn, spaceOf, type Feed } from "../../../../data/talk/feed.ts";
 import { byHidden, type Hidden } from "../../../../data/talk/hidden.ts";
 import { refreshMe } from "../../../../state/app.ts";
 import { useAsOf } from "./useAsOf.ts";
@@ -41,7 +41,7 @@ export function useFeed(port: MemberPort, spaces: readonly Space[], hidden: Hidd
   const { asOf, good, bad } = useAsOf(port);
   const [busy, setBusy] = useState(false);
   const held = useMemo(() => new Set(spaces.filter((s) => s.lacks === null).map((s) => s.id)), [spaces]);
-  const wanted = useCallback((r: Row) => held.has(spaceOf(r)) && (spaceId === undefined || spaceOf(r) === spaceId) && !byHidden(hidden, r) && (keep === undefined || keep(r)), [held, spaceId, hidden, keep]);
+  const wanted = useCallback((r: Row) => held.has(spaceOf(r)) && (spaceId === undefined || spaceOf(r) === spaceId) && !byHidden(hidden, r) && !isLeftOver(r) && (keep === undefined || keep(r)), [held, spaceId, hidden, keep]);
   const want = useRef(wanted);
   want.current = wanted;
 

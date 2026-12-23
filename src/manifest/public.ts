@@ -10,6 +10,7 @@
  */
 import { withdrawEntry } from "@adminiumjs/legal-kit/manifest";
 
+import { LANGUAGES } from "../i18n/languages.ts";
 import { setting } from "./columns.ts";
 import { changes, gate, helperGate, IN_NOW, inside, READ, WRITE, writes } from "./gate.ts";
 
@@ -25,8 +26,8 @@ const newest = pages("created_at.desc");
 const byPosition = pages("position.asc", 100);
 const EDIT_WINDOW = { before: { plus: { hours: setting("edit_hours") } } };
 
-const POST = ["id", "space_id", "person_id", "by_team", "team_id", "kind", "title", "body", "pictures", "picture_words", "files", "film_link", "pinned_at", "state", "created_at", "edited_at", "comments", "last_comment_at", "likes", "helpful_id", "helped_profile_id", "waiting"];
-export const COMMENT = ["id", "space_id", "post_id", "answers_id", "person_id", "by_team", "team_id", "body", "picture", "picture_words", "state", "created_at", "edited_at", "likes"];
+const POST = ["id", "space_id", "person_id", "card_id", "by_team", "team_id", "kind", "title", "body", "pictures", "picture_words", "files", "film_link", "pinned_at", "state", "created_at", "edited_at", "comments", "last_comment_at", "likes", "helpful_id", "helped_profile_id", "waiting"];
+export const COMMENT = ["id", "space_id", "post_id", "answers_id", "person_id", "card_id", "by_team", "team_id", "body", "picture", "picture_words", "state", "created_at", "edited_at", "likes"];
 /** What a member may read of a level, for the shop as for their own page. */
 const LEVEL = ["id", "name", "description", "price", "period", "period_count", "trial_days", "joining_fee", "minimum_periods", "minimum_total", "notice_months", "max_periods", "pause_on", "pauses_a_year", "pause_min_periods", "pause_max_periods", "pause_notice_days", "pause_moves_term", "sort", "offer_id"];
 const CARD = ["id", "person_id", "name", "picture", "helped"];
@@ -64,6 +65,7 @@ export const PUBLIC_ACCESS: Entry[] = [
     methods: ["POST"],
     select: ["id"],
     writable: ["email", "language"],
+    writableValues: { language: [...LANGUAGES] },
     requires: ["email"],
     claimedBy: { table: "people", column: "person_id", optional: true },
     ...verified,
@@ -79,7 +81,7 @@ export const PUBLIC_ACCESS: Entry[] = [
     select: ["ref"],
     writable: ["link", "reason", "note", "reporter_email", "reporter_name", "language", "good_faith"],
     requires: ["link", "reason", "good_faith"],
-    writableValues: { good_faith: [true] },
+    writableValues: { good_faith: [true], language: [...LANGUAGES] },
     defaults: { source: "outside" },
     humanCheck: true,
     anonymous: { perValue: { columns: ["reporter_email"], n: 5 }, perIpHour: 20, perKeyHour: 300, plainText: ["reporter_name"] },
@@ -112,7 +114,7 @@ export const PUBLIC_ACCESS: Entry[] = [
     methods: ["PATCH"],
     select: ["id", "name", "language", "time_zone", "adult", "weekly_ok", "seen_at"],
     writable: ["name", "language", "time_zone", "adult", "weekly_ok", "weekly_asked_at", "reply_mails", "mention_mails", "announce_mails", "event_mails", "recording_mails", "visit", "seen_before"],
-    writableValues: { adult: [true] },
+    writableValues: { adult: [true], language: [...LANGUAGES] },
     ...mine("id"),
   },
   { table: "admissions", name: "my_admission", methods: ["GET"], select: ["id", "person_id", "state", "asked_way", "let_in_at", "refused_at", "refusal_note", "paused_until", "wants_level_id", "rules_version", "created_at"], ...mine() },
@@ -250,9 +252,9 @@ export const PUBLIC_ACCESS: Entry[] = [
     holds: gate("space_id", READ),
     files: ["file", "picture"],
   },
-  // A card by its number, for a name beside a post; about, place and link only of somebody who is in the list.
-  { table: "profiles", name: "cards", methods: ["GET"], select: CARD, filters: CARDS_IN, ...pages("id.asc", 100), ...verified, holds: gate("space_id", READ), files: ["picture"] },
-  { table: "profiles", name: "member_list", methods: ["GET"], select: CARD_LISTED, filters: [...CARDS_IN, eq("listed", true)], ...newest, ...verified, holds: gate("space_id", READ), files: ["picture"] },
+  // A card by its number, for a name beside a post, the newest first; about, place and link only of somebody who is in the list.
+  { table: "profiles", name: "cards", methods: ["GET"], select: CARD, filters: CARDS_IN, ...pages("id.desc", 100), ...verified, holds: gate("space_id", READ), files: ["picture"] },
+  { table: "profiles", name: "member_list", methods: ["GET"], select: CARD_LISTED, filters: [...CARDS_IN, eq("listed", true)], ...pages("created_at.desc", 100), ...verified, holds: gate("space_id", READ), files: ["picture"] },
   // A member reports a post, an answer or a card they can see.
   {
     table: "reports",

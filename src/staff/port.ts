@@ -101,6 +101,9 @@ export interface Readiness {
   trials: boolean;
 }
 
+/** `trial`: only what was made while payments were tried out. Adminium lists that as sample too, and takes it out with it. */
+export interface SampleNow { loaded: boolean; trial?: boolean }
+
 export interface TeamPort {
   readonly source: "sample" | "live";
   me(): TeamMe;
@@ -137,7 +140,7 @@ export interface TeamPort {
   /** Whether people can reach the community; null for whoever may not know. */
   reach(): Promise<Reach | null>;
   /** The sample people and posts: there or not, and putting them in or taking them out. */
-  sample(): Promise<{ loaded: boolean }>;
+  sample(): Promise<SampleNow>;
   setSample(on: boolean): Promise<void>;
   /** Who may sign in to the team's side, for the name card of each; empty for whoever may not know, as the team may not. */
   staff(): Promise<Colleague[]>;

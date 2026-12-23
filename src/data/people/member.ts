@@ -6,7 +6,7 @@ import type { MoneyPanel, TeamPort } from "../../staff/port.ts";
 import { idOf, num, str, yes, type Row } from "../core/rows.ts";
 import { putOnList, takeOffList } from "../run/spaces.ts";
 import { BOUND } from "../run/who.ts";
-import { eq, faceOf, oneOf, readTeamNames, type Face } from "./ask.ts";
+import { eq, faceOf, oneOf, readNamesakes, readTeamNames, type Face } from "./ask.ts";
 import { threadsOf, type ThreadLine } from "./threads.ts";
 
 export const NOTE_MOST = 1000;
@@ -51,6 +51,8 @@ export interface OneMember extends Face {
   moneyOpen: MoneyOpen | null;
   /** Linked to somebody of the team in Settings: Adminium takes no pause and no ban for them. */
   ofTeam: boolean;
+  /** They go by the name of somebody of the team, and are not that person. */
+  namesake: string | null;
   asked: { question: string; answer: string }[];
   spaces: MemberSpace[];
   threads: ThreadLine[];
@@ -70,12 +72,12 @@ export async function readMember(port: TeamPort, id: string): Promise<OneMember 
     port.rows("decisions", { where: [...mine, { column: "state", op: "neq", value: "draft" }] }), port.rows("space_people", { where: mine }),
   ]);
   if (person === undefined) return null;
-  const [levels, spaces, opens, answers, invitations, periods, by, threads, crew] = await Promise.all([
+  const [levels, spaces, opens, answers, invitations, periods, by, threads, crew, namesakes] = await Promise.all([
     port.rows("levels"), port.rows("spaces"), port.rows("level_spaces"),
     admission === undefined ? [] : port.rows("join_answers", { where: [eq("admission_id", admission["id"])] }),
     idOf(admission?.["invitation_id"]) === null ? [] : port.rows("invitations", { where: [eq("id", admission!["invitation_id"])], most: 1 }),
     port.rows("membership_periods", { where: [oneOf("membership_id", memberships.map((m) => m["id"]))] }),
-    readTeamNames(port), threadsOf(port, id), port.rows("team", { where: mine, most: 1 }),
+    readTeamNames(port), threadsOf(port, id), port.rows("team", { where: mine, most: 1 }), readNamesakes(port),
   ]);
   const levelOf = (key: unknown) => levels.find((l) => String(l["id"]) === idOf(key));
   const levelName = (key: unknown) => str(levelOf(key)?.["name"]) ?? "";
@@ -100,6 +102,7 @@ export async function readMember(port: TeamPort, id: string): Promise<OneMember 
     wrote: [...posts.slice(0, 3).map(word("post")), ...comments.slice(0, 3).map(word("answer"))].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 3),
     decided: [...decisions].sort(byDate("given_at")).map((d) => ({ id: String(d["id"]), state: str(d["state"]) ?? "", rule: str(d["rule"]), reason: str(d["reason"]), by: by(d["by_user"]), at: str(d["given_at"]) ?? String(d["created_at"]), until: str(d["until"]) })),
     ofTeam: crew.length > 0,
+    namesake: namesakes.of(id, faceOf(person, card ?? null).name),
     moneyOpen: ban === undefined || !yes(ban["was_member"]) || str(ban["settled"]) !== null || ban["money"] === "nothing_runs" ? null : { decisionId: String(ban["id"]), membershipId: idOf(ban["membership_id"]), wish: str(ban["money"]) },
     asked: answers.flatMap((a) => (str(a["answer"]) === null ? [] : [{ question: str(a["question"]) ?? "", answer: str(a["answer"])! }])),
     spaces: spaces.filter((s) => s["kind"] !== "members").sort((a, b) => (num(a["position"]) ?? 0) - (num(b["position"]) ?? 0)).flatMap((s): MemberSpace[] => {

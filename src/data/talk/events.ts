@@ -20,6 +20,8 @@ export function phaseOf(e: Row, now: number): Phase {
   return e["where_kind"] !== "place" && from !== null && now >= Date.parse(from) ? "open" : "before";
 }
 export const inCall = (e: Row): boolean => e["where_kind"] !== "place";
+/** The link is for everybody, or, where the places are counted, for whoever has one. Adminium hands it to the whole space. */
+export const mayCall = (e: Row, coming: boolean): boolean => coming || num(e["places"]) === null;
 /** All places taken; no number of places is no end of them. */
 export const isFull = (e: Row): boolean => num(e["places"]) !== null && (num(e["coming"]) ?? 0) >= num(e["places"])!;
 /**

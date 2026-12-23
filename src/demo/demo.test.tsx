@@ -94,7 +94,7 @@ describe("what one does, the others see", () => {
     await type(field(inMain(), /e-mail address/), "robin@example.com");
     await press(control(inMain(), "Send me the link"));
     await type(field(inMain(), /six digits/), "123456");
-    await press(control(inMain(), "Go on"));
+    await press(control(inMain(), "Only this time"));
     expect(document.querySelector(".dm-code")).toBeNull();
     await type(field(inMain(), "Your name"), "Robin Test");
     await press(pick(/18 or older/));

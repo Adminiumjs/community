@@ -119,5 +119,7 @@
   "state.loadAgain": "Load again",
   "state.updated": "There is a new version",
   "state.updatedSub": "This part needs the page loaded anew. What you typed here and have not saved goes with it, so copy it first.",
-  "state.loadPage": "Load the page anew"
+  "state.loadPage": "Load the page anew",
+  "state.tooFast": "A little too fast",
+  "state.tooFastSub": "The community is there. Wait a moment, then try again."
 }

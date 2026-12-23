@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
+import { act } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { sampleMember, World } from "../../../data/sample/memory.ts";
-import { clean, control, dialog, field, has, openTeam, press, textOf, type } from "../../../testing/render.tsx";
+import { clean, control, dialog, field, has, openTeam, press, settle, textOf, type } from "../../../testing/render.tsx";
 
 afterEach(clean);
 const idOf = (world: World, key: string) => world.idOf(key);
@@ -66,6 +67,8 @@ describe("who can see this", () => {
     const { page, port } = await openTeam("space", { as: "ben", world, rest: idOf(world, "space:hello") });
     await press(control(page, "Name a helper"));
     await type(dialog().querySelector("input"), "Luc");
+    await act(async () => { await new Promise((go) => setTimeout(go, 400)); });
+    await settle();
     await press(control(dialog(), /Lucía/));
     expect((await port.rows("space_people")).some((r) => String(r["space_id"]) === idOf(world, "space:hello") && r["role"] === "helper" && r["left_at"] == null)).toBe(true);
     expect(textOf(page)).toContain("Lucía can hide with a reason, nothing else.");

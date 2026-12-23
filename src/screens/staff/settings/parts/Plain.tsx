@@ -6,7 +6,7 @@ import { WEEKLY_MAIL } from "../../../../app/features.ts";
 import { Note } from "../../../../components/States.tsx";
 import { Go, Tag } from "../../../../components/ui.tsx";
 import { idOf } from "../../../../data/core/rows.ts";
-import { readLevels } from "../../../../data/run/levels.ts";
+import { BOUND } from "../../../../data/run/who.ts";
 import { sellerMissing } from "../../../../data/run/settings.ts";
 import { useI18n } from "../../../../i18n/index.tsx";
 import { Drafts, Points } from "../../../../legal/Drafts.tsx";
@@ -90,7 +90,7 @@ export function MailPart(props: PartProps) {
     </div>
   );
 }
-export const MoneyPart = (props: PartProps) => <Read read={() => readLevels(props.port)}>{(now) => <Money {...props} held={now.levels.reduce((n, l) => n + l.members.length, 0)} levels={now.levels.length} />}</Read>;
+export const MoneyPart = (props: PartProps) => <Read read={() => Promise.all([props.port.page("memberships", { where: [{ column: "status", op: "in", value: BOUND }], limit: 1 }), props.port.page("levels", { limit: 1 })])}>{([held, levels]) => <Money {...props} held={held.total} levels={levels.total} />}</Read>;
 function Money({ held, levels, ...props }: PartProps & { /** Memberships that run. */ held: number; levels: number }) {
   const { t } = useI18n();
   const form = useForm(props, ["currency", "vat_rate"]);

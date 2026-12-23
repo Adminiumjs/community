@@ -35,14 +35,20 @@ describe("deleting an account", () => {
     expect(await leaveForGood(refusing("PUBLIC_MEMBERSHIP_RUNNING", { reason: "running" }))).toEqual({ may: false, why: "runs", until: null });
     await expect(leaveForGood(refusing("SOMETHING_ELSE"))).rejects.toThrow("no");
   });
-  it("takes back what has a picture first, never one the team is looking at", async () => {
-    const { of, did } = port(["ended"], [
-      { id: 1, state: "shown", pictures: '["f1"]', reported: 0 },
+  it("takes back what nobody answered and what has a picture first, never one the team is looking at", async () => {
+    const posts = [
+      { id: 1, state: "shown", pictures: '["f1"]', reported: 0, comments: 3 },
       { id: 2, state: "shown", pictures: ["f2"], reported: 1 },
       { id: 3, state: "hidden", pictures: ["f3"] },
-      { id: 4, state: "shown", pictures: null, files: null },
-    ]);
+      { id: 4, state: "shown", pictures: null, files: null, comments: 0 },
+      { id: 5, state: "shown", pictures: null, files: null, comments: 2 },
+    ];
+    const { of, did } = port(["ended"], posts);
     expect(await leaveForGood(of)).toEqual({ may: true });
-    expect(did).toEqual(["take_back_post 1", "forget"]);
+    expect(did).toEqual(["take_back_post 1", "take_back_post 4", "forget"]);
+    // A space that is shut to them by now keeps nobody from leaving; a server that does not answer does.
+    const refusing = (error: Error) => ({ ...port(["ended"], posts).of, change: () => Promise.reject(error) });
+    expect(await leaveForGood(refusing(new Refused(403, "PUBLIC_NOT_HOLDING", "no")))).toEqual({ may: true });
+    await expect(leaveForGood(refusing(new Refused(500, "X", "off")))).rejects.toThrow("off");
   });
 });

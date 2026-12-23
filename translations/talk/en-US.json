@@ -386,5 +386,7 @@
   "se.notYet": "There is no search over everything yet.",
   "se.notYetSub": "Each space has a field to search what was written there.",
   "wr.pictureRule": "Up to 5 MB, as JPG or PNG.",
-  "wr.fileRule": "Up to 25 MB: PDF, Word, Excel, PowerPoint, ZIP or sound."
+  "wr.fileRule": "Up to 25 MB: PDF, Word, Excel, PowerPoint, ZIP or sound.",
+  "pt.wordsGone": "Whoever wrote this has left, and took the words along.",
+  "ev.linkSeats": "The link is for everybody who has a place."
 }

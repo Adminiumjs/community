@@ -1,8 +1,9 @@
-/** Everything of theirs in one file, made by Adminium when they ask. */
+/** Everything of theirs in one file, made when they ask. */
 import { useState } from "react";
 
 import { Btn } from "../../../../components/ui.tsx";
 import type { MemberPort } from "../../../../data/core/port.ts";
+import { everything } from "../../../../data/join/archive.ts";
 import { troubleOf } from "../../../../data/talk/trouble.ts";
 import { useI18n } from "../../../../i18n/index.tsx";
 import { app, say } from "../../../../state/app.ts";
@@ -15,12 +16,15 @@ export function DownloadData({ port, label }: { port: MemberPort; label?: string
   const [busy, setBusy] = useState(false);
   const [asks, setAsks] = useState(false);
   const load = async () => {
+    const { file, missing } = await everything(port);
     const a = document.createElement("a");
-    a.href = await port.download();
+    a.href = URL.createObjectURL(file);
     a.download = "my-data.zip";
     a.click();
+    const { href } = a;
+    setTimeout(() => URL.revokeObjectURL(href), 60_000);
     setAsks(false);
-    say(t("jn.loaded"));
+    say(missing === 0 ? t("jn.loaded") : t("jn.loadedMissing", { n: missing }));
   };
   const press = async () => {
     setBusy(true);

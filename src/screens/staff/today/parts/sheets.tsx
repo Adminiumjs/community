@@ -1,16 +1,18 @@
-/** A post read whole with its answers, and a form for withdrawing that somebody sent. */
+/** A post read whole with its answers, a form for withdrawing that somebody sent, and the money of somebody who is not in. */
 import { useState } from "react";
 
 import { ANSWERS } from "../../../../app/features.ts";
 import { Sheet } from "../../../../components/Sheet.tsx";
-import { Nothing, Note } from "../../../../components/States.tsx";
-import { Btn, Facts, TextBox } from "../../../../components/ui.tsx";
+import { Loading, Nothing, Note, Offline } from "../../../../components/States.tsx";
+import { Btn, Facts, Radio, TextBox } from "../../../../components/ui.tsx";
 import type { Card } from "../../../../data/run/start.ts";
-import { answer, lookedAt, readPost, type Settle } from "../../../../data/run/today.ts";
+import { NotGivenBack } from "../../../../data/people/member.ts";
+import { answer, lookedAt, readOut, readPost, settleOut, type Out, type OutWish, type Settle } from "../../../../data/run/today.ts";
 import { useI18n } from "../../../../i18n/index.tsx";
 import { useFormat } from "../../../../i18n/useFormat.tsx";
 import type { TeamPort } from "../../../../staff/port.ts";
 import { tell } from "../../../../staff/state.ts";
+import { useAsync } from "../../../../state/useAsync.ts";
 import { Read, TeamPicture, useSave } from "../../settings/parts/shared.tsx";
 
 export function AnswerForm({ port, post, card, name, ink = false, onSent }: { port: TeamPort; post: { id: string; spaceId: string }; card: Card; name: string; ink?: boolean; onSent?: () => void }) {
@@ -61,6 +63,61 @@ export function WithdrawalSheet({ port, notice: w, onClose }: { port: TeamPort; 
     <Sheet title={t("rn.withdrew", { name: w.name })} onClose={onClose} foot={<><Btn kind="primary" large busy={save.busy} onClick={() => void save.run(() => lookedAt(port, w.id), () => { onClose(); tell(t("rn.saved")); })}>{t("rn.wasDone")}</Btn><Btn large onClick={onClose}>{t("rn.notNow")}</Btn></>}>
       <Facts rows={[[t("rn.cameIn"), f.when(w.at)], [t("rn.name"), <bdi key="n">{w.name}</bdi>], [t("rn.email"), <bdi key="e">{w.email}</bdi>], [t("rn.contract"), <bdi key="c">{w.contract}</bdi>], ...(w.which === null ? [] : [[t("rn.whatAbout"), <bdi key="w">{w.which}</bdi>] as const])]} />
       <p>{t("rn.withdrewDo")}</p>
+      {save.failed}
+    </Sheet>
+  );
+}
+
+/** What becomes of a level that opens nothing: ended, left to run out, or left as it is with a reason. Only the owner gets here. */
+export function OutSheet({ port, out, name, onClose }: { port: TeamPort; out: Pick<Out, "membershipId" | "level" | "renews">; name: string; onClose: () => void }) {
+  const { t } = useI18n();
+  const f = useFormat();
+  const save = useSave();
+  const [wish, setWish] = useState<OutWish | null>(null);
+  const [why, setWhy] = useState("");
+  const [tried, setTried] = useState(false);
+  const [stuck, setStuck] = useState(false);
+  const held = useAsync(() => readOut(port, out.membershipId), [out.membershipId]);
+  const money = held.status === "ready" ? held.value : null;
+  const may = (action: string) => money?.actions.includes(action) === true;
+  const sum = money?.unused ?? null;
+  const ways: { wish: OutWish; label: string; sub: string }[] = [
+    ...(may("cancel-now") && sum !== null && sum > 0 ? [{ wish: "refund" as const, label: t("rn.outRefund", { sum: f.money(sum) }), sub: t("rn.outRefundSub") }] : []),
+    ...(may("cancel-now") ? [{ wish: "end" as const, label: t("rn.outEnd"), sub: t("rn.outEndSub") }] : []),
+    ...(may("cancel") ? [{ wish: "stop" as const, label: t("rn.outStop"), sub: t("rn.outStopSub") }] : []),
+    { wish: "leave" as const, label: t("rn.outLeave"), sub: t(out.renews ? "rn.outLeaveRuns" : "rn.outLeaveSub") },
+  ];
+  // Unasked, nothing is chosen that takes days from somebody without giving their money back.
+  const chosen = wish ?? (ways.find((w) => w.wish !== "end") ?? ways[0]!).wish;
+  const press = () => {
+    setTried(true);
+    if (chosen === "leave" && why.trim() === "") return;
+    void save.run(async () => {
+      try {
+        await settleOut(port, out, money, chosen, why);
+        return true;
+      } catch (error) {
+        if (!(error instanceof NotGivenBack)) throw error;
+        return false;
+      }
+    }, (back) => {
+      if (!back) return setStuck(true);
+      onClose();
+      tell(t("rn.outDone"));
+    });
+  };
+  return (
+    <Sheet title={t("rn.outTitle", { name, level: out.level })} onClose={onClose} foot={stuck ? <Btn large onClick={onClose}>{t("common.close")}</Btn> : <><Btn kind={chosen === "refund" || chosen === "end" ? "danger" : "primary"} large busy={save.busy} disabled={held.status !== "ready"} onClick={press}>{t("rn.settleIt")}</Btn><Btn large onClick={onClose}>{t("rn.notNow")}</Btn></>}>
+      {held.status === "loading" ? <Loading /> : held.status === "error" ? <Offline onRetry={held.reload} /> : stuck ? <Note tone="warn" alert>{t("rn.outNotBack")}</Note> : (
+        <>
+          {money === null ? <Note tone="warn">{t("rn.outNoMoney")}</Note> : null}
+          <fieldset className="rn-set">
+            <legend className="vh">{t("rn.outTitle", { name, level: out.level })}</legend>
+            {ways.map((w) => <Radio key={w.wish} name="out" checked={chosen === w.wish} onChange={() => setWish(w.wish)} label={w.label} sub={w.sub} />)}
+          </fieldset>
+          {chosen === "leave" ? <TextBox label={t("rn.outWhy")} rows={2} maxLength={500} value={why} hint={t("rn.outWhyHint")} error={tried && why.trim() === "" ? t("rn.outWhyError") : null} onChange={(e) => setWhy(e.target.value)} /> : null}
+        </>
+      )}
       {save.failed}
     </Sheet>
   );

@@ -64,7 +64,8 @@ export const refusal = async (work: Promise<unknown>): Promise<string> =>
 // Clocks are moved and e-mails waited for: thirty seconds are not enough for a person's whole story.
 vi.setConfig({ testTimeout: 300_000 });
 
-export function communityOn(engine: Engine, file: FileName, settings: Row = {}) {
+/** `bare`: the app is installed and nothing else is done, in Adminium or in the community. */
+export function communityOn(engine: Engine, file: FileName, settings: Row = {}, bare = false) {
   const port = PORT_BASE + FILES.indexOf(file) * 12 + (["sqlite", "postgres", "mysql"] as const).indexOf(engine) * 4;
   const base = `http://127.0.0.1:${String(port)}`;
   let booted: Server | null = null;
@@ -84,7 +85,10 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}) 
     await up().setClock(at);
     [clock, setAt] = [at, Date.now()];
     // A day's sign-in is over by then. Whoever else is needed after a long way signs in again themselves (`again`).
-    if (far) await owner.caller.signIn(ADMIN.email, ADMIN.password);
+    if (!far) return;
+    await owner.caller.signIn(ADMIN.email, ADMIN.password);
+    // Signed in anew, their page is a new one too.
+    if ((owner.port as TeamPort | null) !== null) owner.port = await portOf(owner.caller);
   };
 
   // ── rows, as the owner unless said otherwise ──
@@ -194,8 +198,9 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}) 
     const [rules] = await rows("house_rules");
     return person.port.make("ask", { rules_version: rules?.["version"] ?? 1, ...values } as never);
   };
-  const member = async (key: string, level?: Row, startNow = true): Promise<Person> => {
-    const person = await account(key, level !== undefined);
+  /** `tab`: in the owner's rehearsing tab, so they may buy; with a level they have bought it. */
+  const member = async (key: string, level?: Row, startNow = true, tab = level !== undefined): Promise<Person> => {
+    const person = await account(key, tab);
     await asks(person);
     const admission = await until(async () => { const a = await admissionOf(person); return a["let_in_at"] === null ? undefined : a; }, `${key} to be let in`, 30_000, 200);
     await person.port.make("make_card", { admission_id: String(admission["id"]), name: `${key} Card` });
@@ -248,7 +253,7 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}) 
   // ── the team's side ──
   const portOf = async (caller: Caller): Promise<TeamPort> => {
     const doc = ok(await caller.get<Record<string, unknown>>(`/apps/${KEY}/staff/surface-config.json`));
-    return liveTeam(parseStaffConfig(doc as never, { base: `/apps/${KEY}/staff/` })!, async () => String(doc["csrfToken"]), caller.fetcher());
+    return liveTeam(parseStaffConfig(doc as never, { base: `/apps/${KEY}/staff/` })!, async () => caller.sessionHeaders("POST")["x-adminium-csrf"] ?? "", caller.fetcher());
   };
   /** A person of the team, with one role of the app, set up as the staff side sends them to. */
   const hire = async (key: string, role = "Team"): Promise<Staff> => {
@@ -280,6 +285,7 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}) 
     expect(JSON.stringify(installed.rules.skipped)).toBe("[]");
     const schema = ok(await owner.caller.get<{ model: { tables: { id: string; name: string }[] } }>(`/api/v1/connections/${connectionId}/schema`));
     ids = Object.fromEntries(schema.model.tables.filter((t) => t.name.startsWith(`${KEY}_`)).map((t) => [t.name.replace(`${KEY}_`, ""), t.id]));
+    if (bare) return void (owner.port = await portOf(owner.caller));
     ok(await owner.caller.put("/api/v1/public-api", { enabled: true }));
     ok(await owner.caller.put("/api/v1/settings/email", { publicOrigin: base }));
     ok(await owner.caller.put("/api/v1/privacy/notice", { businessName: "Pencil Harbour", noticeUrl: "https://harbour.example/privacy" }));

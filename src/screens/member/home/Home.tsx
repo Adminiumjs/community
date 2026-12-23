@@ -13,10 +13,10 @@ import { idOf, str, yes, type Row } from "../../../data/core/rows.ts";
 import { newestAnswers } from "../../../data/talk/answers.ts";
 import { shelvesOf, startOf } from "../../../data/talk/events.ts";
 import { freshSpaces, isNew, readOn, readPinned } from "../../../data/talk/feed.ts";
-import { byHidden } from "../../../data/talk/hidden.ts";
+import { byHidden, type Hidden } from "../../../data/talk/hidden.ts";
 import { newOnes, readForMe, type ForMe } from "../../../data/talk/news.ts";
 import { offerFor } from "../../../data/talk/offer.ts";
-import { readMembers } from "../../../data/talk/members.ts";
+import { nextMembers, NOBODY_YET } from "../../../data/talk/members.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
 import { app, go } from "../../../state/app.ts";
@@ -35,13 +35,14 @@ import { sinceText } from "./since.ts";
 import "../post/parts/talk.css";
 
 const firstName = (me: Me) => (me.card?.name ?? me.name ?? "").trim().split(/\s+/)[0] ?? "";
+const NOT_HIDDEN: Hidden = new Map();
 const WIDE = "(min-width: 768px)";
 
 /** Who came in the last days, of those who chose to be found. Not on a phone, where the page is about what was written. */
 function NewHere({ port, me }: { port: MemberPort; me: Me }) {
   const { t } = useI18n();
   const [wide] = useState(() => typeof matchMedia === "undefined" || matchMedia(WIDE).matches);
-  const read = useAsync(async () => (wide ? (await readMembers(port)).filter((m) => m.personId !== me.id && m.since !== null && port.now() - Date.parse(m.since) < 7 * 86_400_000).sort((a, b) => Date.parse(b.since!) - Date.parse(a.since!))[0] : undefined), [port, me.id, wide]);
+  const read = useAsync(async () => (wide ? (await nextMembers(port, NOBODY_YET)).tiles.filter((m) => m.personId !== me.id && m.since !== null && port.now() - Date.parse(m.since) < 7 * 86_400_000).sort((a, b) => Date.parse(b.since!) - Date.parse(a.since!))[0] : undefined), [port, me.id, wide]);
   if (read.status !== "ready" || read.value === undefined) return null;
   const m = read.value;
   return (
@@ -95,7 +96,7 @@ function Inside({ port, community, me, spaces }: { port: MemberPort; community: 
   const f = useFormat();
   const { talk, failed, reload } = useTalk(port, me);
   const since = me.seenBefore;
-  const feed = useFeed(port, spaces, useMemo(() => talk?.hidden ?? new Map<string, string>(), [talk?.hidden]), { since });
+  const feed = useFeed(port, spaces, useMemo(() => talk?.hidden ?? NOT_HIDDEN, [talk?.hidden]), { since });
   const events = useEvents(port);
   const coming = useReply(port, me, events.reload);
   const [tab, setTab] = useState<"posts" | "answers">("posts");

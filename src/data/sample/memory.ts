@@ -603,13 +603,8 @@ export function sampleMember({ world = new World(), as = null, offline = false, 
     signOut: async () => {
       me = null;
     },
-    // Everything a door about oneself shows, and what the team wrote about them.
-    download: async () => {
-      if (me === null) return never("PUBLIC_REF_NOT_FOUND", 404);
-      const mine = [...ENTRIES.values()].filter((e) => e.methods.includes("GET") && ownDoor(e));
-      const tables = Object.fromEntries([...new Set(mine.map((e) => e.table))].map((table) => [table, world.list(table).filter((r) => mine.some((e) => e.table === table && world.sees(e, r, me, false))).map((r) => world.open(table, r))]));
-      return `data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(tables, null, 2))}`;
-    },
+    // Everything stands on one's own pages here, and the app adds that.
+    download: async () => (me === null ? never("PUBLIC_REF_NOT_FOUND", 404) : new Blob([])),
     forget: async () => {
       const row = world.list("people").find((p) => link(p["@label"]!) === me);
       if (me === null || row === undefined) return never("PUBLIC_REF_NOT_FOUND", 404);

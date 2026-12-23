@@ -1,27 +1,28 @@
 /**
- * From nothing to a community somebody can join: four small things, in an order that works, each of which can be left out and
- * taken up later. The page keeps no list of its own: what is there is done, wherever it was made.
+ * From nothing to a community somebody can join: six things, in an order that works. It begins with what Adminium has to have
+ * switched on, since without that nothing else here reaches anybody, and no link is shown before. The page keeps no list of its
+ * own: what is there is done, wherever it was made.
  */
 import { useState, type ReactNode } from "react";
 
 import type { TeamScreenProps } from "../../../app/screens.ts";
 import { teamHref } from "../../../app/address.ts";
 import { ANSWERS } from "../../../app/features.ts";
-import { Loading, Offline } from "../../../components/States.tsx";
+import { Loading, Note, Offline } from "../../../components/States.tsx";
 import { Avatar, Btn, Go, Icon, Radio } from "../../../components/ui.tsx";
 import { str } from "../../../data/core/rows.ts";
-import { draftsLeft } from "../../../data/run/settings.ts";
-import { inviteAddress, makeInvitation, readStart, saveQuestion, tonightLeft, type StartNow } from "../../../data/run/start.ts";
+import { inviteAddress, makeInvitation, published, reachable, readStart, saveQuestion, STEPS, tonightLeft, type StartNow } from "../../../data/run/start.ts";
 import { firstName } from "../../../data/run/who.ts";
 import { timeIn } from "../../../i18n/format.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
 import { Face } from "../../../staff/Face.tsx";
 import { Page } from "../../../staff/Frame.tsx";
-import type { Readiness, TeamPort } from "../../../staff/port.ts";
-import { goTeam, tell, useTeam } from "../../../staff/state.ts";
+import type { TeamPort, SampleNow } from "../../../staff/port.ts";
+import { changed, goTeam, tell, useTeam } from "../../../staff/state.ts";
 import { useAsync } from "../../../state/useAsync.ts";
-import { Ask, TeamPicture, usePeople, useSave } from "../settings/parts/shared.tsx";
+import { TeamPicture, usePeople, useSave } from "../settings/parts/shared.tsx";
+import { SampleBand } from "./parts/SampleBand.tsx";
 import { QuestionSheet, WelcomeSheet, WhoSheet } from "./parts/sheets.tsx";
 
 const QUESTIONS = ["rn.ask1", "rn.ask2", "rn.ask3"] as const;
@@ -40,35 +41,39 @@ function useGreeting(port: TeamPort) {
 }
 
 export default function Start({ port }: TeamScreenProps) {
-  const { t } = useI18n();
   const greet = useGreeting(port);
-  const people = usePeople();
   const version = useTeam((s) => s.version);
-  const held = useAsync(() => Promise.all([readStart(port), port.sample(), port.readiness()]), [version]);
-  const me = firstName(port.me().name);
+  const held = useAsync(() => Promise.all([readStart(port), port.sample()]), [version]);
   if (held.status !== "ready")
     return (
-      <Page title={<span className="rn-start-title">{greet(me)}</span>}>
+      <Page title={<span className="rn-start-title">{greet(firstName(port.me().name))}</span>}>
         {held.status === "error" ? <Offline onRetry={held.reload} /> : <><span className="vh"><Loading /></span><Bones /></>}
       </Page>
     );
-  const [now, sample, ready] = held.value;
+  const [now, sample] = held.value;
+  return <StartList port={port} now={now} sample={sample} />;
+}
+/** The list itself, of what was read: Today shows it as its own page while nobody ever knocked. */
+export function StartList({ port, now, sample }: { port: TeamPort; now: StartNow; sample: SampleNow }) {
+  const { t } = useI18n();
+  const greet = useGreeting(port);
+  const people = usePeople();
   const left = tonightLeft(now);
-  const name = firstName(now.card?.name ?? "") || me;
-  const [title, sub] = left === 0 ? [now.people.length === 1 ? t("rn.oneIn") : t("rn.manyIn", { people: people(now.people.length) }), undefined] : left === 1 ? [t("rn.oneMore"), now.done.invite ? undefined : t("rn.oneMoreSub")] : [greet(name), t("rn.fourThings")];
+  const name = firstName(now.card?.name ?? "") || firstName(port.me().name);
+  const [title, sub] = left === 0 ? [now.members === 1 ? t("rn.oneIn") : now.members === 0 ? t("rn.whatStands") : t("rn.manyIn", { people: people(now.members) }), undefined] : left === 1 ? [t("rn.oneMore"), now.done.invite ? undefined : t("rn.oneMoreSub")] : [greet(name), t("rn.sixThings")];
   return (
     <>
-      {sample.loaded ? <SampleBand port={port} /> : null}
+      {sample.loaded ? <SampleBand port={port} trial={sample.trial === true} /> : null}
       <Page title={<span className="rn-start-title">{title}</span>} sub={sub === undefined ? undefined : <span className="rn-lead" style={{ display: "block" }}>{sub}</span>}>
         <div className="rn-main">
           <div className="rn-stack" style={{ gap: 56 }}>
             <Steps port={port} now={now} />
             {now.people.length > 0 ? <Ten port={port} now={now} /> : null}
-            <BeforeSelling port={port} now={now} ready={ready} />
+            <BeforeSelling port={port} now={now} />
           </div>
           <aside className="rn-aside">
             <Places now={now} />
-            {sample.loaded ? null : <LoadSample port={port} />}
+            {sample ? null : <LoadSample port={port} />}
           </aside>
         </div>
       </Page>
@@ -77,7 +82,7 @@ export default function Start({ port }: TeamScreenProps) {
 }
 const Bones = () => (
   <div aria-hidden="true" style={{ maxWidth: 820 }}>
-    {[1, 2, 3, 4].map((n) => <div key={n} className="rn-line row" style={{ padding: "30px 0", alignItems: "flex-start", gap: 24 }}><span className="rn-skel" style={{ width: 56, height: 64 }} /><span className="grow col"><span className="rn-skel" style={{ width: "46%", height: 28 }} /><span className="rn-skel" style={{ width: "72%", height: 18 }} /></span></div>)}
+    {STEPS.map((n) => <div key={n} className="rn-line row" style={{ padding: "30px 0", alignItems: "flex-start", gap: 24 }}><span className="rn-skel" style={{ width: 56, height: 64 }} /><span className="grow col"><span className="rn-skel" style={{ width: "46%", height: 28 }} /><span className="rn-skel" style={{ width: "72%", height: 18 }} /></span></div>)}
   </div>
 );
 
@@ -88,29 +93,31 @@ function Steps({ port, now }: { port: TeamPort; now: StartNow }) {
   const [sheet, setSheet] = useState<"who" | "welcome" | "question" | null>(null);
   const [ask, setAsk] = useState<(typeof QUESTIONS)[number]>(QUESTIONS[0]);
   const { done } = now;
-  const next = !done.who ? 1 : !done.welcome ? 2 : !done.question ? 3 : !done.invite ? 4 : 0;
+  const next = STEPS.findIndex((k) => !done[k]) + 1;
   const kind = (n: number) => (n === next ? ({ kind: "ink", large: true } as const) : {});
   const space = (id: string) => now.spaces.find((s) => s.id === id)?.name ?? "";
   return (
     <section className="col" style={{ gap: 20 }}>
       {next === 0 ? <h2 className="h2">{t("rn.whatStands")}</h2> : <h2 className="h2">{t("rn.toBegin")}</h2>}
       <ol>
+        <ReachStep now={now} on={next === 1} />
         {done.who ? <Done thumb={<Thumb port={port} picture={now.card?.picture ?? null} name={now.card?.name ?? ""} />} label={t("rn.whoYouAre")} onChange={() => setSheet("who")}><p className="rn-name">{str(now.settings["name"])}</p><p dir="auto">{now.card?.name}{now.card?.about ? `. ${now.card.about}` : null}</p></Done>
-          : <Step n={1} now={next === 1} title={t("rn.showWho")} text={t("rn.showWhoSub")} action={<Btn {...kind(1)} onClick={() => setSheet("who")}>{t("rn.doIt")}</Btn>} />}
+          : <Step n={2} now={next === 2} title={t("rn.showWho")} text={t("rn.showWhoSub")} action={<Btn {...kind(2)} onClick={() => setSheet("who")}>{t("rn.doIt")}</Btn>} />}
         {done.welcome ? <Done thumb={<Thumb port={port} picture={now.welcome!.picture} icon="megaphone" />} label={t("rn.yourWelcome", { space: space(now.welcome!.spaceId) })} onChange={() => setSheet("welcome")}>{now.welcome!.title === "" ? null : <p className="rn-name" dir="auto">{now.welcome!.title}</p>}<p className="clamp" style={{ WebkitLineClamp: 2 }} dir="auto">{now.welcome!.body}</p></Done>
-          : <Step n={2} now={next === 2} title={t("rn.writeWelcome")} text={t("rn.writeWelcomeSub")} action={<Btn {...kind(2)} onClick={() => setSheet("welcome")}>{t("rn.writeIt")}</Btn>} />}
+          : <Step n={3} now={next === 3} title={t("rn.writeWelcome")} text={t("rn.writeWelcomeSub")} action={<Btn {...kind(3)} onClick={() => setSheet("welcome")}>{t("rn.writeIt")}</Btn>} />}
         {done.question ? <Done thumb={<Thumb port={port} picture={now.question!.picture} icon="message-square" />} label={t("rn.yourQuestion", { space: space(now.question!.spaceId) })} onChange={() => setSheet("question")}><p className="rn-name" dir="auto">{now.question!.title}</p><p className="clamp" style={{ WebkitLineClamp: 2 }} dir="auto">{now.question!.body}</p></Done>
           : (
-            <Step n={3} now={next === 3} title={t("rn.askOne")} text={t("rn.askOneSub")} action={<Btn {...kind(3)} busy={save.busy} onClick={() => void save.run(() => saveQuestion(port, now, { title: t(ask), body: "" }, words), () => tell(t("rn.asked")))}>{t("rn.useThis")}</Btn>}>
+            <Step n={4} now={next === 4} title={t("rn.askOne")} text={t("rn.askOneSub")} action={<Btn {...kind(4)} busy={save.busy} onClick={() => void save.run(() => saveQuestion(port, now, { title: t(ask), body: "" }, words), () => tell(t("rn.asked")))}>{t("rn.useThis")}</Btn>}>
               <fieldset className="rn-set" style={{ paddingTop: 8 }}>
                 <legend className="vh">{t("rn.pickQuestion")}</legend>
                 {QUESTIONS.map((q) => <Radio key={q} name="first-question" checked={ask === q} onChange={() => setAsk(q)} label={t(q)} />)}
-                <Btn kind={next === 3 ? "line" : "plain"} onClick={() => setSheet("question")}>{t("rn.writeOwn")}</Btn>
+                <Btn kind={next === 4 ? "line" : "plain"} onClick={() => setSheet("question")}>{t("rn.writeOwn")}</Btn>
               </fieldset>
               {save.failed}
             </Step>
           )}
-        <Invite port={port} now={now} on={next === 4} />
+        <LawStep now={now} on={next === 5} />
+        <Invite port={port} now={now} on={next === 6} />
       </ol>
       {sheet === "who" ? <WhoSheet port={port} now={now} onClose={() => setSheet(null)} /> : null}
       {sheet === "welcome" ? <WelcomeSheet port={port} now={now} onClose={() => setSheet(null)} /> : null}
@@ -148,6 +155,57 @@ const Thumb = ({ port, picture, name, icon = "image" }: { port: TeamPort; pictur
   <span className="rn-pic square not-phone">{picture !== null ? <TeamPicture port={port} id={picture} /> : name !== undefined ? <Avatar name={name} size={72} /> : <Icon name={icon} size={28} />}</span>
 );
 
+/** Whether anybody outside gets here at all. The app only looks: each of the three is switched on in Adminium. */
+function ReachStep({ now, on }: { now: StartNow; on: boolean }) {
+  const { t } = useI18n();
+  const { reach } = now;
+  const button = on ? "btn btn-i" : "btn";
+  if (reachable(reach))
+    return (
+      <li className="rn-line tall row" style={{ gap: 22 }}>
+        <span className="rn-pic square not-phone"><Icon name="door-open" size={28} /></span>
+        <div className="grow"><p className="row s pos b" style={{ gap: 6 }}><Icon name="check" size={18} />{t("rn.reachYes")}</p><p dir="auto" style={{ overflowWrap: "anywhere" }}>{t("rn.reachAddress", { address: reach.address })}</p></div>
+      </li>
+    );
+  const lines: { ok: boolean; yes: string; no: string; way: { href: string; label: string } }[] = reach === null ? [] : [
+    { ok: reach.open, yes: t("rn.reachOpen"), no: t("rn.reachShut"), way: { href: "/studio/public-api", label: t("rn.toPublicApi") } },
+    { ok: reach.address !== null, yes: t("rn.reachAddress", { address: reach.address ?? "" }), no: t("rn.reachNoAddress"), way: { href: "/studio/settings", label: t("rn.toServer") } },
+    { ok: reach.mails, yes: t("rn.reachMail"), no: t("rn.reachNoMail"), way: { href: "/studio/settings", label: t("rn.toServer") } },
+  ];
+  const first = lines.findIndex((l) => !l.ok);
+  return (
+    <Step n={1} now={on} title={t("rn.reachTitle")} text={reach === null ? t("rn.reachUnknown") : t("rn.reachSub")}>
+      <ul className="col" style={{ gap: 14 }}>
+        {lines.map((l, i) => (
+          <li key={l.yes} className="row" style={{ gap: 10, alignItems: "flex-start" }}>
+            <Icon name={l.ok ? "check" : "circle-alert"} size={20} style={{ marginTop: 3 }} />
+            <div className="grow col" style={{ gap: 8 }}>
+              <p className={l.ok ? undefined : "b"} style={{ overflowWrap: "anywhere" }}>{l.ok ? l.yes : l.no}</p>
+              {/* Two that lie on the same page of Adminium need one way there. */}
+              {l.ok || lines.slice(0, i).some((x) => !x.ok && x.way.href === l.way.href) ? null : <a className={i === first ? `${button} start` : "btn start"} href={l.way.href} target="_top">{l.way.label}</a>}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <Btn kind={on ? "line" : "plain"} className="start" style={{ marginTop: 10 }} icon="refresh-cw" onClick={() => changed()}>{t("rn.lookAgain")}</Btn>
+    </Step>
+  );
+}
+/** Who runs this and what is kept of people: asked of every community, also one that sells nothing. */
+function LawStep({ now, on }: { now: StartNow; on: boolean }) {
+  const { t } = useI18n();
+  const go = () => goTeam("settings", "law");
+  if (now.done.law)
+    return (
+      <li className="rn-line tall row" style={{ gap: 22 }}>
+        <span className="rn-pic square not-phone"><Icon name="scale" size={28} /></span>
+        <p className="grow row s pos b" style={{ gap: 6 }}><Icon name="check" size={18} />{t("rn.lawDone")}</p>
+        <Go className="btn btn-q" href={teamHref("settings", "law")} onGo={go} aria-label={t("rn.changeNamed", { name: t("rn.part.law") })}>{t("rn.change")}</Go>
+      </li>
+    );
+  return <Step n={5} now={on} title={t("rn.lawTitle")} text={t("rn.lawSub")} action={<Go className={on ? "btn btn-i btn-l" : "btn"} href={teamHref("settings", "law")} onGo={go}>{t("rn.lawDo")}</Go>} />;
+}
+
 /** The link for the first ones. It is made with the first press, and a link that was switched off is said to be off. */
 function Invite({ port, now, on }: { port: TeamPort; now: StartNow; on: boolean }) {
   const { t } = useI18n();
@@ -155,12 +213,15 @@ function Invite({ port, now, on }: { port: TeamPort; now: StartNow; on: boolean 
   const save = useSave();
   const { invitation } = now;
   const works = invitation?.works === true;
-  const address = works ? inviteAddress(invitation.code, teamHref("today"), window.location.origin) : null;
-  const make = () => void save.run(() => makeInvitation(port, { label: t("rn.firstOnes"), levelId: null, most: "", endsOn: "" }), (row) => copy(inviteAddress(String(row["code"]), teamHref("today"), window.location.origin)));
+  const reach = reachable(now.reach) ? now.reach : null;
+  const link = (code: string) => (reach === null ? null : inviteAddress(code, teamHref("today"), window.location.origin, reach));
+  const address = works ? link(invitation.code) : null;
+  const make = () => void save.run(() => makeInvitation(port, { label: t("rn.firstOnes"), levelId: null, most: "", endsOn: "" }), (row) => { const made = link(String(row["code"])); if (made !== null) copy(made); });
   const copy = (link: string) => void navigator.clipboard.writeText(link).then(() => tell(t("rn.copied")), () => tell(t("rn.copyByHand")));
   const button = { ...(on ? ({ kind: "ink", large: true } as const) : {}) };
   return (
-    <Step n={4} now={on} title={t("rn.inviteTen")} text={t(now.welcome !== null && now.question !== null ? "rn.inviteTenSub" : "rn.inviteTenEarly")} action={address !== null ? undefined : <Btn {...button} busy={save.busy} onClick={make}>{t(invitation === null ? "rn.makeLink" : "rn.newLink")}</Btn>}>
+    <Step n={6} now={on} title={t("rn.inviteTen")} text={t(now.welcome !== null && now.question !== null ? "rn.inviteTenSub" : "rn.inviteTenEarly")} action={address !== null || reach === null ? undefined : <Btn {...button} busy={save.busy} onClick={make}>{t(invitation === null ? "rn.makeLink" : "rn.newLink")}</Btn>}>
+      {reach === null ? <p className="b">{t("rn.noLinkYet")}</p> : now.done.law ? null : <Note tone="warn" icon="scale">{t("rn.lawBefore")}</Note>}
       {invitation !== null && !works ? <p className="b" role="status">{t(invitation.over ? "rn.linkOff" : invitation.most !== null && invitation.used >= invitation.most ? "rn.linkFull" : "rn.linkOver", { day: invitation.endsOn === null ? "" : f.day(invitation.endsOn) })}</p> : null}
       {address === null ? null : (
         <>
@@ -180,7 +241,7 @@ function Invite({ port, now, on }: { port: TeamPort; now: StartNow; on: boolean 
 /** Who came, and who wrote already. In the order they came in the alphabet: nobody is first here. */
 function Ten({ port, now }: { port: TeamPort; now: StartNow }) {
   const { t } = useI18n();
-  const list = [...now.people].sort((a, b) => Number(b.wrote !== null) - Number(a.wrote !== null)).slice(0, 10);
+  const list = [...now.people].sort((a, b) => Number(b.wrote !== null) - Number(a.wrote !== null));
   return (
     <section className="col">
       <h2 className="h2">{t("rn.whoIsIn")}</h2>
@@ -192,19 +253,19 @@ function Ten({ port, now }: { port: TeamPort; now: StartNow }) {
           </li>
         ))}
       </ul>
-      {now.people.length > 10 ? <Go href={teamHref("members")} onGo={() => goTeam("members")} className="start">{t("rn.allMembers")}</Go> : null}
+      {now.members > 10 ? <Go href={teamHref("members")} onGo={() => goTeam("members")} className="start">{t("rn.allMembers")}</Go> : null}
       {ANSWERS ? <p className="mu">{t("rn.firstAnswer")} <Go href={teamHref("today")} onGo={() => goTeam("today")}>{t("rn.toToday")}</Go></p> : null}
     </section>
   );
 }
 
-function BeforeSelling({ port, now, ready }: { port: TeamPort; now: StartNow; ready: Readiness | null }) {
+function BeforeSelling({ port, now }: { port: TeamPort; now: StartNow }) {
   const { t } = useI18n();
   const pay = port.payments();
   const items: { done: boolean; title: string; sub: string; href: string; go?: () => void }[] = [
     { done: now.levels > 0, title: t("rn.sLevels"), sub: t(now.levels > 0 ? "rn.sLevelsDone" : "rn.sLevelsSub"), href: teamHref(now.levels > 0 ? "levels" : "level", now.levels > 0 ? null : "new"), go: () => (now.levels > 0 ? goTeam("levels") : goTeam("level", "new")) },
     { done: pay.on && pay.online, title: t("rn.sPay"), sub: t("rn.sPaySub"), href: "/studio/payments" },
-    { done: ready !== null && draftsLeft(ready).length === 0, title: t("rn.sLegal"), sub: t("rn.sLegalSub"), href: teamHref("settings", "law"), go: () => goTeam("settings", "law") },
+    { done: published(now.ready, ["terms", "withdrawal_info"]), title: t("rn.sLegal"), sub: t("rn.sLegalSub"), href: teamHref("settings", "law"), go: () => goTeam("settings", "law") },
     { done: now.event, title: t("rn.sEvent"), sub: t("rn.sEventSub"), href: teamHref("events"), go: () => goTeam("events") },
   ];
   return (
@@ -214,7 +275,7 @@ function BeforeSelling({ port, now, ready }: { port: TeamPort; now: StartNow; re
         {items.map((i, at) => {
           const inside = (
             <>
-              {i.done ? <span className="rn-no small pos"><Icon name="check" size={24} /></span> : <span className="rn-no small num" aria-hidden="true">{at + 5}</span>}
+              {i.done ? <span className="rn-no small pos"><Icon name="check" size={24} /></span> : <span className="rn-no small num" aria-hidden="true">{at + STEPS.length + 1}</span>}
               <span className="grow"><span className="rn-name" style={{ display: "block" }}>{i.title}{i.done ? <span className="vh"> ({t("rn.isDone")})</span> : null}</span><span className="mu">{i.sub}</span></span>
               <Icon name="arrow-right" style={{ marginTop: 3 }} />
             </>
@@ -250,20 +311,5 @@ function LoadSample({ port }: { port: TeamPort }) {
       <Btn className="start" busy={save.busy} onClick={() => void save.run(() => port.setSample(true))}>{t("rn.loadSample")}</Btn>
       {save.failed}
     </section>
-  );
-}
-export function SampleBand({ port }: { port: TeamPort }) {
-  const { t } = useI18n();
-  const save = useSave();
-  const [sure, setSure] = useState(false);
-  return (
-    <div className="band" role="status">
-      <div className="wide row wrap" style={{ gap: 18 }}>
-        <Icon name="info" />
-        <p className="grow"><b className="b">{t("rn.isSample")}</b> {t("rn.isSampleSub")}</p>
-        <Btn onClick={() => setSure(true)}>{t("rn.removeIt")}</Btn>
-      </div>
-      {sure ? <Ask title={t("rn.removeSample")} label={t("rn.removeIt")} busy={save.busy} failed={save.failed} onClose={() => setSure(false)} onDo={() => void save.run(() => port.setSample(false), () => setSure(false))}><p>{t("rn.removeSampleSub")}</p></Ask> : null}
-    </div>
   );
 }

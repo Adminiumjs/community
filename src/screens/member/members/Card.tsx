@@ -9,6 +9,7 @@ import { Loading, Note, Nothing, Offline } from "../../../components/States.tsx"
 import { Back, Btn, Icon, Tag } from "../../../components/ui.tsx";
 import type { Person } from "../../../data/core/cards.ts";
 import { idOf, num, str, type Row } from "../../../data/core/rows.ts";
+import type { Hidden } from "../../../data/talk/hidden.ts";
 import { ofPerson, readMyCard } from "../../../data/talk/members.ts";
 import { safeLink } from "../../../data/talk/text.ts";
 import { troubleOf } from "../../../data/talk/trouble.ts";
@@ -24,7 +25,7 @@ import { WebLink, Words } from "../post/parts/Words.tsx";
 import { EditCard } from "./EditCard.tsx";
 import "../post/parts/talk.css";
 
-const NOBODY = new Map<string, string>();
+const NOBODY: Hidden = new Map();
 export default function Card({ port, community, me, spaces, rest }: MemberScreenProps) {
   const { t } = useI18n();
   const words = useTrouble();
@@ -36,7 +37,7 @@ export default function Card({ port, community, me, spaces, rest }: MemberScreen
     const row = await port.one("cards", id);
     if (row === null) return null;
     // About, place and link come out only of the list, for somebody who is in it.
-    const listed = (await port.one("member_list", id).catch(() => null)) ?? (await port.all("member_list")).find((r) => String(r["id"]) === id) ?? null;
+    const listed = await port.one("member_list", id).catch(() => null);
     return { row, listed, mine: null };
   }, [port, id, own]);
   const personId = own ? (me?.id ?? "") : (idOf(read.status === "ready" ? read.value?.row?.["person_id"] : null) ?? "");

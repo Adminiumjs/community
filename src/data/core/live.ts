@@ -4,6 +4,7 @@ import { PublicApiError, pictureUrl, type PublicClient, type PublicConfig } from
 import MOST from "./door-pages.json" with { type: "json" };
 import DOORS from "./doors.json" with { type: "json" };
 import { Refused, type Door, type LegalKind, type LegalShelf, type MemberPort, type OpenDoor } from "./port.ts";
+import { hurried } from "./pace.ts";
 import type { Raw } from "./raw.ts";
 import { idOf, type Row } from "./rows.ts";
 
@@ -16,6 +17,7 @@ interface Feed { data: { link: string | null } }
 const said = (error: unknown): never => {
   if (error instanceof PublicApiError) {
     const wait = (error as { retryAfterSeconds?: number | null }).retryAfterSeconds;
+    if (error.status === 429) hurried(wait);
     throw new Refused(error.status, error.code, error.message, (error as { params?: Record<string, unknown> }).params ?? {}, wait ?? null, error);
   }
   throw error;
@@ -99,7 +101,7 @@ export function livePort(client: PublicClient, raw: Raw, config: PublicConfig, c
     stay: () => client.keepAlive().catch(said),
     devices: () => client.devices().catch(said),
     endDevice: (id) => client.endDevice(id).catch(said),
-    download: async () => URL.createObjectURL((await client.downloadMyData().catch(said)).blob),
+    download: async () => (await client.downloadMyData().catch(said)).blob,
     forget: async () => {
       await client.forgetMe().catch(said);
     },

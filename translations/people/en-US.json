@@ -661,5 +661,8 @@
   "pe.im.s.stopped": "stopped",
   "pe.im.forget": "Delete",
   "pe.im.forgetNamed": "Delete {email}",
-  "pe.im.forgotten": "The address is deleted."
+  "pe.im.forgotten": "The address is deleted.",
+  "pe.namesake": "Has the same name as {name} of the team",
+  "pe.namesakeSub": "It may be chance. If it is meant to deceive, write to them or ban them. Whoever of the team it really is, you link under Settings, Team.",
+  "pe.namesakeTag": "Named like the team"
 }
