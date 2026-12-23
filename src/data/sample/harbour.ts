@@ -75,7 +75,7 @@ export function sampleRows(days = 0): Rows {
 
   // ── what stands on its own ──
   data.team.forEach((t) => add("team", { name: t.name, about: t.about.join(" ").slice(0, 300), picture: drawing(t.id === "mara" ? "av-mara" : null) }, `team:${t.id}`));
-  data.spaces.forEach((s, i) => add("spaces", { created_at: s.from, name: s.name, about: s.about, kind: s.kind, access: s.access, door: "in", post_door: s.start === "team" ? "shut" : "in", on_shop: s.access !== "invited", position: i + 1 }, `space:${s.id}`));
+  data.spaces.forEach((s, i) => add("spaces", { created_at: s.from, name: s.name, about: s.about, kind: s.kind, access: s.access, door: "in", post_door: s.start === "team" ? "shut" : "in", on_shop: s.access !== "invited", picture: drawing(s.picture), position: i + 1 }, `space:${s.id}`));
   add("spaces", { created_at: on("2026-11-17 18:00"), name: "Members", kind: "members", access: "all", door: "in", post_door: "shut", comment_door: "shut", position: 99 }, "space:members");
   add("settings", {
     name: settings.name, tagline: settings.tagline, about: data.team[0]!.about.join("\n\n"), logo: drawing("logo"), cover: drawing("quay"), legal_name: "Pencil Harbour, Mara Lindqvist", address: "Pencil Quay 0, 00000 Harbour", country: settings.country, email: "hello@example.com",
@@ -191,7 +191,7 @@ export function sampleRows(days = 0): Rows {
     const soon = String(e["starts"]);
     const where = e["where"] === "place";
     add("events", {
-      created_at: shift(soon, -12 * 1440), space_id: space(e["space"]), title: e["title"], starts_at: soon, ends_at: e["ends"], where_kind: e["where"], place: where ? "Altona station, north exit" : undefined, call_link: where ? undefined : "https://call.example.com/harbour",
+      created_at: shift(soon, -12 * 1440), space_id: space(e["space"]), title: e["title"], body: e["what"], starts_at: soon, ends_at: e["ends"], where_kind: e["where"], place: where ? "Altona station, north exit" : undefined, call_link: where ? undefined : "https://call.example.com/harbour",
       link_from: where ? undefined : shift(soon, -60), link_until: where ? undefined : shift(String(e["ends"]), 1440), places: e["places"], team_id: link(`team:${e["host"] ?? "mara"}`), on_shop: e["id"] === "open", cancel_note: e["note"], state: e["state"],
     }, `event:${e["id"]}`);
     const may = PEOPLE.filter((x) => reads(x, e["space"]) && x["state"] === "active");
@@ -204,7 +204,7 @@ export function sampleRows(days = 0): Rows {
     const kind = x["kind"] === "film" ? "film_link" : x["kind"] === "post" ? "post" : x["kind"] === "file" ? "file" : x["kind"];
     const post = kind === "post" ? (posts.find((p) => p["title"] === x["title"] || p["id"] === x["post"]) ?? posts.find((p) => p["space"] === "feedback" && p["helpful"] !== undefined)) : undefined;
     add("library_items", {
-      created_at: on("2026-11-28 10:30"), collection_id: link(`shelf:${String(shelves.indexOf(String(x["collection"])))}`), space_id: space("recordings"), title: x["title"], about: typeof x["size"] === "string" ? x["size"] : undefined, kind: kind === "file" ? "link" : kind,
+      created_at: on("2026-11-28 10:30"), collection_id: link(`shelf:${String(shelves.indexOf(String(x["collection"])))}`), space_id: space("recordings"), title: x["title"], picture: drawing(x["picture"] as string | undefined), about: typeof x["size"] === "string" ? x["size"] : undefined, kind: kind === "file" ? "link" : kind,
       film_link: kind === "film_link" ? `https://example.com/harbour/film-${String(i + 1)}` : undefined, link: kind === "link" || kind === "file" ? `https://example.com/harbour/${String(i + 1)}` : undefined, post_id: post === undefined ? undefined : link(`post:${post["id"]}`),
       event_id: x["title"] === "Hands, live" && x["kind"] === "film" ? link("event:hands") : undefined, position: i + 1, published_at: shift(on("2026-11-28 10:30"), i * 1440),
     }, `item:${String(i + 1)}`);

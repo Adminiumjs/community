@@ -10,6 +10,9 @@
 .demo > .com:not(.dm) > .top { top: var(--demo-bar); }
 .demo > .com:not(.dm) [id] { scroll-margin-top: calc(var(--demo-bar) + 72px); }
 
+/* The levels come into view by themselves; here the story above them would go out of it. */
+.demo > .com:not(.dm) #levels { scroll-margin-top: 100vh; }
+
 .dm-bar { display: flex; align-items: center; gap: 8px; height: var(--demo-bar); padding: 0 14px; background: #1c2321; color: #fff; }
 .com[data-theme="dark"] .dm-bar { background: #33403c; }
 /* Whose side it is shows in the bar's colour as well as in its words. */

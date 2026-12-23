@@ -13,10 +13,10 @@
 ],
 "spaces": [
   {"id":"hello","name":"Hello","about":"Say who you are, and show us one thing you drew.","kind":"talk","access":"all","start":"members","from":"2026-11-17 19:40"},
-  {"id":"pier","name":"The Pier","evening":"Talk","about":"Daily chatter and what's on your desk.","kind":"talk","access":"all","start":"members","from":"2026-11-17 19:40","helper":"tomasz"},
+  {"id":"pier","name":"The Pier","evening":"Talk","about":"Daily chatter and what's on your desk.","kind":"talk","access":"all","start":"members","from":"2026-11-17 19:40","helper":"tomasz","picture":"three-pencils"},
   {"id":"announcements","name":"Announcements","about":"News from Mara and Ben.","kind":"announcements","access":"all","start":"team","from":"2026-11-17 19:40"},
-  {"id":"feedback","name":"Feedback","about":"Show a page, ask one question about it.","kind":"questions","access":"levels","levels":["harbour","studio"],"start":"members","from":"2026-11-21 10:00","helper":"ines"},
-  {"id":"recordings","name":"Recordings","about":"Live evenings to watch again, and sheets to print.","kind":"library","access":"levels","levels":["harbour","studio"],"start":"team","from":"2026-11-28 10:00"},
+  {"id":"feedback","name":"Feedback","about":"Show a page, ask one question about it.","kind":"questions","access":"levels","levels":["harbour","studio"],"start":"members","from":"2026-11-21 10:00","helper":"ines","picture":"hand-sheet"},
+  {"id":"recordings","name":"Recordings","about":"Live evenings to watch again, and sheets to print.","kind":"library","access":"levels","levels":["harbour","studio"],"start":"team","from":"2026-11-28 10:00","picture":"water-sheet"},
   {"id":"studio","name":"Studio Rounds","about":"Eight people, eight pages, every second week.","kind":"talk","access":"levels","levels":["studio"],"start":"members","from":"2026-11-30 10:00"},
   {"id":"zine","name":"Paper Zine crew","about":"Sixteen pages, folded and stapled by hand.","kind":"talk","access":"invited","people":["ines","tomasz","greta","aiko","samuel","hanna"],"start":"members","from":"2026-12-05 10:00"}
 ],
@@ -693,18 +693,18 @@
   {"id":"c461","post":"p114","space":"studio","at":"2027-01-12 10:30","by":"bela","text":"I'd let the R fall over.","state":"shown"}
 ],
 "events": [
-  {"id":"first","title":"First table","starts":"2026-11-19 19:00","ends":"2026-11-19 20:30","where":"call","space":"pier","who":"Everybody","state":"over"},
-  {"id":"hands","title":"Hands, live","starts":"2026-12-15 19:00","ends":"2026-12-15 20:00","where":"call","space":"recordings","who":"Harbour and Studio","state":"over","recording":true},
-  {"id":"paper","title":"Paper talk","starts":"2027-01-05 19:00","ends":"2027-01-05 20:00","where":"call","space":"pier","who":"Everybody","state":"cancelled","note":"Ben has lost his voice."},
-  {"id":"altona","title":"Sketch walk, Altona","starts":"2027-01-09 13:00","ends":"2027-01-09 16:00","where":"place","space":"pier","who":"Everybody","state":"over","came":11},
-  {"id":"water","title":"Drawing water, live","starts":"2027-01-14 18:00","ends":"2027-01-14 19:30","where":"call","space":"recordings","who":"Harbour and Studio","state":"published","coming":21,"places":40,"host":"mara"},
-  {"id":"open","title":"Open table","starts":"2027-01-19 19:00","ends":"2027-01-19 20:30","where":"call","space":"pier","who":"Everybody","state":"published","coming":12,"host":"ben"},
-  {"id":"round4","title":"Studio round 4","starts":"2027-01-21 17:00","ends":"2027-01-21 18:30","where":"call","space":"studio","who":"Studio","state":"published","coming":7,"places":8,"host":"mara"}
+  {"id":"first","title":"First table","starts":"2026-11-19 19:00","ends":"2026-11-19 20:30","where":"call","space":"pier","who":"Everybody","state":"over","what":"A first evening to say hello. Bring something to draw with, and one thing you like to look at."},
+  {"id":"hands","title":"Hands, live","starts":"2026-12-15 19:00","ends":"2026-12-15 20:00","where":"call","space":"recordings","who":"Harbour and Studio","state":"over","recording":true,"what":"We draw our own hands: first the box, then the tubes, then the fingers. One sheet of paper is enough."},
+  {"id":"paper","title":"Paper talk","starts":"2027-01-05 19:00","ends":"2027-01-05 20:00","where":"call","space":"pier","who":"Everybody","state":"cancelled","note":"Ben has lost his voice.","what":"Which paper for which pen, and why it buckles."},
+  {"id":"altona","title":"Sketch walk, Altona","starts":"2027-01-09 13:00","ends":"2027-01-09 16:00","where":"place","space":"pier","who":"Everybody","state":"over","came":11,"what":"A slow walk along the water, with three stops to draw. Dress for the wind."},
+  {"id":"water","title":"Drawing water, live","starts":"2027-01-14 18:00","ends":"2027-01-14 19:30","where":"call","space":"recordings","who":"Harbour and Studio","state":"published","coming":21,"places":40,"host":"mara","what":"We draw water: flat, rippled, with a reflection, and behind a boat. Four squares on one sheet, and a pencil. You need no camera."},
+  {"id":"open","title":"Open table","starts":"2027-01-19 19:00","ends":"2027-01-19 20:30","where":"call","space":"pier","who":"Everybody","state":"published","coming":12,"host":"ben","what":"Bring whatever you are working on. We draw for an hour and talk a little. Come late, leave early."},
+  {"id":"round4","title":"Studio round 4","starts":"2027-01-21 17:00","ends":"2027-01-21 18:30","where":"call","space":"studio","who":"Studio","state":"published","coming":7,"places":8,"host":"mara","what":"One page each, ten minutes each. Put yours in Studio Rounds the evening before."}
 ],
 "library": [
   {"collection":"Live recordings","kind":"film","title":"Hands, live","size":"58:20","picture":"hand-sheet","captions":true,"space":"recordings"},
   {"collection":"Live recordings","kind":"film","title":"Colour with three pencils","size":"24:05","picture":"three-pencils","space":"recordings"},
-  {"collection":"Live recordings","kind":"film_link","title":"How I ink","size":"YouTube","picture":"mara","space":"recordings"},
+  {"collection":"Live recordings","kind":"film_link","title":"How I ink","size":"31:10","picture":"mara","space":"recordings"},
   {"collection":"Sheets to print","kind":"file","title":"Hand sheet","size":"2.1 MB","picture":"hand-sheet","space":"recordings"},
   {"collection":"Sheets to print","kind":"file","title":"Water in four squares","size":"1.4 MB","picture":"water-sheet","space":"recordings"},
   {"collection":"Sheets to print","kind":"file","title":"Three pencils, twelve colours","size":"1.8 MB","picture":"three-pencils","space":"recordings"},
