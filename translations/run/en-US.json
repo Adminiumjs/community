@@ -402,7 +402,7 @@
   "rn.isSampleSub": "These people and posts are made up.",
   "rn.removeIt": "Remove it",
   "rn.removeSample": "Remove the sample?",
-  "rn.removeSampleSub": "The made-up people, posts and levels go. What you made yourself stays.",
+  "rn.removeSampleSub": "The made-up people, posts and levels go, and so does what you made while trying out payments. Everything else you made stays.",
   "rn.communityName": "What is your community called?",
   "rn.communityNameHint": "It stands at the top of every page. You can change it later.",
   "rn.yourName": "Your name",
@@ -812,5 +812,9 @@
   "rn.notReachedOne": "One person could not be changed now. Try again later.",
   "rn.tellThemOne": "Tell the one person on {name}",
   "rn.offSubOne": "From now on nobody can buy it. The one person who has it keeps it, with its spaces and at their price, and it goes on until they leave.",
-  "rn.trialsOff": "Free days do nothing yet: \"New free trials\" is off in Adminium's payments. Turn it on there first."
+  "rn.trialsOff": "Free days do nothing yet: \"New free trials\" is off in Adminium's payments. Turn it on there first.",
+  "rn.isTrial": "You tried out payments.",
+  "rn.isTrialSub": "What you made meanwhile counts as a trial.",
+  "rn.removeTrial": "Remove the trial?",
+  "rn.removeTrialSub": "Whatever you made while trying out payments goes: orders, and spaces, levels and posts too. What you changed since then stays."
 }

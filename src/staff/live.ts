@@ -190,7 +190,11 @@ export function liveTeam(config: StaffConfig, refreshToken: () => Promise<string
         throw error;
       }
     },
-    sample: async () => ({ loaded: (await transport.get<{ loaded?: boolean }>(sampleAt)).loaded === true }),
+    sample: async () => {
+      const said = await transport.get<{ loaded?: boolean; total?: number }>(sampleAt);
+      // The sample is over two thousand rows; somebody trying out payments makes a handful.
+      return { loaded: said.loaded === true, trial: said.loaded === true && (said.total ?? 0) < 300 };
+    },
     setSample: async (on) => {
       if (!on) return void (await send(`${sampleAt}/remove`, "POST", { keepChanged: true }));
       await send(sampleAt, "POST", {});

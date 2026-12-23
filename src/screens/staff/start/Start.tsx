@@ -18,7 +18,7 @@ import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
 import { Face } from "../../../staff/Face.tsx";
 import { Page } from "../../../staff/Frame.tsx";
-import type { TeamPort } from "../../../staff/port.ts";
+import type { TeamPort, SampleNow } from "../../../staff/port.ts";
 import { changed, goTeam, tell, useTeam } from "../../../staff/state.ts";
 import { useAsync } from "../../../state/useAsync.ts";
 import { TeamPicture, usePeople, useSave } from "../settings/parts/shared.tsx";
@@ -51,10 +51,10 @@ export default function Start({ port }: TeamScreenProps) {
       </Page>
     );
   const [now, sample] = held.value;
-  return <StartList port={port} now={now} sample={sample.loaded} />;
+  return <StartList port={port} now={now} sample={sample} />;
 }
 /** The list itself, of what was read: Today shows it as its own page while nobody ever knocked. */
-export function StartList({ port, now, sample }: { port: TeamPort; now: StartNow; sample: boolean }) {
+export function StartList({ port, now, sample }: { port: TeamPort; now: StartNow; sample: SampleNow }) {
   const { t } = useI18n();
   const greet = useGreeting(port);
   const people = usePeople();
@@ -63,7 +63,7 @@ export function StartList({ port, now, sample }: { port: TeamPort; now: StartNow
   const [title, sub] = left === 0 ? [now.members === 1 ? t("rn.oneIn") : now.members === 0 ? t("rn.whatStands") : t("rn.manyIn", { people: people(now.members) }), undefined] : left === 1 ? [t("rn.oneMore"), now.done.invite ? undefined : t("rn.oneMoreSub")] : [greet(name), t("rn.sixThings")];
   return (
     <>
-      {sample ? <SampleBand port={port} /> : null}
+      {sample.loaded ? <SampleBand port={port} trial={sample.trial === true} /> : null}
       <Page title={<span className="rn-start-title">{title}</span>} sub={sub === undefined ? undefined : <span className="rn-lead" style={{ display: "block" }}>{sub}</span>}>
         <div className="rn-main">
           <div className="rn-stack" style={{ gap: 56 }}>

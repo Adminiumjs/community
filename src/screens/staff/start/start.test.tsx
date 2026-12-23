@@ -3,9 +3,11 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { World } from "../../../data/sample/memory.ts";
 import { teamHref } from "../../../app/address.ts";
-import { clean, control, dialog, field, has, openMember, openTeam, press, textOf, type } from "../../../testing/render.tsx";
+import { clean, control, dialog, draw, field, has, openMember, openTeam, press, textOf, type } from "../../../testing/render.tsx";
 import { goTeam } from "../../../staff/state.ts";
 import { act } from "react";
+
+import { SampleBand } from "./parts/SampleBand.tsx";
 
 afterEach(clean);
 
@@ -84,5 +86,13 @@ describe("an install with nothing in it", () => {
     const { page } = await openTeam("start", { as: "ben" });
     expect(textOf(page)).not.toContain("Show who you are");
     expect(teamHref("start")).toContain("start");
+  });
+  it("says what goes with the sample, and that a trial of payments counts as one", async () => {
+    const world = new World();
+    const { port } = await openTeam("today", { as: "mara", world });
+    const page = await draw(<SampleBand port={port} trial />);
+    expect(textOf(page)).toContain("You tried out payments.");
+    await press(control(page, "Remove it"));
+    expect(textOf(dialog())).toContain("and spaces, levels and posts too");
   });
 });

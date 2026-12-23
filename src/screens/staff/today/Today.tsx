@@ -55,7 +55,7 @@ export default function Today({ port }: TeamScreenProps) {
   return (
     <>
       <Police now={now} today={today} />
-      {owners?.sample === true ? <SampleBand port={port} onGone={() => setRound(round + 1)} /> : null}
+      {owners?.sample.loaded === true ? <SampleBand port={port} trial={owners.sample.trial === true} onGone={() => setRound(round + 1)} /> : null}
       <Page title={title}>
         <Board port={port} now={now} card={now.card} again={held.reload} left={owners?.left ?? 0} />
       </Page>

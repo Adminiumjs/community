@@ -4,7 +4,7 @@
  * that cannot be read takes no other with it.
  */
 import { ANSWERS } from "../../app/features.ts";
-import type { Answer, MoneyPanel, Question, TeamPort } from "../../staff/port.ts";
+import type { Answer, MoneyPanel, Question, TeamPort, SampleNow } from "../../staff/port.ts";
 import { dayIn, instantIn, mondayOf } from "../../i18n/format.ts";
 import { eq, oneOf } from "../people/ask.ts";
 import { endNow } from "../people/member.ts";
@@ -206,12 +206,12 @@ export async function readToday(port: TeamPort, { answers = ANSWERS }: { answers
   };
 }
 /** What only the owner's page has besides: whether anybody ever knocked, how much of the start list is open, whether the sample is in. */
-export async function readOwners(port: TeamPort): Promise<{ nobody: boolean; left: number; sample: boolean; start: StartNow } | null> {
+export async function readOwners(port: TeamPort): Promise<{ nobody: boolean; left: number; sample: SampleNow; start: StartNow } | null> {
   if (!port.me().can("settings", "update")) return null;
   const [a, reach, ready, sample] = await Promise.all([port.ask({ ...START, anybody: { table: "admissions", count: true } }), port.reach(), port.readiness(), port.sample()]);
   // Nobody ever knocked: then this is the whole start list. Else the names of the first ones are not asked for, and only the count of what is left is read from it.
   const start = startOf(port, a, reach, ready);
-  return { nobody: countOf(a.anybody) === 0, left: tonightLeft(start), sample: sample.loaded, start };
+  return { nobody: countOf(a.anybody) === 0, left: tonightLeft(start), sample, start };
 }
 
 /** What Adminium says may be done with a membership of somebody who is not in. */

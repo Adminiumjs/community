@@ -402,7 +402,7 @@
   "rn.isSampleSub": "Diese Leute und Beiträge sind erfunden.",
   "rn.removeIt": "Entfernen",
   "rn.removeSample": "Das Beispiel entfernen?",
-  "rn.removeSampleSub": "Die erfundenen Leute, Beiträge und Stufen verschwinden. Was du selbst gemacht hast, bleibt.",
+  "rn.removeSampleSub": "Die erfundenen Leute, Beiträge und Stufen verschwinden, und auch, was du beim Ausprobieren der Zahlungen angelegt hast. Alles andere von dir bleibt.",
   "rn.communityName": "Wie heißt deine Community?",
   "rn.communityNameHint": "Der Name steht oben auf jeder Seite. Du kannst ihn später ändern.",
   "rn.yourName": "Dein Name",
@@ -812,5 +812,9 @@
   "rn.notReachedOne": "Eine Person ließ sich gerade nicht ändern. Versuch es später noch einmal.",
   "rn.tellThemOne": "Der einen Person mit {name} Bescheid geben",
   "rn.offSubOne": "Ab jetzt kann sie niemand kaufen. Die eine Person, die sie hat, behält sie mit ihren Räumen und zu ihrem Preis, bis sie kündigt.",
-  "rn.trialsOff": "Kostenlose Tage wirken noch nicht: „Neue kostenlose Testphasen“ ist in den Zahlungen von Adminium aus. Schalte sie dort zuerst ein."
+  "rn.trialsOff": "Kostenlose Tage wirken noch nicht: „Neue kostenlose Testphasen“ ist in den Zahlungen von Adminium aus. Schalte sie dort zuerst ein.",
+  "rn.isTrial": "Du hast die Zahlungen ausprobiert.",
+  "rn.isTrialSub": "Was du dabei angelegt hast, zählt als Probe.",
+  "rn.removeTrial": "Die Probe entfernen?",
+  "rn.removeTrialSub": "Alles verschwindet, was du beim Ausprobieren der Zahlungen angelegt hast: Bestellungen, aber auch Räume, Stufen und Beiträge. Was du seitdem geändert hast, bleibt."
 }
