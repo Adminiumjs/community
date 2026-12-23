@@ -22,6 +22,7 @@ export default function Write({ port, community, me, spaces, rest }: MemberScree
     let live = true;
     const show = (p: People) => {
       if (live) setPeople(p);
+      return live;
     };
     // Without them no names are offered; the post can be written all the same.
     readPeople(port, show).then(show, () => undefined);

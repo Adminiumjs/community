@@ -13,8 +13,10 @@ export interface People extends Cards {
 }
 /** As it stands now: a new one each time somebody's card comes in, so that a page draws it. */
 const seen = (book: CardBook): People => ({ of: (row) => book.of(row), byCard: (id) => book.byCard(id), named: book.named, everybody: () => book.everybody() });
-export async function readPeople(port: MemberPort, told: (people: People) => void = () => undefined): Promise<People> {
-  const book: CardBook = new CardBook(port, () => told(seen(book)));
+/** `told` answers false once its page is gone. */
+export async function readPeople(port: MemberPort, told?: (people: People) => boolean | void): Promise<People> {
+  const book = CardBook.of(port);
+  if (told !== undefined) book.hears(() => told(seen(book)));
   return seen(await book.open());
 }
 

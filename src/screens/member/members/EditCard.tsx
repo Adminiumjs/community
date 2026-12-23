@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useFile } from "../../../components/Pictures.tsx";
 import { Sheet } from "../../../components/Sheet.tsx";
 import { Avatar, Btn, Check, TextBox, TextField } from "../../../components/ui.tsx";
+import { CardBook } from "../../../data/core/cards.ts";
 import type { MemberPort } from "../../../data/core/port.ts";
 import { nameProblem, type MyCard } from "../../../data/talk/members.ts";
 import { safeLink } from "../../../data/talk/text.ts";
@@ -35,6 +36,7 @@ export function EditCard({ port, card, onClose }: { port: MemberPort; card: MyCa
     const text = (s: string) => (s.trim() === "" ? null : s.trim());
     try {
       await port.change("change_card", card.id, { name: v.name.trim(), place: text(v.place), about: text(v.about), ask_me: text(v.askMe), link: text(v.link), listed: v.listed, ...(shots.values[0] !== undefined ? { picture: shots.values[0] } : noPicture ? { picture: null } : {}), ...(card.state === "shown" ? {} : { state: "shown" }) });
+      CardBook.anew(port);
       await refreshMe();
       say(t("mb.saved"));
       onClose(true);
