@@ -10,12 +10,14 @@ import { useFormat } from "../../../../i18n/useFormat.tsx";
 import { say } from "../../../../state/app.ts";
 import { useAct } from "./useAct.ts";
 
-export function CancelSheet({ port, community, held, onClose, onDone }: { port: MemberPort; /** Null: another membership goes on. */ community: Community | null; held: Held; onClose: () => void; onDone: () => void }) {
+export function CancelSheet({ port, community, held, onClose, onDone }: { port: MemberPort; /** Null: another membership goes on, or they are not in any more. */ community: Community | null; held: Held; onClose: () => void; onDone: () => void }) {
   const { t, locale } = useI18n();
   const f = useFormat();
   const { act, busy, error } = useAct(port);
   const { mine, name } = held;
-  const day = mine.cancelTakesAt === null ? null : f.day(lastDay(mine.cancelTakesAt, port.zone));
+  // Before anything was paid it ends with the free days, or before it ever begins.
+  const at = mine.cancelTakesAt ?? (mine.status === "trialing" ? mine.trialEndsAt : mine.status === "scheduled" ? (mine.startsAt ?? null) : null);
+  const day = at === null ? null : f.day(lastDay(at, port.zone));
   const nothingYet = mine.status === "trialing" || mine.status === "scheduled";
   const cancel = async () => {
     if (!(await act(() => port.memberships.cancel(mine.id, { locale })))) return;

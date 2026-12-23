@@ -9,7 +9,7 @@ import { isIn, type Community } from "../../../data/core/community.ts";
 import type { MemberPort } from "../../../data/core/port.ts";
 import { hadTrial, readMine, stands } from "../../../data/join/membership.ts";
 import { hand } from "../../../data/join/handover.ts";
-import { readShop, readTeam, type Level } from "../../../data/join/offer.ts";
+import { noOrder, readShop, readTeam, type Level } from "../../../data/join/offer.ts";
 import { want } from "../../../data/join/wanted.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { go } from "../../../state/app.ts";
@@ -19,7 +19,7 @@ import { OneColumn } from "../join/parts/Side.tsx";
 import { Stands } from "../join/parts/Stands.tsx";
 import { LegalText } from "./parts/LegalText.tsx";
 import { useMoney } from "./parts/money.ts";
-import { MoneyPanel, OrderButton, OrderStop, StartBox, useOrder } from "./parts/Order.tsx";
+import { MoneyPanel, NO_ORDER, OrderButton, OrderStop, StartBox, useOrder } from "./parts/Order.tsx";
 import { useNames } from "./parts/useNames.ts";
 import "./parts/join.css";
 
@@ -51,12 +51,13 @@ export default function Pay({ port, community, me, rest }: MemberScreenProps) {
   const levels = <Btn onClick={() => go("levels")}>{t("nav.levels")}</Btn>;
   if (level === undefined) return <OneColumn community={community}><h1 className="h1 jn-mid">{t("jn.noLevel")}</h1><div className="row wrap">{levels}</div></OneColumn>;
   if (held !== null) return <OneColumn community={community}><Held level={level} same={held.plan === level.id} /></OneColumn>;
-  if (shop.way === null)
+  const stop = noOrder(shop, level);
+  if (stop !== null)
     return (
       <OneColumn community={community}>
-        <h1 className="h1 jn-mid">{t("jn.payAway")}</h1>
-        <p className="jn-lead">{t("jn.payAwaySub")}</p>
-        <div className="row wrap"><Btn icon="refresh-cw" onClick={read.reload}>{t("common.tryAgain")}</Btn></div>
+        <h1 className="h1 jn-mid">{stop === "away" ? t("jn.payAway") : t("jn.notSold", { level: level.name })}</h1>
+        <p className="jn-lead">{t(NO_ORDER[stop])}</p>
+        <div className="row wrap">{stop === "away" ? <Btn icon="refresh-cw" onClick={read.reload}>{t("common.tryAgain")}</Btn> : levels}</div>
       </OneColumn>
     );
   return <Check port={port} community={community} level={level} had={had} />;

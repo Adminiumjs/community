@@ -13,7 +13,7 @@ import type { MemberPort } from "../../../data/core/port.ts";
 import { readNotices } from "../../../data/join/account.ts";
 import { take } from "../../../data/join/handover.ts";
 import { hadTrial, lastDay, readHeld, stands, type Held } from "../../../data/join/membership.ts";
-import { readShop, type Level, type Shop } from "../../../data/join/offer.ts";
+import { noOrder, readShop, type Level, type Shop } from "../../../data/join/offer.ts";
 import { forgetGoing, readGoing, type Going } from "../../../data/join/paying.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
@@ -25,6 +25,7 @@ import { CancelSheet } from "./parts/CancelSheet.tsx";
 import { Change } from "./parts/Change.tsx";
 import { HowPaid, OpensList, Receipts, SoldAs } from "./parts/Paid.tsx";
 import { Back as BackFrom } from "./parts/Return.tsx";
+import { Shut } from "./parts/Shut.tsx";
 import { Status } from "./parts/Status.tsx";
 import { WithdrawHere } from "./parts/WithdrawHere.tsx";
 import { useStep } from "./parts/useStep.ts";
@@ -70,7 +71,9 @@ export default function Membership({ port, community, me, spaces }: MemberScreen
   const main = held.find((h) => stands(h.mine));
   const open = held.find((h) => h.mine.status === "pending");
 
-  if (returning) {
+  // Whoever is not in any more reads what became of it. Nothing there takes it up again, however they came to this page.
+  const shut = !isIn(me);
+  if (returning && !shut) {
     const mine = held.find((h) => h.mine.id === going?.id) ?? (left ? open : undefined);
     const close = () => {
       forgetGoing();
@@ -79,18 +82,28 @@ export default function Membership({ port, community, me, spaces }: MemberScreen
     };
     if (left || mine !== undefined) return <You me={me} on="membership"><BackFrom port={port} community={community} spaces={spaces} going={going} left={left} held={mine} current={main} onLook={read.reload} onDone={close} /></You>;
   }
-  if (main !== undefined && doing !== null)
+  if (main !== undefined && doing !== null && (!shut || doing.what === "withdraw"))
     return (
       <You me={me} on="membership">
-        {doing.what === "change" ? <Change port={port} community={community} held={main} levels={shop.levels} first={doing.levelId} onDone={done} />
+        {doing.what === "change" ? <Change port={port} community={community} held={main} levels={shop.levels.filter((l) => shop.texts && l.opensAny)} first={doing.levelId} onDone={done} />
           : doing.what === "break" ? <Break port={port} held={main} free={shop.free} onDone={done} />
-          : <WithdrawHere port={port} community={community} held={main} free={shop.free} onDone={done} />}
+          : <WithdrawHere port={port} community={community} me={me} held={main} free={shop.free} onDone={done} />}
       </You>
     );
+  if (shut) {
+    const last = main ?? held.find((h) => h.mine.status === "ended" && h.periods.length > 0);
+    return (
+      <You me={me} on="membership" aside={<Receipts held={held.filter((h) => h.mine.status !== "pending")} />}>
+        <Shut port={port} me={me} held={last} open={open} onWithdraw={() => setDoing({ what: "withdraw" })} onDone={done} />
+        {held.filter((h) => h !== main && stands(h.mine)).map((h) => <Second key={h.mine.id} held={h} port={port} onDone={done} />)}
+        {last === undefined ? null : <SoldAs community={community} held={last} />}
+      </You>
+    );
+  }
   if (main === undefined) return <Without port={port} community={community} me={me} shop={shop} held={held} />;
 
   const { actions } = main.mine;
-  const others = shop.levels.filter((l) => l.id !== main.mine.plan);
+  const others = shop.levels.filter((l) => l.id !== main.mine.plan && shop.texts && l.opensAny);
   const more = held.filter((h) => h !== main && stands(h.mine));
   const pay = <HowPaid port={port} community={community} held={main} />;
   const receipts = <Receipts held={held.filter((h) => h.mine.status !== "pending")} />;
@@ -106,7 +119,7 @@ export default function Membership({ port, community, me, spaces }: MemberScreen
       </div>
       <OpensList held={main} />
       {more.map((h) => <Second key={h.mine.id} held={h} port={port} onDone={done} />)}
-      <SoldAs held={main} />
+      <SoldAs community={community} held={main} />
       {cancelling && actions.includes("cancel") ? <CancelSheet port={port} community={community} held={main} onClose={() => setCancelling(false)} onDone={done} /> : null}
     </You>
   );
@@ -139,21 +152,21 @@ function Without({ port, community, me, shop, held }: { port: MemberPort; commun
   const had = useAsync(() => hadTrial(port), [port]);
   const ended = held.find((h) => h.mine.status === "ended" && h.mine.endsAt !== null && h.periods.length > 0);
   const open = held.find((h) => h.mine.status === "pending");
-  const inside = isIn(me);
-  const first: Level | undefined = shop.levels[0];
+  const first: Level | undefined = shop.levels.find((l) => noOrder(shop, l) === null);
+  const again = ended === undefined ? undefined : shop.levels.find((l) => l.id === ended.mine.plan && noOrder(shop, l) === null);
   const names = new Intl.ListFormat(locale, { type: "conjunction" }).format(shop.free.map((s) => s.name));
   const free = had.status === "ready" && had.value;
   return (
     <You me={me} on="membership" aside={ended === undefined ? undefined : <Receipts held={held.filter((h) => h.mine.status !== "pending")} />}>
       <div className="col" style={{ gap: 6 }}>
-        <h1 className="h1">{inside && community.freeJoining ? t("jn.hereFree") : t("jn.noneRuns")}</h1>
+        <h1 className="h1">{community.freeJoining ? t("jn.hereFree") : t("jn.noneRuns")}</h1>
         {ended === undefined ? null : <p className="jn-lead" role="status">{t("jn.endedOn", { level: ended.name, day: f.day(lastDay(ended.mine.endsAt!, port.zone)) })}</p>}
-        {inside && community.freeJoining ? <p className="jn-lead">{t("jn.hereFreeSub")} {names === "" ? "" : t("jn.areOpen", { spaces: names })}</p> : null}
+        {community.freeJoining ? <p className="jn-lead">{t("jn.hereFreeSub")} {names === "" ? "" : t("jn.areOpen", { spaces: names })}</p> : null}
       </div>
       {open === undefined ? null : <StillOpen held={open} />}
-      {!inside ? null : ended?.level != null ? (
+      {ended !== undefined && again !== undefined ? (
         <div className="row wrap">
-          <Btn kind="primary" onClick={() => go("pay", ended.mine.plan)}>{t("jn.takeAgain", { level: ended.name })}</Btn>
+          <Btn kind="primary" onClick={() => go("pay", again.id)}>{t("jn.takeAgain", { level: ended.name })}</Btn>
           <Btn onClick={() => go("levels")}>{t("tk.allLevels")}</Btn>
         </div>
       ) : first === undefined ? null : (
@@ -167,7 +180,7 @@ function Without({ port, community, me, shop, held }: { port: MemberPort; commun
           </div>
         </section>
       )}
-      {ended === undefined ? null : <SoldAs held={ended} />}
+      {ended === undefined ? null : <SoldAs community={community} held={ended} />}
     </You>
   );
 }

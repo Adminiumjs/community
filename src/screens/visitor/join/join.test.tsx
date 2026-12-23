@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MemberApp } from "../../../app/MemberApp.tsx";
@@ -13,10 +14,12 @@ import { clean, control, dialog, draw, field, has, press, settle, textOf, type }
 
 const main = () => document.querySelector("main")!;
 const says = (words: string) => expect(textOf(main())).toContain(words);
-interface Asked { as?: string; rest?: string | null; w?: World; stops?: boolean; way?: "provider" | "none"; locale?: string; terms?: string | null }
-async function open(view: MemberView, { rest = null, w = new World(), locale, terms = "1", ...money }: Asked = {}) {
+/** Both texts nobody sells without; `noWithdrawal` leaves one of them out. */
+const TERMS = { body: "# Terms\n\nPaid in advance.\n\n1. One\n2. Two", language: "en-US" };
+interface Asked { noWithdrawal?: boolean; as?: string; rest?: string | null; w?: World; stops?: boolean; way?: "provider" | "none"; locale?: string; terms?: string | null }
+async function open(view: MemberView, { rest = null, w = new World(), locale, terms = "1", noWithdrawal = false, ...money }: Asked = {}) {
   const port = withMoney({ world: w, ...money });
-  port.legal = async () => ({ version: terms, texts: { terms: { body: "# Terms\n\nPaid in advance.\n\n1. One\n2. Two", language: "en-US" } } });
+  port.legal = async () => ({ version: terms, texts: { terms: TERMS, ...(noWithdrawal ? {} : { withdrawal_info: { ...TERMS, language: "fr" } }) } });
   app.set({ ...EMPTY, port, view, rest });
   await refresh();
   await draw(<MemberApp />, locale);
@@ -63,6 +66,24 @@ describe("what it is, and what it costs", () => {
     expect(has(main(), /^Take /)).toBe(false);
     expect(has(main(), "Join for free")).toBe(true);
   });
+  it("sells nothing without the terms and the text on withdrawing, and says so before anybody joins for it", async () => {
+    await open("home", { noWithdrawal: true });
+    says("You can join for free today.");
+    says("Nothing is sold before they are.");
+    expect(has(main(), /^Take /)).toBe(false);
+    // Where nobody comes in for free either, there is nothing to join for.
+    await open("home", { noWithdrawal: true, w: settings({ joining: "open", free_joining: false }) });
+    says("You can't join just now");
+  });
+  it("offers no level that opens nothing, and says no tax where there is none", async () => {
+    const w = settings({ vat_rate: 0 });
+    w.rows.set("level_spaces", w.list("level_spaces").filter((r) => w.open("level_spaces", r)["level_id"] !== w.idOf("level:studio")));
+    await open("levels", { w });
+    expect(textOf([...main().querySelectorAll("article")].at(-1))).toContain("It opens no space yet, so it isn't sold.");
+    expect([has(main(), "Take Harbour"), has(main(), "Take Studio")]).toEqual([true, false]);
+    says("No tax is added: the price you see is what you pay.");
+    expect(textOf(main())).not.toContain("include tax");
+  });
   it("leads a member to paying, and somebody with a level to changing it", async () => {
     await open("levels", { as: "lucia" });
     await press(control(main(), "Take Harbour"));
@@ -81,7 +102,8 @@ describe("joining", () => {
     await press(control(main(), "Send me the link"));
     says("Look in your mail and open the link there.");
     await type(field(main(), /six digits/), "123456");
-    await press(control(main(), "Go on"));
+    expect(main().querySelector("[data-stay] .btn-p")).toBeNull();
+    await press(control(main(), "Only this time"));
   };
   it("goes from an address to being in, with nothing ticked for anybody", async () => {
     const { w } = await open("join", { w: settings({ joining: "open" }) });
@@ -155,6 +177,27 @@ describe("joining", () => {
     port.forget = () => Promise.reject(new Refused(403, "PUBLIC_CODE_STEP_UP", "prove it"));
     await press(control(main(), "I'm not 18 yet"));
     expect(textOf(dialog())).toContain("A code of six digits is on its way to wanda@example.com.");
+  });
+  it("stays signed in only where somebody says so, and Enter chooses neither", async () => {
+    const { port } = await open("join", { w: settings({ joining: "open" }) });
+    const enter = vi.spyOn(port, "enter");
+    await type(field(main(), "Your e-mail address"), "wanda@example.com");
+    await press(control(main(), "Send me the link"));
+    await press(control(main(), "Stay signed in on this device"));
+    says("Type the six digits from the e-mail.");
+    await type(field(main(), /six digits/), "123456");
+    await act(async () => void main().querySelector("form")!.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })));
+    expect(enter).not.toHaveBeenCalled();
+    expect(textOf(document.activeElement)).toBe("Stay signed in on this device");
+    await press(control(main(), "Stay signed in on this device"));
+    expect(enter).toHaveBeenCalledWith({ email: "wanda@example.com", code: "123456" }, true);
+  });
+  it("gives the invitation code along for another device", async () => {
+    await open("join", { w: settings({ joining: "invitation" }) });
+    await type(field(main(), "Invitation code"), "ferry-draws");
+    await type(field(main(), "Your e-mail address"), "wanda@example.com");
+    await press(control(main(), "Send me the link"));
+    says("you need your invitation code there: FERRYDRAWS");
   });
   it("names the time after too many tries", async () => {
     const { port } = await open("join", { w: settings({ joining: "open" }) });
@@ -256,9 +299,10 @@ describe("check and pay", () => {
     port.memberships.start = () => Promise.reject(new Error("no line"));
     await press(control(main(), "Order and pay"));
     says("No answer came back. Press again: it stays one order.");
-    await open("pay", { as: "lucia", rest: studio(w), terms: null });
-    await press(control(main(), "Order and pay"));
-    says("Paying doesn't work just now");
+    await open("pay", { as: "lucia", rest: studio(w), noWithdrawal: true });
+    says("Studio can't be bought yet");
+    says("The terms and the text on withdrawing are not there to read yet.");
+    expect(has(main(), "Order and pay")).toBe(false);
     await open("pay", { as: "lucia", rest: studio(w), way: "none" });
     says("Paying doesn't work just now");
     await open("pay", { as: "lucia", rest: "9999" });
@@ -267,6 +311,34 @@ describe("check and pay", () => {
     says("You have another level already");
     await open("pay", { as: "jonas", rest: harbour(w) });
     says("You have Harbour already");
+  });
+  it("orders nothing for somebody shut out while the page was open, or who never said they are of age", async () => {
+    const w = new World();
+    const { port } = await open("pay", { as: "lucia", w, rest: studio(w) });
+    const start = vi.spyOn(port.memberships, "start");
+    const lucia = w.list("people").find((p) => p["@label"] === "person:lucia")!;
+    w.patch("people", lucia, { adult: false });
+    await press(control(main(), "Order and pay"));
+    says("Say that you are, then order again.");
+    await press(control(main(), "I am 18 or older"));
+    expect(w.list("people").find((p) => p["@label"] === "person:lucia")!["adult"]).toBe(true);
+    expect(textOf(main())).not.toContain("Say that you are");
+    const row = w.list("admissions").find((a) => w.open("admissions", a)["person_id"] === w.idOf("person:lucia"))!;
+    w.patch("admissions", row, { state: "banned" });
+    await press(control(main(), "Order and pay"));
+    says("Your access has ended");
+    expect(start).not.toHaveBeenCalled();
+  });
+  it("asks for no early start where nothing could be owed for it", async () => {
+    const w = new World();
+    const { port } = await open("pay", { as: "lucia", w, rest: harbour(w) });
+    says("I pay for the days after the free ones.");
+    const real = await port.memberships.available();
+    await clean();
+    port.memberships.available = async () => ({ ...real, plans: real.plans.map((p) => ({ ...p, trialDays: 14 })) });
+    await draw(<MemberApp />);
+    says("Harbour opens as soon as you've ordered, with the free days first.");
+    expect(main().querySelector("input[type=checkbox]")).toBeNull();
   });
   it("orders from a closed space, in a sheet, and leads back there", async () => {
     const w = new World();
@@ -281,11 +353,11 @@ describe("check and pay", () => {
     await press(control(main(), "Go to Feedback"));
     expect([app.get().view, app.get().rest]).toEqual(["space", w.idOf(feedback["@label"]!)]);
   });
-  it("opens the terms where they are, and says when a text is missing", async () => {
+  it("opens the terms where they are, and says when one is only there in another language", async () => {
     const w = new World();
     await open("pay", { as: "lucia", w, rest: studio(w) });
     says("Paid in advance.");
-    says("The community has not written this text yet.");
+    says("This text is only here in another language.");
   });
 });
 

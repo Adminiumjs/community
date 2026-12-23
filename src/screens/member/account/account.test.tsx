@@ -128,6 +128,49 @@ describe("one's membership", () => {
     await press(control(main(), "Agree to €21.00"));
     expect(agreed).toHaveBeenCalledOnce();
   });
+  it("shows the new price during a break, a late payment and free days as well", async () => {
+    const priceOffer = { amount: "21.00", previous: "19.00", currency: "EUR", from: "2027-02-28T11:00:00Z" };
+    const actions = ["resume", "accept-price"] as PublicMembership["actions"];
+    await open("membership", "jonas", { mine: { priceOffer, actions, status: "paused", pause: { state: "running", from: "2027-01-10T11:00:00Z", until: "2027-02-28T11:00:00Z", fee: null, movesTerm: false } } });
+    says("On a break until Sun 28 Feb");
+    expect(has(main(), "Agree to €21.00")).toBe(true);
+    await open("membership", "henrik", { mine: { priceOffer, actions } });
+    says("didn't go through");
+    expect(has(main(), "Agree to €21.00")).toBe(true);
+    await open("membership", "elif", { mine: { priceOffer, actions } });
+    says("Free until Tue 19 Jan");
+    says("Next payment: €19.00 on Tue 19 Jan");
+    expect(has(main(), "Agree to €21.00")).toBe(true);
+  });
+  it("names no closed spaces where a break closes none", async () => {
+    const w = new World();
+    w.rows.set("level_spaces", []);
+    await open("membership", "jonas", { w, mine: { status: "paused", pause: { state: "running", from: "2027-01-10T11:00:00Z", until: "2027-02-28T11:00:00Z", fee: null, movesTerm: false }, actions: ["resume"] } });
+    says("Then €19.00 on Sun 28 Feb.");
+    expect(textOf(main())).not.toContain("closed:");
+  });
+  it("lets somebody who was banned see what was and what comes back, and start nothing again", async () => {
+    const all = ["undo-cancel", "change", "pause", "manage", "pay", "accept-price"] as PublicMembership["actions"];
+    await open("membership", "viktor", { mine: { actions: all } });
+    says("It opens nothing for you any more.");
+    says("Harbour ends on");
+    for (const way of ["Undo", "Change level", "Take a break", "Send"]) expect(has(main(), way), way).toBe(false);
+    for (const words of ["What it opens", "What was missing?", "Next payment"]) expect(textOf(main())).not.toContain(words);
+    await press(control(main(), "Decisions about you"));
+    expect(app.get().view).toBe("decisions");
+  });
+  it("still lets them end it and withdraw", async () => {
+    const { port } = await open("membership", "viktor", { mine: { status: "active", endsAt: null, renewsAt: "2027-01-28T11:00:00Z", startedAt: "2027-01-10T11:00:00Z", actions: ["cancel", "withdraw"] } });
+    says("Harbour still runs");
+    const cancel = vi.spyOn(port.memberships, "cancel").mockResolvedValue({} as never);
+    await press(control(main(), "Cancel Harbour"));
+    expect(textOf(dialog())).not.toContain("you stay here for free");
+    await press(control(dialog(), "Cancel Harbour"));
+    expect(cancel).toHaveBeenCalledOnce();
+    await press(control(main(), "Withdraw"));
+    says("Withdraw from Harbour");
+    expect(textOf(main())).not.toContain("This stays yours");
+  });
   it("offers no undo where the payment is over for good", async () => {
     await open("membership", "jonas", { mine: { status: "cancelling", endsAt: "2027-01-28T11:00:00Z", renewsAt: null, service: "paypal", actions: [] } });
     says("PayPal has ended the payment, so this can't be undone.");
@@ -259,7 +302,7 @@ describe("deleting the account", () => {
     await open("account", "jonas");
     await press(control(main(), "Delete my account"));
     says("First end Harbour");
-    says("It runs until Thu 28 Jan.");
+    says("It goes on after Thu 28 Jan unless you cancel.");
     expect(has(main(), "Send me the code by mail")).toBe(false);
     await press(control(main(), "Cancel Harbour"));
     expect(textOf(dialog())).toContain("Cancel Harbour?");

@@ -5,7 +5,7 @@ import { Note } from "../../../../components/States.tsx";
 import { Btn, TextBox } from "../../../../components/ui.tsx";
 import type { MemberPort } from "../../../../data/core/port.ts";
 import { writeToTeam } from "../../../../data/join/account.ts";
-import { lastDay, type Held } from "../../../../data/join/membership.ts";
+import { firstCharge, lastDay, type Held } from "../../../../data/join/membership.ts";
 import { giveBack, withdrawUntil } from "../../../../data/join/withdraw.ts";
 import { troubleOf } from "../../../../data/talk/trouble.ts";
 import { useI18n } from "../../../../i18n/index.tsx";
@@ -44,6 +44,18 @@ export function Status({ port, held, onWithdraw, onDone }: { port: MemberPort; h
   const withdraw = (kind: "line" | "plain") => <Btn kind={kind} onClick={onWithdraw}>{t("jn.withdraw")}</Btn>;
   const mindCard = mind === null ? null : <section className="card pad col" style={{ gap: 8 }}>{mind}<div className="row" style={{ marginTop: 8 }}>{withdraw("plain")}</div></section>;
 
+  /** A new price waits for their yes, whatever else is going on: the mail about it sends them here. */
+  const offered = mine.priceOffer == null || ends !== null ? null : (
+    <section className="card pad col" style={{ gap: 8 }}>
+      <h2 style={{ fontSize: 24 }}>{t("jn.keepPrice", { price: f.money(Number(mine.priceOffer.previous)) })}</h2>
+      <p>{t("jn.newPrice", { level: name, price: money.per(Number(mine.priceOffer.amount), held.period, held.level?.every), day: f.day(mine.priceOffer.from) })}</p>
+      {may("accept-price") ? <div className="row wrap"><Btn busy={busy} onClick={() => void did(() => port.memberships.acceptPrice(mine.id))}>{t("jn.agree", { price: f.money(Number(mine.priceOffer.amount)) })}</Btn></div> : null}
+      <p className="mu">{t("jn.agreeNothing")}</p>
+    </section>
+  );
+  const first = firstCharge(held);
+  const fee = first === null || first === nextPrice ? null : t("jn.withFee", { price: f.money(first - nextPrice) });
+
   let panel: ReactNode;
   let after: ReactNode = mindCard;
   let sub: ReactNode = since;
@@ -73,11 +85,12 @@ export function Status({ port, held, onWithdraw, onDone }: { port: MemberPort; h
   } else if (mine.pause != null) {
     const { from, until: to, state, fee } = mine.pause;
     const end = f.day(to);
+    const shutIn = held.level === null ? name : held.level.opens.map((s) => s.name).join(", ");
     panel = (
       <>
         <Panel>
           <h2 style={{ fontSize: 24 }}>{state === "running" ? t("jn.onBreak", { day: end }) : state === "declined" ? t("jn.breakDeclined") : t("jn.breakBooked", { from: f.day(from), until: end })}</h2>
-          <p>{state === "declined" ? t("jn.breakDeclinedSub") : state === "unpaid" && fee !== null ? t("jn.breakUnpaid", { price: f.money(Number(fee)) }) : rich("jn.breakThen", { spaces: held.level?.opens.map((s) => s.name).join(", ") ?? name, price: f.money(nextPrice), day: end })}</p>
+          <p>{state === "declined" ? t("jn.breakDeclinedSub") : state === "unpaid" && fee !== null ? t("jn.breakUnpaid", { price: f.money(Number(fee)) }) : shutIn === "" ? t("jn.breakThenPlain", { price: f.money(nextPrice), day: end }) : rich("jn.breakThen", { spaces: shutIn, price: f.money(nextPrice), day: end })}</p>
         </Panel>
         <div className="row wrap">
           {may("pay-pause") ? <Btn kind="primary" busy={busy} onClick={() => void did(() => port.memberships.payPause(mine.id))}>{t("jn.payNow", { price: f.money(Number(fee ?? 0)) })}</Btn> : null}
@@ -85,27 +98,14 @@ export function Status({ port, held, onWithdraw, onDone }: { port: MemberPort; h
         </div>
       </>
     );
-  } else if (mine.priceOffer != null) {
-    const { amount, previous, from } = mine.priceOffer;
-    panel = (
-      <>
-        <Panel>
-          <h2 style={{ fontSize: 24 }}>{t("jn.keepPrice", { price: f.money(Number(previous)) })}</h2>
-          <p>{t("jn.newPrice", { level: name, price: money.per(Number(amount), held.period), day: f.day(from) })}</p>
-        </Panel>
-        {may("accept-price") ? <div className="row wrap"><Btn busy={busy} onClick={() => void did(() => port.memberships.acceptPrice(mine.id))}>{t("jn.agree", { price: f.money(Number(amount)) })}</Btn></div> : null}
-        <p className="mu">{t("jn.agreeNothing")}</p>
-        {nextLine}
-      </>
-    );
   } else if (mine.status === "scheduled") {
-    panel = <Panel><h2 style={{ fontSize: 24 }}>{t("jn.startsOn", { level: name, day: f.day(mine.startsAt ?? mine.renewsAt ?? mine.startedAt) })}</h2><p>{t("jn.startsSub", { price: f.money(nextPrice) })}</p></Panel>;
+    panel = <Panel><h2 style={{ fontSize: 24 }}>{t("jn.startsOn", { level: name, day: f.day(mine.startsAt ?? mine.renewsAt ?? mine.startedAt) })}</h2><p>{t("jn.startsSub", { price: f.money(first ?? nextPrice) })}{fee === null ? "" : ` ${fee}`}</p></Panel>;
     sub = "";
   } else if (mine.status === "trialing") {
     const day = mine.trialEndsAt === null ? "" : f.day(mine.trialEndsAt);
     panel = (
       <>
-        <Panel><h2 style={{ fontSize: 24 }}>{t("jn.freeUntil", { day }).replace(/\.$/, "")}</h2><p>{mine.way === "trial" ? t("jn.trialEndsItself") : t("jn.thenUntil", { price: money.per(nextPrice, held.next?.period ?? held.period, held.level?.every) })}</p></Panel>
+        <Panel><h2 style={{ fontSize: 24 }}>{t("jn.freeUntil", { day }).replace(/\.$/, "")}</h2><p>{mine.way === "trial" ? t("jn.trialEndsItself") : t("jn.thenUntil", { price: money.per(nextPrice, held.next?.period ?? held.period, held.level?.every) })}</p>{mine.way === "trial" || renews === null ? null : <p className="jn-lead">{rich("jn.nextPayment", { price: f.money(first ?? nextPrice), day: renews })}{fee === null ? "" : `. ${fee}`}</p>}</Panel>
         {may("join") ? <Btn kind="primary" className="start" busy={busy} onClick={() => void did(() => port.memberships.join(mine.id))}>{t("jn.stayOn", { level: name })}</Btn> : null}
         {mine.way === "trial" ? null : <p className="mu">{t("jn.cancelBefore", { day })}</p>}
       </>
@@ -134,6 +134,7 @@ export function Status({ port, held, onWithdraw, onDone }: { port: MemberPort; h
       </div>
       {error === null ? null : <Note tone="danger" icon="circle-alert" alert>{error}</Note>}
       {panel}
+      {offered}
       {held.next !== null && ends === null ? (
         <Note icon="refresh-cw" title={t("jn.changeBooked", { level: held.next.name, day: renews ?? "", price: money.per(held.next.price, held.next.period, held.next.every) })} action={<Btn busy={busy} onClick={() => void did(() => port.memberships.change(mine.id, mine.plan, "renewal"))}>{t("jn.stayOn", { level: name })}</Btn>} />
       ) : null}

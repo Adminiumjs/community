@@ -4,9 +4,11 @@
  */
 import type { PublicMembership } from "@adminiumjs/public-client";
 
+import { isIn, readMe } from "../core/community.ts";
 import { Refused, type MemberPort } from "../core/port.ts";
+import { idOf } from "../core/rows.ts";
 import { readMine, stands } from "./membership.ts";
-import { wayOf, type Level } from "./offer.ts";
+import { canSellBy, wayOf, type Level } from "./offer.ts";
 
 export type Ordered =
   /** To the payment service's page. */
@@ -23,6 +25,14 @@ export type Ordered =
   /** Not on sale any more. */
   | { to: "gone" }
   | { to: "away" }
+  /** The terms or the text on withdrawing are not there to read. */
+  | { to: "texts" }
+  /** It opens no space. */
+  | { to: "empty" }
+  /** Not let in, or shut out since the page was opened. */
+  | { to: "out" }
+  /** They never said that they are of age. */
+  | { to: "adult" }
   | { to: "tooMany" }
   /** The terms changed while the page was open. */
   | { to: "terms" };
@@ -43,7 +53,10 @@ export function order(port: MemberPort, what: Order): Promise<Ordered> {
   return now;
 }
 async function place(port: MemberPort, { level, startNow, legalVersion, locale, anyway = false }: Order): Promise<Ordered> {
-  const [selling, mine] = await Promise.all([port.memberships.available(), readMine(port)]);
+  const [selling, mine, me, legal, opens] = await Promise.all([port.memberships.available(), readMine(port), readMe(port), port.legal(), port.all("level_spaces")]);
+  // Asked again at the press, whatever the page still shows: nobody pays for what stays shut to them.
+  if (!isIn(me)) return { to: "out" };
+  if (!me!.adult) return { to: "adult" };
   const same = mine.find((m) => m.plan === level.id && stands(m));
   if (same !== undefined) return { to: "have", mine: same };
   const other = mine.find(stands);
@@ -52,14 +65,16 @@ async function place(port: MemberPort, { level, startNow, legalVersion, locale, 
   if (open !== undefined && !anyway) return { to: "open", mine: open };
   const plan = selling.plans.find((p) => p.key === level.id);
   if (plan === undefined) return { to: "gone" };
+  if (!canSellBy(legal)) return { to: "texts" };
+  if (!opens.some((o) => idOf(o["level_id"]) === level.id)) return { to: "empty" };
+  if (legal.version !== legalVersion) return { to: "terms" };
   const now = { price: Number(plan.amount), trialDays: plan.trialDays };
   if (now.price !== level.price || (now.trialDays !== level.trialDays && level.trialDays !== 0)) return { to: "changed", was: { price: level.price, trialDays: level.trialDays }, now };
   const way = wayOf(selling.ways);
-  // Without terms there is nothing to agree to, so nothing is sold.
-  if (way === null || legalVersion === null) return { to: "away" };
+  if (way === null) return { to: "away" };
   const start = async (tries: number): Promise<Ordered> => {
     try {
-      const started = await port.memberships.start({ plan: level.id, way, locale, legal: { version: legalVersion, earlyStart: startNow } });
+      const started = await port.memberships.start({ plan: level.id, way, locale, legal: { version: legal.version!, earlyStart: startNow } });
       remember({ id: started.id, levelId: level.id, at: port.now() });
       return started.url === null ? { to: "membership" } : { to: "page", url: started.url };
     } catch (error) {

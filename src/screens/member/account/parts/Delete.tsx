@@ -106,7 +106,7 @@ function Runs({ port, may, level, onKeep }: { port: MemberPort; may: Extract<May
     );
   return (
     <>
-      <Note icon="info" title={t("jn.firstEndLevel", { level })}>{day === null ? t("jn.firstEndSub") : t("jn.runsUntil", { day })}</Note>
+      <Note icon="info" title={t("jn.firstEndLevel", { level })}>{may.why === "starts-later" ? t("jn.notBegun") : day === null || Date.parse(may.until!) <= port.now() ? t("jn.firstEndSub") : t("jn.renewsOn", { day })}</Note>
       <div className="row wrap"><Btn kind="primary" onClick={cancel}>{t("jn.cancelLevel", { level })}</Btn><Btn onClick={onKeep}>{t("jn.keepAccount")}</Btn></div>
     </>
   );

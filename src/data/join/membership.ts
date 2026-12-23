@@ -75,6 +75,8 @@ export function lastDay(moment: string, zone: string): string {
   const day = dayIn(moment, zone);
   return timeIn(moment, zone) === "00:00" && moment.length > 10 ? addDays(day, -1) : day;
 }
+/** What the first charge takes: the joining fee comes with it. Null once something was paid. */
+export const firstCharge = (held: Held): number | null => (held.periods.some((p) => p.amount > 0 && p.state !== "due" && p.state !== "void") ? null : held.nextPrice + (held.level?.joiningFee ?? 0));
 /** What was paid, newest first: a trial that cost nothing is no receipt. */
 export const receiptsOf = (held: Held): PaidPeriod[] => [...held.periods].filter((p) => p.amount > 0 && ["paid", "refunded", "disputed"].includes(p.state)).reverse();
 /** Whether free days were had before: Adminium gives them once, and says nothing when it leaves them out. */

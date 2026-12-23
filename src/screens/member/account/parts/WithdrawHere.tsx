@@ -3,7 +3,7 @@ import { useState } from "react";
 
 import { Note } from "../../../../components/States.tsx";
 import { Btn } from "../../../../components/ui.tsx";
-import type { Community } from "../../../../data/core/community.ts";
+import { isIn, type Community, type Me } from "../../../../data/core/community.ts";
 import type { MemberPort } from "../../../../data/core/port.ts";
 import type { Held } from "../../../../data/join/membership.ts";
 import type { SpaceLine } from "../../../../data/join/offer.ts";
@@ -14,7 +14,7 @@ import { go } from "../../../../state/app.ts";
 import { useAct } from "./useAct.ts";
 import { useStep } from "./useStep.ts";
 
-export function WithdrawHere({ port, community, held, free, onDone }: { port: MemberPort; community: Community; held: Held; free: SpaceLine[]; onDone: () => void }) {
+export function WithdrawHere({ port, community, me, held, free, onDone }: { port: MemberPort; community: Community; me: Me; held: Held; free: SpaceLine[]; onDone: () => void }) {
   const { t, locale } = useI18n();
   const f = useFormat();
   const { act, busy, error } = useAct(port);
@@ -44,7 +44,7 @@ export function WithdrawHere({ port, community, held, free, onDone }: { port: Me
         <p className="jn-big num">{f.money(sum.back)}</p>
         <p>{sum.paid === 0 ? t("jn.paidNothing") : sum.used === null ? t("jn.paidAll", { price: f.money(sum.paid), day: paidOn === undefined ? "" : f.day(paidOn) }) : t("jn.paidUsed", { price: f.money(sum.paid), day: paidOn === undefined ? "" : f.day(paidOn), used: sum.used.days, of: f.count(sum.used.of, "day") })}</p>
       </section>
-      <p className="jn-lead">{opens.length === 0 || mine.status === "scheduled" ? t("jn.closesPlain", { level: name }) : t("jn.closesNow", { level: name, spaces: list(opens) })} {community.freeJoining ? t("jn.staysFree", { spaces: free.length === 0 ? community.name : list(free.map((s) => s.name)) }) : ""}</p>
+      <p className="jn-lead">{opens.length === 0 || mine.status === "scheduled" || !isIn(me) ? t("jn.closesPlain", { level: name }) : t("jn.closesNow", { level: name, spaces: list(opens) })} {community.freeJoining && isIn(me) ? t("jn.staysFree", { spaces: free.length === 0 ? community.name : list(free.map((s) => s.name)) }) : ""}</p>
       {error === null ? null : <Note tone="danger" icon="circle-alert" alert>{error}</Note>}
       <div className="col" style={{ gap: 10 }}>
         <Btn kind="primary" large wide busy={busy} onClick={() => void withdraw()}>{t("jn.withdrawNow")}</Btn>

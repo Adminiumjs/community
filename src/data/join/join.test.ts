@@ -11,7 +11,7 @@ import { join, nameProblem, readRequest } from "./joining.ts";
 import { leave } from "./leaving.ts";
 import { hadTrial, inOrder, lastDay, readHeld, receiptsOf, stands, type PaidPeriod } from "./membership.ts";
 import { withMoney } from "./money-testing.ts";
-import { columnsOf, levelOf, readNextOpen, readQuestions, readRules, readShop, readTeam, wayOf } from "./offer.ts";
+import { columnsOf, levelOf, noOrder, readNextOpen, readQuestions, readRules, readShop, readTeam, wayOf } from "./offer.ts";
 import { comingFrom, forgetGoing, order, readGoing, reasonOf, refusedOf, remember, type Order } from "./paying.ts";
 import { codeOf, forgetWanted, want, wanted } from "./wanted.ts";
 import { giveBack, withdrawUntil } from "./withdraw.ts";
@@ -173,10 +173,30 @@ describe("ordering", () => {
   });
   it("sells nothing without terms, without a service, or off the shelf", async () => {
     const { port, what } = await about();
-    expect((await order(port, { ...what, legalVersion: null })).to).toBe("away");
+    // A page that was loaded with other terms, or none, reads them first.
+    expect((await order(port, { ...what, legalVersion: null })).to).toBe("terms");
+    const { version, texts } = await port.legal();
+    for (const kind of ["terms", "withdrawal_info"] as const) {
+      const less = await about();
+      less.port.legal = async () => ({ version, texts: { ...texts, [kind]: undefined } });
+      expect((await order(less.port, less.what)).to).toBe("texts");
+      const shop = await readShop(less.port);
+      expect(shop.levels.map((l) => noOrder(shop, l))).toEqual(["texts", "texts"]);
+    }
+    const w = new World();
+    w.rows.set("level_spaces", []);
+    expect((await order((await about("lucia", {}, w)).port, what)).to).toBe("empty");
     expect((await order(port, { ...what, level: { ...what.level, id: "9999" } })).to).toBe("gone");
     const none = await about("lucia", { way: "none" });
     expect((await order(none.port, none.what)).to).toBe("away");
+  });
+  it("sells nothing to somebody who is not in, or never said that they are of age", async () => {
+    const { port, what, w } = await about("viktor");
+    expect((await order(port, what)).to).toBe("out");
+    const lucia = await about("lucia", {}, w);
+    w.patch("people", w.list("people").find((p) => p["@label"] === "person:lucia")!, { adult: false });
+    expect((await order(lucia.port, what)).to).toBe("adult");
+    expect(lucia.rows()).toHaveLength(0);
   });
   it("tells what Adminium said no to", async () => {
     const { port, what } = await about();

@@ -57,7 +57,7 @@ export function Receipts({ held }: { held: Held[] }) {
     </Part>
   );
 }
-export function SoldAs({ held }: { held: Held }) {
+export function SoldAs({ community, held }: { community: Community; held: Held }) {
   const { t } = useI18n();
   const f = useFormat();
   const money = useMoney();
@@ -65,7 +65,7 @@ export function SoldAs({ held }: { held: Held }) {
   if (sold === null || soldAt === null) return null;
   return (
     <details className="jn-open">
-      <summary><span className="s mu grow">{t("jn.soldOn", { day: f.date(soldAt), price: money.per(sold.price, sold.period) })} <span style={{ textDecoration: "underline" }}>{t("jn.asItWas")}</span></span><Icon name="chevron-down" /></summary>
+      <summary><span className="s mu grow">{t(community.vatRate > 0 ? "jn.soldOn" : "jn.soldOnPlain", { day: f.date(soldAt), price: money.per(sold.price, sold.period) })} <span style={{ textDecoration: "underline" }}>{t("jn.asItWas")}</span></span><Icon name="chevron-down" /></summary>
       <div className="col" style={{ paddingBottom: 18 }}>
         <h3 className="h3" dir="auto">{sold.name}</h3>
         {sold.text === null ? null : <p dir="auto">{sold.text}</p>}

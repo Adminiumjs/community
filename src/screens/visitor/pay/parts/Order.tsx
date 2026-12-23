@@ -9,15 +9,19 @@ import type { Community } from "../../../../data/core/community.ts";
 import { firstDays } from "../../../../data/core/first-days.ts";
 import type { MemberPort } from "../../../../data/core/port.ts";
 import { hand } from "../../../../data/join/handover.ts";
-import type { Level } from "../../../../data/join/offer.ts";
+import type { Level, NoOrder } from "../../../../data/join/offer.ts";
 import { browser, comingFrom, order, type Ordered } from "../../../../data/join/paying.ts";
+import { WITHDRAW_DAYS } from "../../../../data/join/withdraw.ts";
 import { mayHaveArrived, troubleOf } from "../../../../data/talk/trouble.ts";
+import type { MessageKey } from "../../../../i18n/en.ts";
 import { useI18n } from "../../../../i18n/index.tsx";
 import { useFormat } from "../../../../i18n/useFormat.tsx";
-import { go, refresh, useApp } from "../../../../state/app.ts";
+import { app, go, refresh, refreshMe, useApp } from "../../../../state/app.ts";
 import { useTrouble } from "../../../member/post/parts/trouble-words.ts";
 import { useMoney } from "./money.ts";
 
+/** What a page says of a level that is shown and can't be ordered. */
+export const NO_ORDER: Record<NoOrder, MessageKey> = { texts: "jn.noTexts", empty: "jn.opensNothing", away: "jn.payAwaySub" };
 type Stop = Exclude<Ordered, { to: "page" } | { to: "membership" }>;
 export interface OrderState {
   level: Level;
@@ -27,6 +31,8 @@ export interface OrderState {
   stop: Stop | null;
   error: string | null;
   press: (anyway?: boolean) => Promise<void>;
+  /** Their own yes to being of age, where nobody asked them before: the team brought them in. */
+  ofAge: () => Promise<void>;
 }
 export function useOrder({ port, level: first, space, onDone }: { port: MemberPort; level: Level; space: string | null; onDone?: () => void }): OrderState {
   const { t, locale } = useI18n();
@@ -60,6 +66,8 @@ export function useOrder({ port, level: first, space, onDone }: { port: MemberPo
       }
       if (done.to === "changed") setLevel({ ...level, ...done.now });
       if (done.to === "terms") await refresh();
+      // Somebody shut out meanwhile sees how it stands, and no order any more.
+      if (done.to === "out") await refreshMe();
       setStop(done);
     } catch (cause) {
       // No answer is not a no: the same press again finds the same order, and makes no second one.
@@ -67,7 +75,21 @@ export function useOrder({ port, level: first, space, onDone }: { port: MemberPo
     }
     setBusy(false);
   };
-  return { level, startNow, setStartNow, busy, stop, error, press };
+  const ofAge = async () => {
+    const { me } = app.get();
+    if (busy || me === null) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await port.change("me", me.id, { adult: true });
+      await refreshMe();
+      setStop(null);
+    } catch (cause) {
+      setError(words(troubleOf(cause, port.now())));
+    }
+    setBusy(false);
+  };
+  return { level, startNow, setStartNow, busy, stop, error, press, ofAge };
 }
 
 export function StartBox({ port, state, had }: { port: MemberPort; state: OrderState; had: boolean }) {
@@ -75,10 +97,13 @@ export function StartBox({ port, state, had }: { port: MemberPort; state: OrderS
   const f = useFormat();
   const { level, startNow, setStartNow } = state;
   const days = firstDays({ trial_days: level.trialDays }, startNow, port.now(), port.zone, had);
+  // Free for all of the fourteen days: nothing could be owed for them, so there is nothing to agree to.
+  const nothingOwed = days.freeUntil !== null && level.trialDays >= WITHDRAW_DAYS;
+  if (nothingOwed) return <p className="card pad jn-lead" role="status">{t("jn.opensWithFree", { level: level.name })}</p>;
   const status = days.freeUntil !== null ? t(startNow ? "jn.opensWithFree" : "jn.freeAnyway", { level: level.name }) : startNow ? t("jn.opensOnce", { level: level.name }) : t("jn.notTicked", { level: level.name, day: f.day(days.opens) });
   return (
     <div className="card pad col" style={{ gap: 10 }}>
-      <Check checked={startNow} onChange={setStartNow} label={t("jn.startNow")} />
+      <Check checked={startNow} onChange={setStartNow} label={t(days.freeUntil === null ? "jn.startNow" : "jn.startNowFree")} />
       <p className="s mu" role="status" style={{ borderTop: "1px solid var(--border)", paddingTop: 10 }}>{status}</p>
     </div>
   );
@@ -108,7 +133,7 @@ export function MoneyPanel({ port, community, state, had }: { port: MemberPort; 
       )}
       {level.joiningFee > 0 ? <p>{t("jn.withFee", { price: f.money(level.joiningFee) })}</p> : null}
       <p>{money.terms({ ...level, joiningFee: 0 }).slice(0, -1).join(" ")}</p>
-      <p className="s">{t("jn.taxSeller", { seller: [community.seller.name ?? community.name, community.seller.address].filter((x) => x !== null).join(", ") })}</p>
+      <p className="s">{t(community.vatRate > 0 ? "jn.taxSeller" : "jn.noTaxSeller", { seller: [community.seller.name ?? community.name, community.seller.address].filter((x) => x !== null).join(", ") })}</p>
     </section>
   );
 }
@@ -145,6 +170,10 @@ export function OrderStop({ state }: { state: OrderState }) {
     }
     case "open": return <Note tone="warn" icon="triangle-alert" alert title={t("jn.otherOpen")} action={<><Btn onClick={() => void state.press(true)}>{t("jn.takeAnyway", { level: level.name })}</Btn>{mine}</>}>{t("jn.otherOpenSub")}</Note>;
     case "gone": return <Note tone="warn" icon="info" alert title={t("jn.goneLevel", { level: level.name })} action={<Go href={hrefOf("levels")} onGo={() => go("levels")}>{t("nav.levels")}</Go>}>{t("jn.nothingOrdered")}</Note>;
+    case "texts":
+    case "empty": return <Note tone="warn" icon="info" alert title={t("jn.notSold", { level: level.name })}>{t(NO_ORDER[stop.to])} {t("jn.nothingOrdered")}</Note>;
+    case "out": return <Note tone="warn" icon="info" alert title={t("jn.notIn")}>{t("jn.nothingOrdered")}</Note>;
+    case "adult": return <Note tone="warn" icon="info" alert title={t("jn.adultsSub")} action={<Btn busy={state.busy} onClick={() => void state.ofAge()}>{t("jn.adult")}</Btn>}>{t("jn.adultFirst")}</Note>;
     case "terms": return <Note tone="warn" icon="file-text" alert title={t("jn.newTerms")}>{t("jn.newTermsSub")}</Note>;
     case "tooMany": return <Note tone="warn" icon="clock" alert>{t("jn.tooManyOrders")}</Note>;
     case "away": return <Note tone="warn" icon="triangle-alert" alert title={t("jn.payAway")}>{t("jn.payAwaySub")}</Note>;

@@ -8,14 +8,14 @@ import { isIn, type Community } from "../../../data/core/community.ts";
 import type { MemberPort } from "../../../data/core/port.ts";
 import { hadTrial, readMine, stands } from "../../../data/join/membership.ts";
 import { hand } from "../../../data/join/handover.ts";
-import { readShop, type Level } from "../../../data/join/offer.ts";
+import { noOrder, readShop, type Level } from "../../../data/join/offer.ts";
 import { want } from "../../../data/join/wanted.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { go } from "../../../state/app.ts";
 import { useAsync } from "../../../state/useAsync.ts";
 import { LegalText } from "./parts/LegalText.tsx";
 import { useMoney } from "./parts/money.ts";
-import { MoneyPanel, OrderButton, OrderStop, StartBox, useOrder } from "./parts/Order.tsx";
+import { MoneyPanel, NO_ORDER, OrderButton, OrderStop, StartBox, useOrder } from "./parts/Order.tsx";
 import { Opens } from "./Pay.tsx";
 import "./parts/join.css";
 
@@ -31,6 +31,8 @@ export default function StartNow({ port, community, me, levelId, backTo, onClose
     if (read.status === "loading") return <Loading />;
     const { shop, had, held, level } = read.value;
     if (level === undefined) return <p className="jn-lead">{t("jn.noLevel")}</p>;
+    const stop = noOrder(shop, level);
+    if (stop !== null && held === null) return <><p className="b jn-lead">{stop === "away" ? t("jn.payAway") : t("jn.notSold", { level: level.name })}</p><p>{t(NO_ORDER[stop])}</p></>;
     if (!isIn(me)) {
       const first = () => {
         want({ levelId }, port.now());
@@ -45,7 +47,6 @@ export default function StartNow({ port, community, me, levelId, backTo, onClose
       };
       return <><p className="jn-lead">{held.plan === level.id ? t("jn.have", { level: level.name }) : t("jn.haveOtherSub")}</p><Btn kind="primary" className="start" onClick={change}>{held.plan === level.id ? t("nav.membership") : t("jn.changeTo", { level: level.name })}</Btn></>;
     }
-    if (shop.way === null) return <><p className="b jn-lead">{t("jn.payAway")}</p><p>{t("jn.payAwaySub")}</p></>;
     return <Ask port={port} community={community} level={level} had={had} space={backTo?.id ?? null} onDone={onClose} />;
   };
   return <Sheet title={read.status === "ready" && read.value.level !== undefined ? money.by(read.value.level.name, read.value.level.period, read.value.level.every) : t("nav.pay")} onClose={onClose}>{inside()}</Sheet>;
