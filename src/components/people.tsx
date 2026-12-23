@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { hrefOf } from "../app/address.ts";
 import type { Person } from "../data/core/cards.ts";
+import type { Me } from "../data/core/community.ts";
 import type { MemberPort } from "../data/core/port.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { go } from "../state/app.ts";
@@ -13,6 +14,11 @@ export function PersonPicture({ port, person, size = 44 }: { port: MemberPort; p
   const { picture } = person;
   const file = useFile(port, picture !== null && "cardId" in picture ? { door: "cards", rowId: picture.cardId, column: "picture" } : null);
   return <Avatar name={person.name} picture={picture !== null && "url" in picture ? picture.url : file} size={size} />;
+}
+/** Whoever is signed in, with their own picture. */
+export function OwnPicture({ port, me, size }: { port: MemberPort; me: Me; size: number }) {
+  const picture = useFile(port, me.card?.picture == null ? null : { door: "my_card", rowId: me.card.id, column: "picture" });
+  return <Avatar name={me.card?.name ?? me.name ?? me.email} picture={picture} size={size} />;
 }
 export function PersonName({ person }: { person: Person }) {
   const { t } = useI18n();

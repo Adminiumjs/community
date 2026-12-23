@@ -5,23 +5,29 @@ import { teamHref } from "../app/address.ts";
 import { Brand } from "../components/Shell.tsx";
 import { Note } from "../components/States.tsx";
 import { Avatar, Btn, Go } from "../components/ui.tsx";
-import { str } from "../data/core/rows.ts";
+import { filesOf, idOf, str } from "../data/core/rows.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { mayOpen, TEAM_MENU, underOf } from "./nav.ts";
 import type { TeamMe } from "./port.ts";
+import { useAsync } from "../state/useAsync.ts";
 import { goTeam, team, useTeam } from "./state.ts";
+import { useTeamFile } from "./useTeamFile.ts";
 
 export function Frame({ me, children }: { me: TeamMe; children: ReactNode }) {
   const { t, locale, dir } = useI18n();
-  const { settings, view, embedded, theme, menuOpen } = useTeam((s) => s);
+  const { port, settings, view, embedded, theme, menuOpen, version } = useTeam((s) => s);
   const name = str(settings?.["name"]) ?? t("app.name");
+  const logo = useTeamFile(port, embedded ? null : (filesOf(settings?.["logo"])[0]?.id ?? null));
+  // Adminium's own head stands above a framed page, and somebody without a role has no card to read.
+  const own = useAsync(async () => (port === null || embedded || me.role === null || me.secondFactorNeeded ? undefined : (await port.rows("team")).find((r) => idOf(r["user_id"]) === me.id)), [port, me.id, embedded, version]);
+  const face = useTeamFile(port, own.status === "ready" ? (filesOf(own.value?.["picture"])[0]?.id ?? null) : null);
   return (
     <div className="com" data-side="team" data-role={me.role ?? undefined} data-theme={theme} data-embedded={embedded} dir={dir} lang={locale}>
       <a className="vh" href="#main">{t("common.skip")}</a>
       {embedded ? null : (
         <header className="top">
           <div className="wide top-row">
-            <Brand name={name} logo={null} href={teamHref("today")} onGo={() => goTeam("today")} />
+            <Brand name={name} logo={logo} href={teamHref("today")} onGo={() => goTeam("today")} />
             <span className="grow only-phone" />
             <Btn kind="quiet" icon={menuOpen ? "x" : "menu"} className="menu-btn" aria-expanded={menuOpen} aria-controls="team-menu" onClick={() => team.set({ menuOpen: !menuOpen })}>{t(menuOpen ? "common.close" : "common.menu")}</Btn>
             <nav className="menu" id="team-menu" aria-label={t("common.menu")} data-open={menuOpen}>
@@ -30,7 +36,7 @@ export function Frame({ me, children }: { me: TeamMe; children: ReactNode }) {
               ))}
             </nav>
             <span className="grow not-phone" />
-            <span className="not-phone" title={me.name}><Avatar name={me.name === "" ? me.email : me.name} size={40} /></span>
+            <span className="not-phone" title={me.name}><Avatar name={me.name === "" ? me.email : me.name} picture={face} size={40} /></span>
           </div>
         </header>
       )}
