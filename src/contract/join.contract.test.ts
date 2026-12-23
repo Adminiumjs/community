@@ -158,8 +158,8 @@ describe.skipIf(why !== null)(`joining, paying and leaving${why === null ? "" : 
         // A rehearsed refund stays in Adminium's own books, so their page names no sum as given back.
         const [after] = await readHeld(buyer.port);
         expect([after!.mine.status, after!.withdrewAt !== null, after!.periods.map((x) => x.back)]).toEqual(["ended", true, [0]]);
-        // Adminium mails about a rehearsed contract for a day only. None was written here, so the page speaks of none.
-        expect(mailed(await readContractMails(buyer.port), "withdrawn", after!.rowId)).toBeNull();
+        // The mail hangs on what they declared, not on the contract, and goes to them either way.
+        expect(mailed(await readContractMails(buyer.port), "withdrawn", after!.rowId)).not.toBeNull();
         // Then nothing keeps them.
         expect(await refusal(buyer.port.memberships.withdraw(mine.mine.id))).not.toBe("nothing refused");
       });
