@@ -40,7 +40,7 @@ export function AnswersLine({ row, talk, marked = false }: { row: Row; talk: Tal
   const helper = talk.people.byCard(idOf(row["helped_profile_id"]) ?? "")?.name ?? null;
   const id = String(row["id"]);
   if (n === 0) return <p><Go href={hrefOf("post", id)} onGo={() => go("post", id)} className={marked ? "tk-marked" : "b"}>{t("post.firstAnswer")}</Go></p>;
-  return <p className="b">{n === 1 ? t("post.oneAnswer") : t("post.answers", { n })}{helper !== null ? <> · {t("tk.helpedBy", { name: firstOf(helper)! })}</> : null}</p>;
+  return <p className="b">{t("post.answers", { n })}{helper !== null ? <> · {t("tk.helpedBy", { name: firstOf(helper)! })}</> : null}</p>;
 }
 /** A question in its space: title first, then who asks, its pictures beside it. */
 export function QuestionRow({ port, row, talk, marked = false }: { port: MemberPort; row: Row; talk: Talk; marked?: boolean }) {

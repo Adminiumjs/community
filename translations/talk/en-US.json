@@ -16,8 +16,10 @@
   "tk.lateOpen": "{level} stays open for now.",
   "tk.lateUntil": "{level} stays open until {day}.",
   "tk.asOf": "You're offline. This is from {time}.",
-  "tk.freshOne": "1 new post",
-  "tk.fresh": "{n} new posts",
+  "tk.fresh": {
+    "one": "{n} new post",
+    "other": "{n} new posts"
+  },
   "tk.show": "Show",
   "tk.perYear": "{price} a year",
   "tk.perMonth": "{price} a month",
@@ -46,7 +48,10 @@
   "tk.answer": "Answer",
   "tk.answerTo": "Answer {name}",
   "tk.yourAnswer": "Your answer",
-  "tk.lettersLeft": "{n} characters left",
+  "tk.lettersLeft": {
+    "one": "{n} character left",
+    "other": "{n} characters left"
+  },
   "tk.clear": "Clear",
   "tk.older": "Show older",
   "tk.mayBeIn": "It may be in a space you aren't in:",
@@ -59,7 +64,10 @@
   "wr.text": "Your text",
   "wr.full": "10,000 characters is the most a post can hold. Post this one and go on in another.",
   "wr.names": "People you can name",
-  "wr.namesHint": "Members of the community. Up to {n} in one text.",
+  "wr.namesHint": {
+    "one": "Members of the community. Up to {n} in one text.",
+    "other": "Members of the community. Up to {n} in one text."
+  },
   "wr.pictureN": "Picture {n} of {of}",
   "wr.going": "Picture or file {n} of {of} is on its way",
   "wr.waiting": "Waiting",
@@ -69,7 +77,7 @@
   "wr.laterN": "Move picture {n} down",
   "wr.describe": "Describe this picture",
   "wr.describeFor": "For people who can't see it",
-  "wr.removeN": "Remove {n}",
+  "wr.removeN": "Remove picture {n}",
   "wr.stop": "Stop",
   "wr.remove": "Remove",
   "wr.large": "This one is {mb} MB.",
@@ -92,7 +100,7 @@
   "wr.kept": "Kept on this device. It is there when you write again.",
   "wr.found": "You began this earlier.",
   "wr.filesLost": "Pictures and files aren't kept. Choose them again: {n}.",
-  "wr.first": "Your first one here. Nobody minds a crooked line.",
+  "wr.first": "Your first one here. Nobody minds a clumsy sentence.",
   "wr.closed": "{space} isn't open for writing any more.",
   "wr.closedSub": "Choose another place, or keep your text for later.",
   "wr.offlineSub": "Post it when you are back.",
@@ -107,7 +115,10 @@
   "pt.menuOwn": "Your post",
   "pt.menuOf": "More about what {name} wrote",
   "pt.edit": "Edit",
-  "pt.editSub": "For {n} hours after posting.",
+  "pt.editSub": {
+    "one": "For {n} hour after posting.",
+    "other": "For {n} hours after posting."
+  },
   "pt.edited": "edited {when}",
   "pt.follow": "Follow",
   "pt.followSub": "A mail when somebody answers.",
@@ -156,13 +167,16 @@
   "pt.lockedSub": "Until they have decided, it can't be changed or taken back.",
   "pt.first": "Yours would be the first answer.",
   "pt.none": "Nobody has answered yet.",
-  "pt.older": "Show {n} older",
+  "pt.older": {
+    "one": "Show {n} older",
+    "other": "Show {n} older"
+  },
   "sp.noSpaces": "No space is open yet.",
   "sp.noSpacesSub": "As soon as the team opens one, it stands here.",
   "sp.closed": "This space is closed.",
   "sp.closedSub": "Your own posts are still yours. You find them under You.",
   "sp.forAll": "Open to everybody here",
-  "sp.order": "Keeps order here",
+  "sp.order": "Who keeps order here",
   "sp.helperIn": "Helper in {space}",
   "sp.questions": "Questions · {levels}",
   "sp.invited": "By invitation of the team",
@@ -172,8 +186,14 @@
   "sp.waiting": "Waiting for an answer",
   "sp.answered": "Answered",
   "sp.search": "Search in {space}",
-  "sp.hits": "{n} with \"{words}\", newest first.",
-  "sp.searched": "Looked through the newest {n}. Show older to look further back.",
+  "sp.hits": {
+    "one": "{n} with “{words}”, newest first.",
+    "other": "{n} with “{words}”, newest first."
+  },
+  "sp.searched": {
+    "one": "Looked through the newest {n}. Show older to look further back.",
+    "other": "Looked through the newest {n}. Show older to look further back."
+  },
   "sp.noHit": "Nothing for \"{words}\" in {space}.",
   "sp.everywhere": "Search everywhere",
   "sp.noneWaiting": "No question is waiting.",
@@ -201,8 +221,14 @@
   "home.sinceTime": "Since {time}",
   "home.nothing": "Nothing new since {day}.",
   "home.nothingTime": "Nothing new since {time}.",
-  "home.count": "{n} new posts, questions among them: {q}.",
-  "home.countMore": "More than {n} new posts.",
+  "home.count": {
+    "one": "{n} new post, questions among them: {q}.",
+    "other": "{n} new posts, questions among them: {q}."
+  },
+  "home.countMore": {
+    "one": "More than {n} new post.",
+    "other": "More than {n} new posts."
+  },
   "home.newestFirst": "Newest first, 10 at a time.",
   "home.which": "What to show",
   "home.newPosts": "New posts",
@@ -212,7 +238,10 @@
   "home.seen": "You've seen everything up to {when}.",
   "home.newHere": "New here",
   "home.sayHelloTo": "Say hello to {name}",
-  "home.allForYou": "All {n} for you",
+  "home.allForYou": {
+    "one": "All {n} for you",
+    "other": "All {n} for you"
+  },
   "home.partOf": "{space} is part of {level}.",
   "fm.new": "New",
   "fm.question": "{name} answered you",
@@ -222,7 +251,10 @@
   "fm.mention": "{name} mentioned you in {space}",
   "fm.somebody": "Somebody",
   "fm.gone": "Somebody mentioned you in a post that is no longer here.",
-  "fm.many": "{n} people answered",
+  "fm.many": {
+    "one": "{n} answer for you",
+    "other": "{n} answers for you"
+  },
   "fm.each": "Show each",
   "fm.seen": "Mark all as seen",
   "fm.nothing": "Answers to you land here.",
@@ -237,12 +269,21 @@
   "ev.call": "Call",
   "ev.atPlace": "On site",
   "ev.yourTime": "{when} (your time)",
-  "ev.coming": "{n} coming",
-  "ev.comingOf": "{n} of {of} coming",
+  "ev.coming": {
+    "one": "{n} coming",
+    "other": "{n} coming"
+  },
+  "ev.comingOf": {
+    "one": "{n} of {of} coming",
+    "other": "{n} of {of} coming"
+  },
   "ev.imComing": "I'm coming",
   "ev.youCome": "You're coming.",
   "ev.notAnyMore": "No longer coming",
-  "ev.full": "All {n} places are taken.",
+  "ev.full": {
+    "one": "The only place is taken.",
+    "other": "All {n} places are taken."
+  },
   "ev.others": "Others wait for a place.",
   "ev.wait": "Put me on the waiting list",
   "ev.youWait": "You are on the waiting list. We write to you when there is a place for you.",
@@ -255,8 +296,10 @@
   "ev.noneSub": "It stands here as soon as it is.",
   "ev.afterThat": "After that",
   "ev.past": "Past",
-  "ev.came": "{n} came",
-  "ev.oneCame": "1 came",
+  "ev.came": {
+    "one": "{n} came",
+    "other": "{n} came"
+  },
   "ev.recording": "Recording",
   "ev.calendar": "In your calendar",
   "ev.calendarSub": "A link for your calendar. It shows what you said yes to. Anyone with this link can see it.",
@@ -287,10 +330,10 @@
   "ev.thanks": "Thank you for coming.",
   "ev.over": "This one is over.",
   "ev.thanksSub": "If there is a recording, it comes here.",
-  "ev.host": "Hosts this one",
+  "ev.host": "Your host for this event",
   "ev.map": "Show the map",
   "ev.sheetsFirst": "Have this ready",
-  "ev.sheets": "From this evening",
+  "ev.sheets": "From this event",
   "li.film": "Film",
   "li.filmOn": "Film on {service}",
   "li.sound": "Sound",
@@ -303,8 +346,14 @@
   "li.search": "Search the library",
   "li.noHit": "Nothing here is called \"{words}\".",
   "li.askIn": "Ask in {space}",
-  "li.showAll": "Show all {n}",
-  "li.showAllOf": "Show all {n} in {shelf}",
+  "li.showAll": {
+    "one": "Show all {n}",
+    "other": "Show all {n}"
+  },
+  "li.showAllOf": {
+    "one": "Show all {n} in {shelf}",
+    "other": "Show all {n} in {shelf}"
+  },
   "li.nothing": "The shelves are still empty.",
   "li.nothingSub": "What the team films or prints for you comes here.",
   "li.partOf": "The library is part of {level}.",
@@ -341,8 +390,10 @@
   "mb.helper": "Helper",
   "mb.askMe": "Ask me about: {what}",
   "mb.askAbout": "Ask me about:",
-  "mb.helped": "{n} answers marked most helpful",
-  "mb.helpedOne": "1 answer marked most helpful",
+  "mb.helped": {
+    "one": "{n} answer marked most helpful",
+    "other": "{n} answers marked most helpful"
+  },
   "mb.few": "Only a few people are in the list so far. The team is always here.",
   "mb.nobody": "Nobody called \"{name}\" in this list.",
   "mb.nobodySub": "Not everybody chose to be here. You still meet them where they write.",

@@ -33,7 +33,7 @@ export const SETTINGS: Table = table(
     choice("joining", "Who may join", JOINING, { default: "open" }),
     // Off: nothing opens until a membership runs, and no space may be open to all.
     bool("free_joining", "Join for free", true),
-    int("answers_days", "Keep answers for (days after the decision)", { default: 90, rules: { validation: { min: 1, max: 365 } } }),
+    int("answers_days", "Keep answers for (days after somebody was let in)", { default: 90, rules: { validation: { min: 1, max: 365 } } }),
     int("keep_signed_in_days", "Keep me signed in (days)", { default: 60, rules: { validation: { min: 1, max: 60 } } }),
     int("idle_days", "Signed out after idle (days)", { default: 14, rules: { validation: { min: 1, max: 14 } } }),
     // ── talking ──

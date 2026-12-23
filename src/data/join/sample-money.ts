@@ -152,7 +152,9 @@ export function sampleMemberships({ world, me, offline = false, stops = false, w
     pay: () => Promise.resolve(done),
     cancel: async (id) => act(id, "cancel", (m) => {
       const at = line(m).cancelTakesAt;
-      patch(id, { status: m["status"] === "trial" ? "trial" : "ending", ends_at: at, renews_at: null, next_level_id: null });
+      // A late payment: what was paid for is over, so there is nothing to wait for.
+      const over = at !== null && Date.parse(at) <= world.now;
+      patch(id, { status: over ? "ended" : m["status"] === "trial" ? "trial" : "ending", ends_at: at, ...(over ? { ended_at: new Date(world.now).toISOString() } : {}), renews_at: null, next_level_id: null });
     }),
     undoCancel: async (id) => act(id, "undo-cancel", (m) => void patch(id, { status: m["status"] === "trial" ? "trial" : m["paid_through"] === null ? "scheduled" : "active", ends_at: null, renews_at: str(m["ends_at"]) })),
     manage: () => Promise.resolve(done),

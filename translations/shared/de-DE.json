@@ -30,7 +30,9 @@
   "nav.members": "Mitglieder",
   "nav.membership": "Deine Mitgliedschaft",
   "nav.messages": "Nachrichten mit dem Team",
-  "nav.newForYou": "{n} neu für dich",
+  "nav.newForYou": {
+    "other": "{n} neu für dich"
+  },
   "nav.notices": "Änderungen an deiner Mitgliedschaft",
   "nav.pay": "Prüfen und bezahlen",
   "nav.post": "Beitrag",
@@ -44,10 +46,12 @@
   "nav.you": "Du",
   "person.former": "Ehemaliges Mitglied",
   "person.team": "Team",
-  "post.answers": "{n} Antworten",
+  "post.answers": {
+    "other": "{n} Antworten",
+    "one": "1 Antwort"
+  },
   "post.firstAnswer": "Schreib die erste Antwort",
   "post.like": "Gefällt mir",
-  "post.oneAnswer": "1 Antwort",
   "post.pictureBy": "Bild {n} von {of}, von {name}",
   "post.send": "Senden",
   "sell.noName": "Gib dieser Stufe zuerst einen Namen.",
@@ -66,7 +70,9 @@
   "signin.other": "Andere Adresse nehmen",
   "signin.privacy": "Mit deiner Adresse melden wir dich an.",
   "signin.send": "Link schicken",
-  "signin.sentSub": "Wenn du dich hier mit {email} anmelden kannst, sind ein Link und ein Code unterwegs. Sie gelten {n} Minuten.",
+  "signin.sentSub": {
+    "other": "Wenn du dich hier mit {email} anmelden kannst, sind ein Link und ein Code unterwegs. Sie gelten {n} Minuten."
+  },
   "signin.sentTitle": "Schau in deine E-Mails",
   "signin.sub": "Kein Passwort. Wir schicken dir einen Link, auch beim ersten Mal.",
   "signin.lapsed": "Du warst eine Weile weg und wurdest abgemeldet. Melde dich an, dann bist du wieder da, wo du warst.",
@@ -119,5 +125,7 @@
   "state.updatedSub": "Für diesen Teil muss die Seite neu geladen werden. Was du hier geschrieben und nicht gespeichert hast, geht dabei verloren. Kopiere es vorher.",
   "state.loadPage": "Seite neu laden",
   "state.tooFast": "Etwas zu schnell",
-  "state.tooFastSub": "Die Community ist da. Warte einen Moment und versuch es dann noch einmal."
+  "state.tooFastSub": "Die Community ist da. Warte einen Moment und versuch es dann noch einmal.",
+  "common.quote": "„{words}“",
+  "common.sentence": "{words}."
 }

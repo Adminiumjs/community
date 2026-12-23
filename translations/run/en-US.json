@@ -19,8 +19,10 @@
   "rn.nobodyFits": "Nobody here has that name.",
   "rn.moreFit": "There are more. Type a few letters of the name.",
   "rn.noName": "Somebody without a name",
-  "rn.people": "{n} people",
-  "rn.onePerson": "1 person",
+  "rn.people": {
+    "one": "{n} person",
+    "other": "{n} people"
+  },
   "rn.newSpace": "New space",
   "rn.aNewSpace": "A new space",
   "rn.space": "Space",
@@ -31,10 +33,16 @@
   "rn.kindMembersWord": "member list",
   "rn.shut": "Not open",
   "rn.onlyTeam": "only the team",
-  "rn.seenAll": "Everybody, {people}",
+  "rn.seenAll": {
+    "one": "Everybody, {n} person",
+    "other": "Everybody, {n} people"
+  },
   "rn.seenLevels": "{levels}, {people}",
   "rn.seenNobody": "Nobody: no level opens it",
-  "rn.seenInvited": "{n} invited",
+  "rn.seenInvited": {
+    "one": "{n} invited",
+    "other": "{n} invited"
+  },
   "rn.kind": "Kind",
   "rn.kind.talk": "Talk",
   "rn.kind.questions": "Questions",
@@ -67,12 +75,17 @@
   "rn.theyPost": "They can start posts. Nobody answers here.",
   "rn.theyAnswer": "They can answer. Only the team starts posts.",
   "rn.theyRead": "They can read. Only the team writes.",
-  "rn.onePaused": "1 of them is paused by the team and can only read.",
-  "rn.somePaused": "{n} of them are paused by the team and can only read.",
+  "rn.somePaused": {
+    "one": "{n} of them is paused by the team and can only read.",
+    "other": "{n} of them are paused by the team and can only read."
+  },
   "rn.onceOpen": "Once you open it. Now only the team sees it.",
   "rn.membersSpace": "Everybody who joined has this space",
   "rn.membersSpaceSub": "It holds the name cards. Without it no post would have a name, so it cannot be closed or kept for a few.",
-  "rn.soldTitle": "{people} have {levels}, and this space is part of it",
+  "rn.soldTitle": {
+    "one": "{n} person has {levels}, and this space is part of it",
+    "other": "{n} people have {levels}, and this space is part of it"
+  },
   "rn.soldSub": "You can't take away from today what somebody bought. Announce the change at least 30 days ahead, or make a new level without this space for new people.",
   "rn.toLevel": "Go to {name}",
   "rn.freeOffHere": "Free joining is off, but this space is still open to people without a level who are in already.",
@@ -124,21 +137,38 @@
   "rn.closeIt": "Close {name}",
   "rn.leaveOpen": "Leave it open",
   "rn.closeEmpty": "Nothing is in it yet. You can open it again.",
-  "rn.closePosts": "{n} posts and their answers go out of sight for everybody but the team. Nothing is deleted. You can open it again.",
-  "rn.closeOnePost": "1 post and its answers go out of sight for everybody but the team. Nothing is deleted. You can open it again.",
+  "rn.closePosts": {
+    "one": "{n} post and its answers go out of sight for everybody but the team. Nothing is deleted. You can open it again.",
+    "other": "{n} posts and their answers go out of sight for everybody but the team. Nothing is deleted. You can open it again."
+  },
   "rn.closeThings": "What is in it goes out of sight for everybody but the team. Posts: {n}. Things in the library: {things}. Nothing is deleted. You can open it again.",
-  "rn.closeOneEvent": "1 event is planned in it. Nobody can open its page or get to the call until the space is open again.",
-  "rn.closeEvents": "{n} events are planned in it. Nobody can open their pages or get to the calls until the space is open again.",
-  "rn.closePaid": "{people} have {levels}, and this space is part of it. Close it only if you have to, and for a short time. To take it away for good, announce it under Levels first.",
+  "rn.closeEvents": {
+    "one": "{n} event is planned in it. Nobody can open its page or get to the call until the space is open again.",
+    "other": "{n} events are planned in it. Nobody can open their pages or get to the calls until the space is open again."
+  },
+  "rn.closePaid": {
+    "one": "{n} person has {levels}, and this space is part of it. Close it only if you have to, and for a short time. To take it away for good, announce it under Levels first.",
+    "other": "{n} people have {levels}, and this space is part of it. Close it only if you have to, and for a short time. To take it away for good, announce it under Levels first."
+  },
   "rn.saveNamed": "Save {name}?",
-  "rn.gain": "{people} will see it who couldn't before: {names}. They can also read the {n} posts that are in it already.",
-  "rn.gainOne": "{people} will see it who couldn't before: {names}. They can also read the post that is in it already.",
-  "rn.gainEmpty": "{people} will see it who couldn't before: {names}.",
-  "rn.lose": "{people} won't see it any more: {names}. What they wrote stays where it is, for everybody who still can.",
-  "rn.namesMore": "{names} and {n} more",
+  "rn.gain": {
+    "one": "{n} person will see it who couldn't before: {names}.",
+    "other": "{n} people will see it who couldn't before: {names}."
+  },
+  "rn.lose": {
+    "one": "{n} person won't see it any more: {names}. What they wrote stays where it is, for everybody who still can.",
+    "other": "{n} people won't see it any more: {names}. What they wrote stays where it is, for everybody who still can."
+  },
+  "rn.namesMore": {
+    "one": "{names} and {n} more",
+    "other": "{names} and {n} more"
+  },
   "rn.nowFree": "It was part of {levels}. From now on it is free for everybody who joined, also for people who pay nothing.",
   "rn.levelsOpen": "From now on it is part of {levels}, also on the offer page.",
-  "rn.manySpaces": "{n} places for {people} is a lot.",
+  "rn.manySpaces": {
+    "one": "With {n} place, the talk spreads thin.",
+    "other": "With {n} places, the talk spreads thin."
+  },
   "rn.manySpacesSub": "Three busy ones beat twelve empty ones.",
   "rn.aDay": "A day",
   "rn.aWeek": "A week",
@@ -187,7 +217,10 @@
   "rn.newLevelSub": "A level is what somebody pays for. It opens spaces that people without it can't see.",
   "rn.levelNameHint": "A word your members will like, such as Friends or Studio.",
   "rn.nobodyHas": "Nobody has it yet.",
-  "rn.haveIt": "{people} have it.",
+  "rn.haveIt": {
+    "one": "One person has it.",
+    "other": "{n} people have it."
+  },
   "rn.charged": "Charged",
   "rn.everyMany": "Every so many {unit}",
   "rn.periodFixed": "People pay by it, so it stays. Make a new level to charge another way.",
@@ -206,7 +239,10 @@
   "rn.movesTerm": "A break makes the shortest time longer",
   "rn.movesTermSub": "The days of the break are added to the time somebody has to stay.",
   "rn.nothingChanged": "Nothing was changed.",
-  "rn.savedGain": "Saved. It counts at once for the {people} who have it.",
+  "rn.savedGain": {
+    "one": "Saved. It counts at once for the one person who has it.",
+    "other": "Saved. It counts at once for the {n} people who have it."
+  },
   "rn.moreOn": "More on {name}",
   "rn.seeOffer": "See the offer page",
   "rn.putAway": "Put away",
@@ -222,8 +258,10 @@
   "rn.ownerSetsTitle": "Prices are the owner's",
   "rn.allFree": "Everything is free now.",
   "rn.allFreeSub": "That is fine to begin with. Add a level when there is something people want to pay for.",
-  "rn.oneOnOffer": "1 level is on the offer page.",
-  "rn.someOnOffer": "{n} levels are on the offer page.",
+  "rn.someOnOffer": {
+    "one": "{n} level is on the offer page.",
+    "other": "{n} levels are on the offer page."
+  },
   "rn.withTax": "Prices include tax.",
   "rn.testService": "a test service",
   "rn.prepare": "You can prepare levels. Nobody can buy them yet.",
@@ -258,39 +296,83 @@
   "rn.nowForAll": "Save for everybody",
   "rn.notNow": "Not now",
   "rn.done": "Done",
-  "rn.boughtOldText": "{people} bought the old text. They keep it. The new one is for people who join from now on.",
-  "rn.boughtAsWas": "{people} bought it as it was. They keep it.",
+  "rn.boughtOldText": {
+    "one": "One person bought the old text and keeps it. The new one is for people who join from now on.",
+    "other": "{n} people bought the old text. They keep it. The new one is for people who join from now on."
+  },
+  "rn.boughtAsWas": {
+    "one": "One person bought it as it was and keeps it that way.",
+    "other": "{n} people bought it as it was. They keep it."
+  },
   "rn.loses": "It would no longer open {spaces}.",
   "rn.losesNow": "From now on it no longer opens {spaces}. Whoever has no other way in can't see it any more.",
   "rn.termsHarder": "Its terms get harder: how long somebody stays, or when a break is possible.",
   "rn.forkSays": "For new people we make a second level with this name. The old {name} leaves the offer page and stays as it is for everybody who has it.",
-  "rn.wasAnnounced": "You announced this change, and its day has come. It counts at once for the {people} who have the level.",
+  "rn.wasAnnounced": {
+    "one": "You announced this change, and its day has come. It counts at once for the one person who has the level.",
+    "other": "You announced this change, and its day has come. It counts at once for the {n} people who have the level."
+  },
   "rn.priceTitle": "{name} for {price}?",
   "rn.raiseTo": "Raise it to {price}",
   "rn.lowerTo": "Lower it to {price}",
   "rn.keepPrice": "Keep {price}",
   "rn.newPeople": "New people",
   "rn.payNew": "pay {price} from today.",
-  "rn.theOnes": "The {people} on {name}",
-  "rn.keepOld": "keep {price}. Saving changes nothing for them.",
+  "rn.keepOld": {
+    "one": "*The one person on {name}* keeps {price}. Saving changes nothing for them.",
+    "other": "*The {n} people on {name}* keep {price}. Saving changes nothing for them."
+  },
   "rn.wordsToo": "The new words are for new people as well.",
   "rn.askNext": "After that you can ask them about the new price.",
   "rn.whoHasNow": "What people on {name} pay",
   "rn.nobodyToAsk": "Everybody on it pays {price}, was asked already, or has a day for it. There is nobody left to ask.",
-  "rn.askSays": "{people} still pay what they bought. We can ask each of them by e-mail whether they agree to {price}. Who says nothing keeps the old price. A yes counts from a renewal at least 30 days away.",
-  "rn.moveSays": "{people} still pay what they bought. They can be moved to {price}. Each gets an e-mail with the day it starts and how to leave before. A dearer price starts with the first renewal that is at least 30 days away. Whether you may do this without a yes depends on the law that counts for them: ask first.",
+  "rn.askSays": {
+    "one": "One person still pays what they bought. We can ask them by e-mail whether they agree to {price}. If they say nothing, they keep the old price. A yes counts from a renewal at least 30 days away.",
+    "other": "{n} people still pay what they bought. We can ask each of them by e-mail whether they agree to {price}. Who says nothing keeps the old price. A yes counts from a renewal at least 30 days away."
+  },
+  "rn.moveSays": {
+    "one": "One person still pays what they bought. They can be moved to {price}. They get an e-mail with the day it starts and how to leave before. A dearer price starts with the first renewal that is at least 30 days away. Whether you may do this without a yes depends on the law that counts for them: ask first.",
+    "other": "{n} people still pay what they bought. They can be moved to {price}. Each gets an e-mail with the day it starts and how to leave before. A dearer price starts with the first renewal that is at least 30 days away. Whether you may do this without a yes depends on the law that counts for them: ask first."
+  },
   "rn.switchSays": "Your community is in Germany, and Adminium would move people to {price} without asking them. Switch on there that a dearer price needs the member's yes. Until then nobody is moved.",
-  "rn.askThem": "Ask {n} by e-mail",
-  "rn.moveThem": "Move {n} to the new price",
+  "rn.askThem": {
+    "one": "Ask by e-mail",
+    "other": "Ask {n} by e-mail"
+  },
+  "rn.moveThem": {
+    "one": "Move to the new price",
+    "other": "Move {n} to the new price"
+  },
   "rn.letThemKeep": "Let them keep their price",
-  "rn.askedOpen": "{people} were asked about {price} and have not answered.",
-  "rn.agreed": "{people} agreed to {price}.",
-  "rn.wereAsked": "{people} got an e-mail. They keep their price until they agree.",
-  "rn.wereMoved": "{people} move to the new price. Each got an e-mail with the day.",
-  "rn.paySame": "{people} pay it already.",
-  "rn.notReached": "{people} could not be changed now. Try again later.",
+  "rn.askedOpen": {
+    "one": "One person was asked about {price} and has not answered.",
+    "other": "{n} people were asked about {price} and have not answered."
+  },
+  "rn.agreed": {
+    "one": "One person agreed to {price}.",
+    "other": "{n} people agreed to {price}."
+  },
+  "rn.wereAsked": {
+    "one": "One person got an e-mail. They keep their price until they agree.",
+    "other": "{n} people got an e-mail. They keep their price until they agree."
+  },
+  "rn.wereMoved": {
+    "one": "One person moves to the new price and got an e-mail with the day.",
+    "other": "{n} people move to the new price. Each got an e-mail with the day."
+  },
+  "rn.paySame": {
+    "one": "One person pays it already.",
+    "other": "{n} people pay it already."
+  },
+  "rn.notReached": {
+    "one": "One person could not be changed now. Try again later.",
+    "other": "{n} people could not be changed now. Try again later."
+  },
   "rn.whatTheyPay": "What they pay",
-  "rn.tellThem": "Tell the {people} on {name}",
+  "rn.tellThem": {
+    "one": "Tell the one person on {name}",
+    "other": "Tell the {n} people on {name}"
+  },
   "rn.whatChanges": "What changes",
   "rn.noticeLoses": "{name} no longer opens {spaces}.",
   "rn.noticeTitle": "A change to {name}",
@@ -301,8 +383,10 @@
   "rn.leaveUntil": "They may leave until",
   "rn.unusedBack": "Whoever leaves because of it gets the unused days back. You press the button for each of them.",
   "rn.changeWaits": "The level itself stays as it is until that day. Then this page and Today remind you to make the change.",
-  "rn.sendMails": "Send {n} mails",
-  "rn.sendOne": "Send 1 mail",
+  "rn.sendMails": {
+    "one": "Send {n} mail",
+    "other": "Send {n} mails"
+  },
   "rn.noticeSent": "Sent. Nothing changes before {day}.",
   "rn.byTheYear": "{name} by the year",
   "rn.yearIs": "{price} a year, that is {month} a month.",
@@ -315,7 +399,10 @@
   "rn.endNamed": "End {name}?",
   "rn.offNamed": "Take {name} off the offer page?",
   "rn.endSub": "Nobody has it. It leaves the offer page and this page. You can bring it back.",
-  "rn.offSub": "From now on nobody can buy it. The {people} who have it keep it, with its spaces and at their price, and it goes on until they leave.",
+  "rn.offSub": {
+    "one": "From now on nobody can buy it. The one person who has it keeps it, with its spaces and at their price, and it goes on until they leave.",
+    "other": "From now on nobody can buy it. The {n} people who have it keep it, with its spaces and at their price, and it goes on until they leave."
+  },
   "rn.endOthers": "To end it for them too, tell them at least 30 days before, then end each membership on the member's own page.",
   "rn.ended": "{name} is put away.",
   "rn.isOff": "{name} is off the offer page.",
@@ -331,8 +418,10 @@
   "rn.goodMorningName": "Good morning, {name}.",
   "rn.goodDay": "Good afternoon.",
   "rn.goodDayName": "Good afternoon, {name}.",
-  "rn.oneIn": "One person is in.",
-  "rn.manyIn": "{people} are in.",
+  "rn.manyIn": {
+    "one": "One person is in.",
+    "other": "{n} people are in."
+  },
   "rn.oneMore": "One more thing.",
   "rn.oneMoreSub": "Everything is ready for the first person.",
   "rn.toBegin": "To begin",
@@ -368,8 +457,10 @@
   "rn.linkFull": "This link is used up. Nobody else can come in with it.",
   "rn.linkOver": "This link worked until {day}. Nobody can come in with it now.",
   "rn.notUsed": "Nobody has used it yet. A personal message works better than a post somewhere.",
-  "rn.usedOnce": "1 person came in with it.",
-  "rn.used": "{n} people came in with it.",
+  "rn.used": {
+    "one": "{n} person came in with it.",
+    "other": "{n} people came in with it."
+  },
   "rn.linkSkips": "Whoever has this link gets in at once, without waiting for your yes.",
   "rn.whoIsIn": "Who is in",
   "rn.notWritten": "hasn't written yet",
@@ -430,10 +521,15 @@
   "rn.oneMessage": "Somebody wrote to the team.",
   "rn.someMessages": "People wrote to the team.",
   "rn.readThem": "Read",
-  "rn.noVisit": "No visit for {days} days.",
+  "rn.noVisit": {
+    "one": "No visit for {n} day.",
+    "other": "No visit for {n} days."
+  },
   "rn.seeWho": "See who",
-  "rn.startLeft": "{n} things from the start list are still open",
-  "rn.startLeftOne": "One thing from the start list is still open",
+  "rn.startLeft": {
+    "one": "{n} thing from the start list is still open",
+    "other": "{n} things from the start list are still open"
+  },
   "rn.myCard": "My name card",
   "rn.myCardSub": "Members see it beside what you write.",
   "rn.partFailed": "This part could not be loaded.",
@@ -474,22 +570,29 @@
   "rn.sayHello": "Say hello",
   "rn.firstPost": "{name}'s first post, {when}. Nobody has answered yet.",
   "rn.readWhole": "Read it whole",
-  "rn.manyWait": "{n} questions wait for an answer",
+  "rn.manyWait": {
+    "one": "{n} question waits for an answer",
+    "other": "{n} questions wait for an answer"
+  },
   "rn.oldestFirst": "Start with the oldest.",
-  "rn.showTen": "Show the oldest {n}",
-  "rn.theOldest": "The oldest {n}",
-  "rn.nWaiting": "{n} waiting",
-  "rn.coming": "{n} coming",
-  "rn.comingOf": "{n} of {of} coming",
-  "rn.week": "{joined} joined, {left} left, {posts} posts.",
+  "rn.showTen": {
+    "one": "Show the oldest {n}",
+    "other": "Show the oldest {n}"
+  },
+  "rn.theOldest": {
+    "one": "The oldest {n}",
+    "other": "The oldest {n}"
+  },
+  "rn.nWaiting": {
+    "one": "{n} waiting",
+    "other": "{n} waiting"
+  },
   "rn.answered": "Your answer is up.",
   "rn.answerTo": "Your answer to {name}",
   "rn.thisPost": "this post",
   "rn.answer": "Answer",
   "rn.aPost": "A post",
   "rn.noAnswer": "Nobody has answered yet",
-  "rn.oneAnswer": "1 answer",
-  "rn.someAnswers": "{n} answers",
   "rn.ofTeam": "of the team",
   "rn.noCard": "To answer you need a name card of the team. The owner makes one under Settings.",
   "rn.wasDone": "I took care of it",
@@ -519,7 +622,10 @@
   "rn.miss.name": "No name yet",
   "rn.miss.rules": "No house rules yet",
   "rn.miss.seller": "Who runs this is missing",
-  "rn.miss.texts": "{n} texts are still drafts",
+  "rn.miss.texts": {
+    "one": "{n} text is still a draft",
+    "other": "{n} texts are still drafts"
+  },
   "rn.miss.team": "No card yet",
   "rn.errRange": "A whole number from {min} to {max}.",
   "rn.err.needed": "This can't be empty.",
@@ -635,32 +741,45 @@
   "rn.waySub.approval": "They answer your questions and wait until one of the team says yes.",
   "rn.waySub.invitation": "Everybody else reads your page and can't join.",
   "rn.joinFromNow": "Counts for whoever asks from now on. Nobody who is in goes out.",
-  "rn.stillWait": "{people} still wait for your yes: look at them under Members.",
-  "rn.stillOneWaits": "1 person still waits for your yes: look at them under Members.",
+  "rn.stillWait": {
+    "one": "{n} person still waits for your yes: look at them under Members.",
+    "other": "{n} people still wait for your yes: look at them under Members."
+  },
   "rn.freeJoining": "People may join for free",
   "rn.freeJoiningSub": "Off: whoever joins from now on needs a level first.",
   "rn.freeOffNoLevel": "There is no level yet. Without one, nobody new could get in at all.",
   "rn.keeping": "How long things are kept",
   "rn.answersDays": "Answers to your questions (days)",
-  "rn.answersDaysHint": "Counted from your yes or no. Then they are deleted.",
+  "rn.answersDaysHint": "Counted from your yes, for the people you let in from now on. A request you refused goes whole, with its answers, after 90 days.",
   "rn.keepIn": "Members stay signed in for (days)",
   "rn.keepInHint": "Then they need a new link by e-mail.",
   "rn.idle": "Signed out after not coming for (days)",
   "rn.idleHint": "On a shared computer, shorter is safer.",
   "rn.freeOffTitle": "These spaces are still open",
-  "rn.freeOffSays": "{n} spaces are open to everybody who is in: {names}. {people} without a level can still read and write in them.",
-  "rn.freeOffOne": "One space is open to everybody who is in: {names}. {people} without a level can still read and write in it.",
+  "rn.freeOffSays": {
+    "one": "One space is open to everybody who is in: {names}.",
+    "other": "{n} spaces are open to everybody who is in: {names}."
+  },
   "rn.whichMove": "Close to people without a level",
   "rn.onlyFor": "Open only for people on",
-  "rn.moveSpaces": "Move {n}",
+  "rn.moveSpaces": {
+    "one": "Move {n}",
+    "other": "Move {n}"
+  },
   "rn.leaveAllOpen": "Leave them open",
-  "rn.thenShut": "{people} without a level then can't open them any more. What they wrote stays.",
+  "rn.thenShut": {
+    "one": "{n} person without a level then can't open them any more. What they wrote stays.",
+    "other": "{n} people without a level then can't open them any more. What they wrote stays."
+  },
   "rn.questions": "What you ask",
   "rn.questionsSub": "People answer before they join. Only the team reads the answers.",
   "rn.notAsked": "not asked now",
   "rn.mustAnswer": "has to be answered",
   "rn.mayAnswerQ": "may stay empty",
-  "rn.fiveMost": "{n} questions are the most. Fewer are better.",
+  "rn.fiveMost": {
+    "one": "{n} question is the most. Fewer are better.",
+    "other": "{n} questions are the most. Fewer are better."
+  },
   "rn.addQuestion": "Add a question",
   "rn.changeQuestion": "Change the question",
   "rn.questionHint": "Don't ask for things you don't need, and nothing about health, faith or politics.",
@@ -671,7 +790,10 @@
   "rn.links": "Links that let people in",
   "rn.linksSub": "Whoever has a link that works gets in at once, without waiting for your yes.",
   "rn.over": "Over",
-  "rn.atMost": "At most {n}.",
+  "rn.atMost": {
+    "one": "At most {n}.",
+    "other": "At most {n}."
+  },
   "rn.until": "Until {day}.",
   "rn.suggests": "Suggests {level}.",
   "rn.switchOff": "Switch it off",
@@ -700,7 +822,10 @@
   "rn.putInForceTitle": "Put these house rules in force?",
   "rn.draftKept": "Your draft is kept. Nobody else sees it.",
   "rn.rulesNobody": "From now on, everybody who joins agrees to them.",
-  "rn.rulesTold": "{people} get an e-mail with what changed. From now on, everybody who joins agrees to the new ones.",
+  "rn.rulesTold": {
+    "one": "{n} person gets an e-mail with what changed. From now on, everybody who joins agrees to the new ones.",
+    "other": "{n} people get an e-mail with what changed. From now on, everybody who joins agrees to the new ones."
+  },
   "rn.rulesStand": "The house rules are in force.",
   "rn.cards": "Who writes here",
   "rn.cardsSub": "What the team writes stands under one of these names. Without a card somebody can't write as the team.",
@@ -720,7 +845,6 @@
   "rn.whoIs": "Who",
   "rn.theyFill": "They can add a picture and a sentence themselves.",
   "rn.usedNone": "Nobody has used it yet.",
-  "rn.miss.text": "1 text is still a draft",
   "rn.belongs": "Whose card it is",
   "rn.belongsHint": "Whoever signs in with this account writes under this name.",
   "rn.asMember": "Their e-mail as a member",
@@ -731,18 +855,10 @@
   "rn.nobodyJoined": "It is open to everybody who joins.",
   "rn.writeHere": "Write something here",
   "rn.sixThings": "Six things, and people can come in. Prices, terms and payment can wait until you sell.",
-  "rn.oneCannot": "1 other person can't.",
-  "rn.othersCannot": "{n} others can't.",
-  "rn.gain1": "1 person will see it who couldn't before: {names}. They can also read the {n} posts that are in it already.",
-  "rn.gainOne1": "1 person will see it who couldn't before: {names}. They can also read the post that is in it already.",
-  "rn.gainEmpty1": "1 person will see it who couldn't before: {names}.",
-  "rn.lose1": "1 person won't see it any more: {names}. What they wrote stays where it is, for everybody who still can.",
-  "rn.soldTitle1": "1 person has {levels}, and this space is part of it",
-  "rn.closePaid1": "1 person has {levels}, and this space is part of it. Close it only if you have to, and for a short time. To take it away for good, announce it under Levels first.",
-  "rn.freeOffSays1": "{n} spaces are open to everybody who is in: {names}. 1 person without a level can still read and write in them.",
-  "rn.freeOffOne1": "One space is open to everybody who is in: {names}. 1 person without a level can still read and write in it.",
-  "rn.thenShut1": "1 person without a level then can't open them any more. What they wrote stays.",
-  "rn.rulesTold1": "1 person gets an e-mail with what changed. From now on, everybody who joins agrees to the new ones.",
+  "rn.othersCannot": {
+    "one": "{n} other person can't.",
+    "other": "{n} other people can't."
+  },
   "rn.reachTitle": "Can people reach you?",
   "rn.reachSub": "They need three things from Adminium: a page that is open, an address to come to, and the e-mail they sign in with.",
   "rn.reachYes": "People can reach you",
@@ -790,30 +906,13 @@
   "rn.outDone": "That is settled.",
   "rn.outWithdrew": "{name} withdrew from {level}, and it still runs",
   "rn.outWithdrewSub": "Declared on {day}. The payment service didn't answer, so end it by hand.",
-  "rn.moreLate": "{n} more payments did not go through",
-  "rn.moreLateOne": "One more payment did not go through",
+  "rn.moreLate": {
+    "one": "{n} more payment did not go through",
+    "other": "{n} more payments did not go through"
+  },
   "rn.linksLater": "The links show here once people can reach you. The start list says what is missing.",
-  "rn.haveItOne": "One person has it.",
-  "rn.savedGainOne": "Saved. It counts at once for the one person who has it.",
   "rn.noTax": "Your prices hold no tax: the rate in the settings is 0%.",
   "rn.paidBy": "Paid by {services}, straight to you.",
-  "rn.boughtOldTextOne": "One person bought the old text and keeps it. The new one is for people who join from now on.",
-  "rn.boughtAsWasOne": "One person bought it as it was and keeps it that way.",
-  "rn.wasAnnouncedOne": "You announced this change, and its day has come. It counts at once for the one person who has the level.",
-  "rn.theOnesOne": "The one person on {name}",
-  "rn.keepOldOne": "keeps {price}. Saving changes nothing for them.",
-  "rn.askSaysOne": "One person still pays what they bought. We can ask them by e-mail whether they agree to {price}. If they say nothing, they keep the old price. A yes counts from a renewal at least 30 days away.",
-  "rn.moveSaysOne": "One person still pays what they bought. They can be moved to {price}. They get an e-mail with the day it starts and how to leave before. A dearer price starts with the first renewal that is at least 30 days away. Whether you may do this without a yes depends on the law that counts for them: ask first.",
-  "rn.askThemOne": "Ask by e-mail",
-  "rn.moveThemOne": "Move to the new price",
-  "rn.askedOpenOne": "One person was asked about {price} and has not answered.",
-  "rn.agreedOne": "One person agreed to {price}.",
-  "rn.wereAskedOne": "One person got an e-mail. They keep their price until they agree.",
-  "rn.wereMovedOne": "One person moves to the new price and got an e-mail with the day.",
-  "rn.paySameOne": "One person pays it already.",
-  "rn.notReachedOne": "One person could not be changed now. Try again later.",
-  "rn.tellThemOne": "Tell the one person on {name}",
-  "rn.offSubOne": "From now on nobody can buy it. The one person who has it keeps it, with its spaces and at their price, and it goes on until they leave.",
   "rn.trialsOff": "Free days do nothing yet: \"New free trials\" is off in Adminium's payments. Turn it on there first.",
   "rn.isTrial": "You tried out payments.",
   "rn.isTrialSub": "What you made meanwhile counts as a trial.",
@@ -830,5 +929,21 @@
   "rn.goesBack": "Goes back",
   "rn.withdrewHolds": "{name} was told this sum on the day of the withdrawal, so it stays, however late you end it.",
   "rn.byHand": "{sum} of it was not paid through the payment service. Send it back yourself, the way it came.",
-  "rn.stillOwed": "It has ended. {sum} still has to go back: give it back in Adminium under Payments, or send it yourself."
+  "rn.stillOwed": "It has ended. {sum} still has to go back: give it back in Adminium under Payments, or send it yourself.",
+  "rn.gainPosts": {
+    "one": "The {n} post that is in it already can be read too.",
+    "other": "The {n} posts that are in it already can be read too."
+  },
+  "rn.weekJoined": {
+    "one": "{n} joined",
+    "other": "{n} joined"
+  },
+  "rn.weekLeft": {
+    "one": "{n} left",
+    "other": "{n} left"
+  },
+  "rn.freeOffPeople": {
+    "one": "{n} person without a level can still read and write there.",
+    "other": "{n} people without a level can still read and write there."
+  }
 }

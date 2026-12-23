@@ -94,7 +94,7 @@ function Checked({ port, name, sheet, onOther, onDone }: { port: TeamPort; name:
     setState("busy");
     try {
       await sendInvitations(port, ready, { label, levelId: levelId === "" ? null : levelId, basis }, sending.current, setDone);
-      tell(t(n === 1 ? "pe.im.sentOne" : "pe.im.sent", { n }));
+      tell(t("pe.im.sent", { n }));
       onDone();
     } catch {
       setState("failed");
@@ -115,7 +115,7 @@ function Checked({ port, name, sheet, onOther, onDone }: { port: TeamPort; name:
     <div className="pe-import">
       <div className="rn-form">
         <section className="card row wrap between" style={{ padding: "16px 20px", gap: 12 }}>
-          <span className="row" style={{ gap: 12, minWidth: 0 }}><Icon name="file-text" size={24} /><span style={{ overflowWrap: "anywhere" }}><b className="b"><bdi>{name === "" ? t("pe.im.pasted") : name}</bdi></b><br /><span className="s mu num">{t(sheet.rows.length === 1 ? "pe.im.lineOne" : "pe.im.lines", { n: sheet.rows.length })}{sheet.columns.some((c) => c !== "") ? ` · ${sheet.columns.filter((c) => c !== "").join(", ").slice(0, 160)}` : ""}</span></span></span>
+          <span className="row" style={{ gap: 12, minWidth: 0 }}><Icon name="file-text" size={24} /><span style={{ overflowWrap: "anywhere" }}><b className="b"><bdi>{name === "" ? t("pe.im.pasted") : name}</bdi></b><br /><span className="s mu num">{t("pe.im.lines", { n: sheet.rows.length })}{sheet.columns.some((c) => c !== "") ? ` · ${sheet.columns.filter((c) => c !== "").join(", ").slice(0, 160)}` : ""}</span></span></span>
           <Btn onClick={onOther} disabled={state === "busy"}>{t("pe.otherFile")}</Btn>
         </section>
         {sheet.cut > 0 ? <Note tone="warn">{t("pe.im.cut", { n: LINES_MOST, more: sheet.cut })}</Note> : null}
@@ -137,12 +137,12 @@ function Checked({ port, name, sheet, onOther, onDone }: { port: TeamPort; name:
             <p style={{ fontSize: 18 }}>{t("pe.im.once")}</p>
             {mails ? null : <Note tone="warn" icon="mail">{t("pe.im.mailsOff")}</Note>}
             {state === "failed" ? <Note tone="danger" icon="circle-alert" alert>{sending.current.sent.size === 0 ? t("state.notSent") : t("pe.im.stopped", { n: sending.current.sent.size, total: n })}</Note> : null}
-            <div className="row wrap"><Btn kind="primary" large icon="send" busy={state === "busy"} disabled={basis === null || !mails || label.trim() === ""} {...(basis === null ? { "aria-describedby": "im-why" } : {})} onClick={() => void send()}>{t(n === 1 ? "pe.im.sendOne" : "pe.im.send", { n })}</Btn>{state === "busy" ? <span className="mu num" role="status">{t("pe.im.going", { n: done, total: n })}</span> : null}</div>
+            <div className="row wrap"><Btn kind="primary" large icon="send" busy={state === "busy"} disabled={basis === null || !mails || label.trim() === ""} {...(basis === null ? { "aria-describedby": "im-why" } : {})} onClick={() => void send()}>{t("pe.im.send", { n })}</Btn>{state === "busy" ? <span className="mu num" role="status">{t("pe.im.going", { n: done, total: n })}</span> : null}</div>
           </>
         )}
       </div>
       <section className="col" style={{ gap: 12, minWidth: 0 }}>
-        <h2 className="h3">{faults.length === 0 ? t("pe.im.allGood") : t(faults.length === 1 ? "pe.im.leftOne" : "pe.im.left", { n: faults.length })}</h2>
+        <h2 className="h3">{faults.length === 0 ? t("pe.im.allGood") : t("pe.im.left", { n: faults.length })}</h2>
         {faults.length === 0 ? null : <Table label={t("pe.im.faults")} rows={faults.slice(0, 200)} keyOf={(x) => String(x.line)} columns={[{ head: t("pe.im.line"), cell: (x) => <span className="num">{x.line}</span> }, { head: t("pe.im.whatWrong"), cell: (x) => <><span style={{ overflowWrap: "anywhere" }}>{reason(x.fault)}</span>{x.fault.is === "empty" || x.fault.is === "none" || x.fault.is === "wrong" ? null : <><br /><bdi className="s mu" style={{ overflowWrap: "anywhere" }}>{x.email}</bdi></>}</> }]} />}
         {faults.length > 200 ? <p className="s mu">{t("pe.im.andSo", { n: faults.length - 200 })}</p> : null}
       </section>
@@ -183,9 +183,9 @@ function BatchLine({ port, batch: b }: { port: TeamPort; batch: Batch }) {
   return (
     <li className="rn-line">
       <div className="row wrap between" style={{ gap: 12 }}>
-        <div><b className="rn-name"><bdi>{b.label}</bdi></b>{b.works ? null : <> <Tag>{t("pe.im.over")}</Tag></>}<br /><span className="s mu num">{f.day(b.at)} · {t("pe.im.counts", { n: b.total - b.ready, joined: b.joined })}{b.level === null ? "" : ` · ${b.level}`}</span></div>
+        <div><b className="rn-name"><bdi>{b.label}</bdi></b>{b.works ? null : <> <Tag>{t("pe.im.over")}</Tag></>}<br /><span className="s mu num">{f.day(b.at)} · {t("pe.im.nSent", { n: b.total - b.ready })} · {t("pe.im.nJoined", { n: b.joined })}{b.level === null ? "" : ` · ${b.level}`}</span></div>
         <span className="row wrap" style={{ gap: 6 }}>
-          {b.ready > 0 && me.can("invite_list", "update") ? <Btn kind="primary" busy={busy} onClick={() => void run(() => sendRest(port, b), () => tell(t(b.ready === 1 ? "pe.im.sentOne" : "pe.im.sent", { n: b.ready })))}>{t(b.ready === 1 ? "pe.im.sendOne" : "pe.im.sendRest", { n: b.ready })}</Btn> : null}
+          {b.ready > 0 && me.can("invite_list", "update") ? <Btn kind="primary" busy={busy} onClick={() => void run(() => sendRest(port, b), () => tell(t("pe.im.sent", { n: b.ready })))}>{t("pe.im.sendRest", { n: b.ready })}</Btn> : null}
           {b.works && me.can("invitations", "update") ? <Btn busy={busy} onClick={() => void run(() => endInvitation(port, b.id), () => tell(t("pe.im.ended")))}>{t("pe.im.end")}</Btn> : null}
         </span>
       </div>

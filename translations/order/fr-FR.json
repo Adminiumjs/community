@@ -12,8 +12,10 @@
   "or.out.sub": "Pas besoin de compte.",
   "or.out.inside": "S'agit-il d'une publication ou d'un membre ? « Signaler », juste à côté, est alors plus rapide.",
   "or.out.danger": "Si quelqu'un est en danger, appelez d'abord la police.",
-  "or.out.promise": "Nous décidons sous {n} jours, et nous vous écrivons. Une image intime : sous 48 heures.",
-  "or.out.promiseOne": "Nous décidons sous {n} jour, et nous vous écrivons. Une image intime : sous 48 heures.",
+  "or.out.promise": {
+    "other": "Nous décidons sous {n} jours, et nous vous écrivons. Une image intime : sous 48 heures.",
+    "one": "Nous décidons sous {n} jour, et nous vous écrivons. Une image intime : sous 48 heures."
+  },
   "or.out.where": "Où est-ce ?",
   "or.out.whereHint": "Un lien, ou dites-nous où vous l'avez vu.",
   "or.out.what": "De quoi s'agit-il ?",
@@ -135,8 +137,10 @@
   "or.r.isEmptied": "Vidé",
   "or.r.this": "Voici ce qui a été signalé",
   "or.r.cover": "Appuyez pour voir l'image",
-  "or.r.more": "{n} autres réponses se trouvent avant ou après celles-ci.",
-  "or.r.moreOne": "{n} autre réponse se trouve avant ou après celles-ci.",
+  "or.r.more": {
+    "other": "{n} autres réponses se trouvent avant ou après celles-ci.",
+    "one": "{n} autre réponse se trouve avant ou après celles-ci."
+  },
   "or.r.noWordsLeft": "Il n'en reste rien.",
   "or.r.whatWrote": "Ce qui a été écrit",
   "or.r.noWords": "Rien n'a été écrit avec.",
@@ -151,15 +155,18 @@
   "or.r.late": "Le délai est passé. Décidez maintenant.",
   "or.r.byLaw": "48 heures pour une image intime.",
   "or.r.whyWho": "Pourquoi, et par qui",
-  "or.r.people": "{n} personnes",
-  "or.r.andOne": "{n} de plus",
-  "or.r.andMore": "{n} de plus",
+  "or.r.andMore": {
+    "other": "{n} de plus",
+    "one": "{n} de plus"
+  },
   "or.r.onlyTeam": "Les noms sont pour l'équipe seulement.",
   "or.r.noAccount": "Une personne sans compte",
   "or.r.before": "Avant cela",
   "or.r.nothingBefore": "Rien en 12 mois.",
-  "or.r.hidOnce": "Quelque chose de cette personne a déjà été masqué une fois.",
-  "or.r.hidTimes": "Quelque chose de cette personne a déjà été masqué {n} fois.",
+  "or.r.hidTimes": {
+    "other": "Quelque chose de cette personne a déjà été masqué {n} fois.",
+    "one": "Quelque chose de cette personne a déjà été masqué une fois."
+  },
   "or.r.withAccount": "Disparu avec le compte.",
   "or.r.byTeam": "C'est l'équipe qui a écrit ceci.",
   "or.r.oncePicked": "S'affiche dès que vous avez choisi la publication.",
@@ -216,8 +223,10 @@
   "or.d.removed": "Retiré",
   "or.d.warned": "Averti",
   "or.d.paused": "Suspendu",
-  "or.d.pausedOne": "Suspendu pour {n} jour",
-  "or.d.pausedFor": "Suspendu pour {n} jours",
+  "or.d.pausedFor": {
+    "other": "Suspendu pour {n} jours",
+    "one": "Suspendu pour {n} jour"
+  },
   "or.d.banned": "Exclu",
   "or.d.lifted": "Accès rétabli",
   "or.d.emptied": "Carte vidée",
@@ -414,5 +423,8 @@
   "or.k.everywhere": "Partout",
   "or.k.askLaw": "droit",
   "or.k.askTax": "impôts",
-  "or.k.pick": "Ce que nous ferions :"
+  "or.k.pick": "Ce que nous ferions :",
+  "or.b.unused": {
+    "other": ""
+  }
 }

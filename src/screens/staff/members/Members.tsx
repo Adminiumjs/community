@@ -28,10 +28,10 @@ export default function Members({ port }: TeamScreenProps) {
   if (head.status !== "ready") return <Page title={t("team.members")}>{head.status === "error" ? <Offline onRetry={head.reload} /> : <Loading />}</Page>;
   const few = head.value.counts.all <= FEW;
   return (
-    <Page title={few && head.value.counts.all > 0 ? t(head.value.counts.all === 1 ? "pe.onePerson" : "pe.nPeople", { n: head.value.counts.all }) : t("team.members")}>
+    <Page title={few && head.value.counts.all > 0 ? t("rn.people", { n: head.value.counts.all }) : t("team.members")}>
       {head.value.asking > 0 ? (
         <Go href={teamHref("approve")} onGo={() => goTeam("approve")} className="yellow plain pe-ask-bar">
-          <b className="b grow">{t(head.value.asking === 1 ? "pe.oneAsks" : "pe.nAsk", { n: head.value.asking })}</b><span className="b">{t("pe.look")}</span><Icon name="arrow-right" />
+          <b className="b grow">{t("pe.nAsk", { n: head.value.asking })}</b><span className="b">{t("pe.look")}</span><Icon name="arrow-right" />
         </Go>
       ) : null}
       {head.value.counts.all === 0 ? (
@@ -158,7 +158,7 @@ function Everybody({ port, head }: { port: TeamPort; head: Head }) {
             {got.rows.map((p) => <li key={p.id} style={{ borderTop: "1px solid var(--border-strong)", paddingBlock: 6 }}>{name(p)}<p className="s mu" style={{ paddingInlineStart: 40 }}>{p.level ?? t("pe.free")} · {p.seen === null ? t("pe.never") : t("pe.lastHere", { when: when(p.seen) })}</p>{p.standing === null ? null : <p className="s" style={{ paddingInlineStart: 40 }}><StandingWords s={p.standing} /></p>}</li>)}
           </ul>
           <div className="row wrap between">
-            <p className="mu" role="status">{filter === "quiet" && search === "" ? t("pe.quietSub", { days: head.quietDays }) : <>{t("pe.nOf", { n: count(got.rows.length), total: count(Math.max(got.total, got.rows.length)) })} {got.more && got.total > 500 ? t("pe.searchQuicker") : filter === "all" && search === "" ? t("pe.needsFirst") : null}</>}</p>
+            <p className="mu" role="status">{filter === "quiet" && search === "" ? t("pe.quietSub", { n: head.quietDays }) : <>{t("pe.nOf", { n: count(got.rows.length), total: count(Math.max(got.total, got.rows.length)) })} {got.more && got.total > 500 ? t("pe.searchQuicker") : filter === "all" && search === "" ? t("pe.needsFirst") : null}</>}</p>
             {got.more ? <Btn onClick={() => setPages(pages + 1)}>{t("pe.more")}</Btn> : null}
           </div>
         </>

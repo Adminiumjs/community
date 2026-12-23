@@ -17,7 +17,8 @@ const cls = (key: string, label: string, tables: Record<string, string>, keep: {
 export const RECORD_CLASSES = [
   cls("sign-ins", "Sign-ins asked for", { sign_ups: "person_id" }, { n: 30, unit: "days", from: ["created_at"] }),
   // What they said and the card they made go first: the request itself cannot go while either names it.
-  cls("not-let-in-answers", "Answers of people who were not let in", { join_answers: "person_id" }, { n: 90, unit: "days", from: ["admission_id", "refused_at"] }),
+  // The day itself is worked out with the yes or the no (`admissions.answers_until`), as the community's settings say it.
+  cls("join-answers", "Answers while joining", { join_answers: "person_id" }, { n: 1, unit: "days", from: ["admission_id", "answers_until"] }, { what: l("The day comes from the settings (\"Keep answers for\"); after a no, 90 days.") }),
   cls("not-let-in-cards", "Name cards of people who were not let in", { profiles: "person_id" }, { n: 90, unit: "days", from: ["admission_id", "refused_at"] }),
   cls("not-let-in", "People who were not let in", { admissions: "person_id" }, { n: 90, unit: "days", from: ["refused_at"] }),
   cls("invited", "Invited, never joined", { invite_list: "person_id" }, { n: 90, unit: "days", from: ["sent_at"] }),

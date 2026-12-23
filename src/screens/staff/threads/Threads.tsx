@@ -180,7 +180,7 @@ function Weekly({ port }: { port: TeamPort }) {
         {({ mail, settings, yes: said }) => {
           const missing = mail === null ? [] : lacksOf(t, mail);
           const on = yes(settings["weekly_on"]);
-          const said_ = t(said === 1 ? "pe.weeklyOne" : "pe.weeklyMany", { n: num(said) ?? 0 });
+          const said_ = t("pe.weeklyMany", { n: num(said) ?? 0 });
           const title = missing.length > 0 ? t(missing.length === 1 ? "pe.weeklyMissing" : "pe.weeklyMissingMany") : on ? t("pe.weeklyNext", { when: f.when(nextWeekly(port.now(), f.zone, f.dayOf(new Date(port.now()).toISOString()), str(settings["weekly_day"]) ?? "sunday", str(settings["weekly_at"]) ?? "18:00")) }) : t("pe.weeklyOff");
           return <section className="yellow col" style={{ gap: 8 }}><h3 className="h3">{title}</h3><p>{[...missing, said_].join(" ")}</p><Go className="btn btn-i start" href={teamHref("settings", "mail")} onGo={() => goTeam("settings", "mail")}>{t("pe.weeklySettings")}</Go></section>;
         }}

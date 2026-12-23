@@ -9,7 +9,9 @@
   "pe.save": "Enregistrer",
   "pe.saved": "Enregistré.",
   "pe.ifYouLike": "seulement si vous voulez",
-  "pe.left": "encore {n}",
+  "pe.left": {
+    "other": "encore {n}"
+  },
   "pe.quote": "« {text} »",
   "pe.refused": "Adminium ne l'a pas accepté. Rechargez la page et vérifiez à nouveau.",
   "pe.approve": "Veulent entrer",
@@ -28,7 +30,9 @@
   "pe.nobodySubOpen": "Tout le monde peut entrer en ce moment, personne n'a à vous attendre.",
   "pe.sentenceFor": "Une phrase pour {name}",
   "pe.sendNo": "Envoyer le refus",
-  "pe.noFinal": "{name} le reçoit par e-mail, avec votre phrase si vous en écrivez une, et sans autre motif. Ce que {name} a écrit est supprimé après {days} jours ; d'ici là, vous pouvez encore accepter.",
+  "pe.noFinal": {
+    "other": "{name} le reçoit par e-mail, avec votre phrase si vous en écrivez une, et sans autre motif. Ce que {name} a écrit est supprimé après {days} jours ; d'ici là, vous pouvez encore accepter."
+  },
   "pe.isIn": "{name} est accepté et reçoit un e-mail.",
   "pe.isOut": "{name} reçoit votre réponse par e-mail.",
   "pe.alreadyIn": "{name} est déjà membre.",
@@ -36,23 +40,38 @@
   "pe.alreadyNo": "{name} a déjà reçu un refus.",
   "pe.alreadyNoBy": "{by} a déjà refusé {name}.",
   "pe.askedGone": "{name} ne demande plus à entrer.",
-  "pe.ruleOff": "{n} personnes attendent, alors qu'elles auraient pu entrer toutes seules.",
-  "pe.ruleOffOne": "Une personne attend, alors qu'elle aurait pu entrer toute seule.",
+  "pe.ruleOff": {
+    "other": "{n} personnes attendent, alors qu'elles auraient pu entrer toutes seules.",
+    "one": "Une personne attend, alors qu'elle aurait pu entrer toute seule."
+  },
   "pe.ruleOffSub": "La règle qui laisse entrer les gens toute seule semble désactivée dans Adminium, sous Automatisations : « Accepter les gens tant que tout le monde peut entrer » et « Accepter les gens qui ont une invitation ». Une fois réactivée, elle vaut pour les suivants. Ceux-ci, acceptez-les vous-même.",
   "pe.ruleOffAsk": "Demandez au propriétaire de vérifier.",
-  "pe.letAll": "Accepter ces {n}",
-  "pe.letOne": "Accepter",
-  "pe.manyWait": "{n} personnes attendent.",
+  "pe.letAll": {
+    "other": "Accepter ces {n}",
+    "one": "Accepter"
+  },
+  "pe.manyWait": {
+    "other": "{n} personnes attendent."
+  },
   "pe.longestFirst": "La personne qui attend depuis le plus longtemps vient en premier.",
   "pe.chooseSeveral": "En choisir plusieurs",
   "pe.chooseOne": "Une à la fois",
-  "pe.chosen": "Choisies : {n}",
-  "pe.letNIn": "Accepter ({n})",
-  "pe.nNo": "Pas cette fois, pour {n}",
-  "pe.nNoTitle": "Refuser {n} personnes ?",
+  "pe.chosen": {
+    "other": "Choisies : {n}"
+  },
+  "pe.letNIn": {
+    "other": "Accepter ({n})"
+  },
+  "pe.nNo": {
+    "other": "Pas cette fois, pour {n}"
+  },
+  "pe.nNoTitle": {
+    "other": "Refuser {n} personnes ?"
+  },
   "pe.nNoSub": "Chaque personne le reçoit par e-mail, sans motif. Vous pourrez encore les accepter plus tard, une par une.",
-  "pe.didAll": "Réponses envoyées : {n}.",
-  "pe.didAllSome": "Réponses envoyées : {n}. Avaient déjà une réponse : {already}.",
+  "pe.didAll": {
+    "other": "Réponses envoyées : {n}."
+  },
   "pe.saidNo": "Refusées",
   "pe.saidNoBy": "{when} par {name}",
   "pe.saidNoKept": "Suppression le {day}",
@@ -61,10 +80,10 @@
   "pe.afterAllTitle": "Accepter finalement {name} ?",
   "pe.afterAllSub": "{name} a reçu un refus par e-mail. {name} reçoit maintenant un second e-mail qui dit oui.",
   "pe.people": "Personnes en attente",
-  "pe.onePerson": "Une personne",
-  "pe.nPeople": "{n} personnes",
-  "pe.oneAsks": "1 personne veut entrer.",
-  "pe.nAsk": "{n} personnes veulent entrer.",
+  "pe.nAsk": {
+    "other": "{n} personnes veulent entrer.",
+    "one": "1 personne veut entrer."
+  },
   "pe.look": "Voir",
   "pe.nobodyYet": "Il n'y a encore personne",
   "pe.nobodyYetSub": "Partagez votre invitation, ou faites venir des personnes à partir d'une liste.",
@@ -73,7 +92,9 @@
   "pe.cameAt": "entrée à {time}",
   "pe.cameOn": "entrée le {day}",
   "pe.writeTo": "Écrire à {name}",
-  "pe.writeAll": "Écrire à tous ({n})",
+  "pe.writeAll": {
+    "other": "Écrire à tous ({n})"
+  },
   "pe.writeThem": "Leur écrire",
   "pe.export": "Exporter",
   "pe.exportFailed": "Le fichier n'a pas pu être créé. Réessayez.",
@@ -108,7 +129,9 @@
   "pe.s.until": "jusqu'au {day}",
   "pe.s.openUntil": "ouvert jusqu'au {day}",
   "pe.s.moneyOpen": "{day}, argent à régler",
-  "pe.quietSub": "Aucune visite depuis {days} jours. Une ligne aimable fait plus que trois e-mails.",
+  "pe.quietSub": {
+    "other": "Aucune visite depuis {days} jours. Une ligne aimable fait plus que trois e-mails."
+  },
   "pe.nOf": "{n} sur {total}.",
   "pe.needsFirst": "Ce qui a besoin de vous vient en premier.",
   "pe.searchQuicker": "Chercher va plus vite que feuilleter.",
@@ -117,27 +140,39 @@
   "pe.moreFit": "Il y en a d'autres. Saisissez quelques lettres du nom.",
   "pe.msgWhom": "À qui écrivez-vous ?",
   "pe.msgTo": "Écrire à {name}",
-  "pe.msgToMany": "Écrire à {n} personnes",
+  "pe.msgToMany": {
+    "other": "Écrire à {n} personnes"
+  },
   "pe.msgEach": "Chaque personne le reçoit à part, par e-mail et ici, et ne voit personne d'autre :",
   "pe.msgOne": "Le message arrive par e-mail et ici. Une réponse arrive dans Messages.",
-  "pe.andMore": "{n} de plus",
-  "pe.msgFirstOnly": "Il part aux {n} premières personnes. Écrivez aux autres ensuite.",
+  "pe.andMore": {
+    "other": "{n} de plus"
+  },
+  "pe.msgFirstOnly": {
+    "other": "Il part aux {n} premières personnes. Écrivez aux autres ensuite."
+  },
   "pe.msgAbout": "De quoi il s'agit",
   "pe.msgText": "Votre message",
   "pe.send": "Envoyer",
-  "pe.sendN": "Envoyer à {n} personnes",
+  "pe.sendN": {
+    "other": "Envoyer à {n} personnes"
+  },
   "pe.msgSentOne": "{name} a votre message.",
-  "pe.msgSent": "{n} personnes ont votre message.",
-  "pe.msgSome": "{n} sur {total} l'ont reçu. Renvoyez-le pour les autres : personne ne le reçoit deux fois.",
+  "pe.msgSent": {
+    "other": "{n} personnes ont votre message."
+  },
+  "pe.msgSome": {
+    "other": "{n} sur {total} l'ont reçu. Renvoyez-le pour les autres : personne ne le reçoit deux fois."
+  },
   "pe.needCard": "Vous n'avez pas encore de carte de nom, et les membres voient qui leur écrit. Demandez au propriétaire de vous en créer une.",
   "pe.askedOn": "demande : {when}",
   "pe.camePast": "entrée : {when}",
   "pe.neverHere": "jamais revenu depuis",
   "pe.byInvitation": "par l'invitation « {name} »",
-  "pe.onePost": "1 publication",
-  "pe.nPosts": "{n} publications",
-  "pe.oneAnswer": "1 réponse",
-  "pe.nAnswers": "{n} réponses",
+  "pe.nPosts": {
+    "other": "{n} publications",
+    "one": "1 publication"
+  },
   "pe.wroteNothing": "Rien qui soit affiché en ce moment.",
   "pe.decided": "Ce que l'équipe a décidé",
   "pe.decidedNothing": "Rien pour l'instant.",
@@ -351,8 +386,10 @@
   "pe.weeklyMissingMany": "Il manque encore des choses",
   "pe.weeklyNext": "Prochain : {when}",
   "pe.weeklyOff": "Il est désactivé",
-  "pe.weeklyOne": "1 personne a dit oui.",
-  "pe.weeklyMany": "{n} personnes ont dit oui.",
+  "pe.weeklyMany": {
+    "other": "{n} personnes ont dit oui.",
+    "one": "1 personne a dit oui."
+  },
   "pe.weeklySettings": "Jour, heure et adresse",
   "pe.weeklyOwn": "Chaque personne ne reçoit que ce qu'elle peut lire.",
   "pe.newEvent": "Nouvel événement",
@@ -366,9 +403,13 @@
   "pe.evCancelled": "Annulé",
   "pe.evRecorded": "Il en reste quelque chose dans la bibliothèque",
   "pe.evOver": "Terminé",
-  "pe.evCame": "{n} ont dit oui",
+  "pe.evCame": {
+    "other": "{n} ont dit oui"
+  },
   "pe.evNobody": "Personne n'a encore dit oui.",
-  "pe.evWait": "{n} en attente",
+  "pe.evWait": {
+    "other": "{n} en attente"
+  },
   "pe.evNoLink": "pas encore de lien",
   "pe.whoAll": "Tout le monde",
   "pe.whoList": "Seulement sa liste",
@@ -399,13 +440,17 @@
   "pe.linkFrom": "Les membres l'ont à partir de {time}, une heure avant.",
   "pe.linkHour": "Les membres l'ont une heure avant. Vous pouvez l'ajouter plus tard.",
   "pe.linkWrong": "Ce n'est pas un lien. Un lien commence par https://",
-  "pe.linkLate": "Pas encore de lien. {n} personnes viennent à {time}, et le chercheront dès {from}.",
+  "pe.linkLate": {
+    "other": "Pas encore de lien. {n} personnes viennent à {time}, et le chercheront dès {from}."
+  },
   "pe.linkSoon": "Début : {when}, et pas de lien.",
   "pe.linkNow": "C'est commencé, et il n'y a pas de lien.",
   "pe.linkToday": "C'est aussi indiqué dans Aujourd'hui.",
   "pe.places": "Places",
   "pe.placesNone": "vide : pas de limite",
-  "pe.placesFew": "{n} personnes ont déjà dit oui.",
+  "pe.placesFew": {
+    "other": "{n} personnes ont déjà dit oui."
+  },
   "pe.placesWrong": "Saisissez un nombre entier, ou laissez vide.",
   "pe.space": "Espace",
   "pe.spaceMissing": "Il faut un espace.",
@@ -428,8 +473,10 @@
   "pe.tellPeople": "Prévenir par e-mail",
   "pe.waiting": "En attente d'une place, {n}",
   "pe.waitFull": "Aucune place n'est libre. Augmentez le nombre de places, ou attendez un désistement.",
-  "pe.waitFreeOne": "1 place est libre. La personne à qui vous la donnez reçoit un e-mail.",
-  "pe.waitFree": "{n} places sont libres. La personne à qui vous en donnez une reçoit un e-mail.",
+  "pe.waitFree": {
+    "other": "{n} places sont libres. La personne à qui vous en donnez une reçoit un e-mail.",
+    "one": "1 place est libre. La personne à qui vous la donnez reçoit un e-mail."
+  },
   "pe.waitFreeAll": "Il n'y a plus de limite. La personne à qui vous donnez une place reçoit un e-mail.",
   "pe.waitSince": "depuis {when}",
   "pe.givePlace": "Donner la place",
@@ -439,10 +486,14 @@
   "pe.offListNamed": "Retirer {name} de la liste",
   "pe.offListDone": "{name} n'est plus sur la liste.",
   "pe.whoComes": "Qui vient, {n}",
-  "pe.showAll": "Tout afficher ({n})",
+  "pe.showAll": {
+    "other": "Tout afficher ({n})"
+  },
   "pe.moveTitle": "Déplacer « {title} »",
-  "pe.moveOne": "Déplacer et prévenir 1 personne",
-  "pe.moveMany": "Déplacer et prévenir {n} personnes",
+  "pe.moveMany": {
+    "other": "Déplacer et prévenir {n} personnes",
+    "one": "Déplacer et prévenir 1 personne"
+  },
   "pe.moveNone": "Enregistrer",
   "pe.movedTold": "C'est déplacé. Les personnes qui ont dit oui reçoivent un e-mail.",
   "pe.whyOne": "Pourquoi, en une phrase",
@@ -450,8 +501,10 @@
   "pe.whyCancel": "Les personnes qui ont dit oui la reçoivent par e-mail.",
   "pe.whyNobody": "Personne n'a dit oui, aucun e-mail ne part donc.",
   "pe.cancelTitle": "Annuler « {title} » ?",
-  "pe.cancelOne": "Annuler et prévenir 1 personne",
-  "pe.cancelMany": "Annuler et prévenir {n} personnes",
+  "pe.cancelMany": {
+    "other": "Annuler et prévenir {n} personnes",
+    "one": "Annuler et prévenir 1 personne"
+  },
   "pe.cancelNone": "Annuler l'événement",
   "pe.cancelFinal": "Un événement annulé ne revient pas. Pour un autre jour, déplacez-le plutôt.",
   "pe.cancelDone": "C'est annulé.",
@@ -461,8 +514,6 @@
   "pe.tellSub": "Cela devient une publication dans {space}, et chaque personne qui y souhaite ces e-mails en reçoit un.",
   "pe.mailsOff": "Les e-mails sont désactivés dans les réglages. Ce sera seulement une publication.",
   "pe.mailsNobody": "Aucune personne qui voit cet espace ne souhaite ces e-mails. Ce sera seulement une publication.",
-  "pe.sendMailOne": "Envoyer 1 e-mail",
-  "pe.sendMails": "Envoyer {n} e-mails",
   "pe.onlyPost": "Publier seulement",
   "pe.noWayBack": "Un e-mail envoyé ne se rattrape pas.",
   "pe.postIsIn": "C'est publié.",
@@ -501,14 +552,17 @@
   "pe.shelves": "Collections",
   "pe.shelf": "Collection",
   "pe.hidden": "masqué",
-  "pe.things": "{n} éléments",
+  "pe.things": {
+    "other": "{n} éléments"
+  },
   "pe.shelfIn": "Dans {space}. Qui le voit : {who}.",
   "pe.moveUp": "Monter {title}",
   "pe.moveDown": "Descendre {title}",
   "pe.shelfHidden": "Masquée. Les membres ne voient ni cette collection ni son contenu.",
   "pe.shelfShut": "{space} est fermé, donc personne ne voit ceci.",
-  "pe.nChosen": "Sélection : {n}",
-  "pe.publishN": "Publier ({n})",
+  "pe.publishN": {
+    "other": "Publier ({n})"
+  },
   "pe.published": "C'est dans la bibliothèque.",
   "pe.shelfEmpty": "Elle est encore vide. Les membres la verront dès qu'elle contiendra quelque chose.",
   "pe.choose": "Choisir {name}",
@@ -569,11 +623,15 @@
   "pe.wr.pin": "La garder en haut de l'espace",
   "pe.wr.pinSub": "Jusqu'à ce que vous la détachiez.",
   "pe.wr.mail": "Prévenir tout le monde par e-mail",
-  "pe.wr.mailOne": "1 personne peut la voir et souhaite ces e-mails.",
-  "pe.wr.mailMany": "{n} personnes peuvent la voir et souhaitent ces e-mails.",
+  "pe.wr.mailMany": {
+    "other": "{n} personnes peuvent la voir et souhaitent ces e-mails.",
+    "one": "1 personne peut la voir et souhaite ces e-mails."
+  },
   "pe.wr.post": "Publier",
-  "pe.wr.postMailOne": "Publier et envoyer 1 e-mail",
-  "pe.wr.postMail": "Publier et envoyer {n} e-mails",
+  "pe.wr.postMail": {
+    "other": "Publier et envoyer {n} e-mails",
+    "one": "Publier et envoyer 1 e-mail"
+  },
   "pe.wr.before": "Ce que l'équipe a écrit",
   "pe.wr.nothing": "Rien pour l'instant.",
   "pe.wr.told": "annoncé par e-mail",
@@ -600,9 +658,13 @@
   "pe.im.noColumn": "Aucune",
   "pe.im.column": "Colonne {n} : {like}",
   "pe.im.pasted": "Adresses collées",
-  "pe.im.lineOne": "1 ligne",
-  "pe.im.lines": "{n} lignes",
-  "pe.im.cut": "Seules les {n} premières lignes sont examinées. Il en reste {more} après : mettez-les dans une deuxième liste.",
+  "pe.im.lines": {
+    "other": "{n} lignes",
+    "one": "1 ligne"
+  },
+  "pe.im.cut": {
+    "other": "Seules les {n} premières lignes sont examinées. Il en reste {more} après : mettez-les dans une deuxième liste."
+  },
   "pe.im.c.email": "Adresse e-mail",
   "pe.im.c.name": "Nom",
   "pe.im.c.surname": "Nom de famille",
@@ -610,7 +672,9 @@
   "pe.im.nobodySub": "À côté, vous voyez pourquoi chaque ligne est écartée. Ou choisissez la bonne colonne ci-dessus.",
   "pe.im.first": "Les premières",
   "pe.im.noName": "aucun",
-  "pe.im.andSo": "Et {n} de plus.",
+  "pe.im.andSo": {
+    "other": "Et {n} de plus."
+  },
   "pe.im.why": "Pourquoi avez-vous le droit d'écrire à ces personnes ?",
   "pe.im.b.member_before": "Elles étaient déjà membres chez nous",
   "pe.im.b.asked": "Elles ont demandé à être prévenues",
@@ -624,16 +688,24 @@
   "pe.im.letter": "Ce que ces personnes reçoivent",
   "pe.im.once": "Une invitation par personne, sans rappel. Personne n'est membre avant d'avoir dit oui.",
   "pe.im.mailsOff": "Les e-mails sont désactivés dans les réglages, aucune invitation ne pourrait donc partir.",
-  "pe.im.stopped": "{n} sur {total} sont envoyées. La connexion a été coupée un instant. Appuyez à nouveau : personne n'en recevra deux.",
+  "pe.im.stopped": {
+    "other": "{n} sur {total} sont envoyées. La connexion a été coupée un instant. Appuyez à nouveau : personne n'en recevra deux."
+  },
   "pe.im.choose": "Choisissez-en une. Sans cela, aucune invitation ne part.",
-  "pe.im.sendOne": "Envoyer 1 invitation",
-  "pe.im.send": "Envoyer {n} invitations",
+  "pe.im.send": {
+    "other": "Envoyer {n} invitations",
+    "one": "Envoyer 1 invitation"
+  },
   "pe.im.going": "{n} sur {total}",
-  "pe.im.sentOne": "1 invitation est en route.",
-  "pe.im.sent": "{n} invitations sont en route.",
+  "pe.im.sent": {
+    "other": "{n} invitations sont en route.",
+    "one": "1 invitation est en route."
+  },
   "pe.im.allGood": "Toutes les lignes sont bonnes",
-  "pe.im.leftOne": "1 ligne est écartée",
-  "pe.im.left": "{n} lignes sont écartées",
+  "pe.im.left": {
+    "other": "{n} lignes sont écartées",
+    "one": "1 ligne est écartée"
+  },
   "pe.im.faults": "Lignes écartées",
   "pe.im.line": "Ligne",
   "pe.im.whatWrong": "Ce qui ne va pas",
@@ -648,9 +720,10 @@
   "pe.im.f.invitedOn": "invitation envoyée le {day}",
   "pe.im.before": "Invitations jusqu'ici",
   "pe.im.kept": "Les adresses des personnes qui n'entrent pas sont supprimées après 90 jours. Une adresse que vous supprimez peut être invitée à nouveau par une liste ultérieure.",
-  "pe.im.counts": "Envoyées : {n}, entrées : {joined}",
   "pe.im.over": "ne marche plus",
-  "pe.im.sendRest": "Envoyer les {n} restantes",
+  "pe.im.sendRest": {
+    "other": "Envoyer les {n} restantes"
+  },
   "pe.im.end": "Mettre fin à l'invitation",
   "pe.im.ended": "Le lien de ces e-mails ne laisse plus entrer personne.",
   "pe.im.who": "Qui est dessus",
@@ -663,5 +736,14 @@
   "pe.im.forgotten": "L'adresse est supprimée.",
   "pe.namesake": "Porte le même nom que {name}, de l'équipe",
   "pe.namesakeSub": "C'est peut-être un hasard. Si c'est pour tromper, écrivez à cette personne ou excluez-la. Si elle fait vraiment partie de l'équipe, reliez-la dans Réglages, Équipe.",
-  "pe.namesakeTag": "Même nom que l'équipe"
+  "pe.namesakeTag": "Même nom que l'équipe",
+  "pe.didSome": {
+    "other": ""
+  },
+  "pe.im.nSent": {
+    "other": ""
+  },
+  "pe.im.nJoined": {
+    "other": ""
+  }
 }

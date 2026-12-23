@@ -12,8 +12,10 @@
   "or.out.sub": "You don't need an account.",
   "or.out.inside": "Is it a post or a member? Then \"Report\" beside it is quicker.",
   "or.out.danger": "If someone is in danger, call the police first.",
-  "or.out.promise": "We decide within {n} days, and we write to you. An intimate picture: within 48 hours.",
-  "or.out.promiseOne": "We decide within {n} day, and we write to you. An intimate picture: within 48 hours.",
+  "or.out.promise": {
+    "one": "We decide within {n} day, and we write to you. An intimate picture: within 48 hours.",
+    "other": "We decide within {n} days, and we write to you. An intimate picture: within 48 hours."
+  },
   "or.out.where": "Where is it?",
   "or.out.whereHint": "A link, or tell us where you saw it.",
   "or.out.what": "What is it?",
@@ -91,7 +93,7 @@
   "or.help.notYouSub": "The team chooses who does. You can report a post all the same.",
   "or.help.notNow": "You can't hide this one. The team decides about it.",
   "or.help.many": "You have hidden many in a short time. Please wait a little. The team still sees what was reported.",
-  "or.help.wrongOne": "Was that the wrong one?",
+  "or.help.wrongOne": "Hidden by mistake?",
   "or.help.wrongTitle": "Was that the wrong one?",
   "or.help.wrongSub": "You can't put it back yourself. Tell the team, they do it in one step.",
   "or.help.for": "For {names}",
@@ -135,8 +137,10 @@
   "or.r.isEmptied": "Emptied",
   "or.r.this": "This was reported",
   "or.r.cover": "Press to see the picture",
-  "or.r.more": "{n} more answers stand before or after these.",
-  "or.r.moreOne": "{n} more answer stands before or after these.",
+  "or.r.more": {
+    "one": "{n} more answer stands before or after these.",
+    "other": "{n} more answers stand before or after these."
+  },
   "or.r.noWordsLeft": "Nothing is left of it.",
   "or.r.whatWrote": "What they wrote",
   "or.r.noWords": "They wrote nothing with it.",
@@ -151,15 +155,18 @@
   "or.r.late": "This time is over. Decide now.",
   "or.r.byLaw": "48 hours for an intimate picture.",
   "or.r.whyWho": "Why, and by whom",
-  "or.r.people": "{n} people",
-  "or.r.andOne": "{n} more",
-  "or.r.andMore": "{n} more",
+  "or.r.andMore": {
+    "one": "{n} more",
+    "other": "{n} more"
+  },
   "or.r.onlyTeam": "The names are for the team only.",
   "or.r.noAccount": "Somebody without an account",
   "or.r.before": "Before this",
   "or.r.nothingBefore": "Nothing in 12 months.",
-  "or.r.hidOnce": "Something of theirs was hidden once before.",
-  "or.r.hidTimes": "Something of theirs was hidden {n} times before.",
+  "or.r.hidTimes": {
+    "one": "Something of theirs was hidden once before.",
+    "other": "Something of theirs was hidden {n} times before."
+  },
   "or.r.withAccount": "Gone with the account.",
   "or.r.byTeam": "The team wrote this.",
   "or.r.oncePicked": "Shows once you pick the post.",
@@ -216,8 +223,10 @@
   "or.d.removed": "Removed",
   "or.d.warned": "Warned",
   "or.d.paused": "Paused",
-  "or.d.pausedOne": "Paused for {n} day",
-  "or.d.pausedFor": "Paused for {n} days",
+  "or.d.pausedFor": {
+    "one": "Paused for {n} day",
+    "other": "Paused for {n} days"
+  },
   "or.d.banned": "Banned",
   "or.d.lifted": "Let in again",
   "or.d.emptied": "Card emptied",
@@ -293,7 +302,7 @@
   "or.b.until": "{name} can read but not write until {day}.",
   "or.b.byItself": "Then it ends by itself.",
   "or.b.instead": "{name} is paused until {day} now. The new pause counts instead.",
-  "or.b.shorter": "{name} is paused until {day} now. The new pause ends sooner and counts instead.",
+  "or.b.shorter": "{name} is already paused, until {day}. The new pause ends sooner and counts instead.",
   "or.b.events": "The membership runs on. {name} still comes to events.",
   "or.b.eventsFree": "{name} still comes to events.",
   "or.b.atOnce": "What happens at once",
@@ -306,8 +315,8 @@
   "or.b.noPanel": "We can't see the money right now",
   "or.b.noPanelSub": "The ban works all the same. The money stays under \"To settle\" on Today.",
   "or.b.money": "The money",
-  "or.b.paid": "Paid {sum} on {day}. {left} of {days} days are unused.",
-  "or.b.counted": "The sum below is counted to the minute. If {name} withdraws, a day that has begun counts as used, so that sum can be a little smaller.",
+  "or.b.paid": "Paid {sum} on {day}.",
+  "or.b.counted": "The sum that goes back is counted to the minute. If {name} withdraws, a day that has begun counts as used, so that sum can be a little smaller.",
   "or.b.endBack": "End now and pay back the unused days: {sum}",
   "or.b.endNow": "End now",
   "or.b.endNone": "End now, pay nothing back",
@@ -414,5 +423,9 @@
   "or.k.everywhere": "Everywhere",
   "or.k.askLaw": "law",
   "or.k.askTax": "tax",
-  "or.k.pick": "What we would do:"
+  "or.k.pick": "What we would do:",
+  "or.b.unused": {
+    "one": "{n} of {of} days is unused.",
+    "other": "{n} of {of} days are unused."
+  }
 }

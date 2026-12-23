@@ -123,10 +123,10 @@ function Form({ port, places, spaceId, post, onDone }: { port: TeamPort; places:
         {filmOpen ? null : <Btn icon="film" onClick={() => setFilmOpen(true)}>{t("wr.film")}</Btn>}
       </div>
       <Switch checked={pinned} onChange={setPinned} label={t("pe.wr.pin")} sub={t("pe.wr.pinSub")} />
-      {post !== null ? null : <Switch checked={tells} disabled={n === null || n === 0} onChange={setMail} label={t("pe.wr.mail")} sub={!counted ? t(hears.status === "error" ? "state.notSent" : "common.loading") : n === null ? t("pe.mailsOff") : n === 0 ? t("pe.mailsNobody") : `${t(n === 1 ? "pe.wr.mailOne" : "pe.wr.mailMany", { n })} ${t("pe.noWayBack")}`} />}
+      {post !== null ? null : <Switch checked={tells} disabled={n === null || n === 0} onChange={setMail} label={t("pe.wr.mail")} sub={!counted ? t(hears.status === "error" ? "state.notSent" : "common.loading") : n === null ? t("pe.mailsOff") : n === 0 ? t("pe.mailsNobody") : `${t("pe.wr.mailMany", { n })} ${t("pe.noWayBack")}`} />}
       {failed}
       {noCard ? <Note tone="warn" icon="user-round" alert>{t("pe.needCard")}</Note> : null}
-      <div className="rn-foot"><Btn type="submit" kind="primary" large busy={busy} disabled={!ready}>{post !== null ? t("pe.save") : tells ? t(n === 1 ? "pe.wr.postMailOne" : "pe.wr.postMail", { n: n ?? 0 }) : t("pe.wr.post")}</Btn></div>
+      <div className="rn-foot"><Btn type="submit" kind="primary" large busy={busy} disabled={!ready}>{post !== null ? t("pe.save") : tells ? t("pe.wr.postMail", { n: n ?? 0 }) : t("pe.wr.post")}</Btn></div>
     </form>
   );
 }

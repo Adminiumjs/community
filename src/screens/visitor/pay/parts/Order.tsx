@@ -159,7 +159,7 @@ export function OrderStop({ state }: { state: OrderState }) {
   const mine = <Btn onClick={() => go("membership")}>{t("nav.membership")}</Btn>;
   switch (stop.to) {
     case "changed": {
-      const line = (x: { price: number; trialDays: number }) => (x.trialDays > 0 ? t("jn.trialThen", { days: f.count(x.trialDays, "day"), price: money.per(x.price, level.period, level.every) }) : `${money.per(x.price, level.period, level.every)}.`);
+      const line = (x: { price: number; trialDays: number }) => (x.trialDays > 0 ? t("jn.trialThen", { days: f.count(x.trialDays, "day"), price: money.per(x.price, level.period, level.every) }) : t("common.sentence", { words: money.per(x.price, level.period, level.every) }));
       return <Note tone="warn" icon="triangle-alert" alert title={t("jn.changed")}>{t("jn.changedSub", { was: line(stop.was), now: line(stop.now) })}</Note>;
     }
     case "have": return <Note tone="warn" icon="info" alert title={stop.mine.status === "pending" ? t("jn.haveOpen", { level: level.name }) : t("jn.have", { level: level.name })} action={mine}>{t("jn.nothingOrdered")}</Note>;

@@ -94,10 +94,10 @@ function Board({ port, now, card, again, left }: { port: TeamPort; now: TodayNow
           {(n) => (n === 0 ? null : <Block title={t("team.messages")} n={n}><div className="rn-line row between" style={{ paddingBottom: 0 }}><p className="mu">{t(n === 1 ? "rn.oneMessage" : "rn.someMessages")}</p><Go className="btn" href={teamHref("messages")} onGo={() => goTeam("messages")}>{t("rn.readThem")}</Go></div></Block>)}
         </OnPart>
         <OnPart part={now.quiet} title={t("rn.goneQuiet")} fail={fail}>
-          {(q) => (q.n === 0 ? null : <Block title={t("rn.goneQuiet")} n={q.n}><div className="rn-line row between" style={{ paddingBottom: 0 }}><p className="mu">{t("rn.noVisit", { days: q.days })}</p><Go className="btn" href={teamHref("members")} onGo={() => goTeam("members")}>{t("rn.seeWho")}</Go></div></Block>)}
+          {(q) => (q.n === 0 ? null : <Block title={t("rn.goneQuiet")} n={q.n}><div className="rn-line row between" style={{ paddingBottom: 0 }}><p className="mu">{t("rn.noVisit", { n: q.days })}</p><Go className="btn" href={teamHref("members")} onGo={() => goTeam("members")}>{t("rn.seeWho")}</Go></div></Block>)}
         </OnPart>
         <OnPart part={now.week} title={t("rn.thisWeek")} fail={fail}>{(w) => <WeekBlock w={w} withNext={!quiet} />}</OnPart>
-        {left > 0 ? <p className="rn-line" style={{ paddingBottom: 0 }}><Go href={teamHref("start")} onGo={() => goTeam("start")}>{t(left === 1 ? "rn.startLeftOne" : "rn.startLeft", { n: left })}</Go></p> : null}
+        {left > 0 ? <p className="rn-line" style={{ paddingBottom: 0 }}><Go href={teamHref("start")} onGo={() => goTeam("start")}>{t("rn.startLeft", { n: left })}</Go></p> : null}
         {card !== null && !port.me().can("settings", "update") ? (
           <Block title={t("rn.myCard")}>
             <div className="rn-line row" style={{ paddingBottom: 0 }}>
@@ -208,7 +208,7 @@ function SettleBlock({ port, s, late }: { port: TeamPort; s: Settle; late: numbe
         {s.out.map((o) => <Line key={o.membershipId} title={t(OUT[o.by], { name: name(o.name), level: o.level })} sub={says(o)} act={o.decisionId !== null ? member(o.personId, "rn.settleIt") : by(o)} />)}
         {s.bans.map((b) => <Line key={b.decisionId} title={t(f.dayOf(b.at) === f.dayOf(new Date(port.now()).toISOString()) ? "rn.bannedToday" : "rn.banned", { name: name(b.name), day: f.day(b.at) })} sub={mine && b.membershipId !== null ? <Unused port={port} id={b.membershipId} /> : t("rn.unusedOpen")} act={member(b.personId, "rn.settleIt")} />)}
         {s.late.map((l) => <Line key={l.personId} title={t("rn.late", { name: name(l.name), level: l.level })} sub={t("rn.lateSub")} act={member(l.personId, "rn.look")} />)}
-        {late > s.late.length ? <Line title={t(late - s.late.length === 1 ? "rn.moreLateOne" : "rn.moreLate", { n: late - s.late.length })} act={<Go className="btn" href={teamHref("members")} onGo={() => goTeam("members")}>{t("rn.seeWho")}</Go>} /> : null}
+        {late > s.late.length ? <Line title={t("rn.moreLate", { n: late - s.late.length })} act={<Go className="btn" href={teamHref("members")} onGo={() => goTeam("members")}>{t("rn.seeWho")}</Go>} /> : null}
         {s.due.map((n) => <Line key={n.id} title={t("rn.isDue", { title: n.title })} sub={t("rn.isDueSub", { day: f.day(n.from) })} act={<Btn onClick={() => (n.levels[0] === undefined ? goTeam("levels") : goTeam("level", n.levels[0]))}>{t("rn.makeChange")}</Btn>} />)}
       </ul>
       {gone === null ? null : <WithdrewSheet port={port} of={gone} name={name(gone.name)} onClose={() => setGone(null)} />}
@@ -286,13 +286,13 @@ function AskingBlock({ port, n, list }: { port: TeamPort; n: number; list: reado
 function Next({ next }: { next: NonNullable<Week["next"]> }) {
   const { t } = useI18n();
   const f = useFormat();
-  return <><Go href={teamHref("event", next.id)} onGo={() => goTeam("event", next.id)}><bdi>{next.title}</bdi></Go>, {f.when(next.at)}: {next.places === null ? t("rn.coming", { n: next.coming }) : t("rn.comingOf", { n: next.coming, of: next.places })}</>;
+  return <><Go href={teamHref("event", next.id)} onGo={() => goTeam("event", next.id)}><bdi>{next.title}</bdi></Go>, {f.when(next.at)}: {next.places === null ? t("ev.coming", { n: next.coming }) : t("ev.comingOf", { n: next.coming, of: next.places })}</>;
 }
 function WeekBlock({ w, withNext }: { w: Week; withNext: boolean }) {
-  const { t } = useI18n();
+  const { t, list } = useI18n();
   return (
     <Block title={t("rn.thisWeek")}>
-      <p className="rn-week num">{t("rn.week", { joined: w.joined, left: w.left, posts: w.posts })}</p>
+      <p className="rn-week num">{list([t("rn.weekJoined", { n: w.joined }), t("rn.weekLeft", { n: w.left }), t("pe.nPosts", { n: w.posts })])}</p>
       {withNext && w.next !== null ? <p><Next next={w.next} /></p> : null}
     </Block>
   );

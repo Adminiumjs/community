@@ -30,7 +30,9 @@
   "nav.members": "Členové",
   "nav.membership": "Vaše členství",
   "nav.messages": "Zprávy s týmem",
-  "nav.newForYou": "Nové pro vás: {n}",
+  "nav.newForYou": {
+    "other": "Nové pro vás: {n}"
+  },
   "nav.notices": "Změny vašeho členství",
   "nav.pay": "Zkontrolovat a zaplatit",
   "nav.post": "Příspěvek",
@@ -44,10 +46,12 @@
   "nav.you": "Vy",
   "person.former": "Bývalý člen",
   "person.team": "Tým",
-  "post.answers": "Odpovědi: {n}",
+  "post.answers": {
+    "other": "Odpovědi: {n}",
+    "one": "1 odpověď"
+  },
   "post.firstAnswer": "Napište první odpověď",
   "post.like": "To se mi líbí",
-  "post.oneAnswer": "1 odpověď",
   "post.pictureBy": "Obrázek {n} z {of}, {name}",
   "post.send": "Odeslat",
   "sell.noName": "Nejdřív dejte úrovni název.",
@@ -66,7 +70,9 @@
   "signin.other": "Použít jinou adresu",
   "signin.privacy": "Vaši adresu používáme k přihlášení.",
   "signin.send": "Poslat odkaz",
-  "signin.sentSub": "Pokud lze {email} použít zde, odkaz a kód jsou na cestě. Platnost v minutách: {n}.",
+  "signin.sentSub": {
+    "other": "Pokud lze {email} použít zde, odkaz a kód jsou na cestě. Platnost v minutách: {n}."
+  },
   "signin.sentTitle": "Podívejte se do e-mailu",
   "signin.sub": "Žádné heslo. Pošleme vám odkaz, i napoprvé.",
   "signin.lapsed": "Chvíli jste tu nebyli, a tak došlo k odhlášení. Přihlaste se a budete zpět tam, kde předtím.",
@@ -119,5 +125,7 @@
   "state.updatedSub": "Tato část potřebuje, aby se stránka načetla znovu. Co jste tu napsali a neuložili, se ztratí, proto si to nejdřív zkopírujte.",
   "state.loadPage": "Načíst stránku znovu",
   "state.tooFast": "Trochu moc rychle",
-  "state.tooFastSub": "Komunita tu je. Chvilku počkejte a zkuste to znovu."
+  "state.tooFastSub": "Komunita tu je. Chvilku počkejte a zkuste to znovu.",
+  "common.quote": "„{words}“",
+  "common.sentence": "{words}."
 }

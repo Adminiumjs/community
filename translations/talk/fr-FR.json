@@ -16,8 +16,10 @@
   "tk.lateOpen": "{level} reste ouvert pour le moment.",
   "tk.lateUntil": "{level} reste ouvert jusqu'au {day}.",
   "tk.asOf": "Vous êtes hors ligne. Ceci date de {time}.",
-  "tk.freshOne": "1 nouvelle publication",
-  "tk.fresh": "{n} nouvelles publications",
+  "tk.fresh": {
+    "other": "{n} nouvelles publications",
+    "one": "1 nouvelle publication"
+  },
   "tk.show": "Afficher",
   "tk.perYear": "{price} par an",
   "tk.perMonth": "{price} par mois",
@@ -46,7 +48,9 @@
   "tk.answer": "Répondre",
   "tk.answerTo": "Répondre à {name}",
   "tk.yourAnswer": "Votre réponse",
-  "tk.lettersLeft": "{n} caractères restants",
+  "tk.lettersLeft": {
+    "other": "{n} caractères restants"
+  },
   "tk.clear": "Effacer",
   "tk.older": "Afficher plus anciens",
   "tk.mayBeIn": "C'est peut-être dans un espace où vous n'êtes pas :",
@@ -59,7 +63,9 @@
   "wr.text": "Votre texte",
   "wr.full": "Une publication contient au plus 10 000 caractères. Publiez celle-ci et continuez dans une autre.",
   "wr.names": "Personnes que vous pouvez mentionner",
-  "wr.namesHint": "Membres de la communauté. Jusqu'à {n} par texte.",
+  "wr.namesHint": {
+    "other": "Membres de la communauté. Jusqu'à {n} par texte."
+  },
   "wr.pictureN": "Image {n} sur {of}",
   "wr.going": "Image ou fichier {n} sur {of} en cours d'envoi",
   "wr.waiting": "En attente",
@@ -107,7 +113,9 @@
   "pt.menuOwn": "Votre publication",
   "pt.menuOf": "Plus d'options pour ce qu'a écrit {name}",
   "pt.edit": "Modifier",
-  "pt.editSub": "Pendant {n} heures après la publication.",
+  "pt.editSub": {
+    "other": "Pendant {n} heures après la publication."
+  },
   "pt.edited": "modifié {when}",
   "pt.follow": "Suivre",
   "pt.followSub": "Un e-mail quand quelqu'un répond.",
@@ -156,7 +164,9 @@
   "pt.lockedSub": "Jusqu'à sa décision, on ne peut ni le modifier ni le retirer.",
   "pt.first": "La vôtre serait la première réponse.",
   "pt.none": "Personne n'a encore répondu.",
-  "pt.older": "Afficher {n} plus anciennes",
+  "pt.older": {
+    "other": "Afficher {n} plus anciennes"
+  },
   "sp.noSpaces": "Aucun espace n'est encore ouvert.",
   "sp.noSpacesSub": "Dès que l'équipe en ouvre un, il s'affiche ici.",
   "sp.closed": "Cet espace est fermé.",
@@ -172,8 +182,12 @@
   "sp.waiting": "En attente de réponse",
   "sp.answered": "Avec réponse",
   "sp.search": "Rechercher dans {space}",
-  "sp.hits": "{n} avec « {words} », les plus récentes d'abord.",
-  "sp.searched": "Recherche dans les {n} plus récentes. Affichez plus anciennes pour remonter plus loin.",
+  "sp.hits": {
+    "other": "{n} avec « {words} », les plus récentes d'abord."
+  },
+  "sp.searched": {
+    "other": "Recherche dans les {n} plus récentes. Affichez plus anciennes pour remonter plus loin."
+  },
   "sp.noHit": "Rien pour « {words} » dans {space}.",
   "sp.everywhere": "Rechercher partout",
   "sp.noneWaiting": "Aucune question n'attend.",
@@ -201,8 +215,12 @@
   "home.sinceTime": "Depuis {time}",
   "home.nothing": "Rien de nouveau depuis {day}.",
   "home.nothingTime": "Rien de nouveau depuis {time}.",
-  "home.count": "{n} nouvelles publications, dont questions : {q}.",
-  "home.countMore": "Plus de {n} nouvelles publications.",
+  "home.count": {
+    "other": "{n} nouvelles publications, dont questions : {q}."
+  },
+  "home.countMore": {
+    "other": "Plus de {n} nouvelles publications."
+  },
   "home.newestFirst": "Les plus récentes d'abord, 10 à la fois.",
   "home.which": "Quoi afficher",
   "home.newPosts": "Nouvelles publications",
@@ -212,7 +230,9 @@
   "home.seen": "Vous avez tout vu jusqu'au {when}.",
   "home.newHere": "Nouveaux venus",
   "home.sayHelloTo": "Dire bonjour à {name}",
-  "home.allForYou": "Tout voir pour vous ({n})",
+  "home.allForYou": {
+    "other": "Tout voir pour vous ({n})"
+  },
   "home.partOf": "{space} fait partie de {level}.",
   "fm.new": "Nouveau",
   "fm.question": "{name} vous a répondu",
@@ -222,7 +242,9 @@
   "fm.mention": "{name} vous a mentionné dans {space}",
   "fm.somebody": "Quelqu'un",
   "fm.gone": "Quelqu'un vous a mentionné dans une publication qui n'est plus ici.",
-  "fm.many": "{n} personnes ont répondu",
+  "fm.many": {
+    "other": "{n} personnes ont répondu"
+  },
   "fm.each": "Afficher chacune",
   "fm.seen": "Tout marquer comme vu",
   "fm.nothing": "Les réponses qui vous sont faites arrivent ici.",
@@ -237,12 +259,18 @@
   "ev.call": "Visio",
   "ev.atPlace": "Sur place",
   "ev.yourTime": "{when} (votre heure)",
-  "ev.coming": "Participants : {n}",
-  "ev.comingOf": "Participants : {n} sur {of}",
+  "ev.coming": {
+    "other": "Participants : {n}"
+  },
+  "ev.comingOf": {
+    "other": "Participants : {n} sur {of}"
+  },
   "ev.imComing": "Je viens",
   "ev.youCome": "Vous venez.",
   "ev.notAnyMore": "Je ne viens plus",
-  "ev.full": "Les {n} places sont prises.",
+  "ev.full": {
+    "other": "Les {n} places sont prises."
+  },
   "ev.others": "D'autres personnes attendent une place.",
   "ev.wait": "M'inscrire sur la liste d'attente",
   "ev.youWait": "Vous êtes sur la liste d'attente. Nous vous écrirons quand il y aura une place pour vous.",
@@ -255,8 +283,10 @@
   "ev.noneSub": "Elle s'affichera ici dès qu'elle le sera.",
   "ev.afterThat": "Ensuite",
   "ev.past": "Passés",
-  "ev.came": "Présents : {n}",
-  "ev.oneCame": "1 présent",
+  "ev.came": {
+    "other": "Présents : {n}",
+    "one": "1 présent"
+  },
   "ev.recording": "Enregistrement",
   "ev.calendar": "Dans votre calendrier",
   "ev.calendarSub": "Un lien pour votre calendrier. Il montre les événements auxquels vous avez dit oui. Toute personne qui a ce lien peut les voir.",
@@ -303,8 +333,12 @@
   "li.search": "Rechercher dans la bibliothèque",
   "li.noHit": "Rien ici ne s'appelle « {words} ».",
   "li.askIn": "Demander dans {space}",
-  "li.showAll": "Tout afficher ({n})",
-  "li.showAllOf": "Tout afficher dans {shelf} ({n})",
+  "li.showAll": {
+    "other": "Tout afficher ({n})"
+  },
+  "li.showAllOf": {
+    "other": "Tout afficher dans {shelf} ({n})"
+  },
   "li.nothing": "Les étagères sont encore vides.",
   "li.nothingSub": "Ce que l'équipe filme ou imprime pour vous arrive ici.",
   "li.partOf": "La bibliothèque fait partie de {level}.",
@@ -341,8 +375,10 @@
   "mb.helper": "Aide",
   "mb.askMe": "Interrogez-moi sur : {what}",
   "mb.askAbout": "Interrogez-moi sur :",
-  "mb.helped": "{n} réponses marquées comme les plus utiles",
-  "mb.helpedOne": "1 réponse marquée comme la plus utile",
+  "mb.helped": {
+    "other": "{n} réponses marquées comme les plus utiles",
+    "one": "1 réponse marquée comme la plus utile"
+  },
   "mb.few": "Peu de personnes sont dans la liste pour l'instant. L'équipe est toujours là.",
   "mb.nobody": "Personne ne s'appelle « {name} » dans cette liste.",
   "mb.nobodySub": "Tout le monde n'a pas choisi d'y être. Vous croiserez les autres là où ils écrivent.",

@@ -142,7 +142,7 @@ export const MEMBERSHIPS_TABLE: Table = table(
     money("given_back", "Given back", { default: 0, rules: { rollup: { from: "membership_periods", via: "membership_id", sum: "given_back" } } }),
     int("given_mark", "Money went back", { ...opt, rules: { formula: { if: [{ gt: ["given_back", 0] }, 1, NOTHING] } } }),
     // ── somebody shut out still pays, and the owner leaves it: at which status, and why ──
-    text("let_run", 16, "Left as it is, while", { ...opt, rules: OPEN_WORDS }),
+    text("let_run", 16, "Left as it is while the status is", { ...opt, rules: OPEN_WORDS }),
     text("let_run_reason", 500, "Why it is left as it is", { ...opt, rules: OPEN_WORDS }),
     at("let_run_at", "Left as it is since", { ...opt, rules: { stamp: { set: "now", on: { columns: ["let_run"] } } } }),
     { ...createdAt, ref: "joined_at", label: l("Joined") },
@@ -170,7 +170,7 @@ export const MEMBERSHIP_PERIODS: Table = table(
     text("level_name", 80, "Level's name", { ...opt, rules: { ...OPEN_WORDS, ...copied("level_id", "name") } }),
     choice("kind", "Kind", { period: "Period", difference: "Upgrade difference", fee: "Joining fee", trial: "Free trial" }, { default: "period" }),
     date("starts_on", "From"),
-    date("ends_on", "To"),
+    date("ends_on", "Until"),
     money("amount", "Amount", { default: 0 }),
     money("due", "Still to pay", { default: 0 }),
     currency(),
@@ -240,7 +240,7 @@ export const MONEY_EVENTS: Table = table(
     money("amount", "Amount"),
     at("at", "When the money moved"),
     text("currency", 3, "Currency", opt),
-    choice("source", "By", { staff: "The team", member: "The member", app: "The app", auto: "Automatic", provider: "The payment service", dispute: "A dispute" }, opt),
+    choice("source", "Started by", { staff: "The team", member: "The member", app: "The app", auto: "Automatic", provider: "The payment service", dispute: "A dispute" }, opt),
   ],
   { keep: KEPT_FOR_TAX },
 );
@@ -256,7 +256,7 @@ export const SERIOUS_REQUESTS: Table = table(
     text("ref", 40, "Reference", { ...opt, unique: true }),
     fk("membership_id", "memberships", "Membership"),
     fk("person_id", "people", "Member", true, { rules: copied("membership_id", "person_id") }),
-    choice("state", "Status", { open: "Open", decided: "Decided" }, { default: "open", tones: { open: "warn", decided: "neutral" } }),
+    choice("state", "Status", { open: "Undecided", decided: "Decided" }, { default: "open", tones: { open: "warn", decided: "neutral" } }),
   ],
   { keyField: "ref" },
 );

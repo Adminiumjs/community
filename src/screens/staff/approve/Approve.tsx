@@ -56,7 +56,7 @@ function Waiting({ port, door, onMore }: { port: TeamPort; door: Door; onMore: (
     run(() => decideAll(port, ids, answer), ({ done, already }) => {
       setSeveral(null);
       setAsking(false);
-      tell(already === 0 ? t("pe.didAll", { n: done }) : t("pe.didAllSome", { n: done, already }));
+      tell([t("pe.didAll", { n: done }), ...(already === 0 ? [] : [t("pe.didSome", { n: already })])].join(" "));
     });
   const toggle = (id: string) => setSeveral((now) => {
     const next = new Set(now);
@@ -66,7 +66,7 @@ function Waiting({ port, door, onMore }: { port: TeamPort; door: Door; onMore: (
   return (
     <>
       {door.ruleOff ? (
-        <Note tone="warn" icon="triangle-alert" title={total === 1 ? t("pe.ruleOffOne") : t("pe.ruleOff", { n: total })} action={<Btn busy={busy} onClick={() => void all(list.map((a) => a.id), "active")}>{list.length === 1 ? t("pe.letOne") : t("pe.letAll", { n: list.length })}</Btn>}>
+        <Note tone="warn" icon="triangle-alert" title={t("pe.ruleOff", { n: total })} action={<Btn busy={busy} onClick={() => void all(list.map((a) => a.id), "active")}>{t("pe.letAll", { n: list.length })}</Btn>}>
           {t("pe.ruleOffSub")}{port.me().role === "owner" ? null : ` ${t("pe.ruleOffAsk")}`}
         </Note>
       ) : null}
@@ -164,7 +164,7 @@ function Request({ port, one, first, onDone }: { port: TeamPort; one: Asking; fi
         <form className="col" style={{ gap: 14 }} onSubmit={(e) => { e.preventDefault(); answer("refused"); }}>
           <TextBox label={t("pe.sentenceFor", { name: short })} aside={t("pe.ifYouLike")} value={note} maxLength={NOTE} rows={3} autoFocus onChange={(e) => setNote(e.target.value)} />
           <div className="row wrap" style={{ gap: 10 }}><Btn kind="ink" large type="submit" busy={busy}>{t("pe.sendNo")}</Btn><Btn kind="line" large onClick={() => setNo(false)}>{t("pe.back")}</Btn></div>
-          <p className="s">{t("pe.noFinal", { name: short, days: KEPT_DAYS })}</p>
+          <p className="s">{t("pe.noFinal", { name: short, n: KEPT_DAYS })}</p>
         </form>
       ) : (
         <div className="row wrap" style={{ gap: 10 }}>

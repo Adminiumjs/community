@@ -19,8 +19,10 @@
   "rn.nobodyFits": "Personne ici ne porte ce nom.",
   "rn.moreFit": "Il y en a d'autres. Saisissez quelques lettres du nom.",
   "rn.noName": "Une personne sans nom",
-  "rn.people": "{n} personnes",
-  "rn.onePerson": "1 personne",
+  "rn.people": {
+    "other": "{n} personnes",
+    "one": "1 personne"
+  },
   "rn.newSpace": "Nouvel espace",
   "rn.aNewSpace": "Un nouvel espace",
   "rn.space": "Espace",
@@ -31,10 +33,14 @@
   "rn.kindMembersWord": "liste des membres",
   "rn.shut": "Pas ouvert",
   "rn.onlyTeam": "seulement l'équipe",
-  "rn.seenAll": "Tout le monde, {people}",
+  "rn.seenAll": {
+    "other": "Tout le monde, {n} personnes"
+  },
   "rn.seenLevels": "{levels}, {people}",
   "rn.seenNobody": "Personne : aucun niveau ne l'ouvre",
-  "rn.seenInvited": "Sur invitation : {n}",
+  "rn.seenInvited": {
+    "other": "Sur invitation : {n}"
+  },
   "rn.kind": "Type",
   "rn.kind.talk": "Discussions",
   "rn.kind.questions": "Questions",
@@ -67,12 +73,17 @@
   "rn.theyPost": "Ces personnes peuvent publier. Personne ne répond ici.",
   "rn.theyAnswer": "Ces personnes peuvent répondre. Seule l'équipe publie.",
   "rn.theyRead": "Ces personnes peuvent lire. Seule l'équipe écrit.",
-  "rn.onePaused": "1 de ces personnes est suspendue par l'équipe et ne peut que lire.",
-  "rn.somePaused": "{n} de ces personnes sont suspendues par l'équipe et ne peuvent que lire.",
+  "rn.somePaused": {
+    "other": "{n} de ces personnes sont suspendues par l'équipe et ne peuvent que lire.",
+    "one": "1 de ces personnes est suspendue par l'équipe et ne peut que lire."
+  },
   "rn.onceOpen": "Une fois que vous l'aurez ouvert. Pour l'instant, seule l'équipe le voit.",
   "rn.membersSpace": "Tous les membres ont cet espace",
   "rn.membersSpaceSub": "Il contient les cartes de nom. Sans lui, aucune publication n'aurait de nom : on ne peut donc ni le fermer ni le réserver à quelques-uns.",
-  "rn.soldTitle": "{people} ont {levels}, et cet espace en fait partie",
+  "rn.soldTitle": {
+    "other": "{n} personnes ont {levels}, et cet espace en fait partie",
+    "one": "1 personne a {levels}, et cet espace en fait partie"
+  },
   "rn.soldSub": "Vous ne pouvez pas retirer du jour au lendemain ce que quelqu'un a acheté. Annoncez le changement au moins 30 jours à l'avance, ou créez un nouveau niveau sans cet espace pour les nouveaux.",
   "rn.toLevel": "Aller à {name}",
   "rn.freeOffHere": "L'entrée gratuite est désactivée, mais cet espace reste ouvert aux personnes sans niveau qui sont déjà membres.",
@@ -124,21 +135,36 @@
   "rn.closeIt": "Fermer {name}",
   "rn.leaveOpen": "Laisser ouvert",
   "rn.closeEmpty": "Il est encore vide. Vous pourrez le rouvrir.",
-  "rn.closePosts": "{n} publications et leurs réponses ne seront plus visibles que par l'équipe. Rien n'est supprimé. Vous pourrez le rouvrir.",
-  "rn.closeOnePost": "1 publication et ses réponses ne seront plus visibles que par l'équipe. Rien n'est supprimé. Vous pourrez le rouvrir.",
+  "rn.closePosts": {
+    "other": "{n} publications et leurs réponses ne seront plus visibles que par l'équipe. Rien n'est supprimé. Vous pourrez le rouvrir.",
+    "one": "1 publication et ses réponses ne seront plus visibles que par l'équipe. Rien n'est supprimé. Vous pourrez le rouvrir."
+  },
   "rn.closeThings": "Son contenu ne sera plus visible que par l'équipe. Publications : {n}. Éléments de la bibliothèque : {things}. Rien n'est supprimé. Vous pourrez le rouvrir.",
-  "rn.closeOneEvent": "1 événement y est prévu. Personne ne pourra ouvrir sa page ni rejoindre l'appel tant que l'espace n'est pas rouvert.",
-  "rn.closeEvents": "{n} événements y sont prévus. Personne ne pourra ouvrir leurs pages ni rejoindre les appels tant que l'espace n'est pas rouvert.",
-  "rn.closePaid": "{people} ont {levels}, et cet espace en fait partie. Ne le fermez que s'il le faut, et pour peu de temps. Pour le retirer définitivement, annoncez-le d'abord dans Niveaux.",
+  "rn.closeEvents": {
+    "other": "{n} événements y sont prévus. Personne ne pourra ouvrir leurs pages ni rejoindre les appels tant que l'espace n'est pas rouvert.",
+    "one": "1 événement y est prévu. Personne ne pourra ouvrir sa page ni rejoindre l'appel tant que l'espace n'est pas rouvert."
+  },
+  "rn.closePaid": {
+    "other": "{n} personnes ont {levels}, et cet espace en fait partie. Ne le fermez que s'il le faut, et pour peu de temps. Pour le retirer définitivement, annoncez-le d'abord dans Niveaux.",
+    "one": "1 personne a {levels}, et cet espace en fait partie. Ne le fermez que s'il le faut, et pour peu de temps. Pour le retirer définitivement, annoncez-le d'abord dans Niveaux."
+  },
   "rn.saveNamed": "Enregistrer {name} ?",
-  "rn.gain": "{people} le verront, qui ne le pouvaient pas avant : {names}. Les {n} publications qui s'y trouvent déjà leur seront aussi ouvertes.",
-  "rn.gainOne": "{people} le verront, qui ne le pouvaient pas avant : {names}. La publication qui s'y trouve déjà leur sera aussi ouverte.",
-  "rn.gainEmpty": "{people} le verront, qui ne le pouvaient pas avant : {names}.",
-  "rn.lose": "{people} ne le verront plus : {names}. Leurs textes restent en place pour toutes les personnes qui le voient encore.",
-  "rn.namesMore": "{names} et {n} de plus",
+  "rn.gain": {
+    "other": "{n} personnes le verront, qui ne le pouvaient pas avant : {names}.",
+    "one": "1 personne le verra, qui ne le pouvait pas avant : {names}."
+  },
+  "rn.lose": {
+    "other": "{n} personnes ne le verront plus : {names}. Leurs textes restent en place pour toutes les personnes qui le voient encore.",
+    "one": "1 personne ne le verra plus : {names}. Ses textes restent en place pour toutes les personnes qui le voient encore."
+  },
+  "rn.namesMore": {
+    "other": "{names} et {n} de plus"
+  },
   "rn.nowFree": "Il faisait partie de {levels}. Désormais, il est gratuit pour tous les membres, même ceux qui ne paient rien.",
   "rn.levelsOpen": "Désormais, il fait partie de {levels}, sur la page de l'offre aussi.",
-  "rn.manySpaces": "{n} espaces pour {people}, c'est beaucoup.",
+  "rn.manySpaces": {
+    "other": "{n} espaces pour {n} personnes, c'est beaucoup."
+  },
   "rn.manySpacesSub": "Trois espaces animés valent mieux que douze vides.",
   "rn.aDay": "Par jour",
   "rn.aWeek": "Par semaine",
@@ -187,7 +213,10 @@
   "rn.newLevelSub": "Un niveau, c'est ce que l'on paie. Il ouvre des espaces que les autres ne voient pas.",
   "rn.levelNameHint": "Un mot qui plaira à vos membres, comme Amis ou Atelier.",
   "rn.nobodyHas": "Personne ne l'a encore.",
-  "rn.haveIt": "{people} l'ont.",
+  "rn.haveIt": {
+    "other": "{n} personnes l'ont.",
+    "one": "Une personne l'a."
+  },
   "rn.charged": "Débité",
   "rn.everyMany": "Durée de la période ({unit})",
   "rn.periodFixed": "Des membres paient selon cette période, elle reste donc. Créez un nouveau niveau pour facturer autrement.",
@@ -206,7 +235,10 @@
   "rn.movesTerm": "Une pause allonge la durée minimale",
   "rn.movesTermSub": "Les jours de pause s'ajoutent à la durée pendant laquelle on doit rester.",
   "rn.nothingChanged": "Rien n'a été changé.",
-  "rn.savedGain": "Enregistré. Cela vaut tout de suite pour les {people} qui l'ont.",
+  "rn.savedGain": {
+    "other": "Enregistré. Cela vaut tout de suite pour les {n} personnes qui l'ont.",
+    "one": "Enregistré. Cela vaut tout de suite pour la seule personne qui l'a."
+  },
   "rn.moreOn": "Plus sur {name}",
   "rn.seeOffer": "Voir la page de l'offre",
   "rn.putAway": "Mis de côté",
@@ -222,8 +254,10 @@
   "rn.ownerSetsTitle": "Les prix relèvent du propriétaire",
   "rn.allFree": "Tout est gratuit pour l'instant.",
   "rn.allFreeSub": "C'est très bien pour commencer. Ajoutez un niveau quand il y aura quelque chose que les gens veulent payer.",
-  "rn.oneOnOffer": "1 niveau est sur la page de l'offre.",
-  "rn.someOnOffer": "{n} niveaux sont sur la page de l'offre.",
+  "rn.someOnOffer": {
+    "other": "{n} niveaux sont sur la page de l'offre.",
+    "one": "1 niveau est sur la page de l'offre."
+  },
   "rn.withTax": "Prix toutes taxes comprises.",
   "rn.testService": "un service de test",
   "rn.prepare": "Vous pouvez préparer des niveaux. Personne ne peut encore les acheter.",
@@ -258,39 +292,83 @@
   "rn.nowForAll": "Enregistrer pour tous",
   "rn.notNow": "Pas maintenant",
   "rn.done": "Terminé",
-  "rn.boughtOldText": "{people} ont acheté l'ancien texte et le gardent. Le nouveau vaut pour les personnes qui entrent à partir de maintenant.",
-  "rn.boughtAsWas": "{people} l'ont acheté tel qu'il était et le gardent ainsi.",
+  "rn.boughtOldText": {
+    "other": "{n} personnes ont acheté l'ancien texte et le gardent. Le nouveau vaut pour les personnes qui entrent à partir de maintenant.",
+    "one": "Une personne a acheté l'ancien texte et le garde. Le nouveau vaut pour les personnes qui entrent à partir de maintenant."
+  },
+  "rn.boughtAsWas": {
+    "other": "{n} personnes l'ont acheté tel qu'il était et le gardent ainsi.",
+    "one": "Une personne l'a acheté tel qu'il était et le garde ainsi."
+  },
   "rn.loses": "Il n'ouvrirait plus {spaces}.",
   "rn.losesNow": "À partir de maintenant, il n'ouvre plus {spaces}. Sans autre accès, on ne peut plus rien y voir.",
   "rn.termsHarder": "Ses conditions se durcissent : combien de temps on reste, ou quand une pause est possible.",
   "rn.forkSays": "Pour les nouveaux, nous créons un second niveau avec ce nom. L'ancien {name} quitte la page de l'offre et reste tel quel pour les personnes qui l'ont.",
-  "rn.wasAnnounced": "Vous avez annoncé ce changement, et le jour est venu. Il vaut tout de suite pour les {people} qui ont ce niveau.",
+  "rn.wasAnnounced": {
+    "other": "Vous avez annoncé ce changement, et le jour est venu. Il vaut tout de suite pour les {n} personnes qui ont ce niveau.",
+    "one": "Vous avez annoncé ce changement, et le jour est venu. Il vaut tout de suite pour la seule personne qui a ce niveau."
+  },
   "rn.priceTitle": "{name} à {price} ?",
   "rn.raiseTo": "L'augmenter à {price}",
   "rn.lowerTo": "La baisser à {price}",
   "rn.keepPrice": "Garder {price}",
   "rn.newPeople": "Les nouveaux",
   "rn.payNew": "paient {price} dès aujourd'hui.",
-  "rn.theOnes": "Les {people} avec {name}",
-  "rn.keepOld": "gardent {price}. Enregistrer ne change rien pour ces personnes.",
+  "rn.keepOld": {
+    "one": "*La seule personne avec {name}* garde {price}. Enregistrer ne change rien pour elle.",
+    "other": "*Les {n} personnes avec {name}* gardent {price}. Enregistrer ne change rien pour ces personnes."
+  },
   "rn.wordsToo": "Le nouveau texte est aussi pour les nouveaux.",
   "rn.askNext": "Ensuite, vous pourrez leur demander pour le nouveau prix.",
   "rn.whoHasNow": "Ce que paient les membres avec {name}",
   "rn.nobodyToAsk": "Tous ceux qui l'ont paient {price}, ont déjà reçu la question ou ont une date prévue. Il ne reste personne à qui demander.",
-  "rn.askSays": "{people} paient encore ce qu'elles ont acheté. Nous pouvons demander à chacune par e-mail si elle accepte {price}. Sans réponse, l'ancien prix reste. Un oui vaut à partir d'un renouvellement éloigné d'au moins 30 jours.",
-  "rn.moveSays": "{people} paient encore ce qu'elles ont acheté. Elles peuvent passer à {price}. Chacune reçoit un e-mail avec la date de départ et la façon de partir avant. Un prix plus élevé commence au premier renouvellement éloigné d'au moins 30 jours. Que vous puissiez le faire sans un oui dépend du droit qui s'applique à elles : renseignez-vous d'abord.",
+  "rn.askSays": {
+    "other": "{n} personnes paient encore ce qu'elles ont acheté. Nous pouvons demander à chacune par e-mail si elle accepte {price}. Sans réponse, l'ancien prix reste. Un oui vaut à partir d'un renouvellement éloigné d'au moins 30 jours.",
+    "one": "Une personne paie encore ce qu'elle a acheté. Nous pouvons lui demander par e-mail si elle accepte {price}. Sans réponse, elle garde l'ancien prix. Un oui vaut à partir d'un renouvellement éloigné d'au moins 30 jours."
+  },
+  "rn.moveSays": {
+    "other": "{n} personnes paient encore ce qu'elles ont acheté. Elles peuvent passer à {price}. Chacune reçoit un e-mail avec la date de départ et la façon de partir avant. Un prix plus élevé commence au premier renouvellement éloigné d'au moins 30 jours. Que vous puissiez le faire sans un oui dépend du droit qui s'applique à elles : renseignez-vous d'abord.",
+    "one": "Une personne paie encore ce qu'elle a acheté. Elle peut passer à {price}. Elle reçoit un e-mail avec la date de départ et la façon de partir avant. Un prix plus élevé commence au premier renouvellement éloigné d'au moins 30 jours. Que vous puissiez le faire sans un oui dépend du droit qui s'applique à elle : renseignez-vous d'abord."
+  },
   "rn.switchSays": "Votre communauté est en Allemagne, et Adminium ferait passer les gens à {price} sans leur demander. Activez-y l'option selon laquelle un prix plus élevé exige le oui du membre. D'ici là, personne ne change de prix.",
-  "rn.askThem": "Demander à {n} par e-mail",
-  "rn.moveThem": "Passer {n} au nouveau prix",
+  "rn.askThem": {
+    "other": "Demander à {n} par e-mail",
+    "one": "Demander par e-mail"
+  },
+  "rn.moveThem": {
+    "other": "Passer {n} au nouveau prix",
+    "one": "Passer au nouveau prix"
+  },
   "rn.letThemKeep": "Leur laisser leur prix",
-  "rn.askedOpen": "{people} ont reçu la question sur {price} et n'ont pas répondu.",
-  "rn.agreed": "{people} ont accepté {price}.",
-  "rn.wereAsked": "{people} ont reçu un e-mail. Leur prix reste tant qu'elles n'acceptent pas.",
-  "rn.wereMoved": "{people} passent au nouveau prix. Chacune a reçu un e-mail avec la date.",
-  "rn.paySame": "{people} le paient déjà.",
-  "rn.notReached": "{people} n'ont pas pu être changées pour le moment. Réessayez plus tard.",
+  "rn.askedOpen": {
+    "other": "{n} personnes ont reçu la question sur {price} et n'ont pas répondu.",
+    "one": "Une personne a reçu la question sur {price} et n'a pas répondu."
+  },
+  "rn.agreed": {
+    "other": "{n} personnes ont accepté {price}.",
+    "one": "Une personne a accepté {price}."
+  },
+  "rn.wereAsked": {
+    "other": "{n} personnes ont reçu un e-mail. Leur prix reste tant qu'elles n'acceptent pas.",
+    "one": "Une personne a reçu un e-mail. Son prix reste tant qu'elle n'accepte pas."
+  },
+  "rn.wereMoved": {
+    "other": "{n} personnes passent au nouveau prix. Chacune a reçu un e-mail avec la date.",
+    "one": "Une personne passe au nouveau prix et a reçu un e-mail avec la date."
+  },
+  "rn.paySame": {
+    "other": "{n} personnes le paient déjà.",
+    "one": "Une personne le paie déjà."
+  },
+  "rn.notReached": {
+    "other": "{n} personnes n'ont pas pu être changées pour le moment. Réessayez plus tard.",
+    "one": "Une personne n'a pas pu être changée pour le moment. Réessayez plus tard."
+  },
   "rn.whatTheyPay": "Ce que paient les membres",
-  "rn.tellThem": "Prévenir les {people} avec {name}",
+  "rn.tellThem": {
+    "other": "Prévenir les {n} personnes avec {name}",
+    "one": "Prévenir la seule personne avec {name}"
+  },
   "rn.whatChanges": "Ce qui change",
   "rn.noticeLoses": "{name} n'ouvre plus {spaces}.",
   "rn.noticeTitle": "Un changement pour {name}",
@@ -301,8 +379,10 @@
   "rn.leaveUntil": "Départ possible jusqu'au",
   "rn.unusedBack": "Toute personne qui part pour cette raison est remboursée des jours non utilisés. C'est vous qui appuyez sur le bouton pour chacune.",
   "rn.changeWaits": "Le niveau lui-même reste tel quel jusqu'à ce jour. Ensuite, cette page et Aujourd'hui vous rappellent de faire le changement.",
-  "rn.sendMails": "Envoyer {n} e-mails",
-  "rn.sendOne": "Envoyer 1 e-mail",
+  "rn.sendMails": {
+    "other": "Envoyer {n} e-mails",
+    "one": "Envoyer 1 e-mail"
+  },
   "rn.noticeSent": "Envoyé. Rien ne change avant le {day}.",
   "rn.byTheYear": "{name} à l'année",
   "rn.yearIs": "{price} par an, soit {month} par mois.",
@@ -315,7 +395,10 @@
   "rn.endNamed": "Mettre fin à {name} ?",
   "rn.offNamed": "Retirer {name} de la page de l'offre ?",
   "rn.endSub": "Personne ne l'a. Il quitte la page de l'offre et cette page. Vous pouvez le faire revenir.",
-  "rn.offSub": "À partir de maintenant, personne ne peut l'acheter. Les {people} qui l'ont le gardent, avec ses espaces et à leur prix, jusqu'à leur départ.",
+  "rn.offSub": {
+    "other": "À partir de maintenant, personne ne peut l'acheter. Les {n} personnes qui l'ont le gardent, avec ses espaces et à leur prix, jusqu'à leur départ.",
+    "one": "À partir de maintenant, personne ne peut l'acheter. La seule personne qui l'a le garde, avec ses espaces et à son prix, jusqu'à son départ."
+  },
   "rn.endOthers": "Pour y mettre fin pour ces personnes aussi, prévenez-les au moins 30 jours avant, puis mettez fin à chaque abonnement sur la page du membre.",
   "rn.ended": "{name} est mis de côté.",
   "rn.isOff": "{name} n'est plus sur la page de l'offre.",
@@ -331,8 +414,10 @@
   "rn.goodMorningName": "Bonjour, {name}.",
   "rn.goodDay": "Bonjour.",
   "rn.goodDayName": "Bonjour, {name}.",
-  "rn.oneIn": "Une personne est là.",
-  "rn.manyIn": "{people} sont là.",
+  "rn.manyIn": {
+    "other": "{n} personnes sont là.",
+    "one": "Une personne est là."
+  },
   "rn.oneMore": "Encore une chose.",
   "rn.oneMoreSub": "Tout est prêt pour la première personne.",
   "rn.toBegin": "Pour commencer",
@@ -368,8 +453,10 @@
   "rn.linkFull": "Ce lien est épuisé. Personne d'autre ne peut entrer avec.",
   "rn.linkOver": "Ce lien a marché jusqu'au {day}. Personne ne peut plus entrer avec.",
   "rn.notUsed": "Personne ne l'a encore utilisé. Un message personnel marche mieux qu'une publication quelque part.",
-  "rn.usedOnce": "1 personne est entrée avec.",
-  "rn.used": "{n} personnes sont entrées avec.",
+  "rn.used": {
+    "other": "{n} personnes sont entrées avec.",
+    "one": "1 personne est entrée avec."
+  },
   "rn.linkSkips": "Toute personne qui a ce lien entre tout de suite, sans attendre votre accord.",
   "rn.whoIsIn": "Qui est là",
   "rn.notWritten": "n'a pas encore écrit",
@@ -430,10 +517,14 @@
   "rn.oneMessage": "Quelqu'un a écrit à l'équipe.",
   "rn.someMessages": "Plusieurs personnes ont écrit à l'équipe.",
   "rn.readThem": "Lire",
-  "rn.noVisit": "Aucune visite depuis {days} jours.",
+  "rn.noVisit": {
+    "other": "Aucune visite depuis {days} jours."
+  },
   "rn.seeWho": "Voir qui",
-  "rn.startLeft": "{n} points de la liste de départ sont encore ouverts",
-  "rn.startLeftOne": "Un point de la liste de départ est encore ouvert",
+  "rn.startLeft": {
+    "other": "{n} points de la liste de départ sont encore ouverts",
+    "one": "Un point de la liste de départ est encore ouvert"
+  },
   "rn.myCard": "Ma carte de nom",
   "rn.myCardSub": "Les membres la voient à côté de ce que vous écrivez.",
   "rn.partFailed": "Cette partie n'a pas pu être chargée.",
@@ -474,22 +565,25 @@
   "rn.sayHello": "Dire bonjour",
   "rn.firstPost": "{name} : première publication, {when}. Personne n'a encore répondu.",
   "rn.readWhole": "Lire en entier",
-  "rn.manyWait": "{n} questions attendent une réponse",
+  "rn.manyWait": {
+    "other": "{n} questions attendent une réponse"
+  },
   "rn.oldestFirst": "Commencez par la plus ancienne.",
-  "rn.showTen": "Afficher les {n} plus anciennes",
-  "rn.theOldest": "Les {n} plus anciennes",
-  "rn.nWaiting": "{n} en attente",
-  "rn.coming": "Participants : {n}",
-  "rn.comingOf": "Participants : {n} sur {of}",
-  "rn.week": "Arrivées : {joined}, départs : {left}, publications : {posts}.",
+  "rn.showTen": {
+    "other": "Afficher les {n} plus anciennes"
+  },
+  "rn.theOldest": {
+    "other": "Les {n} plus anciennes"
+  },
+  "rn.nWaiting": {
+    "other": "{n} en attente"
+  },
   "rn.answered": "Votre réponse est publiée.",
   "rn.answerTo": "Votre réponse à {name}",
   "rn.thisPost": "cette publication",
   "rn.answer": "Répondre",
   "rn.aPost": "Une publication",
   "rn.noAnswer": "Personne n'a encore répondu",
-  "rn.oneAnswer": "1 réponse",
-  "rn.someAnswers": "{n} réponses",
   "rn.ofTeam": "de l'équipe",
   "rn.noCard": "Pour répondre, il vous faut une carte de nom de l'équipe. Le propriétaire en crée une dans Réglages.",
   "rn.wasDone": "Je m'en suis occupé",
@@ -519,7 +613,10 @@
   "rn.miss.name": "Pas encore de nom",
   "rn.miss.rules": "Pas encore de règles",
   "rn.miss.seller": "Il manque qui gère cet endroit",
-  "rn.miss.texts": "{n} textes sont encore des brouillons",
+  "rn.miss.texts": {
+    "other": "{n} textes sont encore des brouillons",
+    "one": "1 texte est encore un brouillon"
+  },
   "rn.miss.team": "Pas encore de carte",
   "rn.errRange": "Un nombre entier de {min} à {max}.",
   "rn.err.needed": "Ce champ ne peut pas rester vide.",
@@ -635,8 +732,10 @@
   "rn.waySub.approval": "On répond à vos questions et on attend que quelqu'un de l'équipe dise oui.",
   "rn.waySub.invitation": "Les autres lisent votre page et ne peuvent pas entrer.",
   "rn.joinFromNow": "Vaut pour les demandes à partir de maintenant. Les membres actuels restent.",
-  "rn.stillWait": "{people} attendent encore votre accord : regardez dans Membres.",
-  "rn.stillOneWaits": "1 personne attend encore votre accord : regardez dans Membres.",
+  "rn.stillWait": {
+    "other": "{n} personnes attendent encore votre accord : regardez dans Membres.",
+    "one": "1 personne attend encore votre accord : regardez dans Membres."
+  },
   "rn.freeJoining": "On peut entrer gratuitement",
   "rn.freeJoiningSub": "Désactivé : à partir de maintenant, il faut d'abord un niveau pour entrer.",
   "rn.freeOffNoLevel": "Il n'y a pas encore de niveau. Sans cela, plus personne ne pourrait entrer.",
@@ -648,19 +747,28 @@
   "rn.idle": "Déconnexion après une absence de (jours)",
   "rn.idleHint": "Sur un ordinateur partagé, plus court est plus sûr.",
   "rn.freeOffTitle": "Ces espaces sont encore ouverts",
-  "rn.freeOffSays": "{n} espaces sont ouverts à tous les membres : {names}. {people} sans niveau peuvent encore y lire et y écrire.",
-  "rn.freeOffOne": "Un espace est ouvert à tous les membres : {names}. {people} sans niveau peuvent encore y lire et y écrire.",
+  "rn.freeOffSays": {
+    "other": "{n} espaces sont ouverts à tous les membres : {names}. {n} personnes sans niveau peuvent encore y lire et y écrire.",
+    "one": "Un espace est ouvert à tous les membres : {names}. {n} personnes sans niveau peuvent encore y lire et y écrire."
+  },
   "rn.whichMove": "Fermer aux personnes sans niveau",
   "rn.onlyFor": "Ouvert seulement avec",
-  "rn.moveSpaces": "Changer {n}",
+  "rn.moveSpaces": {
+    "other": "Changer {n}"
+  },
   "rn.leaveAllOpen": "Les laisser ouverts",
-  "rn.thenShut": "{people} sans niveau ne pourront plus les ouvrir. Leurs textes restent.",
+  "rn.thenShut": {
+    "other": "{n} personnes sans niveau ne pourront plus les ouvrir. Leurs textes restent.",
+    "one": "1 personne sans niveau ne pourra plus les ouvrir. Ses textes restent."
+  },
   "rn.questions": "Ce que vous demandez",
   "rn.questionsSub": "On répond avant d'entrer. Seule l'équipe lit les réponses.",
   "rn.notAsked": "pas posée en ce moment",
   "rn.mustAnswer": "réponse obligatoire",
   "rn.mayAnswerQ": "peut rester vide",
-  "rn.fiveMost": "{n} questions au maximum. Moins, c'est mieux.",
+  "rn.fiveMost": {
+    "other": "{n} questions au maximum. Moins, c'est mieux."
+  },
   "rn.addQuestion": "Ajouter une question",
   "rn.changeQuestion": "Modifier la question",
   "rn.questionHint": "Ne demandez rien dont vous n'avez pas besoin, et rien sur la santé, la foi ou la politique.",
@@ -671,7 +779,9 @@
   "rn.links": "Des liens qui font entrer",
   "rn.linksSub": "Avec un lien valable, on entre tout de suite, sans attendre votre accord.",
   "rn.over": "Terminé",
-  "rn.atMost": "Au plus {n}.",
+  "rn.atMost": {
+    "other": "Au plus {n}."
+  },
   "rn.until": "Jusqu'au {day}.",
   "rn.suggests": "Suggère {level}.",
   "rn.switchOff": "Le désactiver",
@@ -700,7 +810,10 @@
   "rn.putInForceTitle": "Mettre ces règles en vigueur ?",
   "rn.draftKept": "Votre brouillon est gardé. Personne d'autre ne le voit.",
   "rn.rulesNobody": "À partir de maintenant, on les accepte en entrant.",
-  "rn.rulesTold": "{people} reçoivent un e-mail avec ce qui a changé. À partir de maintenant, on accepte les nouvelles règles en entrant.",
+  "rn.rulesTold": {
+    "other": "{n} personnes reçoivent un e-mail avec ce qui a changé. À partir de maintenant, on accepte les nouvelles règles en entrant.",
+    "one": "1 personne reçoit un e-mail avec ce qui a changé. À partir de maintenant, on accepte les nouvelles règles en entrant."
+  },
   "rn.rulesStand": "Les règles sont en vigueur.",
   "rn.cards": "Qui écrit ici",
   "rn.cardsSub": "Ce que l'équipe écrit figure sous un de ces noms. Sans carte, on ne peut pas écrire au nom de l'équipe.",
@@ -720,7 +833,6 @@
   "rn.whoIs": "Qui",
   "rn.theyFill": "La personne peut ajouter elle-même une image et une phrase.",
   "rn.usedNone": "Personne ne l'a encore utilisé.",
-  "rn.miss.text": "1 texte est encore un brouillon",
   "rn.belongs": "À qui est cette carte",
   "rn.belongsHint": "La personne qui se connecte avec ce compte écrit sous ce nom.",
   "rn.asMember": "Son e-mail de membre",
@@ -731,18 +843,10 @@
   "rn.nobodyJoined": "Il est ouvert à toutes les personnes qui entrent.",
   "rn.writeHere": "Écrire quelque chose ici",
   "rn.sixThings": "Six choses, et les gens peuvent entrer. Les prix, les conditions générales et le paiement peuvent attendre que vous vendiez.",
-  "rn.oneCannot": "1 autre personne ne le peut pas.",
-  "rn.othersCannot": "{n} autres ne le peuvent pas.",
-  "rn.gain1": "1 personne le verra, qui ne le pouvait pas avant : {names}. Les {n} publications qui s'y trouvent déjà lui seront aussi ouvertes.",
-  "rn.gainOne1": "1 personne le verra, qui ne le pouvait pas avant : {names}. La publication qui s'y trouve déjà lui sera aussi ouverte.",
-  "rn.gainEmpty1": "1 personne le verra, qui ne le pouvait pas avant : {names}.",
-  "rn.lose1": "1 personne ne le verra plus : {names}. Ses textes restent en place pour toutes les personnes qui le voient encore.",
-  "rn.soldTitle1": "1 personne a {levels}, et cet espace en fait partie",
-  "rn.closePaid1": "1 personne a {levels}, et cet espace en fait partie. Ne le fermez que s'il le faut, et pour peu de temps. Pour le retirer définitivement, annoncez-le d'abord dans Niveaux.",
-  "rn.freeOffSays1": "{n} espaces sont ouverts à tous les membres : {names}. 1 personne sans niveau peut encore y lire et y écrire.",
-  "rn.freeOffOne1": "Un espace est ouvert à tous les membres : {names}. 1 personne sans niveau peut encore y lire et y écrire.",
-  "rn.thenShut1": "1 personne sans niveau ne pourra plus les ouvrir. Ses textes restent.",
-  "rn.rulesTold1": "1 personne reçoit un e-mail avec ce qui a changé. À partir de maintenant, on accepte les nouvelles règles en entrant.",
+  "rn.othersCannot": {
+    "other": "{n} autres ne le peuvent pas.",
+    "one": "1 autre personne ne le peut pas."
+  },
   "rn.reachTitle": "Peut-on arriver jusqu'à vous ?",
   "rn.reachSub": "Il faut trois choses d'Adminium : une page ouverte, une adresse où venir et l'e-mail qui sert à se connecter.",
   "rn.reachYes": "On peut arriver jusqu'à vous",
@@ -790,30 +894,13 @@
   "rn.outDone": "C'est réglé.",
   "rn.outWithdrew": "{name} s'est rétracté de {level}, qui court toujours",
   "rn.outWithdrewSub": "Déclaré le {day}. Le service de paiement n'a pas répondu : mettez-y fin à la main.",
-  "rn.moreLate": "{n} autres paiements n'ont pas abouti",
-  "rn.moreLateOne": "Un autre paiement n'a pas abouti",
+  "rn.moreLate": {
+    "other": "{n} autres paiements n'ont pas abouti",
+    "one": "Un autre paiement n'a pas abouti"
+  },
   "rn.linksLater": "Les liens s'afficheront ici dès qu'on pourra arriver jusqu'à vous. La liste de départ dit ce qui manque.",
-  "rn.haveItOne": "Une personne l'a.",
-  "rn.savedGainOne": "Enregistré. Cela vaut tout de suite pour la seule personne qui l'a.",
   "rn.noTax": "Vos prix ne comprennent pas de taxe : le taux dans les réglages est de 0 %.",
   "rn.paidBy": "Payé par {services}, directement à vous.",
-  "rn.boughtOldTextOne": "Une personne a acheté l'ancien texte et le garde. Le nouveau vaut pour les personnes qui entrent à partir de maintenant.",
-  "rn.boughtAsWasOne": "Une personne l'a acheté tel qu'il était et le garde ainsi.",
-  "rn.wasAnnouncedOne": "Vous avez annoncé ce changement, et le jour est venu. Il vaut tout de suite pour la seule personne qui a ce niveau.",
-  "rn.theOnesOne": "La seule personne avec {name}",
-  "rn.keepOldOne": "garde {price}. Enregistrer ne change rien pour elle.",
-  "rn.askSaysOne": "Une personne paie encore ce qu'elle a acheté. Nous pouvons lui demander par e-mail si elle accepte {price}. Sans réponse, elle garde l'ancien prix. Un oui vaut à partir d'un renouvellement éloigné d'au moins 30 jours.",
-  "rn.moveSaysOne": "Une personne paie encore ce qu'elle a acheté. Elle peut passer à {price}. Elle reçoit un e-mail avec la date de départ et la façon de partir avant. Un prix plus élevé commence au premier renouvellement éloigné d'au moins 30 jours. Que vous puissiez le faire sans un oui dépend du droit qui s'applique à elle : renseignez-vous d'abord.",
-  "rn.askThemOne": "Demander par e-mail",
-  "rn.moveThemOne": "Passer au nouveau prix",
-  "rn.askedOpenOne": "Une personne a reçu la question sur {price} et n'a pas répondu.",
-  "rn.agreedOne": "Une personne a accepté {price}.",
-  "rn.wereAskedOne": "Une personne a reçu un e-mail. Son prix reste tant qu'elle n'accepte pas.",
-  "rn.wereMovedOne": "Une personne passe au nouveau prix et a reçu un e-mail avec la date.",
-  "rn.paySameOne": "Une personne le paie déjà.",
-  "rn.notReachedOne": "Une personne n'a pas pu être changée pour le moment. Réessayez plus tard.",
-  "rn.tellThemOne": "Prévenir la seule personne avec {name}",
-  "rn.offSubOne": "À partir de maintenant, personne ne peut l'acheter. La seule personne qui l'a le garde, avec ses espaces et à son prix, jusqu'à son départ.",
   "rn.trialsOff": "Les jours gratuits n'ont encore aucun effet : « Nouveaux essais gratuits » est désactivé dans les paiements d'Adminium. Activez-le d'abord là-bas.",
   "rn.isTrial": "Vous avez essayé les paiements.",
   "rn.isTrialSub": "Ce que vous avez créé pendant ce temps compte comme un essai.",
@@ -830,5 +917,17 @@
   "rn.goesBack": "À rembourser",
   "rn.withdrewHolds": "Ce montant a été annoncé à {name} le jour de la rétractation. Il ne change donc pas, même si vous y mettez fin plus tard.",
   "rn.byHand": "{sum} n'ont pas été payés par le service de paiement. Renvoyez-les vous-même, par le même moyen de paiement.",
-  "rn.stillOwed": "Il a pris fin. {sum} restent à rembourser : faites-le dans Adminium, sous Paiements, ou envoyez-les vous-même."
+  "rn.stillOwed": "Il a pris fin. {sum} restent à rembourser : faites-le dans Adminium, sous Paiements, ou envoyez-les vous-même.",
+  "rn.gainPosts": {
+    "other": ""
+  },
+  "rn.weekJoined": {
+    "other": ""
+  },
+  "rn.weekLeft": {
+    "other": ""
+  },
+  "rn.freeOffPeople": {
+    "other": ""
+  }
 }

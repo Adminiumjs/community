@@ -54,7 +54,7 @@ export const REPORTS: Table = table(
     at("half_due_intimate", "Remind at (intimate pictures)", { ...opt, rules: { stamp: { set: after(1440), on: { column: "reason", values: ["intimate"] } } } }),
     // Half of the time is gone: the team is told once more.
     bool("reminded", "Reminded", false),
-    choice("state", "Status", { open: "Open", decided: "Decided" }, { default: "open", tones: { open: "warn", decided: "neutral" } }),
+    choice("state", "Status", { open: "Undecided", decided: "Decided" }, { default: "open", tones: { open: "warn", decided: "neutral" } }),
     // Said to whoever reported it: whether something was done, never what.
     bool("acted", "Something was done", false),
     at("decided_at", "Decided", { ...opt, rules: stampNow("state", ["decided"], { strict: true }) }),
@@ -116,7 +116,7 @@ export const DECISIONS: Table = table(
     fk("post_id", "posts", "Post", true),
     fk("comment_id", "comments", "Answer", true),
     fk("profile_id", "profiles", "Name card", true),
-    choice("basis", "Against", { law: "The law", rules: "The house rules" }, { default: "rules" }),
+    choice("basis", "What it breaks", { law: "The law", rules: "The house rules" }, { default: "rules" }),
     text("rule", 300, "Which law or which rule", { ...opt, rules: OPEN_WORDS }),
     int("rules_version", "House rules (version)", opt),
     text("reason", 1000, "Reason", { ...opt, rules: OPEN_WORDS }),
@@ -148,7 +148,7 @@ export const OBJECTIONS: Table = table(
   [
     id,
     createdAt,
-    choice("target", "Against", { hide: "A quick hiding", decision: "A decision" }),
+    choice("target", "Objects to", { hide: "A quick hiding", decision: "A decision" }),
     fk("post_hide_id", "hides", "Hidden post", true, { rules: { linkable: { same: [{ column: "post_author_id", as: "person_id" }] } }, unique: true }),
     fk("comment_hide_id", "hides", "Hidden answer", true, { rules: { linkable: { same: [{ column: "comment_author_id", as: "person_id" }] } }, unique: true }),
     fk("decision_id", "decisions", "Decision", true, { rules: { requiredWhen: { column: "target", in: ["decision"] }, linkable: { where: [{ column: "state", in: DECIDED }], same: [{ column: "person_id", as: "person_id" }] } }, unique: true }),
@@ -157,7 +157,7 @@ export const OBJECTIONS: Table = table(
     text("answer", 1000, "Answer", { ...opt, rules: OPEN_WORDS }),
     text("by_user", 64, "Answered by", { ...opt, rules: { stamp: { set: "user-id", on: { column: "state", values: ["upheld", "kept"] } } } }),
     at("answered_at", "Answered", { ...opt, rules: stampNow("state", ["upheld", "kept"], { strict: true }) }),
-    choice("state", "Status", { open: "Open", upheld: "They were right", kept: "The decision stands" }, { default: "open", tones: { open: "warn", upheld: "pos", kept: "neutral" } }),
+    choice("state", "Status", { open: "Undecided", upheld: "They were right", kept: "The decision stands" }, { default: "open", tones: { open: "warn", upheld: "pos", kept: "neutral" } }),
   ],
   { indexes: [["person_id", "created_at"]] },
 );

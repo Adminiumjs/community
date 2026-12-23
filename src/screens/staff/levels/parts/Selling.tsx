@@ -36,7 +36,7 @@ export function OnSale({ port, now, n, onAdd }: { port: TeamPort; now: Pick<Leve
   const names = useNames();
   const services = port.payments().services.map((s) => SERVICES[s] ?? t("rn.testService"));
   if (n === 0) return <YellowPanel title={t("rn.allFree")} action={onAdd === null ? undefined : <Btn kind="ink" icon="plus" onClick={onAdd}>{t("rn.addLevel")}</Btn>}>{t("rn.allFreeSub")}</YellowPanel>;
-  return <YellowPanel title={t(n === 1 ? "rn.oneOnOffer" : "rn.someOnOffer", { n })}>{t((num(now.settings["vat_rate"]) ?? 0) > 0 ? "rn.withTax" : "rn.noTax")}{services.length === 0 ? "" : ` ${t("rn.paidBy", { services: names(services, true) })}`}</YellowPanel>;
+  return <YellowPanel title={t("rn.someOnOffer", { n })}>{t((num(now.settings["vat_rate"]) ?? 0) > 0 ? "rn.withTax" : "rn.noTax")}{services.length === 0 ? "" : ` ${t("rn.paidBy", { services: names(services, true) })}`}</YellowPanel>;
 }
 /** Three things to read before selling. Read once, they go to the settings, where they can be read again. */
 export function ReadOnce({ port, now, all = false }: { port: TeamPort; now: Pick<LevelsNow, "settings">; /** With the ones that were read. */ all?: boolean }) {

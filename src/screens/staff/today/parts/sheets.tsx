@@ -44,7 +44,7 @@ export function PostSheet({ port, id, card, onClose }: { port: TeamPort; id: str
               {post.title === "" ? null : <h3 dir="auto" style={{ fontSize: 26 }}>{post.title}</h3>}
               {post.body === "" ? null : <p dir="auto" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{post.body}</p>}
               {post.pictures.map((p) => <span key={p.id} className="rn-whole"><TeamPicture port={port} id={p.id} /></span>)}
-              <h3 className="b" style={{ fontSize: 19 }}>{post.answers.length === 0 ? t("rn.noAnswer") : t(post.answers.length === 1 ? "rn.oneAnswer" : "rn.someAnswers", { n: post.answers.length })}</h3>
+              <h3 className="b" style={{ fontSize: 19 }}>{post.answers.length === 0 ? t("rn.noAnswer") : t("post.answers", { n: post.answers.length })}</h3>
               <ul>{post.answers.map((a) => <li key={a.id} className="rn-line"><p className="s"><b className="b">{a.by ?? t("rn.noName")}</b> <span className="mu">{a.team ? `${t("rn.ofTeam")} · ` : null}{f.when(a.at)}</span></p><p dir="auto" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{a.body}</p></li>)}</ul>
               {card === null ? <Note>{t("rn.noCard")}</Note> : <AnswerForm port={port} post={post} card={card} name={t("rn.thisPost")} onSent={onClose} />}
             </>

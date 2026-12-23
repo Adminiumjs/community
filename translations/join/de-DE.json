@@ -305,7 +305,9 @@
   "jn.lookAt": "{level} ansehen",
   "jn.openPage": "Für {level} ist noch eine Zahlungsseite offen",
   "jn.openPageSub": "Noch ist nichts bezahlt. War es ein Versehen, tu nichts: Sie schließt sich von selbst.",
-  "jn.noticeWaits": "{n} neu zu deiner Mitgliedschaft",
+  "jn.noticeWaits": {
+    "other": "{n} neu zu deiner Mitgliedschaft"
+  },
   "jn.readIt": "Lesen",
   "jn.withdrawFrom": "{level} widerrufen",
   "jn.youGet": "Du bekommst zurück",
@@ -366,7 +368,9 @@
   "jn.notNowAny": "Das geht gerade nicht. Lade die Seite neu und sieh nach, wie es steht.",
   "jn.notUndone": "Mit dieser Zahlungsart geht das nicht.",
   "jn.yourCard": "Deine Karte",
-  "jn.nNew": "{n} neu",
+  "jn.nNew": {
+    "other": "{n} neu"
+  },
   "jn.noNotices": "Nichts ändert sich",
   "jn.noNoticesSub": "Wenn sich an deiner Mitgliedschaft etwas ändert, liest du es zuerst hier und in einer E-Mail.",
   "jn.changesOn": "Ändert sich am {day}.",
@@ -385,7 +389,9 @@
   "jn.answered": "Beantwortet",
   "jn.closed": "Geschlossen",
   "jn.closedSub": "Das ist abgeschlossen. Schreib eine neue Nachricht, wenn noch etwas ist.",
-  "jn.manyOpen": "{n} deiner Nachrichten warten noch auf Antwort. Schreib in einer davon weiter.",
+  "jn.manyOpen": {
+    "other": "{n} deiner Nachrichten warten noch auf Antwort. Schreib in einer davon weiter."
+  },
   "jn.weAnswer": "Das Team liest es und antwortet hier. Du bekommst eine E-Mail.",
   "jn.editCard": "Karte bearbeiten",
   "jn.mails": "E-Mails",
@@ -511,5 +517,7 @@
   "jn.declaredLateSub": "Er kam nach den 14 Tagen, in denen du widerrufen kannst. Das Team sieht ihn sich an und schreibt dir.",
   "jn.withdrawnPending": "Eine Zahlung ist noch unterwegs. Sie geht zurück, sobald sie angekommen ist.",
   "jn.cancelFreeFee": "{level} endet am {day}, und es wird nichts mehr abgebucht. Die Aufnahmegebühr gehört nicht zu den kostenlosen Tagen.",
-  "jn.cancelBack": "Für die Zeit danach bekommst du {sum} zurück."
+  "jn.cancelBack": "Für die Zeit danach bekommst du {sum} zurück.",
+  "jn.cancelNow": "{level} endet sofort.",
+  "jn.freeTitle": "Kostenlos bis {day}"
 }

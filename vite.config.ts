@@ -4,7 +4,7 @@ import { defineConfig, type Plugin, type UserConfig } from "vite";
 import type { InlineConfig } from "vitest/node";
 
 import { CARD_MESSAGES, DEMO_CARD } from "./src/demo/card.ts";
-import { MESSAGES } from "./src/i18n/messages.ts";
+import { SURFACE_MESSAGES } from "./src/i18n/messages.ts";
 import { APP_KEY, APP_LABEL_KEY, SURFACE_NAV } from "./src/surface-nav.ts";
 
 /*
@@ -44,7 +44,7 @@ const oneSideAlone = (): Plugin => {
   };
 };
 const config: UserConfig & { test: InlineConfig } = {
-  plugins: [react(), oneSideAlone(), adminiumApp({ emit: { surface: { appKey: APP_KEY, appLabelKey: APP_LABEL_KEY, nav: SURFACE_NAV, messages: MESSAGES }, demo: { ...DEMO_CARD, messages: CARD_MESSAGES } } })],
+  plugins: [react(), oneSideAlone(), adminiumApp({ emit: { surface: { appKey: APP_KEY, appLabelKey: APP_LABEL_KEY, nav: SURFACE_NAV, messages: SURFACE_MESSAGES }, demo: { ...DEMO_CARD, messages: CARD_MESSAGES } } })],
   // No test asks anybody outside for a page: a film's player stays empty, and says so in the log.
   test: { testTimeout: 30_000, environmentOptions: { happyDOM: { settings: { disableIframePageLoading: true } } } },
   build: {

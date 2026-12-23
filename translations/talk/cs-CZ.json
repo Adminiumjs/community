@@ -16,8 +16,10 @@
   "tk.lateOpen": "{level} zatím zůstává otevřená.",
   "tk.lateUntil": "{level} zůstává otevřená do {day}.",
   "tk.asOf": "Jste offline. Toto je stav z {time}.",
-  "tk.freshOne": "1 nový příspěvek",
-  "tk.fresh": "Nové příspěvky: {n}",
+  "tk.fresh": {
+    "other": "Nové příspěvky: {n}",
+    "one": "1 nový příspěvek"
+  },
   "tk.show": "Zobrazit",
   "tk.perYear": "{price} za rok",
   "tk.perMonth": "{price} za měsíc",
@@ -46,7 +48,9 @@
   "tk.answer": "Odpovědět",
   "tk.answerTo": "Odpovědět: {name}",
   "tk.yourAnswer": "Vaše odpověď",
-  "tk.lettersLeft": "Zbývá znaků: {n}",
+  "tk.lettersLeft": {
+    "other": "Zbývá znaků: {n}"
+  },
   "tk.clear": "Vymazat",
   "tk.older": "Zobrazit starší",
   "tk.mayBeIn": "Možná je to v sekci, ve které nejste:",
@@ -59,7 +63,9 @@
   "wr.text": "Váš text",
   "wr.full": "Do příspěvku se vejde nejvýš 10 000 znaků. Zveřejněte tento a pokračujte v dalším.",
   "wr.names": "Lidé, které můžete zmínit",
-  "wr.namesHint": "Členové komunity. Nejvyšší počet v jednom textu: {n}.",
+  "wr.namesHint": {
+    "other": "Členové komunity. Nejvyšší počet v jednom textu: {n}."
+  },
   "wr.pictureN": "Obrázek {n} z {of}",
   "wr.going": "Obrázek nebo soubor {n} z {of} je na cestě",
   "wr.waiting": "Čeká",
@@ -107,7 +113,9 @@
   "pt.menuOwn": "Váš příspěvek",
   "pt.menuOf": "Další možnosti: {name}",
   "pt.edit": "Upravit",
-  "pt.editSub": "Jen {n} h po zveřejnění.",
+  "pt.editSub": {
+    "other": "Jen {n} h po zveřejnění."
+  },
   "pt.edited": "upraveno {when}",
   "pt.follow": "Sledovat",
   "pt.followSub": "E-mail, když někdo odpoví.",
@@ -156,7 +164,9 @@
   "pt.lockedSub": "Dokud nerozhodne, nejde to změnit ani vzít zpět.",
   "pt.first": "Vaše odpověď by byla první.",
   "pt.none": "Zatím nikdo neodpověděl.",
-  "pt.older": "Zobrazit starší: {n}",
+  "pt.older": {
+    "other": "Zobrazit starší: {n}"
+  },
   "sp.noSpaces": "Zatím není otevřená žádná sekce.",
   "sp.noSpacesSub": "Jakmile tým nějakou otevře, objeví se tady.",
   "sp.closed": "Tato sekce je zavřená.",
@@ -172,8 +182,12 @@
   "sp.waiting": "Čeká na odpověď",
   "sp.answered": "Zodpovězené",
   "sp.search": "Hledat v: {space}",
-  "sp.hits": "{n} s textem „{words}“, od nejnovějších.",
-  "sp.searched": "Prohledáno nejnovějších: {n}. Chcete-li hledat dál do minulosti, zobrazte starší.",
+  "sp.hits": {
+    "other": "{n} s textem „{words}“, od nejnovějších."
+  },
+  "sp.searched": {
+    "other": "Prohledáno nejnovějších: {n}. Chcete-li hledat dál do minulosti, zobrazte starší."
+  },
   "sp.noHit": "{space}: nic pro „{words}“.",
   "sp.everywhere": "Hledat všude",
   "sp.noneWaiting": "Žádná otázka nečeká.",
@@ -201,8 +215,12 @@
   "home.sinceTime": "Od {time}",
   "home.nothing": "Od poslední návštěvy ({day}) nic nového.",
   "home.nothingTime": "Od {time} nic nového.",
-  "home.count": "Nové příspěvky: {n}, z toho otázky: {q}.",
-  "home.countMore": "Nové příspěvky: víc než {n}.",
+  "home.count": {
+    "other": "Nové příspěvky: {n}, z toho otázky: {q}."
+  },
+  "home.countMore": {
+    "other": "Nové příspěvky: víc než {n}."
+  },
   "home.newestFirst": "Od nejnovějších, po 10.",
   "home.which": "Co zobrazit",
   "home.newPosts": "Nové příspěvky",
@@ -212,7 +230,9 @@
   "home.seen": "Viděli jste všechno do {when}.",
   "home.newHere": "Noví členové",
   "home.sayHelloTo": "Pozdravit: {name}",
-  "home.allForYou": "Všechno pro vás: {n}",
+  "home.allForYou": {
+    "other": "Všechno pro vás: {n}"
+  },
   "home.partOf": "{space} patří k úrovni {level}.",
   "fm.new": "Nové",
   "fm.question": "{name}: odpověď pro vás",
@@ -222,7 +242,9 @@
   "fm.mention": "{name}: zmínka o vás v sekci {space}",
   "fm.somebody": "Někdo",
   "fm.gone": "Někdo vás zmínil v příspěvku, který už tu není.",
-  "fm.many": "Odpovědělo lidí: {n}",
+  "fm.many": {
+    "other": "Odpovědělo lidí: {n}"
+  },
   "fm.each": "Zobrazit jednotlivě",
   "fm.seen": "Označit vše jako viděné",
   "fm.nothing": "Tady přistávají odpovědi pro vás.",
@@ -237,12 +259,18 @@
   "ev.call": "Videohovor",
   "ev.atPlace": "Na místě",
   "ev.yourTime": "{when} (vašeho času)",
-  "ev.coming": "Přijde: {n}",
-  "ev.comingOf": "Přijde: {n} z {of}",
+  "ev.coming": {
+    "other": "Přijde: {n}"
+  },
+  "ev.comingOf": {
+    "other": "Přijde: {n} z {of}"
+  },
   "ev.imComing": "Přijdu",
   "ev.youCome": "Počítáme s vámi.",
   "ev.notAnyMore": "Nakonec nepřijdu",
-  "ev.full": "Všechna místa jsou obsazená ({n}).",
+  "ev.full": {
+    "other": "Všechna místa jsou obsazená ({n})."
+  },
   "ev.others": "Na místo čekají další.",
   "ev.wait": "Zapsat mě na čekací listinu",
   "ev.youWait": "Jste na čekací listině. Až pro vás bude místo, napíšeme vám.",
@@ -255,8 +283,10 @@
   "ev.noneSub": "Jakmile bude, objeví se tady.",
   "ev.afterThat": "Potom",
   "ev.past": "Minulé",
-  "ev.came": "Zúčastnilo se: {n}",
-  "ev.oneCame": "Zúčastnil se 1 člověk",
+  "ev.came": {
+    "other": "Zúčastnilo se: {n}",
+    "one": "Zúčastnil se 1 člověk"
+  },
   "ev.recording": "Záznam",
   "ev.calendar": "Ve vašem kalendáři",
   "ev.calendarSub": "Odkaz pro váš kalendář. Ukazuje, na co jste řekli ano. Uvidí to každý, kdo odkaz má.",
@@ -303,8 +333,12 @@
   "li.search": "Hledat v knihovně",
   "li.noHit": "Nic se tu nejmenuje „{words}“.",
   "li.askIn": "Zeptat se: {space}",
-  "li.showAll": "Zobrazit všechny ({n})",
-  "li.showAllOf": "Zobrazit vše: {shelf} ({n})",
+  "li.showAll": {
+    "other": "Zobrazit všechny ({n})"
+  },
+  "li.showAllOf": {
+    "other": "Zobrazit vše: {shelf} ({n})"
+  },
   "li.nothing": "Police jsou zatím prázdné.",
   "li.nothingSub": "Sem přijde, co pro vás tým natočí nebo vytiskne.",
   "li.partOf": "Knihovna patří k úrovni {level}.",
@@ -341,8 +375,10 @@
   "mb.helper": "Pomáhá tu",
   "mb.askMe": "Zeptejte se mě na: {what}",
   "mb.askAbout": "Zeptejte se mě na:",
-  "mb.helped": "Odpovědi, které nejvíc pomohly: {n}",
-  "mb.helpedOne": "Odpovědi, které nejvíc pomohly: 1",
+  "mb.helped": {
+    "other": "Odpovědi, které nejvíc pomohly: {n}",
+    "one": "Odpovědi, které nejvíc pomohly: 1"
+  },
   "mb.few": "Zatím je v seznamu jen pár lidí. Tým je tu vždycky.",
   "mb.nobody": "Nikdo jménem „{name}“ v seznamu není.",
   "mb.nobodySub": "Ne každý tu chce být. Potkáte je tam, kde píšou.",

@@ -20,7 +20,7 @@ import { Page } from "../../../staff/Frame.tsx";
 import type { TeamPort, SampleNow } from "../../../staff/port.ts";
 import { changed, goTeam, tell, useTeam } from "../../../staff/state.ts";
 import { useAsync } from "../../../state/useAsync.ts";
-import { TeamPicture, usePeople, useSave } from "../settings/parts/shared.tsx";
+import { TeamPicture, useSave } from "../settings/parts/shared.tsx";
 import { SampleBand } from "./parts/SampleBand.tsx";
 import { QuestionSheet, WelcomeSheet, WhoSheet } from "./parts/sheets.tsx";
 
@@ -56,10 +56,9 @@ export default function Start({ port }: TeamScreenProps) {
 export function StartList({ port, now, sample }: { port: TeamPort; now: StartNow; sample: SampleNow }) {
   const { t } = useI18n();
   const greet = useGreeting(port);
-  const people = usePeople();
   const left = tonightLeft(now);
   const name = firstName(now.card?.name ?? "") || firstName(port.me().name);
-  const [title, sub] = left === 0 ? [now.members === 1 ? t("rn.oneIn") : now.members === 0 ? t("rn.whatStands") : t("rn.manyIn", { people: people(now.members) }), undefined] : left === 1 ? [t("rn.oneMore"), now.done.invite ? undefined : t("rn.oneMoreSub")] : [greet(name), t("rn.sixThings")];
+  const [title, sub] = left === 0 ? [now.members === 0 ? t("rn.whatStands") : t("rn.manyIn", { n: now.members }), undefined] : left === 1 ? [t("rn.oneMore"), now.done.invite ? undefined : t("rn.oneMoreSub")] : [greet(name), t("rn.sixThings")];
   return (
     <>
       {sample.loaded ? <SampleBand port={port} trial={sample.trial === true} /> : null}
@@ -228,7 +227,7 @@ function Invite({ port, now, on }: { port: TeamPort; now: StartNow; on: boolean 
             <input className="in grow rn-code" style={{ minWidth: 220 }} readOnly dir="ltr" value={address} aria-label={t("rn.yourLink")} onFocus={(e) => e.target.select()} />
             <Btn {...button} icon="copy" onClick={() => copy(address)}>{t("rn.copyLink")}</Btn>
           </div>
-          <p>{invitation!.used === 0 ? t("rn.notUsed") : t(invitation!.used === 1 ? "rn.usedOnce" : "rn.used", { n: invitation!.used })}</p>
+          <p>{invitation!.used === 0 ? t("rn.notUsed") : t("rn.used", { n: invitation!.used })}</p>
           {now.settings["joining"] === "approval" ? <p className="s">{t("rn.linkSkips")}</p> : null}
         </>
       )}

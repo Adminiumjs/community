@@ -81,7 +81,7 @@ function One({ port, one }: { port: TeamPort; one: OneMember }) {
         <div>
           {one.decided.length === 0 ? null : <DecidedBlock one={one} when={when} />}
           <MembershipBlock one={one} />
-          <Block title={`${t(one.posts === 1 ? "pe.onePost" : "pe.nPosts", { n: one.posts })}, ${t(one.answers === 1 ? "pe.oneAnswer" : "pe.nAnswers", { n: one.answers })}`}>
+          <Block title={`${t("pe.nPosts", { n: one.posts })}, ${t("post.answers", { n: one.answers })}`}>
             {one.wrote.length === 0 ? <p className="mu">{t("pe.wroteNothing")}</p> : <ul>{one.wrote.map((w) => <li key={`${w.kind}${w.id}`}><p className="clamp" dir="auto">{t("pe.quote", { text: w.text })}</p><p className="s mu">{w.space} · {when(w.at)}</p></li>)}</ul>}
           </Block>
           {one.decided.length === 0 ? <DecidedBlock one={one} when={when} /> : null}

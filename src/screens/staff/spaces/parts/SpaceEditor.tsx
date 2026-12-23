@@ -15,7 +15,7 @@ import { useI18n } from "../../../../i18n/index.tsx";
 import { Face } from "../../../../staff/Face.tsx";
 import type { TeamPort } from "../../../../staff/port.ts";
 import { goTeam, tell } from "../../../../staff/state.ts";
-import { Ask, PickPerson, PictureField, Read, useCounted, useNames, usePeople, useSave } from "../../settings/parts/shared.tsx";
+import { Ask, PickPerson, PictureField, Read, useNames, usePeople, useSave } from "../../settings/parts/shared.tsx";
 
 /** More places than people fill: said from this many on. */
 const MANY_SPACES = 7;
@@ -23,7 +23,6 @@ const MANY_SPACES = 7;
 export function SpaceEditor({ port, now, line }: { port: TeamPort; now: SpacesNow; line: SpaceLine | null }) {
   const { t } = useI18n();
   const people = usePeople();
-  const counted = useCounted();
   const names = useNames();
   const radios = useId();
   const [draft, setDraft] = useState<SpaceDraft>(line === null ? NEW_SPACE : draftOf(line));
@@ -81,9 +80,9 @@ export function SpaceEditor({ port, now, line }: { port: TeamPort; now: SpacesNo
   const answer = (
     <section className="yellow rn-who col" style={{ gap: 6 }} aria-live="polite" aria-label={t("rn.whoSees")}>
       <h3>{(draft.access === "invited" && line === null) || now.crowd.n === 0 ? t("rn.nobodyYet") : `${people(seen.see)}.`}</h3>
-      {draft.access === "invited" && line === null ? <p>{t("rn.inviteAfter")}</p> : example !== null ? <p>{t("rn.forExample", { name: name(example) })}</p> : seen.not > 0 ? <p>{t(seen.not === 1 ? "rn.oneCannot" : "rn.othersCannot", { n: seen.not })}</p> : <p>{t(now.crowd.n === 0 ? "rn.nobodyJoined" : "rn.everybodyWhoJoined")}</p>}
+      {draft.access === "invited" && line === null ? <p>{t("rn.inviteAfter")}</p> : example !== null ? <p>{t("rn.forExample", { name: name(example) })}</p> : seen.not > 0 ? <p>{t("rn.othersCannot", { n: seen.not })}</p> : <p>{t(now.crowd.n === 0 ? "rn.nobodyJoined" : "rn.everybodyWhoJoined")}</p>}
       {writes === null ? null : <p>{writes}</p>}
-      {paused > 0 ? <p>{t(paused === 1 ? "rn.onePaused" : "rn.somePaused", { n: paused })}</p> : null}
+      {paused > 0 ? <p>{t("rn.somePaused", { n: paused })}</p> : null}
       {line !== null && !open ? <p className="b">{t("rn.onceOpen")}</p> : null}
     </section>
   );
@@ -94,7 +93,7 @@ export function SpaceEditor({ port, now, line }: { port: TeamPort; now: SpacesNo
         <h2 style={{ fontSize: 32 }}>{line?.name ?? t("rn.aNewSpace")}</h2>
         {line === null || !open || members || line.kind === "library" || line.kind === "events" ? null : <Go href={teamHref("write", line.id)} onGo={() => goTeam("write", line.id)} className="b">{t("rn.writeHere")}</Go>}
       </div>
-      {line === null && now.spaces.filter((s) => s.rules.open && s.kind !== "members").length >= MANY_SPACES ? <Note title={t("rn.manySpaces", { n: now.spaces.filter((s) => s.rules.open && s.kind !== "members").length, people: people(now.crowd.n) })}>{t("rn.manySpacesSub")}</Note> : null}
+      {line === null && now.spaces.filter((s) => s.rules.open && s.kind !== "members").length >= MANY_SPACES ? <Note title={t("rn.manySpaces", { n: now.spaces.filter((s) => s.rules.open && s.kind !== "members").length })}>{t("rn.manySpacesSub")}</Note> : null}
       <div className="rn-pair" style={members ? { gridTemplateColumns: "1fr" } : undefined}>
         <TextField label={t("rn.name")} maxLength={60} value={draft.name} error={problem === "name" ? t("rn.errName") : null} onChange={(e) => put({ name: e.target.value })} />
         {members ? null : <SelectField label={t("rn.kind")} value={draft.kind} onPick={(v) => pickKind(v as Kind)} options={KINDS.map((k) => ({ value: k, label: t(`rn.kind.${k as Exclude<Kind, "members">}`) }))} hint={t(`rn.kindSub.${draft.kind as Exclude<Kind, "members">}`)} />}
@@ -120,7 +119,7 @@ export function SpaceEditor({ port, now, line }: { port: TeamPort; now: SpacesNo
             {!mayLevels ? <p className="s mu">{t("rn.ownerLevels")}</p> : null}
           </fieldset>
           {sold.length > 0 ? (
-            <Note tone="warn" icon="scale" title={counted(sold.reduce((n, l) => n + l.bound, 0), "rn.soldTitle", { levels: names(sold.map((l) => l.name), true) })} action={<Btn onClick={() => goTeam("level", sold[0]!.id)}>{t("rn.toLevel", { name: sold[0]!.name })}</Btn>}>{t("rn.soldSub")}</Note>
+            <Note tone="warn" icon="scale" title={t("rn.soldTitle", { n: sold.reduce((n, l) => n + l.bound, 0), levels: names(sold.map((l) => l.name), true) })} action={<Btn onClick={() => goTeam("level", sold[0]!.id)}>{t("rn.toLevel", { name: sold[0]!.name })}</Btn>}>{t("rn.soldSub")}</Note>
           ) : null}
         </>
       )}
@@ -184,8 +183,8 @@ export function SpaceEditor({ port, now, line }: { port: TeamPort; now: SpacesNo
           <Read read={() => readInside(port, line.id)}>
             {(inside) => (
               <>
-                {moves.gain.n > 0 ? <p>{counted(moves.gain.n, inside.posts === 0 ? "rn.gainEmpty" : inside.posts === 1 ? "rn.gainOne" : "rn.gain", { names: some(moves.gain), n: inside.posts })}</p> : null}
-                {moves.lose.n > 0 ? <p>{counted(moves.lose.n, "rn.lose", { names: some(moves.lose) })}</p> : null}
+                {moves.gain.n > 0 ? <p>{t("rn.gain", { n: moves.gain.n, names: some(moves.gain) })}{inside.posts === 0 ? null : ` ${t("rn.gainPosts", { n: inside.posts })}`}</p> : null}
+                {moves.lose.n > 0 ? <p>{t("rn.lose", { n: moves.lose.n, names: some(moves.lose) })}</p> : null}
                 {drop.length > 0 && draft.access === "all" && paid.length > 0 ? <p>{t("rn.nowFree", { levels: names(paid.map((l) => l.name)) })}</p> : null}
                 {add.length > 0 ? <p>{t("rn.levelsOpen", { levels: names(now.levels.filter((l) => add.includes(l.id)).map((l) => l.name)) })}</p> : null}
               </>
@@ -198,9 +197,9 @@ export function SpaceEditor({ port, now, line }: { port: TeamPort; now: SpacesNo
           <Read read={() => readInside(port, line.id)}>
             {(inside) => (
               <>
-                <p>{t(inside.posts + inside.things === 0 ? "rn.closeEmpty" : inside.things === 0 ? (inside.posts === 1 ? "rn.closeOnePost" : "rn.closePosts") : "rn.closeThings", { n: inside.posts, things: inside.things })}</p>
-                {inside.events > 0 ? <p>{t(inside.events === 1 ? "rn.closeOneEvent" : "rn.closeEvents", { n: inside.events })}</p> : null}
-                {paid.length > 0 ? <Note tone="warn" icon="scale">{counted(paid.reduce((n, l) => n + l.bound, 0), "rn.closePaid", { levels: names(paid.map((l) => l.name), true) })}</Note> : null}
+                <p>{t(inside.posts + inside.things === 0 ? "rn.closeEmpty" : inside.things === 0 ? "rn.closePosts" : "rn.closeThings", { n: inside.posts, things: inside.things })}</p>
+                {inside.events > 0 ? <p>{t("rn.closeEvents", { n: inside.events })}</p> : null}
+                {paid.length > 0 ? <Note tone="warn" icon="scale">{t("rn.closePaid", { n: paid.reduce((n, l) => n + l.bound, 0), levels: names(paid.map((l) => l.name), true) })}</Note> : null}
               </>
             )}
           </Read>

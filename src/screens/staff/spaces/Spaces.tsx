@@ -25,7 +25,7 @@ export function useSeen(now: SpacesNow): (s: SpaceLine) => string {
   return (s) => {
     if (!s.rules.open) return t("rn.onlyTeam");
     const n = whoSees(now.crowd, s.rules).see;
-    if (s.rules.access === "all") return t("rn.seenAll", { people: people(n) });
+    if (s.rules.access === "all") return t("rn.seenAll", { n });
     const levels = now.levels.filter((l) => s.rules.levels.includes(l.id)).map((l) => l.name);
     if (s.rules.access === "levels") return levels.length === 0 ? t("rn.seenNobody") : t("rn.seenLevels", { levels: names([...new Set(levels)]), people: people(n) });
     return t("rn.seenInvited", { n });

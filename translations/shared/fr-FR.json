@@ -30,7 +30,9 @@
   "nav.members": "Membres",
   "nav.membership": "Votre abonnement",
   "nav.messages": "Messages avec l'équipe",
-  "nav.newForYou": "Nouveautés pour vous : {n}",
+  "nav.newForYou": {
+    "other": "Nouveautés pour vous : {n}"
+  },
   "nav.notices": "Changements de votre abonnement",
   "nav.pay": "Vérifier et payer",
   "nav.post": "Publication",
@@ -44,10 +46,12 @@
   "nav.you": "Vous",
   "person.former": "Ancien membre",
   "person.team": "Équipe",
-  "post.answers": "{n} réponses",
+  "post.answers": {
+    "other": "{n} réponses",
+    "one": "1 réponse"
+  },
   "post.firstAnswer": "Écrivez la première réponse",
   "post.like": "J'aime",
-  "post.oneAnswer": "1 réponse",
   "post.pictureBy": "Image {n} sur {of}, par {name}",
   "post.send": "Envoyer",
   "sell.noName": "Donnez d'abord un nom à ce niveau.",
@@ -66,7 +70,9 @@
   "signin.other": "Utiliser une autre adresse",
   "signin.privacy": "Votre adresse sert à vous connecter.",
   "signin.send": "Recevoir un lien",
-  "signin.sentSub": "Si {email} peut être utilisée ici, un lien et un code sont en route. Ils sont valables {n} minutes.",
+  "signin.sentSub": {
+    "other": "Si {email} peut être utilisée ici, un lien et un code sont en route. Ils sont valables {n} minutes."
+  },
   "signin.sentTitle": "Regardez vos e-mails",
   "signin.sub": "Pas de mot de passe. Nous vous envoyons un lien, la première fois aussi.",
   "signin.lapsed": "Après un moment d'absence, votre session a été fermée. Connectez-vous et vous retrouverez la page où vous étiez.",
@@ -119,5 +125,7 @@
   "state.updatedSub": "Cette partie demande de recharger la page. Ce que vous avez saisi ici sans l'enregistrer sera perdu : copiez-le d'abord.",
   "state.loadPage": "Recharger la page",
   "state.tooFast": "Un peu trop vite",
-  "state.tooFastSub": "La communauté est bien là. Attendez un instant, puis réessayez."
+  "state.tooFastSub": "La communauté est bien là. Attendez un instant, puis réessayez.",
+  "common.quote": "« {words} »",
+  "common.sentence": "{words}."
 }

@@ -38,7 +38,7 @@ const STATE: Record<string, MessageKey> = { no_action: "or.d.nothing", kept_hidd
 /** "Paused for 7 days", "Removed". */
 export const useStateWord = () => {
   const { t } = useI18n();
-  return (d: { state: string; days: number | null }): string => (d.state === "paused" && d.days !== null ? t(d.days === 1 ? "or.d.pausedOne" : "or.d.pausedFor", { n: d.days }) : t(STATE[d.state] ?? "or.d.nothing"));
+  return (d: { state: string; days: number | null }): string => (d.state === "paused" && d.days !== null ? t("or.d.pausedFor", { n: d.days }) : t(STATE[d.state] ?? "or.d.nothing"));
 };
 /** "Rule: No advertising." */
 export const useRule = () => {

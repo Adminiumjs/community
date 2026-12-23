@@ -16,8 +16,10 @@
   "tk.lateOpen": "{level} bleibt vorerst offen.",
   "tk.lateUntil": "{level} bleibt bis {day} offen.",
   "tk.asOf": "Du bist offline. Das ist der Stand von {time}.",
-  "tk.freshOne": "1 neuer Beitrag",
-  "tk.fresh": "{n} neue Beiträge",
+  "tk.fresh": {
+    "other": "{n} neue Beiträge",
+    "one": "1 neuer Beitrag"
+  },
   "tk.show": "Zeigen",
   "tk.perYear": "{price} im Jahr",
   "tk.perMonth": "{price} im Monat",
@@ -46,7 +48,9 @@
   "tk.answer": "Antworten",
   "tk.answerTo": "{name} antworten",
   "tk.yourAnswer": "Deine Antwort",
-  "tk.lettersLeft": "Noch {n} Zeichen",
+  "tk.lettersLeft": {
+    "other": "Noch {n} Zeichen"
+  },
   "tk.clear": "Leeren",
   "tk.older": "Ältere zeigen",
   "tk.mayBeIn": "Vielleicht liegt es in einem Raum, in dem du nicht bist:",
@@ -59,7 +63,9 @@
   "wr.text": "Dein Text",
   "wr.full": "Mehr als 10.000 Zeichen passen nicht in einen Beitrag. Stell diesen ein und schreib in einem weiteren weiter.",
   "wr.names": "Leute, die du nennen kannst",
-  "wr.namesHint": "Mitglieder der Community. Bis zu {n} in einem Text.",
+  "wr.namesHint": {
+    "other": "Mitglieder der Community. Bis zu {n} in einem Text."
+  },
   "wr.pictureN": "Bild {n} von {of}",
   "wr.going": "Bild oder Datei {n} von {of} ist unterwegs",
   "wr.waiting": "Wartet",
@@ -107,7 +113,9 @@
   "pt.menuOwn": "Dein Beitrag",
   "pt.menuOf": "Mehr zu dem, was {name} geschrieben hat",
   "pt.edit": "Bearbeiten",
-  "pt.editSub": "{n} Stunden lang nach dem Einstellen.",
+  "pt.editSub": {
+    "other": "{n} Stunden lang nach dem Einstellen."
+  },
   "pt.edited": "bearbeitet {when}",
   "pt.follow": "Folgen",
   "pt.followSub": "Eine E-Mail, wenn jemand antwortet.",
@@ -156,7 +164,9 @@
   "pt.lockedSub": "Bis zur Entscheidung lässt es sich nicht ändern oder zurücknehmen.",
   "pt.first": "Deine wäre die erste Antwort.",
   "pt.none": "Noch hat niemand geantwortet.",
-  "pt.older": "{n} ältere zeigen",
+  "pt.older": {
+    "other": "{n} ältere zeigen"
+  },
   "sp.noSpaces": "Noch ist kein Raum offen.",
   "sp.noSpacesSub": "Sobald das Team einen öffnet, steht er hier.",
   "sp.closed": "Dieser Raum ist geschlossen.",
@@ -172,8 +182,12 @@
   "sp.waiting": "Warten auf Antwort",
   "sp.answered": "Beantwortet",
   "sp.search": "In {space} suchen",
-  "sp.hits": "{n} mit „{words}“, neueste zuerst.",
-  "sp.searched": "Die neuesten {n} durchsucht. Zeig ältere, um weiter zurück zu suchen.",
+  "sp.hits": {
+    "other": "{n} mit „{words}“, neueste zuerst."
+  },
+  "sp.searched": {
+    "other": "Die neuesten {n} durchsucht. Zeig ältere, um weiter zurück zu suchen."
+  },
   "sp.noHit": "Nichts zu „{words}“ in {space}.",
   "sp.everywhere": "Überall suchen",
   "sp.noneWaiting": "Keine Frage wartet.",
@@ -201,8 +215,12 @@
   "home.sinceTime": "Seit {time}",
   "home.nothing": "Nichts Neues seit {day}.",
   "home.nothingTime": "Nichts Neues seit {time}.",
-  "home.count": "{n} neue Beiträge, davon Fragen: {q}.",
-  "home.countMore": "Mehr als {n} neue Beiträge.",
+  "home.count": {
+    "other": "{n} neue Beiträge, davon Fragen: {q}."
+  },
+  "home.countMore": {
+    "other": "Mehr als {n} neue Beiträge."
+  },
   "home.newestFirst": "Neueste zuerst, je 10.",
   "home.which": "Was zeigen",
   "home.newPosts": "Neue Beiträge",
@@ -212,7 +230,9 @@
   "home.seen": "Bis {when} hast du alles gesehen.",
   "home.newHere": "Neu hier",
   "home.sayHelloTo": "Sag {name} Hallo",
-  "home.allForYou": "Alle {n} für dich",
+  "home.allForYou": {
+    "other": "Alle {n} für dich"
+  },
   "home.partOf": "{space} ist Teil von {level}.",
   "fm.new": "Neu",
   "fm.question": "{name} hat dir geantwortet",
@@ -222,7 +242,9 @@
   "fm.mention": "{name} hat dich in {space} erwähnt",
   "fm.somebody": "Jemand",
   "fm.gone": "Jemand hat dich in einem Beitrag erwähnt, den es nicht mehr gibt.",
-  "fm.many": "{n} Antworten für dich",
+  "fm.many": {
+    "other": "{n} Antworten für dich"
+  },
   "fm.each": "Einzeln zeigen",
   "fm.seen": "Alles als gesehen markieren",
   "fm.nothing": "Hier landen Antworten an dich.",
@@ -237,12 +259,18 @@
   "ev.call": "Videoanruf",
   "ev.atPlace": "Vor Ort",
   "ev.yourTime": "{when} (deine Zeit)",
-  "ev.coming": "{n} dabei",
-  "ev.comingOf": "{n} von {of} dabei",
+  "ev.coming": {
+    "other": "{n} dabei"
+  },
+  "ev.comingOf": {
+    "other": "{n} von {of} dabei"
+  },
   "ev.imComing": "Ich komme",
   "ev.youCome": "Du bist dabei.",
   "ev.notAnyMore": "Doch nicht",
-  "ev.full": "Alle {n} Plätze sind vergeben.",
+  "ev.full": {
+    "other": "Alle {n} Plätze sind vergeben."
+  },
   "ev.others": "Andere warten auf einen Platz.",
   "ev.wait": "Auf die Warteliste",
   "ev.youWait": "Du stehst auf der Warteliste. Wir schreiben dir, wenn es einen Platz für dich gibt.",
@@ -255,8 +283,10 @@
   "ev.noneSub": "Sobald er feststeht, steht er hier.",
   "ev.afterThat": "Danach",
   "ev.past": "Vorbei",
-  "ev.came": "{n} waren dabei",
-  "ev.oneCame": "1 war dabei",
+  "ev.came": {
+    "other": "{n} waren dabei",
+    "one": "1 war dabei"
+  },
   "ev.recording": "Aufzeichnung",
   "ev.calendar": "In deinem Kalender",
   "ev.calendarSub": "Ein Link für deinen Kalender. Er zeigt, wo du zugesagt hast. Wer den Link hat, kann das sehen.",
@@ -303,8 +333,12 @@
   "li.search": "Bibliothek durchsuchen",
   "li.noHit": "Hier heißt nichts „{words}“.",
   "li.askIn": "In {space} fragen",
-  "li.showAll": "Alle {n} zeigen",
-  "li.showAllOf": "Alle {n} in {shelf} zeigen",
+  "li.showAll": {
+    "other": "Alle {n} zeigen"
+  },
+  "li.showAllOf": {
+    "other": "Alle {n} in {shelf} zeigen"
+  },
   "li.nothing": "Die Regale sind noch leer.",
   "li.nothingSub": "Was das Team für dich filmt oder druckt, kommt hierher.",
   "li.partOf": "Die Bibliothek ist Teil von {level}.",
@@ -341,8 +375,10 @@
   "mb.helper": "Hilft mit",
   "mb.askMe": "Frag mich nach: {what}",
   "mb.askAbout": "Frag mich nach:",
-  "mb.helped": "{n} Antworten als am hilfreichsten markiert",
-  "mb.helpedOne": "1 Antwort als am hilfreichsten markiert",
+  "mb.helped": {
+    "other": "{n} Antworten als am hilfreichsten markiert",
+    "one": "1 Antwort als am hilfreichsten markiert"
+  },
   "mb.few": "Bisher stehen erst wenige in der Liste. Das Team ist immer hier.",
   "mb.nobody": "Niemand namens „{name}“ in dieser Liste.",
   "mb.nobodySub": "Nicht alle wollten hier stehen. Du triffst sie dort, wo sie schreiben.",

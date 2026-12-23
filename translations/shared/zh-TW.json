@@ -47,7 +47,6 @@
   "post.answers": "{n} 則回覆",
   "post.firstAnswer": "來寫第一則回覆",
   "post.like": "讚",
-  "post.oneAnswer": "1 則回覆",
   "post.pictureBy": "第 {n} 張圖片，共 {of} 張，來自 {name}",
   "post.send": "送出",
   "sell.noName": "請先為這個等級取個名字。",
@@ -119,5 +118,7 @@
   "state.updatedSub": "這個部分需要重新載入頁面。你在這裡寫了但還沒儲存的內容會消失，請先複製起來。",
   "state.loadPage": "重新載入頁面",
   "state.tooFast": "有點太快了",
-  "state.tooFastSub": "社群沒有問題。請稍等一下再試。"
+  "state.tooFastSub": "社群沒有問題。請稍等一下再試。",
+  "common.quote": "「{words}」",
+  "common.sentence": "{words}。"
 }

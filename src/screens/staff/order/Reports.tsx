@@ -52,7 +52,7 @@ export default function Reports({ port }: TeamScreenProps) {
                 {desk.open.map((o) => {
                   const late = o.due !== null && Date.parse(o.due) < port.now();
                   return (
-                    <Row key={o.rest} rest={o.rest} title={o.police ? t("or.p.title") : placed(o)} sub={o.police ? t("or.l.policeSub") : `${o.n > 1 ? `${t("or.r.people", { n: o.n })}: ` : ""}${o.reasons.map(reasonOf).join(", ")}`} aside={o.due === null ? undefined : <span className={late ? "b danger" : undefined}>{t(late ? "or.l.was" : "or.l.by", { when: f.when(o.due) })}</span>}>
+                    <Row key={o.rest} rest={o.rest} title={o.police ? t("or.p.title") : placed(o)} sub={o.police ? t("or.l.policeSub") : `${o.n > 1 ? `${t("rn.people", { n: o.n })}: ` : ""}${o.reasons.map(reasonOf).join(", ")}`} aside={o.due === null ? undefined : <span className={late ? "b danger" : undefined}>{t(late ? "or.l.was" : "or.l.by", { when: f.when(o.due) })}</span>}>
                       {o.words === null || o.reasons.includes("intimate") ? null : <span className="clamp" dir="auto" style={{ WebkitLineClamp: 1 }}>{o.words}</span>}
                     </Row>
                   );

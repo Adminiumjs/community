@@ -305,7 +305,9 @@
   "jn.lookAt": "Voir {level}",
   "jn.openPage": "Une page de paiement pour {level} est encore ouverte",
   "jn.openPageSub": "Rien n'est encore payé. Si ce n'était pas voulu, ne faites rien : elle se ferme toute seule.",
-  "jn.noticeWaits": "Du nouveau sur votre abonnement : {n}",
+  "jn.noticeWaits": {
+    "other": "Du nouveau sur votre abonnement : {n}"
+  },
   "jn.readIt": "Lire",
   "jn.withdrawFrom": "Se rétracter de {level}",
   "jn.youGet": "Vous récupérez",
@@ -366,7 +368,9 @@
   "jn.notNowAny": "Ce n'est pas possible pour le moment. Rechargez la page et regardez où cela en est.",
   "jn.notUndone": "Ce n'est pas possible avec ce mode de paiement.",
   "jn.yourCard": "Votre carte",
-  "jn.nNew": "{n} non lus",
+  "jn.nNew": {
+    "other": "{n} non lus"
+  },
   "jn.noNotices": "Rien ne change",
   "jn.noNoticesSub": "Si quelque chose change dans votre abonnement, vous le lisez d'abord ici, et par e-mail.",
   "jn.changesOn": "Change le {day}.",
@@ -385,7 +389,9 @@
   "jn.answered": "Répondu",
   "jn.closed": "Fermé",
   "jn.closedSub": "C'est fermé. Écrivez un nouveau message s'il y a autre chose.",
-  "jn.manyOpen": "{n} de vos messages attendent encore une réponse. Continuez dans l'un d'eux.",
+  "jn.manyOpen": {
+    "other": "{n} de vos messages attendent encore une réponse. Continuez dans l'un d'eux."
+  },
   "jn.weAnswer": "L'équipe le lit et répond ici. Vous recevez un e-mail.",
   "jn.editCard": "Modifier la carte",
   "jn.mails": "E-mails",
@@ -511,5 +517,7 @@
   "jn.declaredLateSub": "Elle est arrivée après les 14 jours pendant lesquels vous pouvez vous rétracter. L'équipe l'examine et vous écrit.",
   "jn.withdrawnPending": "Un paiement est encore en route. Il vous sera remboursé une fois arrivé.",
   "jn.cancelFreeFee": "{level} prend fin le {day}, et plus rien n'est débité. Les frais d'adhésion ne font pas partie des jours gratuits.",
-  "jn.cancelBack": "{sum} vous sont remboursés pour la période qui suit."
+  "jn.cancelBack": "{sum} vous sont remboursés pour la période qui suit.",
+  "jn.cancelNow": "{level} prend fin tout de suite.",
+  "jn.freeTitle": "Gratuit jusqu'au {day}"
 }

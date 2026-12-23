@@ -174,7 +174,7 @@ function MoneyPart({ money, back, nothingPaid, wish, setWish, why, setWhy, name 
     <section className="col" style={{ gap: 12 }}>
       <h3 className="or-say">{t("or.b.money")}</h3>
       {money.disputed ? <Note tone="warn" icon="circle-alert" title={t("or.b.disputed")}>{t("or.b.disputedSub")}</Note> : null}
-      {money.paid === null ? null : <p className="mu">{t("or.b.paid", { sum: f.money(money.paid.amount), day: f.day(money.paid.at), left: money.paid.left, days: money.paid.days })}{nothingPaid ? "" : ` ${t("or.b.counted", { name })}`}</p>}
+      {money.paid === null ? null : <p className="mu">{t("or.b.paid", { sum: f.money(money.paid.amount), day: f.day(money.paid.at) })} {t("or.b.unused", { n: money.paid.left, of: money.paid.days })}{nothingPaid ? "" : ` ${t("or.b.counted", { name })}`}</p>}
       <div className="col" style={{ gap: 4 }} role="radiogroup" aria-label={t("or.b.money")}>
         {nothingPaid ? null : wish === "end_refund" ? <div className="yellow" style={{ padding: "8px 16px" }}>{refund}</div> : refund}
         <Radio name="money" checked={wish === "end_no_refund"} onChange={() => setWish("end_no_refund")} label={t(nothingPaid ? "or.b.endNow" : "or.b.endNone")} sub={nothingPaid ? t(money.disputed ? "or.b.disputedNone" : "or.b.nothingPaid") : t("or.b.endNoneSub")} />

@@ -30,7 +30,9 @@
   "nav.members": "Medlemmer",
   "nav.membership": "Dit medlemskab",
   "nav.messages": "Beskeder med teamet",
-  "nav.newForYou": "{n} nye til dig",
+  "nav.newForYou": {
+    "other": "{n} nye til dig"
+  },
   "nav.notices": "Ændringer i dit medlemskab",
   "nav.pay": "Tjek og betal",
   "nav.post": "Opslag",
@@ -44,10 +46,12 @@
   "nav.you": "Dig",
   "person.former": "Tidligere medlem",
   "person.team": "Team",
-  "post.answers": "{n} svar",
+  "post.answers": {
+    "other": "{n} svar",
+    "one": "1 svar"
+  },
   "post.firstAnswer": "Skriv det første svar",
   "post.like": "Synes om",
-  "post.oneAnswer": "1 svar",
   "post.pictureBy": "Billede {n} af {of}, fra {name}",
   "post.send": "Send",
   "sell.noName": "Giv først niveauet et navn.",
@@ -66,7 +70,9 @@
   "signin.other": "Brug en anden adresse",
   "signin.privacy": "Vi bruger din adresse til at logge dig ind.",
   "signin.send": "Send mig et link",
-  "signin.sentSub": "Hvis {email} kan bruges her, er et link og en kode på vej. De virker i {n} minutter.",
+  "signin.sentSub": {
+    "other": "Hvis {email} kan bruges her, er et link og en kode på vej. De virker i {n} minutter."
+  },
   "signin.sentTitle": "Kig i din e-mail",
   "signin.sub": "Ingen adgangskode. Vi sender dig et link, også første gang.",
   "signin.lapsed": "Du har været væk et stykke tid, så du blev logget ud. Log ind, så er du tilbage, hvor du var.",
@@ -119,5 +125,7 @@
   "state.updatedSub": "Denne del kræver, at siden indlæses på ny. Det, du har skrevet her uden at gemme, forsvinder, så kopiér det først.",
   "state.loadPage": "Indlæs siden på ny",
   "state.tooFast": "Lidt for hurtigt",
-  "state.tooFastSub": "Fællesskabet er her. Vent et øjeblik, og prøv så igen."
+  "state.tooFastSub": "Fællesskabet er her. Vent et øjeblik, og prøv så igen.",
+  "common.quote": "”{words}”",
+  "common.sentence": "{words}."
 }

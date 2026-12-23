@@ -55,7 +55,7 @@ export const SPACE_PEOPLE: Table = table(
   "space_people",
   "Person in a space",
   "People in spaces",
-  [id, createdAt, fk("space_id", "spaces", "Space"), fk("person_id", "people", "Person"), choice("role", "Is a", { member: "Member", helper: "Helper" }, { default: "member" }), at("left_at", "Taken off", opt), fk("profile_id", "profiles", "Card", true, { rules: { linkBy: { table: "profiles", on: [{ column: "person_id", equals: "person_id" }] } } })],
+  [id, createdAt, fk("space_id", "spaces", "Space"), fk("person_id", "people", "Person"), choice("role", "Role", { member: "Member", helper: "Helper" }, { default: "member" }), at("left_at", "Taken off", opt), fk("profile_id", "profiles", "Card", true, { rules: { linkBy: { table: "profiles", on: [{ column: "person_id", equals: "person_id" }] } } })],
   { unique: [["space_id", "person_id"]] },
 );
 
@@ -108,7 +108,7 @@ export const POSTS: Table = table(
     fk("helped_by_id", "people", "Helped by", true, { rules: { copy: { via: "helpful_id", from: "person_id", mode: "always" } } }),
     fk("helped_profile_id", "profiles", "Helper's card", true, { rules: { linkBy: { table: "profiles", on: [{ column: "person_id", equals: "helped_by_id" }] } } }),
     // Its writer left and took the words along. While others' answers stand under it, it stays, empty; without any it is gone.
-    bool("emptied", "Words taken along", false),
+    bool("emptied", "Words removed by the writer", false),
     int("gone", "Gone with its writer", { default: 0, rules: { formula: { if: [{ and: [{ eq: ["emptied", true] }, { lte: ["comments", 0] }] }, 1, 0] } } }),
     bool("tell_all", "Tell everybody by e-mail", false),
     // Copied once, for the mail of that moment.

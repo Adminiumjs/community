@@ -305,7 +305,9 @@
   "jn.lookAt": "Se {level}",
   "jn.openPage": "En betalingsside for {level} er stadig åben",
   "jn.openPageSub": "Der er ikke betalt noget endnu. Hvis det ikke var meningen, så gør intet: den lukker af sig selv.",
-  "jn.noticeWaits": "{n} nyt om dit medlemskab",
+  "jn.noticeWaits": {
+    "other": "{n} nyt om dit medlemskab"
+  },
   "jn.readIt": "Læs det",
   "jn.withdrawFrom": "Fortryd {level}",
   "jn.youGet": "Du får tilbage",
@@ -366,7 +368,9 @@
   "jn.notNowAny": "Det kan ikke lade sig gøre lige nu. Indlæs siden igen, og se, hvordan det står til.",
   "jn.notUndone": "Det kan ikke gøres med denne betalingsmåde.",
   "jn.yourCard": "Dit kort",
-  "jn.nNew": "{n} nye",
+  "jn.nNew": {
+    "other": "{n} nye"
+  },
   "jn.noNotices": "Intet ændrer sig",
   "jn.noNoticesSub": "Hvis noget ved dit medlemskab ændrer sig, læser du det først her og i en e-mail.",
   "jn.changesOn": "Ændres {day}.",
@@ -385,7 +389,9 @@
   "jn.answered": "Besvaret",
   "jn.closed": "Lukket",
   "jn.closedSub": "Den er lukket. Skriv en ny besked, hvis der er mere.",
-  "jn.manyOpen": "{n} af dine beskeder venter stadig på svar. Skriv videre i en af dem.",
+  "jn.manyOpen": {
+    "other": "{n} af dine beskeder venter stadig på svar. Skriv videre i en af dem."
+  },
   "jn.weAnswer": "Teamet læser det og svarer her. Du får en e-mail.",
   "jn.editCard": "Rediger kort",
   "jn.mails": "E-mails",
@@ -511,5 +517,7 @@
   "jn.declaredLateSub": "Den kom efter de 14 dage, hvor du kan fortryde. Teamet ser på den og skriver til dig.",
   "jn.withdrawnPending": "En betaling er stadig undervejs. Den går tilbage, når den er kommet frem.",
   "jn.cancelFreeFee": "{level} slutter {day}, og der opkræves ikke mere. Indmeldelsesgebyret er ikke med i de gratis dage.",
-  "jn.cancelBack": "Du får {sum} tilbage for tiden derefter."
+  "jn.cancelBack": "Du får {sum} tilbage for tiden derefter.",
+  "jn.cancelNow": "{level} ophører med det samme.",
+  "jn.freeTitle": "Gratis til og med {day}"
 }

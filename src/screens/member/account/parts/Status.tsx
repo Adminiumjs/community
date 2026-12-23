@@ -107,7 +107,7 @@ export function Status({ port, held, onWithdraw, onDone }: { port: MemberPort; h
     const day = mine.trialEndsAt === null ? "" : f.day(mine.trialEndsAt);
     panel = (
       <>
-        <Panel><h2 style={{ fontSize: 24 }}>{t("jn.freeUntil", { day }).replace(/\.$/, "")}</h2><p>{mine.way === "trial" ? t("jn.trialEndsItself") : t("jn.thenUntil", { price: money.per(nextPrice, held.next?.period ?? held.period, held.level?.every) })}</p>{mine.way === "trial" || renews === null ? null : <p className="jn-lead">{rich("jn.nextPayment", { price: f.money(first ?? nextPrice), day: renews })}{fee === null ? "" : `. ${fee}`}</p>}</Panel>
+        <Panel><h2 style={{ fontSize: 24 }}>{t("jn.freeTitle", { day })}</h2><p>{mine.way === "trial" ? t("jn.trialEndsItself") : t("jn.thenUntil", { price: money.per(nextPrice, held.next?.period ?? held.period, held.level?.every) })}</p>{mine.way === "trial" || renews === null ? null : <p className="jn-lead">{rich("jn.nextPayment", { price: f.money(first ?? nextPrice), day: renews })}{fee === null ? "" : `. ${fee}`}</p>}</Panel>
         {may("join") ? <Btn kind="primary" className="start" busy={busy} onClick={() => void did(() => port.memberships.join(mine.id))}>{t("jn.stayOn", { level: name })}</Btn> : null}
         {mine.way === "trial" ? null : <p className="mu">{t("jn.cancelBefore", { day })}</p>}
       </>

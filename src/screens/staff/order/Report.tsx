@@ -134,7 +134,7 @@ function Thread({ port, thing, covered, reported }: { port: TeamPort; thing: Thi
       <p className="mu" style={{ marginBottom: 10 }}>{thing.space === null ? t("or.r.asWas") : t("or.r.asWasIn", { space: thing.space })}</p>
       {state === undefined ? null : <p className="b row" style={{ gap: 8, marginBottom: 10 }}><Icon name="eye-off" size={18} />{t(state)}</p>}
       {thing.thread.map((s) => <Line key={`${s.target}${s.id}`} port={port} said={s} on={s.id === thing.id && s.target === thing.target} covered={covered} reported={reported} />)}
-      {thing.more > 0 ? <p className="s mu" style={{ paddingTop: 10 }}>{t(thing.more === 1 ? "or.r.moreOne" : "or.r.more", { n: thing.more })}</p> : null}
+      {thing.more > 0 ? <p className="s mu" style={{ paddingTop: 10 }}>{t("or.r.more", { n: thing.more })}</p> : null}
     </section>
   );
 }
@@ -201,9 +201,9 @@ function Facts({ port, one, police, closed }: { port: TeamPort; one: Case; polic
         <Part title={t("or.r.whyWho")}>
           {police ? <p>{t("or.p.typed", { when: f.when(reports[0]!.at) })}</p> : (
             <>
-              {reports.length > 1 ? <p className="or-big b">{t("or.r.people", { n: reports.length })}</p> : null}
+              {reports.length > 1 ? <p className="or-big b">{t("rn.people", { n: reports.length })}</p> : null}
               <ul className="col" style={{ gap: 14 }}>{shown.map((r) => <Reporter key={r.id} port={port} r={r} reason={reasonOf(r.reason)} when={f.when(r.at)} words={thing !== null} />)}</ul>
-              {reports.length > shown.length ? <Btn kind="quiet" className="start" onClick={() => setAll(true)}>{t(reports.length - shown.length === 1 ? "or.r.andOne" : "or.r.andMore", { n: reports.length - shown.length })}</Btn> : null}
+              {reports.length > shown.length ? <Btn kind="quiet" className="start" onClick={() => setAll(true)}>{t("or.r.andMore", { n: reports.length - shown.length })}</Btn> : null}
               <p className="s mu">{t("or.r.onlyTeam")}</p>
             </>
           )}
@@ -213,7 +213,7 @@ function Facts({ port, one, police, closed }: { port: TeamPort; one: Case; polic
         {one.person === null ? <p className="mu">{t(thing === null ? "or.r.oncePicked" : thing.by.kind === "team" ? "or.r.byTeam" : "or.r.withAccount")}</p> : one.before.length === 0 && one.hidden === 0 ? <p>{t("or.r.nothingBefore")}</p> : (
           <ul className="col" style={{ gap: 8 }}>
             {one.before.map((d) => <li key={d.id}><b className="b">{word(d)}</b>{", "}{f.when(d.at)}{rule(d) === null ? null : <span className="s mu" style={{ display: "block" }}>{rule(d)}</span>}</li>)}
-            {one.hidden === 0 ? null : <li>{t(one.hidden === 1 ? "or.r.hidOnce" : "or.r.hidTimes", { n: one.hidden })}</li>}
+            {one.hidden === 0 ? null : <li>{t("or.r.hidTimes", { n: one.hidden })}</li>}
           </ul>
         )}
         {one.person === null || one.person.gone ? null : <Go href={teamHref("member", one.person.id)} onGo={() => goTeam("member", one.person!.id)}>{t("or.r.open", { name: who(one.person.name) })}</Go>}

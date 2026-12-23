@@ -32,7 +32,7 @@ export function TellSheet({ port, event, spaceName, onClose }: { port: TeamPort;
   return (
     <Sheet
       title={t("pe.tellTitle")} onClose={onClose}
-      foot={<><Btn kind="primary" large icon="send" busy={busy} disabled={count.status !== "ready" || title.trim() === ""} onClick={() => void run(() => writePost(port, { spaceId, question: false, title, body, film: "", pinned: false, pictures: [], words: [], files: [] }, n !== null && n > 0), () => { tell(t(n === null || n === 0 ? "pe.postIsIn" : "pe.mailsGo")); onClose(); })}>{n === null || n === 0 ? t("pe.onlyPost") : t(n === 1 ? "pe.sendMailOne" : "pe.sendMails", { n })}</Btn><Btn large onClick={onClose}>{t("pe.tellLater")}</Btn></>}
+      foot={<><Btn kind="primary" large icon="send" busy={busy} disabled={count.status !== "ready" || title.trim() === ""} onClick={() => void run(() => writePost(port, { spaceId, question: false, title, body, film: "", pinned: false, pictures: [], words: [], files: [] }, n !== null && n > 0), () => { tell(t(n === null || n === 0 ? "pe.postIsIn" : "pe.mailsGo")); onClose(); })}>{n === null || n === 0 ? t("pe.onlyPost") : t("rn.sendMails", { n })}</Btn><Btn large onClick={onClose}>{t("pe.tellLater")}</Btn></>}
     >
       {count.status === "loading" ? <Loading /> : count.status === "error" ? <Offline onRetry={count.reload} /> : <p style={{ fontSize: 18 }}>{n === null ? t("pe.mailsOff") : n === 0 ? t("pe.mailsNobody") : t("pe.tellSub", { space: spaceName })}</p>}
       <TextField label={t("pe.title")} value={title} maxLength={TITLE_MOST} dir="auto" onChange={(e) => setTitle(e.target.value)} />

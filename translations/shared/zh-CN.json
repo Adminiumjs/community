@@ -47,7 +47,6 @@
   "post.answers": "{n} 条回复",
   "post.firstAnswer": "来写第一条回复",
   "post.like": "赞",
-  "post.oneAnswer": "1 条回复",
   "post.pictureBy": "第 {n} 张图片，共 {of} 张，来自 {name}",
   "post.send": "发送",
   "sell.noName": "请先给这个等级起个名字。",
@@ -119,5 +118,7 @@
   "state.updatedSub": "这一部分需要重新加载页面。你在这里写了但没保存的内容会丢失，请先复制。",
   "state.loadPage": "重新加载页面",
   "state.tooFast": "有点太快了",
-  "state.tooFastSub": "社区没有问题。请稍等片刻再试。"
+  "state.tooFastSub": "社区没有问题。请稍等片刻再试。",
+  "common.quote": "“{words}”",
+  "common.sentence": "{words}。"
 }

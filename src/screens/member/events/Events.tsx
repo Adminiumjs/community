@@ -70,7 +70,7 @@ export function EventList({ port, me, spaces, spaceId, coming, rows, more, onOld
             const came = num(e["coming"]) ?? 0;
             return (
               <EventLine key={String(e["id"])} event={e} zone={zone}>
-                {e["state"] === "cancelled" ? <p className="s"><Tag>{t("ev.cancelled")}</Tag> <span className="mu" dir="auto">{str(e["cancel_note"])}</span></p> : came > 0 ? <p className="s mu num">{came === 1 ? t("ev.oneCame") : t("ev.came", { n: came })}</p> : null}
+                {e["state"] === "cancelled" ? <p className="s"><Tag>{t("ev.cancelled")}</Tag> <span className="mu" dir="auto">{str(e["cancel_note"])}</span></p> : came > 0 ? <p className="s mu num">{t("ev.came", { n: came })}</p> : null}
                 {film !== undefined ? <p><Go href={hrefOf("item", film)} onGo={() => go("item", film)} className="btn"><Icon name="play" size={18} /><span>{t("ev.recording")}</span></Go></p> : null}
               </EventLine>
             );

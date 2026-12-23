@@ -64,7 +64,7 @@ function Acts({ post, liked, onLike, showLikes }: PostProps) {
     <div className="post-acts">
       <Go href={hrefOf("post", id)} onGo={() => go("post", id)} className="btn btn-q">
         <Icon name="message-square" size={19} />
-        <span className="num">{n === 0 ? t("post.firstAnswer") : n === 1 ? t("post.oneAnswer") : t("post.answers", { n })}</span>
+        <span className="num">{n === 0 ? t("post.firstAnswer") : t("post.answers", { n })}</span>
       </Go>
       <LikeButton count={num(post["likes"]) ?? 0} on={liked} onPress={onLike} shown={showLikes} />
     </div>

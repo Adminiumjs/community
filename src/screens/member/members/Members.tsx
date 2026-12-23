@@ -106,7 +106,7 @@ export default function Members({ port, me }: MemberScreenProps) {
     <>
       {m.place !== null ? <p className="mu" dir="auto">{m.place}</p> : null}
       {m.askMe !== null ? <p dir="auto">{t("mb.askMe", { what: m.askMe })}</p> : null}
-      {m.helped > 0 ? <p className="s mu">{m.helped === 1 ? t("mb.helpedOne") : t("mb.helped", { n: m.helped })}</p> : null}
+      {m.helped > 0 ? <p className="s mu">{t("mb.helped", { n: m.helped })}</p> : null}
     </>
   );
   return (

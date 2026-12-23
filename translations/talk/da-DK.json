@@ -16,8 +16,10 @@
   "tk.lateOpen": "{level} forbliver åbent foreløbig.",
   "tk.lateUntil": "{level} forbliver åbent indtil {day}.",
   "tk.asOf": "Du er offline. Dette er fra {time}.",
-  "tk.freshOne": "1 nyt opslag",
-  "tk.fresh": "{n} nye opslag",
+  "tk.fresh": {
+    "other": "{n} nye opslag",
+    "one": "1 nyt opslag"
+  },
   "tk.show": "Vis",
   "tk.perYear": "{price} om året",
   "tk.perMonth": "{price} om måneden",
@@ -46,7 +48,9 @@
   "tk.answer": "Svar",
   "tk.answerTo": "Svar {name}",
   "tk.yourAnswer": "Dit svar",
-  "tk.lettersLeft": "{n} tegn tilbage",
+  "tk.lettersLeft": {
+    "other": "{n} tegn tilbage"
+  },
   "tk.clear": "Ryd",
   "tk.older": "Vis ældre",
   "tk.mayBeIn": "Måske er det i et rum, du ikke er med i:",
@@ -59,7 +63,9 @@
   "wr.text": "Din tekst",
   "wr.full": "Et opslag kan højst rumme 10.000 tegn. Slå dette op, og fortsæt i et nyt.",
   "wr.names": "Personer, du kan nævne",
-  "wr.namesHint": "Medlemmer af fællesskabet. Op til {n} i én tekst.",
+  "wr.namesHint": {
+    "other": "Medlemmer af fællesskabet. Op til {n} i én tekst."
+  },
   "wr.pictureN": "Billede {n} af {of}",
   "wr.going": "Billede eller fil {n} af {of} er på vej",
   "wr.waiting": "Venter",
@@ -107,7 +113,9 @@
   "pt.menuOwn": "Dit opslag",
   "pt.menuOf": "Mere om det, {name} har skrevet",
   "pt.edit": "Rediger",
-  "pt.editSub": "I {n} timer efter opslaget.",
+  "pt.editSub": {
+    "other": "I {n} timer efter opslaget."
+  },
   "pt.edited": "redigeret {when}",
   "pt.follow": "Følg",
   "pt.followSub": "En e-mail, når nogen svarer.",
@@ -156,7 +164,9 @@
   "pt.lockedSub": "Indtil de har afgjort det, kan det ikke ændres eller trækkes tilbage.",
   "pt.first": "Dit ville være det første svar.",
   "pt.none": "Ingen har svaret endnu.",
-  "pt.older": "Vis {n} ældre",
+  "pt.older": {
+    "other": "Vis {n} ældre"
+  },
   "sp.noSpaces": "Der er ikke noget rum åbent endnu.",
   "sp.noSpacesSub": "Så snart teamet åbner et, står det her.",
   "sp.closed": "Rummet er lukket.",
@@ -172,8 +182,12 @@
   "sp.waiting": "Venter på svar",
   "sp.answered": "Besvaret",
   "sp.search": "Søg i {space}",
-  "sp.hits": "{n} med »{words}«, nyeste først.",
-  "sp.searched": "De nyeste {n} er gennemsøgt. Vis ældre for at søge længere tilbage.",
+  "sp.hits": {
+    "other": "{n} med »{words}«, nyeste først."
+  },
+  "sp.searched": {
+    "other": "De nyeste {n} er gennemsøgt. Vis ældre for at søge længere tilbage."
+  },
   "sp.noHit": "Intet om »{words}« i {space}.",
   "sp.everywhere": "Søg overalt",
   "sp.noneWaiting": "Der er ingen spørgsmål, der venter.",
@@ -201,8 +215,12 @@
   "home.sinceTime": "Siden kl. {time}",
   "home.nothing": "Intet nyt siden {day}.",
   "home.nothingTime": "Intet nyt siden kl. {time}.",
-  "home.count": "{n} nye opslag, heraf spørgsmål: {q}.",
-  "home.countMore": "Mere end {n} nye opslag.",
+  "home.count": {
+    "other": "{n} nye opslag, heraf spørgsmål: {q}."
+  },
+  "home.countMore": {
+    "other": "Mere end {n} nye opslag."
+  },
   "home.newestFirst": "Nyeste først, 10 ad gangen.",
   "home.which": "Hvad der vises",
   "home.newPosts": "Nye opslag",
@@ -212,7 +230,9 @@
   "home.seen": "Du har set alt op til {when}.",
   "home.newHere": "Nye her",
   "home.sayHelloTo": "Sig hej til {name}",
-  "home.allForYou": "Alle {n} til dig",
+  "home.allForYou": {
+    "other": "Alle {n} til dig"
+  },
   "home.partOf": "{space} er en del af {level}.",
   "fm.new": "Nyt",
   "fm.question": "{name} har svaret dig",
@@ -222,7 +242,9 @@
   "fm.mention": "{name} nævnte dig i {space}",
   "fm.somebody": "Nogen",
   "fm.gone": "Nogen nævnte dig i et opslag, der ikke er her længere.",
-  "fm.many": "{n} har svaret",
+  "fm.many": {
+    "other": "{n} har svaret"
+  },
   "fm.each": "Vis hver enkelt",
   "fm.seen": "Markér alle som set",
   "fm.nothing": "Svar til dig lander her.",
@@ -237,12 +259,18 @@
   "ev.call": "Videoopkald",
   "ev.atPlace": "På stedet",
   "ev.yourTime": "{when} (din tid)",
-  "ev.coming": "{n} kommer",
-  "ev.comingOf": "{n} af {of} kommer",
+  "ev.coming": {
+    "other": "{n} kommer"
+  },
+  "ev.comingOf": {
+    "other": "{n} af {of} kommer"
+  },
   "ev.imComing": "Jeg kommer",
   "ev.youCome": "Du kommer.",
   "ev.notAnyMore": "Kommer ikke alligevel",
-  "ev.full": "Alle {n} pladser er optaget.",
+  "ev.full": {
+    "other": "Alle {n} pladser er optaget."
+  },
   "ev.others": "Andre venter på en plads.",
   "ev.wait": "Sæt mig på ventelisten",
   "ev.youWait": "Du står på ventelisten. Vi skriver til dig, når der er en plads til dig.",
@@ -255,8 +283,10 @@
   "ev.noneSub": "Den står her, så snart den er.",
   "ev.afterThat": "Derefter",
   "ev.past": "Tidligere",
-  "ev.came": "{n} var med",
-  "ev.oneCame": "1 var med",
+  "ev.came": {
+    "other": "{n} var med",
+    "one": "1 var med"
+  },
   "ev.recording": "Optagelse",
   "ev.calendar": "I din kalender",
   "ev.calendarSub": "Et link til din kalender. Det viser, hvad du har sagt ja til. Alle, der har linket, kan se det.",
@@ -303,8 +333,12 @@
   "li.search": "Søg i biblioteket",
   "li.noHit": "Intet her hedder »{words}«.",
   "li.askIn": "Spørg i {space}",
-  "li.showAll": "Vis alle {n}",
-  "li.showAllOf": "Vis alle {n} i {shelf}",
+  "li.showAll": {
+    "other": "Vis alle {n}"
+  },
+  "li.showAllOf": {
+    "other": "Vis alle {n} i {shelf}"
+  },
   "li.nothing": "Hylderne er stadig tomme.",
   "li.nothingSub": "Det, teamet filmer eller printer til dig, kommer her.",
   "li.partOf": "Biblioteket er en del af {level}.",
@@ -341,8 +375,10 @@
   "mb.helper": "Hjælper",
   "mb.askMe": "Spørg mig om: {what}",
   "mb.askAbout": "Spørg mig om:",
-  "mb.helped": "{n} svar markeret som mest hjælpsomme",
-  "mb.helpedOne": "1 svar markeret som mest hjælpsomt",
+  "mb.helped": {
+    "other": "{n} svar markeret som mest hjælpsomme",
+    "one": "1 svar markeret som mest hjælpsomt"
+  },
   "mb.few": "Der står kun få på listen indtil videre. Teamet er her altid.",
   "mb.nobody": "Ingen på listen hedder »{name}«.",
   "mb.nobodySub": "Ikke alle har valgt at stå her. Du møder dem dér, hvor de skriver.",

@@ -95,7 +95,7 @@ export default function Report({ port, community, me }: MemberScreenProps) {
         </form>
         <aside className="col" style={{ gap: 20 }}>
           <section className="yellow"><p className="b" style={{ fontSize: 19 }}>{t("or.out.danger")}</p></section>
-          <p className="mu">{t(days === 1 ? "or.out.promiseOne" : "or.out.promise", { n: days })}</p>
+          <p className="mu">{t("or.out.promise", { n: days })}</p>
         </aside>
       </div>
     </div>

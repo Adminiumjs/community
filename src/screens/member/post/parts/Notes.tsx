@@ -47,7 +47,7 @@ export function FreshStrip({ n, onShow }: { n: number; onShow: () => void }) {
     <div role="status" className={n === 0 ? "vh" : undefined}>
       {n === 0 ? null : (
         <div className="note row between" style={{ alignItems: "center", padding: "8px 16px" }}>
-          <span className="b">{n === 1 ? t("tk.freshOne") : t("tk.fresh", { n })}</span>
+          <span className="b">{t("tk.fresh", { n })}</span>
           <Btn onClick={onShow}>{t("tk.show")}</Btn>
         </div>
       )}

@@ -9,7 +9,10 @@
   "pe.save": "Save",
   "pe.saved": "Saved.",
   "pe.ifYouLike": "only if you like",
-  "pe.left": "{n} left",
+  "pe.left": {
+    "one": "{n} left",
+    "other": "{n} left"
+  },
   "pe.quote": "“{text}”",
   "pe.refused": "Adminium did not take it. Load the page again and look once more.",
   "pe.approve": "Want to join",
@@ -28,7 +31,10 @@
   "pe.nobodySubOpen": "Anybody may join now, and nobody has to wait for you.",
   "pe.sentenceFor": "A sentence for {name}",
   "pe.sendNo": "Send the no",
-  "pe.noFinal": "{name} gets it by mail, with your sentence if you write one, and no other reason. What {name} wrote is deleted after {days} days; until then you can still let them in.",
+  "pe.noFinal": {
+    "one": "{name} gets it by mail, with your sentence if you write one, and no other reason. What {name} wrote is deleted after {n} day; until then you can still let them in.",
+    "other": "{name} gets it by mail, with your sentence if you write one, and no other reason. What {name} wrote is deleted after {n} days; until then you can still let them in."
+  },
   "pe.isIn": "{name} is in, and gets a mail.",
   "pe.isOut": "{name} gets your answer by mail.",
   "pe.alreadyIn": "{name} is in already.",
@@ -36,23 +42,44 @@
   "pe.alreadyNo": "{name} was already told no.",
   "pe.alreadyNoBy": "{by} already told {name} no.",
   "pe.askedGone": "{name} no longer asks.",
-  "pe.ruleOff": "{n} people wait, though they could have come in by themselves.",
-  "pe.ruleOffOne": "Somebody waits, though they could have come in by themselves.",
-  "pe.ruleOffSub": "The rule that lets people in by itself seems to be off in Adminium, under Automations: “Let people in while anyone may join” and “Let people in with an invitation”. Switched on, it works for the next ones. These here you let in yourself.",
+  "pe.ruleOff": {
+    "one": "{n} person waits, though they could have come in by themselves.",
+    "other": "{n} people wait, though they could have come in by themselves."
+  },
+  "pe.ruleOffSub": "The rules that let people in by themselves seem to be off in Adminium, under Automations: {rules}. Switched on, they work for the next ones. These here you let in yourself.",
   "pe.ruleOffAsk": "Ask the owner to look.",
-  "pe.letAll": "Let these {n} in",
-  "pe.letOne": "Let them in",
-  "pe.manyWait": "{n} people wait.",
+  "pe.letAll": {
+    "one": "Let them in",
+    "other": "Let these {n} in"
+  },
+  "pe.manyWait": {
+    "one": "{n} person waits.",
+    "other": "{n} people wait."
+  },
   "pe.longestFirst": "The one who waits longest comes first.",
   "pe.chooseSeveral": "Choose several",
   "pe.chooseOne": "One at a time",
-  "pe.chosen": "{n} chosen",
-  "pe.letNIn": "Let {n} in",
-  "pe.nNo": "Not this time, for {n}",
-  "pe.nNoTitle": "Say no to {n} people?",
+  "pe.chosen": {
+    "one": "{n} chosen",
+    "other": "{n} chosen"
+  },
+  "pe.letNIn": {
+    "one": "Let {n} in",
+    "other": "Let {n} in"
+  },
+  "pe.nNo": {
+    "one": "Not this time, for {n}",
+    "other": "Not this time, for {n}"
+  },
+  "pe.nNoTitle": {
+    "one": "Say no to {n} person?",
+    "other": "Say no to {n} people?"
+  },
   "pe.nNoSub": "Each of them gets it by mail, without a reason. You can still let them in later, one by one.",
-  "pe.didAll": "{n} answered.",
-  "pe.didAllSome": "{n} answered. {already} had an answer already.",
+  "pe.didAll": {
+    "one": "{n} answered.",
+    "other": "{n} answered."
+  },
   "pe.saidNo": "You said no to",
   "pe.saidNoBy": "{when} by {name}",
   "pe.saidNoKept": "Deleted on {day}",
@@ -61,10 +88,10 @@
   "pe.afterAllTitle": "Let {name} in after all?",
   "pe.afterAllSub": "{name} got a no by mail. Now {name} gets a second mail that says they are in.",
   "pe.people": "People waiting",
-  "pe.onePerson": "One person",
-  "pe.nPeople": "{n} people",
-  "pe.oneAsks": "1 person wants to join.",
-  "pe.nAsk": "{n} people want to join.",
+  "pe.nAsk": {
+    "one": "{n} person wants to join.",
+    "other": "{n} people want to join."
+  },
   "pe.look": "Look",
   "pe.nobodyYet": "Nobody is here yet",
   "pe.nobodyYetSub": "Share your invitation, or bring people along from a list you have.",
@@ -73,7 +100,10 @@
   "pe.cameAt": "came at {time}",
   "pe.cameOn": "came {day}",
   "pe.writeTo": "Write to {name}",
-  "pe.writeAll": "Write to all {n}",
+  "pe.writeAll": {
+    "one": "Write to all {n}",
+    "other": "Write to all {n}"
+  },
   "pe.writeThem": "Write to them",
   "pe.export": "Export",
   "pe.exportFailed": "The file could not be made. Try again.",
@@ -108,7 +138,10 @@
   "pe.s.until": "until {day}",
   "pe.s.openUntil": "open until {day}",
   "pe.s.moneyOpen": "{day}, money open",
-  "pe.quietSub": "No visit for {days} days. One friendly line does more than three mails.",
+  "pe.quietSub": {
+    "one": "No visit for {n} day. One friendly line does more than three mails.",
+    "other": "No visit for {n} days. One friendly line does more than three mails."
+  },
   "pe.nOf": "{n} of {total}.",
   "pe.needsFirst": "What needs you stands first.",
   "pe.searchQuicker": "Searching is quicker than turning pages.",
@@ -117,27 +150,45 @@
   "pe.moreFit": "There are more. Type a few letters of the name.",
   "pe.msgWhom": "Whom do you write to?",
   "pe.msgTo": "Write to {name}",
-  "pe.msgToMany": "Write to {n} people",
+  "pe.msgToMany": {
+    "one": "Write to {n} person",
+    "other": "Write to {n} people"
+  },
   "pe.msgEach": "Everybody gets it on their own, by mail and here, and sees nobody else:",
   "pe.msgOne": "It arrives by mail and here. An answer lands under Messages.",
-  "pe.andMore": "{n} more",
-  "pe.msgFirstOnly": "It goes to the first {n}. Write to the others after them.",
+  "pe.andMore": {
+    "one": "{n} more",
+    "other": "{n} more"
+  },
+  "pe.msgFirstOnly": {
+    "one": "It goes to the first {n}. Write to the others after them.",
+    "other": "It goes to the first {n}. Write to the others after them."
+  },
   "pe.msgAbout": "What it is about",
   "pe.msgText": "Your message",
   "pe.send": "Send",
-  "pe.sendN": "Send to {n} people",
+  "pe.sendN": {
+    "one": "Send to {n} person",
+    "other": "Send to {n} people"
+  },
   "pe.msgSentOne": "{name} has your message.",
-  "pe.msgSent": "{n} people have your message.",
-  "pe.msgSome": "{n} of {total} have it. Send again for the others: nobody gets it twice.",
+  "pe.msgSent": {
+    "one": "{n} person has your message.",
+    "other": "{n} people have your message."
+  },
+  "pe.msgSome": {
+    "one": "{n} of {total} has it. Send again for the others: nobody gets it twice.",
+    "other": "{n} of {total} have it. Send again for the others: nobody gets it twice."
+  },
   "pe.needCard": "You have no name card yet, and members see who writes to them. Ask the owner to make one for you.",
   "pe.askedOn": "asked {when}",
   "pe.camePast": "came {when}",
   "pe.neverHere": "never here since",
   "pe.byInvitation": "by the invitation “{name}”",
-  "pe.onePost": "1 post",
-  "pe.nPosts": "{n} posts",
-  "pe.oneAnswer": "1 answer",
-  "pe.nAnswers": "{n} answers",
+  "pe.nPosts": {
+    "one": "{n} post",
+    "other": "{n} posts"
+  },
   "pe.wroteNothing": "Nothing that is shown now.",
   "pe.decided": "What the team decided",
   "pe.decidedNothing": "Nothing so far.",
@@ -185,7 +236,7 @@
   "pe.m.next": "Changes to {level} on {day}.",
   "pe.m.renews": "Renews {day}.",
   "pe.a.change": "Change level",
-  "pe.a.pause": "Take a break",
+  "pe.a.pause": "Pause the membership",
   "pe.a.resume": "End the break",
   "pe.a.cancel": "Stop the renewal",
   "pe.a.undo": "Renew again after all",
@@ -225,7 +276,7 @@
   "pe.undoSub": "{level} goes on, and {name} is charged at the next renewal.",
   "pe.undoDo": "Renew again",
   "pe.undoDone": "It is renewed again.",
-  "pe.pauseTitle": "Take a break?",
+  "pe.pauseTitle": "Pause the membership?",
   "pe.pauseSub": "From {day} on nothing is charged, and what only {level} opens is closed, until somebody ends the break.",
   "pe.pauseSubNow": "Nothing is charged, and what only {level} opens is closed, until somebody ends the break.",
   "pe.pauseDo": "Begin the break",
@@ -351,8 +402,10 @@
   "pe.weeklyMissingMany": "Some things are missing",
   "pe.weeklyNext": "Next: {when}",
   "pe.weeklyOff": "It is switched off",
-  "pe.weeklyOne": "1 person said yes to it.",
-  "pe.weeklyMany": "{n} people said yes to it.",
+  "pe.weeklyMany": {
+    "one": "{n} person said yes to it.",
+    "other": "{n} people said yes to it."
+  },
   "pe.weeklySettings": "Day, time and address",
   "pe.weeklyOwn": "Everybody gets only what they may read.",
   "pe.newEvent": "New event",
@@ -366,9 +419,15 @@
   "pe.evCancelled": "Cancelled",
   "pe.evRecorded": "Something of it is in the library",
   "pe.evOver": "Over",
-  "pe.evCame": "{n} said yes",
+  "pe.evCame": {
+    "one": "{n} said yes",
+    "other": "{n} said yes"
+  },
   "pe.evNobody": "Nobody has said yes yet.",
-  "pe.evWait": "{n} wait",
+  "pe.evWait": {
+    "one": "{n} waits",
+    "other": "{n} wait"
+  },
   "pe.evNoLink": "no link yet",
   "pe.whoAll": "Everybody",
   "pe.whoList": "Only its list",
@@ -399,13 +458,19 @@
   "pe.linkFrom": "Members get it from {time}, an hour before.",
   "pe.linkHour": "Members get it an hour before. You can add it later.",
   "pe.linkWrong": "This is not a link. It begins with https://",
-  "pe.linkLate": "No link yet. {n} people come at {time}, and they look for it from {from}.",
+  "pe.linkLate": {
+    "one": "No link yet. {n} person comes at {time}, and they look for it from {from}.",
+    "other": "No link yet. {n} people come at {time}, and they look for it from {from}."
+  },
   "pe.linkSoon": "It starts {when}, and has no link.",
   "pe.linkNow": "It has begun, and has no link.",
   "pe.linkToday": "This also stands on Today.",
   "pe.places": "Places",
   "pe.placesNone": "empty: no limit",
-  "pe.placesFew": "{n} people said yes already.",
+  "pe.placesFew": {
+    "one": "{n} person said yes already.",
+    "other": "{n} people said yes already."
+  },
   "pe.placesWrong": "Write a whole number, or leave it empty.",
   "pe.space": "Space",
   "pe.spaceMissing": "It needs a space.",
@@ -428,8 +493,10 @@
   "pe.tellPeople": "Tell people by mail",
   "pe.waiting": "Waiting for a place, {n}",
   "pe.waitFull": "No place is free. Raise the number of places, or wait until somebody cancels.",
-  "pe.waitFreeOne": "1 place is free. Whoever you give it to gets a mail.",
-  "pe.waitFree": "{n} places are free. Whoever you give one to gets a mail.",
+  "pe.waitFree": {
+    "one": "{n} place is free. Whoever you give it to gets a mail.",
+    "other": "{n} places are free. Whoever you give one to gets a mail."
+  },
   "pe.waitFreeAll": "There is no limit any more. Whoever you give a place to gets a mail.",
   "pe.waitSince": "since {when}",
   "pe.givePlace": "Give the place",
@@ -439,10 +506,15 @@
   "pe.offListNamed": "Take {name} off the list",
   "pe.offListDone": "{name} is off the list.",
   "pe.whoComes": "Who comes, {n}",
-  "pe.showAll": "Show all {n}",
+  "pe.showAll": {
+    "one": "Show all {n}",
+    "other": "Show all {n}"
+  },
   "pe.moveTitle": "Move “{title}”",
-  "pe.moveOne": "Move and tell 1 person",
-  "pe.moveMany": "Move and tell {n} people",
+  "pe.moveMany": {
+    "one": "Move and tell {n} person",
+    "other": "Move and tell {n} people"
+  },
   "pe.moveNone": "Save",
   "pe.movedTold": "It has moved. Whoever said yes gets a mail.",
   "pe.whyOne": "Why, in one sentence",
@@ -450,8 +522,10 @@
   "pe.whyCancel": "Whoever said yes gets it by mail.",
   "pe.whyNobody": "Nobody has said yes, so no mail goes out.",
   "pe.cancelTitle": "Cancel “{title}”?",
-  "pe.cancelOne": "Cancel it and tell 1 person",
-  "pe.cancelMany": "Cancel it and tell {n} people",
+  "pe.cancelMany": {
+    "one": "Cancel it and tell {n} person",
+    "other": "Cancel it and tell {n} people"
+  },
   "pe.cancelNone": "Cancel it",
   "pe.cancelFinal": "A cancelled event does not come back. For another day, move it instead.",
   "pe.cancelDone": "It is cancelled.",
@@ -461,8 +535,6 @@
   "pe.tellSub": "This becomes a post in {space}, and everybody there who wants such mails gets one.",
   "pe.mailsOff": "Mails are switched off in the settings. It becomes a post only.",
   "pe.mailsNobody": "Nobody who can see this space wants such mails. It becomes a post only.",
-  "pe.sendMailOne": "Send 1 mail",
-  "pe.sendMails": "Send {n} mails",
   "pe.onlyPost": "Only post it",
   "pe.noWayBack": "You can’t take a mail back.",
   "pe.postIsIn": "It is posted.",
@@ -501,14 +573,19 @@
   "pe.shelves": "Collections",
   "pe.shelf": "Collection",
   "pe.hidden": "hidden",
-  "pe.things": "{n} things",
+  "pe.things": {
+    "one": "{n} thing",
+    "other": "{n} things"
+  },
   "pe.shelfIn": "In {space}. Who sees it: {who}.",
   "pe.moveUp": "Move {title} up",
   "pe.moveDown": "Move {title} down",
   "pe.shelfHidden": "Hidden. Members do not see this collection or what is in it.",
   "pe.shelfShut": "{space} is closed, so nobody sees this.",
-  "pe.nChosen": "{n} chosen",
-  "pe.publishN": "Publish {n}",
+  "pe.publishN": {
+    "one": "Publish {n}",
+    "other": "Publish {n}"
+  },
   "pe.published": "It is in the library.",
   "pe.shelfEmpty": "Nothing in it yet. Members see the collection once something is.",
   "pe.choose": "Choose {name}",
@@ -569,11 +646,15 @@
   "pe.wr.pin": "Keep it at the top of the space",
   "pe.wr.pinSub": "Until you unpin it.",
   "pe.wr.mail": "Tell everybody by mail",
-  "pe.wr.mailOne": "1 person can see it and wants such mails.",
-  "pe.wr.mailMany": "{n} people can see it and want such mails.",
+  "pe.wr.mailMany": {
+    "one": "{n} person can see it and wants such mails.",
+    "other": "{n} people can see it and want such mails."
+  },
   "pe.wr.post": "Post it",
-  "pe.wr.postMailOne": "Post it and send 1 mail",
-  "pe.wr.postMail": "Post it and send {n} mails",
+  "pe.wr.postMail": {
+    "one": "Post it and send {n} mail",
+    "other": "Post it and send {n} mails"
+  },
   "pe.wr.before": "What the team wrote",
   "pe.wr.nothing": "Nothing so far.",
   "pe.wr.told": "told by mail",
@@ -600,9 +681,14 @@
   "pe.im.noColumn": "None",
   "pe.im.column": "Column {n}: {like}",
   "pe.im.pasted": "Pasted addresses",
-  "pe.im.lineOne": "1 line",
-  "pe.im.lines": "{n} lines",
-  "pe.im.cut": "Only the first {n} lines are looked at. {more} more stand after them: bring those in a second list.",
+  "pe.im.lines": {
+    "one": "{n} line",
+    "other": "{n} lines"
+  },
+  "pe.im.cut": {
+    "one": "Only the first {n} line is looked at. Lines after it: {more}. Bring those in a second list.",
+    "other": "Only the first {n} lines are looked at. Lines after them: {more}. Bring those in a second list."
+  },
   "pe.im.c.email": "Mail address",
   "pe.im.c.name": "Name",
   "pe.im.c.surname": "Family name",
@@ -610,7 +696,10 @@
   "pe.im.nobodySub": "Look beside why each line is left out, or choose the right column above.",
   "pe.im.first": "The first of them",
   "pe.im.noName": "none",
-  "pe.im.andSo": "And {n} more.",
+  "pe.im.andSo": {
+    "one": "And {n} more.",
+    "other": "And {n} more."
+  },
   "pe.im.why": "Why may you write to these people?",
   "pe.im.b.member_before": "They were members with us before",
   "pe.im.b.asked": "They asked to be told",
@@ -624,16 +713,25 @@
   "pe.im.letter": "What they get",
   "pe.im.once": "One invitation each, no reminder. Nobody is a member before they say yes.",
   "pe.im.mailsOff": "Mails are switched off in the settings, so no invitation could go out.",
-  "pe.im.stopped": "{n} of {total} are sent. The line was gone for a moment. Press again: nobody gets a second one.",
+  "pe.im.stopped": {
+    "one": "{n} of {total} is sent. The line was gone for a moment. Press again: nobody gets a second one.",
+    "other": "{n} of {total} are sent. The line was gone for a moment. Press again: nobody gets a second one."
+  },
   "pe.im.choose": "Choose one. Without it no invitation goes out.",
-  "pe.im.sendOne": "Send 1 invitation",
-  "pe.im.send": "Send {n} invitations",
+  "pe.im.send": {
+    "one": "Send {n} invitation",
+    "other": "Send {n} invitations"
+  },
   "pe.im.going": "{n} of {total}",
-  "pe.im.sentOne": "1 invitation is on its way.",
-  "pe.im.sent": "{n} invitations are on their way.",
+  "pe.im.sent": {
+    "one": "{n} invitation is on its way.",
+    "other": "{n} invitations are on their way."
+  },
   "pe.im.allGood": "Every line is fine",
-  "pe.im.leftOne": "1 line is left out",
-  "pe.im.left": "{n} lines are left out",
+  "pe.im.left": {
+    "one": "{n} line is left out",
+    "other": "{n} lines are left out"
+  },
   "pe.im.faults": "Lines that are left out",
   "pe.im.line": "Line",
   "pe.im.whatWrong": "What is wrong",
@@ -648,9 +746,11 @@
   "pe.im.f.invitedOn": "was invited {day}",
   "pe.im.before": "Invited so far",
   "pe.im.kept": "Addresses of people who do not join are deleted after 90 days. An address you delete can be invited again by a later list.",
-  "pe.im.counts": "{n} sent, {joined} joined",
   "pe.im.over": "no longer works",
-  "pe.im.sendRest": "Send the {n} that are left",
+  "pe.im.sendRest": {
+    "one": "Send the {n} that is left",
+    "other": "Send the {n} that are left"
+  },
   "pe.im.end": "End the invitation",
   "pe.im.ended": "The link in these mails no longer lets anybody in.",
   "pe.im.who": "Who is on it",
@@ -663,5 +763,17 @@
   "pe.im.forgotten": "The address is deleted.",
   "pe.namesake": "Has the same name as {name} of the team",
   "pe.namesakeSub": "It may be chance. If it is meant to deceive, write to them or ban them. Whoever of the team it really is, you link under Settings, Team.",
-  "pe.namesakeTag": "Named like the team"
+  "pe.namesakeTag": "Named like the team",
+  "pe.didSome": {
+    "one": "{n} had an answer already.",
+    "other": "{n} had an answer already."
+  },
+  "pe.im.nSent": {
+    "one": "{n} sent",
+    "other": "{n} sent"
+  },
+  "pe.im.nJoined": {
+    "one": "{n} joined",
+    "other": "{n} joined"
+  }
 }

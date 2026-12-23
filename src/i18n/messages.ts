@@ -8,7 +8,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-type Words = Record<string, string>;
+import type { Word, Words } from "./word.ts";
+
 export const PART_NAMES = ["shared", "join", "talk", "run", "people", "order"] as const;
 export type Part = (typeof PART_NAMES)[number];
 const TAGS = ["en-US", "de-DE", "fr-FR", "da-DK", "cs-CZ", "ar-EG", "zh-CN", "zh-TW"];
@@ -19,3 +20,6 @@ export const PARTS: Record<string, Record<Part, Words>> = Object.fromEntries(TAG
 const flat = (tag: string): Words => Object.assign({}, ...Object.values(PARTS[tag]!)) as Words;
 /** Every language's words, flattened. */
 export const MESSAGES: Record<string, Words> = Object.fromEntries(TAGS.map((tag) => [tag, { ...flat("en-US"), ...flat(tag) }]));
+/** What Adminium shows of the app itself, its name and its menu: plain texts only. */
+const plain = (entry: [string, Word]): entry is [string, string] => typeof entry[1] === "string";
+export const SURFACE_MESSAGES: Record<string, Record<string, string>> = Object.fromEntries(Object.entries(MESSAGES).map(([tag, words]) => [tag, Object.fromEntries(Object.entries(words).filter(plain))]));

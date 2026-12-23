@@ -12,8 +12,10 @@
   "or.out.sub": "Účet nepotřebujete.",
   "or.out.inside": "Jde o příspěvek nebo o člena? Pak je rychlejší „Nahlásit“ hned vedle.",
   "or.out.danger": "Pokud je někdo v nebezpečí, zavolejte nejdřív policii.",
-  "or.out.promise": "Rozhodneme do {n} dnů a napíšeme vám. Intimní snímek: do 48 hodin.",
-  "or.out.promiseOne": "Rozhodneme do {n} dne a napíšeme vám. Intimní snímek: do 48 hodin.",
+  "or.out.promise": {
+    "other": "Rozhodneme do {n} dnů a napíšeme vám. Intimní snímek: do 48 hodin.",
+    "one": "Rozhodneme do {n} dne a napíšeme vám. Intimní snímek: do 48 hodin."
+  },
   "or.out.where": "Kde to je?",
   "or.out.whereHint": "Odkaz, nebo popište, kde jste to viděli.",
   "or.out.what": "O co jde?",
@@ -135,8 +137,10 @@
   "or.r.isEmptied": "Vymazáno",
   "or.r.this": "Tohle bylo nahlášeno",
   "or.r.cover": "Stisknutím zobrazíte obrázek",
-  "or.r.more": "Další odpovědi před těmito nebo po nich: {n}.",
-  "or.r.moreOne": "Před těmito nebo po nich je ještě {n} odpověď.",
+  "or.r.more": {
+    "other": "Další odpovědi před těmito nebo po nich: {n}.",
+    "one": "Před těmito nebo po nich je ještě {n} odpověď."
+  },
   "or.r.noWordsLeft": "Nic z toho nezbylo.",
   "or.r.whatWrote": "Co bylo napsáno",
   "or.r.noWords": "Nic k tomu napsáno nebylo.",
@@ -151,15 +155,18 @@
   "or.r.late": "Čas vypršel. Rozhodněte teď.",
   "or.r.byLaw": "48 hodin u intimního snímku.",
   "or.r.whyWho": "Proč a od koho",
-  "or.r.people": "{n} os.",
-  "or.r.andOne": "Další: {n}",
-  "or.r.andMore": "Další: {n}",
+  "or.r.andMore": {
+    "other": "Další: {n}",
+    "one": "Další: {n}"
+  },
   "or.r.onlyTeam": "Jména jsou jen pro tým.",
   "or.r.noAccount": "Někdo bez účtu",
   "or.r.before": "Předtím",
   "or.r.nothingBefore": "Za 12 měsíců nic.",
-  "or.r.hidOnce": "Této osobě už bylo jednou něco skryto.",
-  "or.r.hidTimes": "Této osobě už bylo něco skryto {n}×.",
+  "or.r.hidTimes": {
+    "other": "Této osobě už bylo něco skryto {n}×.",
+    "one": "Této osobě už bylo jednou něco skryto."
+  },
   "or.r.withAccount": "Zmizelo s účtem.",
   "or.r.byTeam": "Tohle napsal tým.",
   "or.r.oncePicked": "Zobrazí se, až vyberete příspěvek.",
@@ -216,8 +223,10 @@
   "or.d.removed": "Odstraněno",
   "or.d.warned": "Napomenuto",
   "or.d.paused": "Přístup pozastaven",
-  "or.d.pausedOne": "Přístup pozastaven na {n} den",
-  "or.d.pausedFor": "Přístup pozastaven, dny: {n}",
+  "or.d.pausedFor": {
+    "other": "Přístup pozastaven, dny: {n}",
+    "one": "Přístup pozastaven na {n} den"
+  },
   "or.d.banned": "Vyloučení",
   "or.d.lifted": "Znovu přijato",
   "or.d.emptied": "Jmenovka vymazána",
@@ -414,5 +423,8 @@
   "or.k.everywhere": "Všude",
   "or.k.askLaw": "právo",
   "or.k.askTax": "daně",
-  "or.k.pick": "Co bychom udělali:"
+  "or.k.pick": "Co bychom udělali:",
+  "or.b.unused": {
+    "other": ""
+  }
 }

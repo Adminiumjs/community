@@ -14,7 +14,7 @@ import { useFormat } from "../../../../i18n/useFormat.tsx";
 import type { Reach } from "../../../../staff/port.ts";
 import { goTeam, tell } from "../../../../staff/state.ts";
 import { SaveRow, Text, useForm, Yes, type PartProps } from "./form.tsx";
-import { Ask, Read, useCounted, useNames, usePeople, useSave } from "./shared.tsx";
+import { Ask, Read, useNames, useSave } from "./shared.tsx";
 
 export const JoiningPart = (props: PartProps) => <Read read={() => Promise.all([readJoining(props.port), readCrowd(props.port), props.port.reach()])}>{([now, crowd, reach]) => <Joining {...props} now={now} links={reachable(reach) ? reach : null} without={without(crowd)} />}</Read>;
 
@@ -22,7 +22,6 @@ type Links = (Reach & { address: string }) | null;
 const WAYS = ["open", "approval", "invitation"] as const;
 function Joining({ now, links, without, ...props }: PartProps & { now: JoiningNow; /** Null: a link would lead nowhere yet. */ links: Links; /** People who are in without a level. */ without: number }) {
   const { t } = useI18n();
-  const people = usePeople();
   const form = useForm(props, ["joining", "free_joining", "answers_days", "keep_signed_in_days", "idle_days"]);
   const [close, setClose] = useState(false);
   const freeOff = form.patch["free_joining"] === false;
@@ -33,7 +32,7 @@ function Joining({ now, links, without, ...props }: PartProps & { now: JoiningNo
           <legend>{t("rn.whoMayJoin")}</legend>
           {WAYS.map((w) => <Radio key={w} name="joining" checked={form.draft["joining"] === w} onChange={() => form.put("joining", w)} label={t(`rn.way.${w}`)} sub={t(`rn.waySub.${w}`)} />)}
         </fieldset>
-        {form.patch["joining"] !== undefined ? <Note>{t("rn.joinFromNow")}{now.waiting > 0 && form.draft["joining"] !== "approval" ? ` ${t(now.waiting === 1 ? "rn.stillOneWaits" : "rn.stillWait", { people: people(now.waiting) })}` : null}</Note> : null}
+        {form.patch["joining"] !== undefined ? <Note>{t("rn.joinFromNow")}{now.waiting > 0 && form.draft["joining"] !== "approval" ? ` ${t("rn.stillWait", { n: now.waiting })}` : null}</Note> : null}
         <Yes form={form} column="free_joining" label={t("rn.freeJoining")} sub={t("rn.freeJoiningSub")} />
         {freeOff && now.levels.length === 0 ? <Note tone="warn" action={<Go className="btn" href={teamHref("level", "new")} onGo={() => goTeam("level", "new")}>{t("rn.makeLevel")}</Go>}>{t("rn.freeOffNoLevel")}</Note> : null}
         <h2 className="h3">{t("rn.keeping")}</h2>
@@ -56,7 +55,6 @@ function Joining({ now, links, without, ...props }: PartProps & { now: JoiningNo
 /** Without free joining the open spaces are still open to whoever is in already: that is said, and can be changed at once. */
 function FreeOff({ port, now, without, busy, onClose, onOff }: PartProps & { now: JoiningNow; without: number; busy: boolean; onClose: () => void; onOff: () => void }) {
   const { t } = useI18n();
-  const counted = useCounted();
   const names = useNames();
   const save = useSave();
   const [spaces, setSpaces] = useState<string[]>(now.spacesForAll.map((s) => s.id));
@@ -70,10 +68,10 @@ function FreeOff({ port, now, without, busy, onClose, onOff }: PartProps & { now
         <Btn large busy={busy} onClick={onOff}>{t("rn.leaveAllOpen")}</Btn>
       </>
     }>
-      <p style={{ fontSize: 18 }}>{counted(without, n === 1 ? "rn.freeOffOne" : "rn.freeOffSays", { n, names: names(now.spacesForAll.map((s) => s.name)) })}</p>
+      <p style={{ fontSize: 18 }}>{t("rn.freeOffSays", { n, names: names(now.spacesForAll.map((s) => s.name)) })}{without > 0 ? ` ${t("rn.freeOffPeople", { n: without })}` : null}</p>
       <fieldset className="rn-set"><legend>{t("rn.whichMove")}</legend>{now.spacesForAll.map((s) => <Check key={s.id} checked={spaces.includes(s.id)} onChange={(on) => setSpaces((l) => flip(l, s.id, on))} label={s.name} />)}</fieldset>
       <fieldset className="rn-set"><legend>{t("rn.onlyFor")}</legend>{now.levels.map((l) => <Check key={String(l["id"])} checked={levels.includes(String(l["id"]))} onChange={(on) => setLevels((x) => flip(x, String(l["id"]), on))} label={l["period"] === "year" ? t("rn.byTheYear", { name: str(l["name"]) ?? "" }) : (str(l["name"]) ?? "")} />)}</fieldset>
-      {without > 0 ? <p>{counted(without, "rn.thenShut")}</p> : null}
+      {without > 0 ? <p>{t("rn.thenShut", { n: without })}</p> : null}
       {save.failed}
     </Sheet>
   );
@@ -140,7 +138,7 @@ function Invitations({ port, now, links }: PartProps & { now: JoiningNow; links:
           <li key={i.id} className="rn-line col" style={{ padding: "12px 0", gap: 6 }}>
             <p className="row between wrap"><b className="b" dir="auto">{i.label}</b>{i.works ? null : <Tag>{t("rn.over")}</Tag>}</p>
             {i.works && links !== null ? <p className="s" dir="ltr" style={{ overflowWrap: "anywhere" }}>{address(i.code)}</p> : null}
-            <p className="s mu">{[t(i.used === 0 ? "rn.usedNone" : i.used === 1 ? "rn.usedOnce" : "rn.used", { n: i.used }), ...(i.most === null ? [] : [t("rn.atMost", { n: i.most })]), ...(i.endsOn === null ? [] : [t("rn.until", { day: f.dayYear(i.endsOn) })]), ...(level(i.levelId) === null ? [] : [t("rn.suggests", { level: level(i.levelId)! })])].join(" ")}</p>
+            <p className="s mu">{[t(i.used === 0 ? "rn.usedNone" : "rn.used", { n: i.used }), ...(i.most === null ? [] : [t("rn.atMost", { n: i.most })]), ...(i.endsOn === null ? [] : [t("rn.until", { day: f.dayYear(i.endsOn) })]), ...(level(i.levelId) === null ? [] : [t("rn.suggests", { level: level(i.levelId)! })])].join(" ")}</p>
             <div className="row wrap" style={{ gap: 6 }}>
               {i.works ? <>{links === null ? null : <Btn icon="copy" onClick={() => copy(i.code)}>{t("rn.copyLink")}</Btn>}<Btn kind="quiet" onClick={() => setOff(i)}>{t("rn.switchOff")}</Btn></> : i.over ? <Btn busy={save.busy} onClick={() => void save.run(() => endInvitation(port, i.id, false))}>{t("rn.switchOn")}</Btn> : null}
             </div>

@@ -67,7 +67,7 @@ export const OUTBOX: Table = table(
   [
     id,
     choice("kind", "Kind", MAIL_KINDS),
-    fk("person_id", "people", "To", true),
+    fk("person_id", "people", "Goes to", true),
     ...Object.values(MAIL_LINKS).map(([column, to, label]): Column => fk(column, to, label, true)),
     text("to_address", 254, "Sent to", opt),
     text("language", 16, "Language", opt),

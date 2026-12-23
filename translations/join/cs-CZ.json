@@ -305,7 +305,9 @@
   "jn.lookAt": "Zobrazit {level}",
   "jn.openPage": "Platební stránka je ještě otevřená: {level}",
   "jn.openPageSub": "Zatím není nic zaplaceno. Pokud to byl omyl, nic nedělejte: zavře se sama.",
-  "jn.noticeWaits": "Novinky o vašem členství: {n}",
+  "jn.noticeWaits": {
+    "other": "Novinky o vašem členství: {n}"
+  },
   "jn.readIt": "Přečíst",
   "jn.withdrawFrom": "Odstoupit od úrovně {level}",
   "jn.youGet": "Dostanete zpět",
@@ -366,7 +368,9 @@
   "jn.notNowAny": "To teď nejde. Načtěte stránku znovu a podívejte se, jak to vypadá.",
   "jn.notUndone": "S tímto způsobem platby to nejde.",
   "jn.yourCard": "Vaše karta",
-  "jn.nNew": "Nové: {n}",
+  "jn.nNew": {
+    "other": "Nové: {n}"
+  },
   "jn.noNotices": "Nic se nemění",
   "jn.noNoticesSub": "Pokud se na vašem členství něco změní, dočtete se to nejdřív tady a v e-mailu.",
   "jn.changesOn": "Změní se {day}.",
@@ -385,7 +389,9 @@
   "jn.answered": "Zodpovězeno",
   "jn.closed": "Uzavřeno",
   "jn.closedSub": "Toto je uzavřené. Pokud je ještě něco, napište novou zprávu.",
-  "jn.manyOpen": "Na odpověď ještě čekají vaše zprávy: {n}. Pokračujte v některé z nich.",
+  "jn.manyOpen": {
+    "other": "Na odpověď ještě čekají vaše zprávy: {n}. Pokračujte v některé z nich."
+  },
   "jn.weAnswer": "Tým si to přečte a odpoví tady. Dostanete e-mail.",
   "jn.editCard": "Upravit kartu",
   "jn.mails": "E-maily",
@@ -511,5 +517,7 @@
   "jn.declaredLateSub": "Přišlo po uplynutí 14 dnů, během kterých můžete odstoupit. Tým se na to podívá a napíše vám.",
   "jn.withdrawnPending": "Jedna platba je ještě na cestě. Vrátí se, jakmile dorazí.",
   "jn.cancelFreeFee": "{level} končí {day} a nic dalšího se nestrhne. Vstupní poplatek do dnů zdarma nepatří.",
-  "jn.cancelBack": "Za dobu potom dostanete zpět {sum}."
+  "jn.cancelBack": "Za dobu potom dostanete zpět {sum}.",
+  "jn.cancelNow": "{level} skončí hned.",
+  "jn.freeTitle": "Zdarma do {day}"
 }

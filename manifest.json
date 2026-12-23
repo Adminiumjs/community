@@ -624,14 +624,14 @@
             "ref": "answers_days",
             "type": "int",
             "label": {
-              "en-US": "Keep answers for (days after the decision)",
-              "de-DE": "Antworten behalten (Tage nach der Entscheidung)",
-              "fr-FR": "Garder les réponses pendant (jours après la décision)",
-              "da-DK": "Gem svar i (dage efter afgørelsen)",
-              "cs-CZ": "Uchovat odpovědi (dny po rozhodnutí)",
-              "ar-EG": "الاحتفاظ بالإجابات (أيام بعد القرار)",
-              "zh-CN": "回答保留时间（决定后的天数）",
-              "zh-TW": "回答保留時間（決定後的天數）"
+              "en-US": "Keep answers for (days after somebody was let in)",
+              "de-DE": "Antworten behalten (Tage nach der Aufnahme)",
+              "fr-FR": "Garder les réponses pendant (jours après l'acceptation)",
+              "da-DK": "Gem svar i (dage efter at nogen blev lukket ind)",
+              "cs-CZ": "Uchovat odpovědi (dny po přijetí)",
+              "ar-EG": "الاحتفاظ بالإجابات (أيام بعد القبول)",
+              "zh-CN": "回答保留时间（批准后的天数）",
+              "zh-TW": "回答保留時間（同意後的天數）"
             },
             "default": 90,
             "rules": {
@@ -2649,14 +2649,14 @@
               "in"
             ],
             "label": {
-              "en-US": "Opens doors that are",
-              "de-DE": "Öffnet Türen, die",
-              "fr-FR": "Ouvre les portes qui sont",
-              "da-DK": "Åbner døre, der er",
-              "cs-CZ": "Otevírá dveře, které jsou",
-              "ar-EG": "يفتح الأبواب التي حالتها",
-              "zh-CN": "可打开的入口状态",
-              "zh-TW": "可開啟的入口狀態"
+              "en-US": "Which doors it opens",
+              "de-DE": "Welche Türen es öffnet",
+              "fr-FR": "Portes ouvertes",
+              "da-DK": "Hvilke døre den åbner",
+              "cs-CZ": "Které dveře otevírá",
+              "ar-EG": "الأبواب التي يفتحها",
+              "zh-CN": "可打开的入口",
+              "zh-TW": "可開啟的入口"
             },
             "default": "in",
             "rules": {
@@ -3016,6 +3016,57 @@
                 },
                 "strict": true,
                 "clearOnBack": true
+              }
+            }
+          },
+          {
+            "ref": "answers_until",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Answers deleted from",
+              "de-DE": "Antworten werden gelöscht ab",
+              "fr-FR": "Réponses supprimées à partir du",
+              "da-DK": "Svar slettes fra",
+              "cs-CZ": "Odpovědi se mažou od",
+              "ar-EG": "تُحذف الإجابات ابتداءً من",
+              "zh-CN": "回答删除日期",
+              "zh-TW": "回答刪除日期"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": {
+                  "moment": {
+                    "column": "refused_at",
+                    "time": "00:00",
+                    "plus": {
+                      "days": 90
+                    },
+                    "or": [
+                      {
+                        "column": "let_in_at",
+                        "time": "00:00",
+                        "plus": {
+                          "days": {
+                            "table": "settings",
+                            "column": "answers_days"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                },
+                "on": [
+                  {
+                    "column": "let_in_at",
+                    "filled": true
+                  },
+                  {
+                    "column": "refused_at",
+                    "filled": true
+                  }
+                ],
+                "strict": true
               }
             }
           },
@@ -6985,14 +7036,14 @@
             "type": "text",
             "maxLength": 16,
             "label": {
-              "en-US": "Left as it is, while",
-              "de-DE": "So belassen, solange",
-              "fr-FR": "Laissé tel quel tant que",
-              "da-DK": "Ladt, som det er, så længe",
-              "cs-CZ": "Ponecháno beze změny, dokud",
-              "ar-EG": "تُرك كما هو ما دام",
-              "zh-CN": "保持不变，期间",
-              "zh-TW": "維持不變，期間"
+              "en-US": "Left as it is while the status is",
+              "de-DE": "So belassen, solange der Status ist",
+              "fr-FR": "Laissé tel quel tant que le statut est",
+              "da-DK": "Ladt være, så længe status er",
+              "cs-CZ": "Ponecháno beze změny, dokud je stav",
+              "ar-EG": "تُرك كما هو ما دامت الحالة",
+              "zh-CN": "保持不变，只要状态为",
+              "zh-TW": "維持不變，只要狀態為"
             },
             "nullable": true,
             "rules": {
@@ -7388,14 +7439,14 @@
             "ref": "ends_on",
             "type": "date",
             "label": {
-              "en-US": "To",
-              "de-DE": "An",
-              "fr-FR": "À",
-              "da-DK": "Til",
-              "cs-CZ": "Komu",
-              "ar-EG": "إلى",
+              "en-US": "Until",
+              "de-DE": "Bis",
+              "fr-FR": "Jusqu'au",
+              "da-DK": "Indtil",
+              "cs-CZ": "Do",
+              "ar-EG": "حتى",
               "zh-CN": "至",
-              "zh-TW": "至"
+              "zh-TW": "直到"
             }
           },
           {
@@ -8415,14 +8466,14 @@
               "dispute"
             ],
             "label": {
-              "en-US": "By",
-              "de-DE": "Von",
-              "fr-FR": "Par",
-              "da-DK": "Af",
-              "cs-CZ": "Kdo",
-              "ar-EG": "المصدر",
-              "zh-CN": "来源",
-              "zh-TW": "來源"
+              "en-US": "Started by",
+              "de-DE": "Ausgelöst von",
+              "fr-FR": "À l'initiative de",
+              "da-DK": "Udløst af",
+              "cs-CZ": "Provedl",
+              "ar-EG": "بمبادرة من",
+              "zh-CN": "发起方",
+              "zh-TW": "發起方"
             },
             "nullable": true,
             "rules": {
@@ -8617,14 +8668,14 @@
               "enumLabels": {
                 "labels": {
                   "open": {
-                    "en-US": "Open",
+                    "en-US": "Undecided",
                     "de-DE": "Offen",
-                    "fr-FR": "Ouvert",
-                    "da-DK": "Åben",
-                    "cs-CZ": "Otevřeno",
-                    "ar-EG": "مفتوح",
-                    "zh-CN": "未结束",
-                    "zh-TW": "未結束"
+                    "fr-FR": "À décider",
+                    "da-DK": "Ikke afgjort",
+                    "cs-CZ": "Nerozhodnuto",
+                    "ar-EG": "لم يُبت فيه",
+                    "zh-CN": "待处理",
+                    "zh-TW": "待處理"
                   },
                   "decided": {
                     "en-US": "Decided",
@@ -10046,10 +10097,10 @@
               "helper"
             ],
             "label": {
-              "en-US": "Is a",
-              "de-DE": "Ist",
+              "en-US": "Role",
+              "de-DE": "Rolle",
               "fr-FR": "Rôle",
-              "da-DK": "Er",
+              "da-DK": "Rolle",
               "cs-CZ": "Role",
               "ar-EG": "الدور",
               "zh-CN": "角色",
@@ -10881,14 +10932,14 @@
             "type": "bool",
             "default": false,
             "label": {
-              "en-US": "Words taken along",
-              "de-DE": "Worte mitgenommen",
-              "fr-FR": "Textes emportés",
-              "da-DK": "Ordene taget med",
+              "en-US": "Words removed by the writer",
+              "de-DE": "Text von der Person selbst entfernt",
+              "fr-FR": "Texte retiré par la personne elle-même",
+              "da-DK": "Teksten fjernet af personen selv",
               "cs-CZ": "Text odebrán autorem",
-              "ar-EG": "الكلمات أُخذت",
-              "zh-CN": "文字已带走",
-              "zh-TW": "文字已帶走"
+              "ar-EG": "أزال صاحبها النص",
+              "zh-CN": "文字已由作者删除",
+              "zh-TW": "文字已由作者刪除"
             }
           },
           {
@@ -14835,14 +14886,14 @@
               "enumLabels": {
                 "labels": {
                   "open": {
-                    "en-US": "Open",
+                    "en-US": "Undecided",
                     "de-DE": "Offen",
-                    "fr-FR": "Ouvert",
-                    "da-DK": "Åben",
-                    "cs-CZ": "Otevřeno",
-                    "ar-EG": "مفتوح",
-                    "zh-CN": "未结束",
-                    "zh-TW": "未結束"
+                    "fr-FR": "À décider",
+                    "da-DK": "Ikke afgjort",
+                    "cs-CZ": "Nerozhodnuto",
+                    "ar-EG": "لم يُبت فيه",
+                    "zh-CN": "待处理",
+                    "zh-TW": "待處理"
                   },
                   "decided": {
                     "en-US": "Decided",
@@ -15476,14 +15527,14 @@
               "rules"
             ],
             "label": {
-              "en-US": "Against",
-              "de-DE": "Verstößt gegen",
-              "fr-FR": "Contre",
-              "da-DK": "Imod",
-              "cs-CZ": "Proti čemu",
-              "ar-EG": "مخالف لـ",
-              "zh-CN": "违反",
-              "zh-TW": "違反"
+              "en-US": "What it breaks",
+              "de-DE": "Wogegen es verstößt",
+              "fr-FR": "Ce qui n'est pas respecté",
+              "da-DK": "Hvad det strider mod",
+              "cs-CZ": "Co porušuje",
+              "ar-EG": "ما الذي يخالفه",
+              "zh-CN": "违反了什么",
+              "zh-TW": "違反了什麼"
             },
             "default": "rules",
             "rules": {
@@ -16531,14 +16582,14 @@
               "decision"
             ],
             "label": {
-              "en-US": "Against",
-              "de-DE": "Verstößt gegen",
-              "fr-FR": "Contre",
-              "da-DK": "Imod",
-              "cs-CZ": "Proti čemu",
-              "ar-EG": "مخالف لـ",
-              "zh-CN": "违反",
-              "zh-TW": "違反"
+              "en-US": "Objects to",
+              "de-DE": "Widerspricht",
+              "fr-FR": "Conteste",
+              "da-DK": "Gør indsigelse mod",
+              "cs-CZ": "Námitka proti",
+              "ar-EG": "الاعتراض على",
+              "zh-CN": "申诉对象",
+              "zh-TW": "申訴對象"
             },
             "rules": {
               "enumLabels": {
@@ -16801,14 +16852,14 @@
               "enumLabels": {
                 "labels": {
                   "open": {
-                    "en-US": "Open",
+                    "en-US": "Undecided",
                     "de-DE": "Offen",
-                    "fr-FR": "Ouvert",
-                    "da-DK": "Åben",
-                    "cs-CZ": "Otevřeno",
-                    "ar-EG": "مفتوح",
-                    "zh-CN": "未结束",
-                    "zh-TW": "未結束"
+                    "fr-FR": "À décider",
+                    "da-DK": "Ikke afgjort",
+                    "cs-CZ": "Nerozhodnuto",
+                    "ar-EG": "لم يُبت فيه",
+                    "zh-CN": "待处理",
+                    "zh-TW": "待處理"
                   },
                   "upheld": {
                     "en-US": "They were right",
@@ -17810,14 +17861,14 @@
             "type": "fk",
             "references": "people",
             "label": {
-              "en-US": "To",
-              "de-DE": "An",
-              "fr-FR": "À",
-              "da-DK": "Til",
+              "en-US": "Goes to",
+              "de-DE": "Geht an",
+              "fr-FR": "Destinataire",
+              "da-DK": "Sendes til",
               "cs-CZ": "Komu",
               "ar-EG": "إلى",
-              "zh-CN": "至",
-              "zh-TW": "至"
+              "zh-CN": "收件人",
+              "zh-TW": "收件人"
             },
             "nullable": true
           },
@@ -20793,16 +20844,16 @@
       "then": "delete"
     },
     {
-      "key": "not-let-in-answers",
+      "key": "join-answers",
       "label": {
-        "en-US": "Answers of people who were not let in",
-        "de-DE": "Antworten von Leuten, die nicht aufgenommen wurden",
-        "fr-FR": "Réponses des personnes non acceptées",
-        "da-DK": "Svar fra folk, der ikke blev lukket ind",
-        "cs-CZ": "Odpovědi lidí, kteří nebyli přijati",
-        "ar-EG": "إجابات من لم يُقبلوا",
-        "zh-CN": "未获批准者的回答",
-        "zh-TW": "未獲准加入者的回答"
+        "en-US": "Answers while joining",
+        "de-DE": "Antworten beim Beitritt",
+        "fr-FR": "Réponses à l'entrée",
+        "da-DK": "Svar ved indmeldelse",
+        "cs-CZ": "Odpovědi při přidání",
+        "ar-EG": "الإجابات عند الانضمام",
+        "zh-CN": "加入时的回答",
+        "zh-TW": "加入時的回答"
       },
       "tables": [
         "join_answers"
@@ -20811,14 +20862,24 @@
         "join_answers": "person_id"
       },
       "keep": {
-        "n": 90,
+        "n": 1,
         "unit": "days",
         "from": [
           "admission_id",
-          "refused_at"
+          "answers_until"
         ]
       },
-      "then": "delete"
+      "then": "delete",
+      "what": {
+        "en-US": "The day comes from the settings (\"Keep answers for\"); after a no, 90 days.",
+        "de-DE": "Der Tag kommt aus den Einstellungen („Antworten behalten“); nach einem Nein 90 Tage.",
+        "fr-FR": "La date vient des réglages (« Garder les réponses pendant ») ; après un refus, 90 jours.",
+        "da-DK": "Dagen kommer fra indstillingerne (»Gem svar i«); efter et nej 90 dage.",
+        "cs-CZ": "Den vychází z nastavení („Uchovat odpovědi“); po zamítnutí 90 dní.",
+        "ar-EG": "يأتي اليوم من الإعدادات («الاحتفاظ بالإجابات»)؛ وبعد الرفض 90 يومًا.",
+        "zh-CN": "日期来自设置（“回答保留时间”）；拒绝后为 90 天。",
+        "zh-TW": "日期來自設定（「回答保留時間」）；拒絕後為 90 天。"
+      }
     },
     {
       "key": "not-let-in-cards",

@@ -70,7 +70,7 @@ export const ADMISSIONS: Table = table(
     // No preset: what a browser makes opens nothing.
     at("let_in_at", "Let in", { ...opt, rules: stampNow("state", ["active"], { strict: true }) }),
     // Two constants the gate reads, never written: which doors this admission opens, and which spaces are open to it.
-    choice("door", "Opens doors that are", { in: "Open" }, { default: "in" }),
+    choice("door", "Which doors it opens", { in: "Open" }, { default: "in" }),
     choice("opens", "Opens spaces for", { all: "Everybody" }, { default: "all" }),
     choice("asked_way", "Joined while", JOINING, { ...opt, rules: { default: { from: setting("joining") } } }),
     text("invitation_code", 16, "Invitation code", { ...opt, rules: { normalize: "code" } }),
@@ -86,6 +86,18 @@ export const ADMISSIONS: Table = table(
     // What the team remembers about somebody. On no page of the member; the copy of one's own data has it, as the law wants.
     text("staff_note", 1000, "Notes, only the team sees this", { ...opt, rules: { personal: true } }),
     at("refused_at", "Not let in", { ...opt, rules: stampNow("state", ["refused"], { strict: true, clearOnBack: true }) }),
+    // How long the answers to the questions while joining are kept: the community says it for whoever came in; a request that was
+    // refused goes whole, ninety days after the no. Set once, by the yes or the no.
+    at("answers_until", "Answers deleted from", {
+      ...opt,
+      rules: {
+        stamp: {
+          set: { moment: { column: "refused_at", time: "00:00", plus: { days: 90 }, or: [{ column: "let_in_at", time: "00:00", plus: { days: setting("answers_days") } }] } },
+          on: [{ column: "let_in_at", filled: true }, { column: "refused_at", filled: true }],
+          strict: true,
+        },
+      },
+    }),
     at("banned_at", "Banned", { ...opt, rules: stampNow("state", ["banned"], { strict: true }) }),
     at("left_at", "Left", { ...opt, rules: stampNow("state", ["left"], { strict: true }) }),
   ],

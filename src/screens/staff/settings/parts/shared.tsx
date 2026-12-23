@@ -9,7 +9,6 @@ import { Btn, Find, Icon } from "../../../../components/ui.tsx";
 import { findPeople } from "../../../../data/run/crowd.ts";
 import { smaller } from "../../../../data/talk/smaller.ts";
 import { PICTURE_BYTES, pictureProblem, PICTURE_TYPES } from "../../../../data/talk/upload.ts";
-import type { MessageKey } from "../../../../i18n/en.ts";
 import { useI18n } from "../../../../i18n/index.tsx";
 import { Face } from "../../../../staff/Face.tsx";
 import type { TeamPort } from "../../../../staff/port.ts";
@@ -137,15 +136,7 @@ export const useNames = () => {
 /** "1 person", "33 people". */
 export const usePeople = () => {
   const { t } = useI18n();
-  return (n: number): string => t(n === 1 ? "rn.onePerson" : "rn.people", { n });
-};
-
-/** Words that say how many people: each has a second form, with "1" at the end of its key, for one person alone. */
-type Counted = { [K in MessageKey]: `${K}1` extends MessageKey ? K : never }[MessageKey];
-export const useCounted = () => {
-  const { t } = useI18n();
-  const people = usePeople();
-  return (n: number, key: Counted, more: Record<string, string | number> = {}): string => t(n === 1 ? `${key}1` : key, { people: people(n), ...more });
+  return (n: number): string => t("rn.people", { n });
 };
 
 /** A step that wants a second look: what it does, the button that does it, and the way back. */

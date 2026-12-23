@@ -30,7 +30,10 @@
   "nav.members": "Members",
   "nav.membership": "Your membership",
   "nav.messages": "Messages with the team",
-  "nav.newForYou": "{n} new for you",
+  "nav.newForYou": {
+    "one": "{n} new for you",
+    "other": "{n} new for you"
+  },
   "nav.notices": "Changes to your membership",
   "nav.pay": "Check and pay",
   "nav.post": "Post",
@@ -44,10 +47,12 @@
   "nav.you": "You",
   "person.former": "Former member",
   "person.team": "Team",
-  "post.answers": "{n} answers",
+  "post.answers": {
+    "one": "{n} answer",
+    "other": "{n} answers"
+  },
   "post.firstAnswer": "Be the first to answer",
   "post.like": "Like",
-  "post.oneAnswer": "1 answer",
   "post.pictureBy": "Picture {n} of {of}, by {name}",
   "post.send": "Send",
   "sell.noName": "Give this level a name first.",
@@ -66,7 +71,10 @@
   "signin.other": "Use another address",
   "signin.privacy": "Your address is used to sign you in.",
   "signin.send": "Send me a link",
-  "signin.sentSub": "If {email} can be used here, a link and a code are on their way. They work for {n} minutes.",
+  "signin.sentSub": {
+    "one": "If {email} can be used here, a link and a code are on their way. They work for {n} minute.",
+    "other": "If {email} can be used here, a link and a code are on their way. They work for {n} minutes."
+  },
   "signin.sentTitle": "Look at your e-mail",
   "signin.sub": "No password. We send you a link, the first time as well.",
   "signin.lapsed": "You were away for a while, so you were signed out. Sign in and you are back where you were.",
@@ -119,5 +127,7 @@
   "state.updatedSub": "This part needs the page loaded anew. What you typed here and have not saved goes with it, so copy it first.",
   "state.loadPage": "Load the page anew",
   "state.tooFast": "A little too fast",
-  "state.tooFastSub": "The community is there. Wait a moment, then try again."
+  "state.tooFastSub": "The community is there. Wait a moment, then try again.",
+  "common.quote": "“{words}”",
+  "common.sentence": "{words}."
 }

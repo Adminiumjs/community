@@ -88,7 +88,7 @@ function Shelves({ port, now, rest }: { port: TeamPort; now: LibraryNow; rest: s
             </header>
             {shelf.active ? null : <Note icon="eye-off">{t("pe.shelfHidden")}</Note>}
             {shelf.active && shelf.space !== null && !shelf.space.open ? <Note tone="warn" icon="lock">{t("pe.shelfShut", { space: shelf.space.name })}</Note> : null}
-            {picked.length > 0 ? <div className="pe-bar sticks"><p className="b grow" role="status">{t("pe.nChosen", { n: picked.length })}</p><Btn kind="primary" busy={busy} onClick={() => void run(() => publishItems(port, picked), () => { setChosen([]); tell(t("pe.published")); })}>{t("pe.publishN", { n: picked.length })}</Btn><Btn kind="quiet" onClick={() => setChosen([])}>{t("pe.clear")}</Btn></div> : null}
+            {picked.length > 0 ? <div className="pe-bar sticks"><p className="b grow" role="status">{t("pe.chosen", { n: picked.length })}</p><Btn kind="primary" busy={busy} onClick={() => void run(() => publishItems(port, picked), () => { setChosen([]); tell(t("pe.published")); })}>{t("pe.publishN", { n: picked.length })}</Btn><Btn kind="quiet" onClick={() => setChosen([])}>{t("pe.clear")}</Btn></div> : null}
             {failed}
             {shelf.items.length === 0 ? <p className="mu">{t("pe.shelfEmpty")}</p> : (
               <ul className="pe-items">

@@ -18,6 +18,8 @@ export function CancelSheet({ port, community, held, onClose, onDone }: { port: 
   // Before anything was paid it ends with the free days, or before it ever begins.
   const at = mine.cancelTakesAt ?? (mine.status === "trialing" ? mine.trialEndsAt : mine.status === "scheduled" ? (mine.startsAt ?? null) : null);
   const day = at === null ? null : f.day(lastDay(at, port.zone));
+  // A payment is late: the time that was paid for is over already.
+  const over = at !== null && Date.parse(at) <= port.now();
   const nothingYet = mine.status === "trialing" || mine.status === "scheduled";
   const cancel = async () => {
     if (!(await act(() => port.memberships.cancel(mine.id, { locale })))) return;
@@ -26,7 +28,7 @@ export function CancelSheet({ port, community, held, onClose, onDone }: { port: 
   };
   return (
     <Sheet title={t("jn.cancelAsk", { level: name })} onClose={onClose}>
-      <p className="jn-say">{day === null ? t("jn.cancelNoDay", { level: name }) : nothingYet ? t(held.periods.some((p) => p.kind === "fee" && p.state === "paid") ? "jn.cancelFreeFee" : "jn.cancelFree", { level: name, day }) : t("jn.cancelDay", { level: name, day })}</p>
+      <p className="jn-say">{day === null ? t("jn.cancelNoDay", { level: name }) : over ? t("jn.cancelNow", { level: name }) : nothingYet ? t(held.periods.some((p) => p.kind === "fee" && p.state === "paid") ? "jn.cancelFreeFee" : "jn.cancelFree", { level: name, day }) : t("jn.cancelDay", { level: name, day })}</p>
       {mine.cancelGivesBack == null || nothingYet ? null : <p>{t("jn.cancelBack", { sum: f.money(Number(mine.cancelGivesBack.amount)) })}</p>}
       {community === null ? null : <p>{community.freeJoining ? t("jn.afterFree") : t("jn.afterNothing")}</p>}
       {error === null ? null : <Note tone="danger" icon="circle-alert" alert>{error}</Note>}

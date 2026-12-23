@@ -2,7 +2,7 @@
  * An event being written, and one people already said yes to. Before it is on, everything may change; after that its time and
  * place change only by moving it, so that whoever comes hears of it.
  */
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 
 import { teamHref } from "../../../../app/address.ts";
 import { EventView } from "../../../../app/pieces.tsx";
@@ -174,7 +174,7 @@ function Comers({ port, event }: { port: TeamPort; event: EventWhole }) {
       {event.waiting.length === 0 ? null : (
         <section className="col" style={{ gap: 6 }}>
           <h2 className="h3">{t("pe.waiting", { n: event.waiting.length })}</h2>
-          <p className="s mu">{event.free === null ? t("pe.waitFreeAll") : event.free === 0 ? t("pe.waitFull") : t(event.free === 1 ? "pe.waitFreeOne" : "pe.waitFree", { n: event.free })}</p>
+          <p className="s mu">{event.free === null ? t("pe.waitFreeAll") : event.free === 0 ? t("pe.waitFull") : t("pe.waitFree", { n: event.free })}</p>
           <ol className="pe-list">
             {event.waiting.map((p) => (
               <li key={p.id} className="rn-line pe-wait">
@@ -195,7 +195,6 @@ function Comers({ port, event }: { port: TeamPort; event: EventWhole }) {
   );
 }
 
-const people = (t: ReturnType<typeof useI18n>["t"], one: "pe.moveOne" | "pe.cancelOne", many: "pe.moveMany" | "pe.cancelMany", none: "pe.moveNone" | "pe.cancelNone", n: number): ReactNode => (n === 0 ? t(none) : t(n === 1 ? one : many, { n }));
 function Move({ port, event, zones, onClose, onMoved }: { port: TeamPort; event: EventWhole; zones: string[]; onClose: () => void; onMoved: (d: EventDraft) => void }) {
   const { t } = useI18n();
   const { run, busy, failed } = useSave();
@@ -209,7 +208,7 @@ function Move({ port, event, zones, onClose, onMoved }: { port: TeamPort; event:
   const same = (["day", "from", "until", "kind", "place", "link"] as const).every((k) => was[k] === draft[k]);
   const bad = wrong.has("time") || wrong.has("past") || wrong.has("place") || wrong.has("link");
   return (
-    <Sheet title={t("pe.moveTitle", { title: str(event.row["title"]) ?? "" })} onClose={onClose} foot={<><Btn kind="primary" large busy={busy} disabled={bad || same || (tells && why.trim() === "")} onClick={() => void run(() => moveEvent(port, event.id, draft, why), () => { onMoved(draft); tell(t(tells ? "pe.movedTold" : "pe.saved")); onClose(); })}>{people(t, "pe.moveOne", "pe.moveMany", "pe.moveNone", tells ? n : 0)}</Btn><Btn large onClick={onClose}>{t("pe.leaveIt")}</Btn></>}>
+    <Sheet title={t("pe.moveTitle", { title: str(event.row["title"]) ?? "" })} onClose={onClose} foot={<><Btn kind="primary" large busy={busy} disabled={bad || same || (tells && why.trim() === "")} onClick={() => void run(() => moveEvent(port, event.id, draft, why), () => { onMoved(draft); tell(t(tells ? "pe.movedTold" : "pe.saved")); onClose(); })}>{t(tells && n > 0 ? "pe.moveMany" : "pe.moveNone", { n })}</Btn><Btn large onClick={onClose}>{t("pe.leaveIt")}</Btn></>}>
       <Times draft={draft} change={change} wrong={wrong} />
       <Zones draft={draft} zones={zones} />
       <Where draft={draft} change={change} wrong={wrong} />
@@ -225,7 +224,7 @@ function Cancel({ port, event, onClose }: { port: TeamPort; event: EventWhole; o
   const [why, setWhy] = useState("");
   const n = event.coming.length;
   return (
-    <Sheet title={t("pe.cancelTitle", { title: str(event.row["title"]) ?? "" })} onClose={onClose} foot={<><Btn kind="danger" large busy={busy} disabled={n > 0 && why.trim() === ""} onClick={() => void run(() => cancelEvent(port, event.id, why), () => { tell(t("pe.cancelDone")); onClose(); })}>{people(t, "pe.cancelOne", "pe.cancelMany", "pe.cancelNone", n)}</Btn><Btn large onClick={onClose}>{t("pe.keepIt")}</Btn></>}>
+    <Sheet title={t("pe.cancelTitle", { title: str(event.row["title"]) ?? "" })} onClose={onClose} foot={<><Btn kind="danger" large busy={busy} disabled={n > 0 && why.trim() === ""} onClick={() => void run(() => cancelEvent(port, event.id, why), () => { tell(t("pe.cancelDone")); onClose(); })}>{t(n > 0 ? "pe.cancelMany" : "pe.cancelNone", { n })}</Btn><Btn large onClick={onClose}>{t("pe.keepIt")}</Btn></>}>
       <TextField label={t("pe.whyOne")} value={why} maxLength={WHY_MOST} dir="auto" onChange={(e) => setWhy(e.target.value)} hint={t(n === 0 ? "pe.whyNobody" : "pe.whyCancel")} />
       <p className="mu">{t("pe.cancelFinal")}</p>
       {failed}

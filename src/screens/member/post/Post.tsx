@@ -227,7 +227,7 @@ export default function Post({ port, community, me, spaces, rest }: MemberScreen
           <Byline port={port} person={talk.people.of(best)} size={40} sub={<a href={`#a-${helpfulId!}`} onClick={(e) => { e.preventDefault(); document.getElementById(`a-${helpfulId!}`)?.scrollIntoView({ block: "center" }); }}><Where port={port} at={String(best["created_at"])} /></a>} />
         </section>
       ) : null}
-      {number > 0 ? <h2 className="h3">{number === 1 ? t("post.oneAnswer") : t("post.answers", { n: number })}</h2> : <h2 className="h3">{mayAnswer ? t("pt.first") : t("pt.none")}</h2>}
+      {number > 0 ? <h2 className="h3">{t("post.answers", { n: number })}</h2> : <h2 className="h3">{mayAnswer ? t("pt.first") : t("pt.none")}</h2>}
       {answersOut ? <Offline onRetry={() => void newest()} /> : null}
       {answers.more && number > answers.rows.length && answers.rows.length > 0 ? <Btn className="start" onClick={() => { readAnswers(port, id, answers).then(setAnswers, () => setAnswersOut(true)); }}>{t("pt.older", { n: number - answers.rows.length })}</Btn> : null}
       <div className="col" style={{ gap: 32 }}>

@@ -12,8 +12,10 @@
   "or.out.sub": "Du behøver ikke en konto.",
   "or.out.inside": "Er det et opslag eller et medlem? Så er »Anmeld« ved siden af hurtigere.",
   "or.out.danger": "Er nogen i fare, så ring først til politiet.",
-  "or.out.promise": "Vi træffer en afgørelse inden for {n} dage, og vi skriver til dig. Et intimt billede: inden for 48 timer.",
-  "or.out.promiseOne": "Vi træffer en afgørelse inden for {n} dag, og vi skriver til dig. Et intimt billede: inden for 48 timer.",
+  "or.out.promise": {
+    "other": "Vi træffer en afgørelse inden for {n} dage, og vi skriver til dig. Et intimt billede: inden for 48 timer.",
+    "one": "Vi træffer en afgørelse inden for {n} dag, og vi skriver til dig. Et intimt billede: inden for 48 timer."
+  },
   "or.out.where": "Hvor er det?",
   "or.out.whereHint": "Et link, eller fortæl, hvor du så det.",
   "or.out.what": "Hvad er det?",
@@ -135,8 +137,10 @@
   "or.r.isEmptied": "Tømt",
   "or.r.this": "Det her blev anmeldt",
   "or.r.cover": "Tryk for at se billedet",
-  "or.r.more": "Der står {n} svar mere før eller efter disse.",
-  "or.r.moreOne": "Der står {n} svar mere før eller efter disse.",
+  "or.r.more": {
+    "other": "Der står {n} svar mere før eller efter disse.",
+    "one": "Der står {n} svar mere før eller efter disse."
+  },
   "or.r.noWordsLeft": "Der er intet tilbage af det.",
   "or.r.whatWrote": "Hvad der blev skrevet",
   "or.r.noWords": "Der blev ikke skrevet noget til.",
@@ -151,15 +155,18 @@
   "or.r.late": "Tiden er gået. Afgør det nu.",
   "or.r.byLaw": "48 timer for et intimt billede.",
   "or.r.whyWho": "Hvorfor og fra hvem",
-  "or.r.people": "{n} personer",
-  "or.r.andOne": "{n} mere",
-  "or.r.andMore": "{n} mere",
+  "or.r.andMore": {
+    "other": "{n} mere",
+    "one": "{n} mere"
+  },
   "or.r.onlyTeam": "Navnene er kun til teamet.",
   "or.r.noAccount": "En uden konto",
   "or.r.before": "Før dette",
   "or.r.nothingBefore": "Intet i 12 måneder.",
-  "or.r.hidOnce": "Noget fra samme person er blevet skjult én gang før.",
-  "or.r.hidTimes": "Noget fra samme person er blevet skjult {n} gange før.",
+  "or.r.hidTimes": {
+    "other": "Noget fra samme person er blevet skjult {n} gange før.",
+    "one": "Noget fra samme person er blevet skjult én gang før."
+  },
   "or.r.withAccount": "Væk sammen med kontoen.",
   "or.r.byTeam": "Teamet har skrevet det her.",
   "or.r.oncePicked": "Vises, når du har valgt opslaget.",
@@ -216,8 +223,10 @@
   "or.d.removed": "Fjernet",
   "or.d.warned": "Advarsel givet",
   "or.d.paused": "Sat på pause",
-  "or.d.pausedOne": "Sat på pause i {n} dag",
-  "or.d.pausedFor": "Sat på pause i {n} dage",
+  "or.d.pausedFor": {
+    "other": "Sat på pause i {n} dage",
+    "one": "Sat på pause i {n} dag"
+  },
   "or.d.banned": "Udelukket",
   "or.d.lifted": "Lukket ind igen",
   "or.d.emptied": "Navnekort tømt",
@@ -414,5 +423,8 @@
   "or.k.everywhere": "Overalt",
   "or.k.askLaw": "jura",
   "or.k.askTax": "skat",
-  "or.k.pick": "Det ville vi gøre:"
+  "or.k.pick": "Det ville vi gøre:",
+  "or.b.unused": {
+    "other": ""
+  }
 }
