@@ -52,12 +52,13 @@ describe("the team's side", () => {
       const { page } = await openTeam(view, { as: "mara" });
       expect(page.querySelectorAll("h1"), textOf(page)).toHaveLength(1);
     });
-  it("offers a member of the team neither the prices nor the settings, and opens neither", async () => {
+  it("shows a member of the team the levels, and neither offers nor opens the settings and the start list", async () => {
     const { page } = await openTeam("today", { as: "ben" });
     const menu = [...page.querySelectorAll("nav a")].map((a) => textOf(a));
-    expect(menu).toEqual(["Today", "Spaces", "Members", "Events", "Library", "Reports"]);
+    expect(menu).toEqual(["Today", "Spaces", "Members", "Events", "Library", "Reports", "Levels"]);
     expect(TEAM_MENU).toHaveLength(8);
-    for (const view of ["levels", "settings", "start"] as const) expect(textOf((await openTeam(view, { as: "ben" })).page.querySelector("h1"))).toBe("Today");
+    expect(textOf((await openTeam("levels", { as: "ben" })).page.querySelector("h1"))).toBe("Levels");
+    for (const view of ["settings", "start"] as const) expect(textOf((await openTeam(view, { as: "ben" })).page.querySelector("h1"))).toBe("Today");
     expect(control(page.ownerDocument, "Today")).toBeDefined();
   });
 });

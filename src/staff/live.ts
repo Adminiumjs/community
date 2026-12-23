@@ -1,6 +1,7 @@
 /** The team's port on a live install: the person's own Adminium session, so every read and write is held to their rights. */
 import { createSessionTransport, type StaffConfig } from "@adminiumjs/app-kit/staff";
 
+import type { LegalKind } from "../data/core/port.ts";
 import { APP_KEY } from "../surface-nav.ts";
 import type { MoneyPanel, Row, RowsQuery, TableAction, TeamMe, TeamPort } from "./port.ts";
 
@@ -83,7 +84,7 @@ export function liveTeam(config: StaffConfig, refreshToken: () => Promise<string
     file: async (id) => URL.createObjectURL((await transport.bytes(`/api/v1/files/${encodeURIComponent(id)}/content`)).blob),
     money: async (id) => {
       const ask = new URLSearchParams({ connectionId: await transport.connection(), table: await transport.tableId(real("memberships")), memberKey: id });
-      interface Reply { membership: { id: string; status: string; cancelAtPeriodEnd: boolean; paidThrough: string | null; endedAt: string | null }; actions: string[]; unused: { amount: string } | null }
+      interface Reply { membership: { id: string; status: string; cancelAtPeriodEnd: boolean; paidThrough: string | null; endedAt: string | null }; actions: string[]; unused: { amount: string } | null; priceConsent: boolean; priceOffer: { amount: string; acceptedAt: string | null } | null }
       let reply: Reply | null;
       try {
         reply = (await transport.get<{ data: Reply | null }>(`/api/v1/payments/memberships/member?${ask.toString()}`)).data;
@@ -93,12 +94,31 @@ export function liveTeam(config: StaffConfig, refreshToken: () => Promise<string
       }
       if (reply === null) return null;
       const m = reply.membership;
-      return { id: m.id, status: m.status, endsAt: m.endedAt ?? (m.cancelAtPeriodEnd ? m.paidThrough : null), actions: reply.actions, unused: reply.unused === null ? null : Number(reply.unused.amount) } satisfies MoneyPanel;
+      const { unused, priceOffer: offer } = reply;
+      return {
+        id: m.id, status: m.status, endsAt: m.endedAt ?? (m.cancelAtPeriodEnd ? m.paidThrough : null), actions: reply.actions, unused: unused === null ? null : Number(unused.amount),
+        priceConsent: reply.priceConsent, priceOffer: offer === null ? null : { amount: Number(offer.amount), accepted: offer.acceptedAt !== null },
+      } satisfies MoneyPanel;
     },
-    act: async (id, input) => {
-      await send("/api/v1/payments/memberships/action", "POST", { id, ...input });
-    },
+    act: async (id, input) => ({ offered: (await send<{ data: { offered?: boolean } }>("/api/v1/payments/memberships/action", "POST", { id, ...input })).data.offered === true }),
     payments: () => ({ on: config.payments?.on ?? false, online: config.payments?.online ?? false, services: Object.keys(config.addOns ?? {}).filter((k) => k.startsWith("payments-")).map((k) => k.slice("payments-".length)) }),
+    readiness: async () => {
+      interface Sold { settings: { connectionId: string; appKey: string; membersTable: string; enabled: boolean } }
+      const connection = await transport.connection();
+      try {
+        const [{ data: texts }, { data: sold }] = await Promise.all([
+          transport.get<{ data: { kinds: { kind: LegalKind; published: string | null }[] } }>(`/api/v1/legal/apps/${APP_KEY}`),
+          transport.get<{ data: { tables: Sold[] } }>("/api/v1/payments/memberships"),
+        ]);
+        return {
+          legal: texts.kinds.map((k) => ({ kind: k.kind, published: k.published !== null })),
+          selling: sold.tables.some(({ settings: s }) => s.connectionId === connection && s.appKey === APP_KEY && s.enabled),
+        };
+      } catch (error) {
+        if ((error as { status?: number }).status === 403) return null;
+        throw error;
+      }
+    },
     sample: async () => ({ loaded: (await transport.get<{ loaded?: boolean }>(sampleAt)).loaded === true }),
     setSample: async (on) => {
       if (!on) return void (await send(`${sampleAt}/remove`, "POST", { keepChanged: true }));

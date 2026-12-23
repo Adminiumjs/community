@@ -11,12 +11,13 @@ import { PUBLIC_ACCESS } from "../../manifest/public.ts";
 import { ROLES } from "../../manifest/roles.ts";
 import { TABLES } from "../../manifest/tables.ts";
 import { sampleMemberships, type SampleMoney } from "../join/sample-money.ts";
-import type { MoneyPanel, RowsQuery, TeamPort } from "../../staff/port.ts";
+import type { RowsQuery, TeamPort } from "../../staff/port.ts";
 import { Refused, type Door, type KeptDevice, type MemberPort } from "../core/port.ts";
 import { num, yes, type Row as Open } from "../core/rows.ts";
 import { samplePeople, sampleRows, SAMPLE_MOMENT, SAMPLE_ZONE, toIso } from "./harbour.ts";
 import { LEGAL } from "./legal.ts";
 import { drawingOf } from "./pictures.ts";
+import { sampleTeamMoney } from "./team-money.ts";
 import { link, linked, workOut, type Cell, type Row, type Rows } from "./worked.ts";
 
 type Loose = Record<string, unknown>;
@@ -44,12 +45,33 @@ async function dataUrl(file: Blob): Promise<string> {
 }
 
 export class World {
-  readonly rows: Rows = sampleRows();
+  readonly rows: Rows = new Map();
+  /** The rows the sample put in, and nothing somebody made since. */
+  private sampled: Row[] = [];
   now = SAMPLE_MOMENT;
   private ids = new Map<string, string>();
   private labels = new Map<string, string>();
-  constructor() {
-    for (const [table, list] of this.rows) list.forEach((row) => this.name(table, row));
+  /** `empty`: as on the first evening, before anybody did anything. */
+  constructor({ empty = false }: { empty?: boolean } = {}) {
+    if (!empty) this.putSample();
+  }
+  get hasSample(): boolean {
+    return this.sampled.length > 0;
+  }
+  putSample(): void {
+    if (this.hasSample) return;
+    for (const [table, list] of sampleRows()) {
+      list.forEach((row) => this.name(table, row));
+      this.rows.set(table, [...this.list(table), ...list]);
+      this.sampled.push(...list);
+    }
+    this.settle();
+  }
+  dropSample(): void {
+    const gone = new Set(this.sampled);
+    for (const [table, list] of this.rows) this.rows.set(table, list.filter((r) => !gone.has(r)));
+    this.sampled = [];
+    this.settle();
   }
   private name(table: string, row: Row): void {
     row["@label"] ??= `${table}:n${String(this.ids.size)}`;
@@ -392,7 +414,7 @@ export function sampleTeam({ world = new World(), as = "mara", offline = false }
     }
   };
   const one = (table: string, id: string, action: string): Row => reached(table, action).find((r) => world.idOf(r["@label"]!) === id) ?? never("NOT_FOUND", 404);
-  let sample = true;
+  const money = sampleTeamMoney(world, role === "owner");
   return {
     world,
     source: "sample",
@@ -413,18 +435,11 @@ export function sampleTeam({ world = new World(), as = "mara", offline = false }
     remove: async (table, id) => world.drop(table, one(table, id, "delete")),
     upload: async (_table, _column, file) => dataUrl(file),
     file: async () => never("NOT_IN_THE_SAMPLE", 501),
-    money: async (id): Promise<MoneyPanel | null> => {
-      const row = world.find("memberships", id);
-      if (row === undefined) return null;
-      const m = world.open("memberships", row);
-      return { id, status: String(m["status"]), endsAt: (m["ends_at"] as string | null) ?? null, actions: role === "owner" ? ["stop-renewal", "end"] : ["stop-renewal"], unused: null };
-    },
-    act: async () => never("NOT_IN_THE_SAMPLE", 501),
+    ...money,
     payments: () => ({ on: true, online: true, services: ["demo"] }),
-    sample: async () => ({ loaded: sample }),
-    setSample: async (on) => {
-      sample = on;
-    },
+    readiness: async () => (role === "owner" ? { legal: (["legal_notice", "privacy", "terms", "withdrawal_info", "accessibility"] as const).map((kind) => ({ kind, published: LEGAL.texts[kind] !== undefined })), selling: true } : null),
+    sample: async () => ({ loaded: world.hasSample }),
+    setSample: async (on) => (on ? world.putSample() : world.dropSample()),
     signOut: async () => undefined,
   };
 }

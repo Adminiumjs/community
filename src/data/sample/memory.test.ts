@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import { readMe, readSpaces } from "../core/community.ts";
-import { sampleMember, World } from "./memory.ts";
+import { sampleMember, sampleTeam, World } from "./memory.ts";
 import { link } from "./worked.ts";
 
 const world = new World();
@@ -120,5 +120,30 @@ describe("Pencil Harbour in memory", () => {
     await expect(lucia.make("hidden_people", { profile_id: goneCard["id"] })).rejects.toMatchObject({ status: 400 });
     const [space] = [...mine];
     await expect(lucia.make("write_post", { space_id: space, body: "@Viktor" }, { mentions: [{ space_id: space, profile_id: goneCard["id"] }] })).rejects.toMatchObject({ status: 400 });
+  });
+  it("a community on its first evening has no row, and the sample comes and goes without what somebody made", async () => {
+    const port = sampleTeam({ world: new World({ empty: true }) });
+    expect(await port.sample()).toEqual({ loaded: false });
+    expect(await port.rows("spaces")).toEqual([]);
+    const mine = await port.create("spaces", { name: "Mine", kind: "talk", access: "all" });
+    await port.setSample(true);
+    expect(await port.sample()).toEqual({ loaded: true });
+    expect((await port.rows("spaces")).length).toBeGreaterThan(5);
+    await port.setSample(false);
+    expect((await port.rows("spaces")).map((s) => s["id"])).toEqual([mine["id"]]);
+  });
+  it("a dearer price is put to the member, by the owner alone; membership and money end as Adminium says", async () => {
+    const w = new World();
+    const [owner, ben] = [sampleTeam({ world: w }), sampleTeam({ world: w, as: "ben" })];
+    const [held] = await owner.rows("memberships", { where: [{ column: "status", op: "eq", value: "active" }] });
+    const id = String(held!["id"]);
+    await expect(owner.act(id, { action: "move-price" })).rejects.toThrow();
+    await owner.update("levels", String(held!["level_id"]), { price: 99 });
+    await expect(ben.act(id, { action: "move-price" })).rejects.toThrow();
+    expect(await owner.act(id, { action: "move-price" })).toEqual({ offered: true });
+    expect(await owner.money(id)).toMatchObject({ priceConsent: true, priceOffer: { amount: 99, accepted: false } });
+    expect(await ben.act(id, { action: "cancel" })).toEqual({ offered: false });
+    expect(await ben.money(id)).toMatchObject({ status: "cancelling", actions: ["undo-cancel"] });
+    expect([await ben.readiness(), (await owner.readiness())?.selling]).toEqual([null, true]);
   });
 });

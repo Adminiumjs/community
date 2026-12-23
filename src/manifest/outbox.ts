@@ -46,6 +46,8 @@ export const PRODUCERS: Producer[] = [
   { kind: "receipt", link: link("period"), ...becomes("membership_periods", "paid"), recipient: { column: "holder_email", language: "language" } },
   { kind: "trial_ends", link: link("membership"), before: { table: "memberships", at: "trial_ends_at", lead: { via: "level_id", table: "levels", column: "trial_notice_hours", max: 336 }, where: { column: "status", eq: "trial" } }, recipient: { column: "email", language: "language" } },
   { kind: "renews", link: link("membership"), before: { table: "memberships", at: "renews_at", lead: { memberships: "renewal", max: 1440 }, where: { column: "status", eq: "active" } }, recipient: { column: "email", language: "language" } },
+  // A price that waits for a yes is Adminium's own e-mail, and no day stands here before the yes. Nobody pays more unannounced.
+  { kind: "price", link: link("membership"), onChange: { table: "memberships", columns: ["price_moves_at"], changed: true, where: { column: "price_moves_at", isNull: false } }, recipient: { column: "email", language: "language" }, repeat: true },
   { kind: "failed", link: link("membership"), ...memberTo("past_due"), repeat: true },
   { kind: "lapsed", link: link("membership"), ...memberTo("lapsed"), repeat: true },
   { kind: "ending", link: link("membership"), ...memberTo("ending"), repeat: true },
