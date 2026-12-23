@@ -18,6 +18,8 @@
   "make_card": "community_profiles_verified_2",
   "change_card": "community_profiles_verified_3",
   "memberships": "community_memberships_verified",
+  "withdrawals": "community_withdrawals_verified",
+  "my_mails": "community_outbox_verified",
   "membership_periods": "community_membership_periods_verified",
   "membership_pauses": "community_membership_pauses_verified",
   "serious_requests": "community_serious_requests_verified",

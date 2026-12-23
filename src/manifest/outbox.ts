@@ -44,7 +44,8 @@ export const PRODUCERS: Producer[] = [
   { kind: "let_in", link: link("admission"), ...becomes("admissions", "active") },
   { kind: "refused", link: link("admission"), ...becomes("admissions", "refused") },
   // ── membership, to whoever the contract is with ──
-  { kind: "welcome", link: link("membership"), ...memberTo(["trial", "active"]) },
+  // Once for each membership, the moment it is agreed: also for one that starts after the fourteen days.
+  { kind: "welcome", link: link("membership"), ...memberTo(["scheduled", "trial", "active"]) },
   { kind: "receipt", link: link("period"), ...becomes("membership_periods", "paid"), recipient: { column: "holder_email", language: "language" } },
   { kind: "trial_ends", link: link("membership"), before: { table: "memberships", at: "trial_ends_at", lead: { via: "level_id", table: "levels", column: "trial_notice_hours", max: 336 }, where: { column: "status", eq: "trial" } }, recipient: { column: "email", language: "language" } },
   { kind: "renews", link: link("membership"), before: { table: "memberships", at: "renews_at", lead: { memberships: "renewal", max: 1440 }, where: { column: "status", eq: "active" } }, recipient: { column: "email", language: "language" } },
@@ -53,6 +54,9 @@ export const PRODUCERS: Producer[] = [
   { kind: "failed", link: link("membership"), ...memberTo("past_due"), repeat: true },
   { kind: "lapsed", link: link("membership"), ...memberTo("lapsed"), repeat: true },
   { kind: "ending", link: link("membership"), ...memberTo("ending"), repeat: true },
+  // Declared by the person (`withdrawals`), then ended by Adminium, or by the team where the payment service was away. It waits a
+  // minute for what went back to be on record.
+  { kind: "withdrawn", link: link("membership"), onChange: { table: "memberships", column: "status", to: "ended", where: { column: "withdrew_at", isNull: false } }, recipient: { column: "email", language: "language" }, holdSeconds: 60 },
   { ...receiptProducer({ kind: "withdrawal", table: "withdrawal_notices" }), kind: "withdrawal", link: link("withdrawal") },
   { kind: "change", link: link("notice"), ...becomes("change_notices", "sent"), each: { from: "id", through: [{ table: "notice_levels", from: "notice_id", to: "level_id" }, { table: "memberships", from: "level_id", to: "person_id", where: [{ column: "status", in: [...RUNNING, "paused"] }] }] } },
   // ── talk ── Not to whoever wrote it. Those who follow a post wait: Adminium cannot leave the writer out yet.
@@ -79,12 +83,13 @@ export const PRODUCERS: Producer[] = [
   { kind: "report_kept", link: link("report"), ...becomes("reports", "decided", { where: [{ column: "source", eq: "outside" }, { column: "reporter_email", isNull: false }, { column: "acted", eq: false }] }), recipient: { column: "reporter_email", language: "language" } },
   { kind: "hidden", link: link("hide"), onCreate: { table: "hides", where: { column: "target", eq: "post" } }, ...person("post_author_id") },
   { kind: "hidden", link: link("hide"), onCreate: { table: "hides", where: { column: "target", eq: "comment" } }, ...person("comment_author_id") },
-  { kind: "decided", link: link("decision"), ...becomes("decisions", ["put_back", "removed", "warned", "paused", "banned", "lifted", "card_emptied"]) },
+  { kind: "decided", link: link("decision"), ...becomes("decisions", ["removed", "warned", "paused", "banned", "card_emptied"]) },
+  { kind: "restored", link: link("decision"), ...becomes("decisions", ["put_back", "lifted"]) },
   // Once the unused days of somebody banned are given back, or kept.
   { kind: "settled", link: link("decision"), onChange: { table: "decisions", column: "settled", to: ["refunded", "kept"], where: { column: "state", eq: "banned" } } },
   { kind: "objection_received", link: link("objection"), onCreate: { table: "objections" } },
   { kind: "objection_decided", link: link("objection"), ...becomes("objections", ["upheld", "kept"]) },
-  { kind: "house_rules", link: link("rules"), ...becomes("house_rules", "current"), each: { from: "everybody", through: [{ ...IN_NOW, from: "opens" }] } },
+  { kind: "house_rules", link: link("rules"), ...becomes("house_rules", "current", { where: { column: "again", eq: 1 } }), each: { from: "everybody", through: [{ ...IN_NOW, from: "opens" }] } },
   // ── to the team and the owner, at the community's own address ──
   // An order by the police has an hour, and a mail of its own that says so.
   { kind: "team_report", link: link("report"), onCreate: { table: "reports", where: BY_PEOPLE }, ...COMMUNITY },
@@ -93,8 +98,9 @@ export const PRODUCERS: Producer[] = [
   { kind: "team_report", link: link("report"), onChange: { table: "reports", column: "reminded", to: true, where: BY_PEOPLE }, ...COMMUNITY },
   { kind: "team_order", link: link("report"), onChange: { table: "reports", column: "reminded", to: true, where: BY_POLICE }, ...COMMUNITY },
   { kind: "team_hidden", link: link("hide"), onCreate: { table: "hides", where: { column: "helper_id", isNull: false } }, ...COMMUNITY },
+  { kind: "team_objection", link: link("objection"), onCreate: { table: "objections" }, ...COMMUNITY },
   { kind: "team_joining", link: link("admission"), onCreate: { table: "admissions", where: { column: "asked_way", in: ["approval", "invitation"] } }, batchMinutes: 60, dropWhen: gone("active", "refused", "left"), ...COMMUNITY },
-  { kind: "owner_banned", link: link("decision"), ...becomes("decisions", "banned", { where: { column: "was_member", eq: true } }), ...COMMUNITY },
+  { kind: "owner_banned", link: link("decision"), ...becomes("decisions", "banned", { where: { column: "was_member", eq: true } }), holdSeconds: 60, dropWhen: [{ column: "settled", isNull: false, reason: "no-longer-needed" }, { column: "membership_status", eq: "ended", reason: "no-longer-needed" }], ...COMMUNITY },
   { kind: "owner_banned", link: link("decision"), onChange: { table: "decisions", column: "reminded", to: true }, ...COMMUNITY },
   // ── messages, both ways ──
   { kind: "message", link: link("message"), onCreate: { table: "thread_messages", where: { column: "from_team", eq: true } } },

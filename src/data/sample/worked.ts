@@ -5,6 +5,8 @@
  * itself, made here from the manifest's own rules, and none is typed. Only the parts of the rules this app uses are here; an unknown one throws.
  */
 import type { Column, Table } from "../../manifest/columns.ts";
+import { instantIn } from "../../i18n/format.ts";
+import written from "./harbour.json" with { type: "json" };
 
 export type Cell = string | number | boolean | null;
 export type Row = Record<string, Cell> & { "@label"?: string };
@@ -13,6 +15,12 @@ export type Rows = Map<string, Row[]>;
 const LINK = "→";
 export const link = (label: string): string => `${LINK}${label}`;
 export const linked = (cell: Cell | undefined): string | null => (typeof cell === "string" && cell.startsWith(LINK) ? cell.slice(LINK.length) : null);
+
+/** A moment as it stands in a cell: the clock on the community's wall, or an instant; a day begins at midnight. */
+export function instantOf(cell: Cell): number {
+  const text = String(cell);
+  return Date.parse(text.includes("T") ? text : instantIn(text.slice(0, 10), text.slice(11, 16) || "00:00", (written as { zone: string }).zone));
+}
 
 export type Expr = number | string | Record<string, unknown>;
 const cents = (n: number) => Math.round((n + Number.EPSILON) * 1e6) / 1e6;
@@ -32,6 +40,10 @@ export function value(expr: Expr, row: Row): Cell {
     case "sub": return all(([a, b]) => cents(a! - b!));
     case "mul": return all((ns) => cents(ns.reduce((a, b) => a * b, 1)));
     case "div": return all(([a, b]) => (b === 0 ? null : cents(a! / b!)));
+    case "hoursBetween": {
+      const [a, b] = args.map((x) => row[x as string] ?? null);
+      return a === null || b === null ? null : cents((instantOf(b!) - instantOf(a!)) / 3_600_000);
+    }
     case "coalesce": return value(args[0]!, row) ?? value(args[1]!, row);
     case "if": return holds(args[0] as Record<string, unknown>, row) ? value(args[1]!, row) : value(args[2]!, row);
     default: throw new Error(`the sample does not work out "${op}"`);
@@ -100,7 +112,7 @@ export function workOut(tables: Table[], rows: Rows): void {
             const mine = (rows.get(rule.from) ?? []).filter((child) => linked(child[rule.via]) === row["@label"] && row["@label"] !== undefined && (rule.where === undefined || child[rule.where.column] === rule.where.eq));
             if (rule.latest !== undefined) {
               const { of, by } = rule.latest;
-              const last = mine.filter((child) => (child[by] ?? null) !== null).sort((a, b) => (String(a[by]) < String(b[by]) ? 1 : -1))[0];
+              const last = mine.filter((child) => (child[by] ?? null) !== null).reduce<Row | undefined>((last, child) => (last === undefined || instantOf(child[by]!) >= instantOf(last[by]!) ? child : last), undefined);
               set(row, column.ref, last?.[of] ?? null);
             } else set(row, column.ref, rule.count === true ? mine.length : cents(mine.reduce((sum, child) => sum + Number(child[rule.sum!] ?? 0), 0)));
           }

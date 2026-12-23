@@ -53,7 +53,12 @@ export function settingsPatch(row: Row, draft: Draft): Row {
   }
   return out;
 }
-export const saveSettings = (port: TeamPort, row: Row, patch: Row): Promise<Row> => port.update("settings", String(row["id"]), patch);
+/** Another currency is the levels' too: an e-mail names a price by the currency on its row. */
+export async function saveSettings(port: TeamPort, row: Row, patch: Row): Promise<Row> {
+  const saved = await port.update("settings", String(row["id"]), patch);
+  if (patch["currency"] !== undefined) for (const l of await port.rows("levels")) if (l["currency"] !== saved["currency"]) await port.update("levels", String(l["id"]), { currency: saved["currency"] });
+  return saved;
+}
 
 export interface Question { id: string; question: string; required: boolean; active: boolean; position: number }
 export interface JoiningNow { questions: Question[]; invitations: Invitation[]; levels: Row[]; spacesForAll: { id: string; name: string }[]; opened: { levelId: string; spaceId: string }[]; waiting: number }

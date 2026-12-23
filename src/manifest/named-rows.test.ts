@@ -15,8 +15,8 @@ const links = PUBLIC_ACCESS.flatMap((e) => {
   const sent: [string, string[]][] = [[e.table, (e["writable"] ?? []) as string[]], ...Object.entries((e["children"] ?? {}) as Record<string, { writable: string[] }>).map(([table, c]): [string, string[]] => [table, c.writable])];
   return sent.flatMap(([table, writable]) => TABLES.find((t) => t.ref === table)!.columns.filter((c) => c.references !== undefined && writable.includes(c.ref)).map((c) => ({ where: `${nameOf(e)}: ${table}.${c.ref}`, to: c.references! })));
 });
-/** What is one's own by its nature: an admission, a hiding, a decision, a conversation. */
-const OWN = ["admissions", "hides", "decisions", "threads"];
+/** What is one's own by its nature: an admission, a membership, a hiding, a decision, a conversation. */
+const OWN = ["memberships", "admissions", "hides", "decisions", "threads"];
 
 describe("rows a member names", () => {
   it("are looked for at every door that takes one", () => expect(links.length).toBeGreaterThan(20));
