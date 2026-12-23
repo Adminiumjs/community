@@ -3,12 +3,15 @@ import { createSessionTransport, type StaffConfig } from "@adminiumjs/app-kit/st
 
 import type { LegalKind } from "../data/core/port.ts";
 import { APP_KEY } from "../surface-nav.ts";
-import type { MoneyPanel, Row, RowsQuery, TableAction, TeamMe, TeamPort } from "./port.ts";
+import type { Colleague, MoneyPanel, Row, RowsQuery, TableAction, TeamMe, TeamPort } from "./port.ts";
 
 /** Adminium's data route answers at most this many rows at once. */
 const PAGE = 200;
 /** The longest list of keys asked about in one question. */
 const ASK = 100;
+
+/** The roles that open the team's side: this app's own, and those of whoever runs the install. */
+const OPENS = new Set([`${APP_KEY}-team`, "super-admin", "admin"]);
 
 /** Whoever may change the settings is the owner, whichever role else they hold. */
 export const roleOf = (slugs: readonly string[], ownsSettings: boolean): TeamMe["role"] => (ownsSettings ? "owner" : slugs.includes(`${APP_KEY}-team`) ? "team" : null);
@@ -128,6 +131,21 @@ export function liveTeam(config: StaffConfig, refreshToken: () => Promise<string
         await new Promise((r) => setTimeout(r, 2000));
       }
       throw new Error("the sample is still being added");
+    },
+    staff: async () => {
+      interface Account extends Colleague { roles: { slug: string }[] }
+      const all: Account[] = [];
+      try {
+        for (let cursor: string | null = ""; cursor !== null; ) {
+          const page: { users: Account[]; nextCursor: string | null } = await transport.get(`/api/v1/users?status=active&limit=${String(PAGE)}${cursor === "" ? "" : `&cursor=${encodeURIComponent(cursor)}`}`);
+          all.push(...page.users);
+          cursor = page.nextCursor;
+        }
+      } catch (error) {
+        if ((error as { status?: number }).status === 403) return [];
+        throw error;
+      }
+      return all.filter((u) => u.roles.some((r) => OPENS.has(r.slug))).map(({ id, name, email }) => ({ id, name, email }));
     },
     signOut: async () => {
       await send("/api/v1/auth/logout", "POST").catch(() => undefined);

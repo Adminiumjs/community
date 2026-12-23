@@ -47,6 +47,9 @@ export interface MoneyPanel {
   priceOffer: { amount: number; accepted: boolean } | null;
 }
 
+/** Somebody with an account in Adminium that opens the team's side. */
+export interface Colleague { id: string; name: string; email: string }
+
 /** What has to be there before anything can be sold. */
 export interface Readiness {
   legal: { kind: LegalKind; published: boolean }[];
@@ -81,5 +84,7 @@ export interface TeamPort {
   /** The sample people and posts: there or not, and putting them in or taking them out. */
   sample(): Promise<{ loaded: boolean }>;
   setSample(on: boolean): Promise<void>;
+  /** Who may sign in to the team's side, for the name card of each; empty for whoever may not know, as the team may not. */
+  staff(): Promise<Colleague[]>;
   signOut(): Promise<void>;
 }
