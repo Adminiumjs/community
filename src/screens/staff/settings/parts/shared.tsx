@@ -83,7 +83,7 @@ export function PictureField({ port, table, column, label, hint, value, square =
   return (
     <div className="col" style={{ gap: 8 }}>
       <div className="row wrap" style={{ gap: 16 }}>
-        {has || square ? <span className={square ? "rn-pic square" : "rn-pic"}>{!has ? null : shown !== null ? <img src={shown} alt="" /> : <TeamPicture port={port} id={value} />}</span> : null}
+        {has || square ? <span className={square ? "rn-pic square" : "rn-pic"}>{!has ? <span className="rn-nopic"><Icon name="image" size={22} /></span> : shown !== null ? <img src={shown} alt="" /> : <TeamPicture port={port} id={value} />}</span> : null}
         <span className="grow" style={{ minWidth: 120 }}><span className="b">{label}</span> {hint === undefined ? null : <span className="mu">{hint}</span>}</span>
         <span className="row" style={{ gap: 4 }}>
           <Btn icon="image" busy={state === "busy"} onClick={() => file.current?.click()}>{t(has ? "rn.change" : "rn.choosePicture")}</Btn>
@@ -118,7 +118,7 @@ export function PickPerson({ people, onPick }: { people: readonly Someone[]; onP
 export const useNames = () => {
   const { locale } = useI18n();
   /** "Hello, Talk and News". */
-  return (names: readonly string[], or = false): string => new Intl.ListFormat(locale.startsWith("en") ? "en-GB" : locale, { type: or ? "disjunction" : "conjunction" }).format(names);
+  return (names: readonly string[], or = false): string => new Intl.ListFormat(locale.startsWith("en") ? "en-GB" : locale, { type: or ? "disjunction" : "conjunction" }).format([...new Set(names)]);
 };
 
 /** "1 person", "33 people". */

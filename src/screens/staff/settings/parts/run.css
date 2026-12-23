@@ -81,6 +81,7 @@
   .com .rn-block > h2 { font-size: 24px; }
   .com .rn-lead { font-size: 19px; }
   .com .rn-step { padding: 20px 0; gap: 12px; flex-wrap: wrap; }
+  .com .rn-step > .grow { flex-basis: calc(100% - 60px); }
   .com .rn-step.yellow { padding: 20px 18px; }
   .com .rn-step.yellow h3 { font-size: 28px; }
   .com .rn-step h3 { font-size: 24px; }

@@ -114,7 +114,7 @@ export function SpaceEditor({ port, now, levels, line }: { port: TeamPort; now: 
             {!mayLevels ? <p className="s mu">{t("rn.ownerLevels")}</p> : null}
           </fieldset>
           {sold.length > 0 ? (
-            <Note tone="warn" icon="scale" title={t("rn.soldTitle", { people: people(sold.reduce((n, l) => n + l.members.length, 0)), levels: names(sold.map((l) => l.name)) })} action={<Btn onClick={() => goTeam("level", sold[0]!.id)}>{t("rn.toLevel", { name: sold[0]!.name })}</Btn>}>{t("rn.soldSub")}</Note>
+            <Note tone="warn" icon="scale" title={t("rn.soldTitle", { people: people(sold.reduce((n, l) => n + l.members.length, 0)), levels: names(sold.map((l) => l.name), true) })} action={<Btn onClick={() => goTeam("level", sold[0]!.id)}>{t("rn.toLevel", { name: sold[0]!.name })}</Btn>}>{t("rn.soldSub")}</Note>
           ) : null}
         </>
       )}
@@ -194,7 +194,7 @@ export function SpaceEditor({ port, now, levels, line }: { port: TeamPort; now: 
               <>
                 <p>{t(inside.posts + inside.things === 0 ? "rn.closeEmpty" : inside.things === 0 ? (inside.posts === 1 ? "rn.closeOnePost" : "rn.closePosts") : "rn.closeThings", { n: inside.posts, things: inside.things })}</p>
                 {inside.events > 0 ? <p>{t(inside.events === 1 ? "rn.closeOneEvent" : "rn.closeEvents", { n: inside.events })}</p> : null}
-                {paid.length > 0 ? <Note tone="warn" icon="scale">{t("rn.closePaid", { people: people(paid.reduce((n, l) => n + l.members.length, 0)), levels: names(paid.map((l) => l.name)) })}</Note> : null}
+                {paid.length > 0 ? <Note tone="warn" icon="scale">{t("rn.closePaid", { people: people(paid.reduce((n, l) => n + l.members.length, 0)), levels: names(paid.map((l) => l.name), true) })}</Note> : null}
               </>
             )}
           </Read>

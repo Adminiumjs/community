@@ -72,7 +72,7 @@ function FreeOff({ port, now, without, busy, onClose, onOff }: PartProps & { now
     }>
       <p style={{ fontSize: 18 }}>{t(n === 1 ? "rn.freeOffOne" : "rn.freeOffSays", { n, names: names(now.spacesForAll.map((s) => s.name)), people: people(without) })}</p>
       <fieldset className="rn-set"><legend>{t("rn.whichMove")}</legend>{now.spacesForAll.map((s) => <Check key={s.id} checked={spaces.includes(s.id)} onChange={(on) => setSpaces((l) => flip(l, s.id, on))} label={s.name} />)}</fieldset>
-      <fieldset className="rn-set"><legend>{t("rn.onlyFor")}</legend>{now.levels.map((l) => <Check key={String(l["id"])} checked={levels.includes(String(l["id"]))} onChange={(on) => setLevels((x) => flip(x, String(l["id"]), on))} label={str(l["name"]) ?? ""} />)}</fieldset>
+      <fieldset className="rn-set"><legend>{t("rn.onlyFor")}</legend>{now.levels.map((l) => <Check key={String(l["id"])} checked={levels.includes(String(l["id"]))} onChange={(on) => setLevels((x) => flip(x, String(l["id"]), on))} label={l["period"] === "year" ? t("rn.byTheYear", { name: str(l["name"]) ?? "" }) : (str(l["name"]) ?? "")} />)}</fieldset>
       {without > 0 ? <p>{t("rn.thenShut", { people: people(without) })}</p> : null}
       {save.failed}
     </Sheet>
@@ -168,7 +168,7 @@ function LinkForm({ now, busy, onClose, onMake }: { now: JoiningNow; busy: boole
         <TextField label={t("rn.linkMost")} aside={t("rn.optional")} inputMode="numeric" value={d.most} error={tried && mostWrong ? t("rn.errRange", { min: 1, max: 10_000 }) : null} onChange={(e) => setD({ ...d, most: e.target.value })} />
         <TextField label={t("rn.linkUntil")} aside={t("rn.optional")} type="date" value={d.endsOn} onChange={(e) => setD({ ...d, endsOn: e.target.value })} />
       </div>
-      {now.levels.length === 0 ? null : <SelectField label={t("rn.linkLevel")} value={d.levelId} onPick={(levelId) => setD({ ...d, levelId })} hint={t("rn.linkLevelHint")} options={[{ value: "", label: t("rn.noLevel") }, ...now.levels.map((l) => ({ value: String(l["id"]), label: str(l["name"]) ?? "" }))]} />}
+      {now.levels.length === 0 ? null : <SelectField label={t("rn.linkLevel")} value={d.levelId} onPick={(levelId) => setD({ ...d, levelId })} hint={t("rn.linkLevelHint")} options={[{ value: "", label: t("rn.noLevel") }, ...now.levels.map((l) => ({ value: String(l["id"]), label: l["period"] === "year" ? t("rn.byTheYear", { name: str(l["name"]) ?? "" }) : (str(l["name"]) ?? "") }))]} />}
     </Sheet>
   );
 }
