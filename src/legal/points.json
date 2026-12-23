@@ -1,0 +1,591 @@
+{
+  "country": {
+    "table": "settings",
+    "column": "country"
+  },
+  "list": [
+    {
+      "key": "withdrawal",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU",
+        "GB"
+      ],
+      "where": [
+        "legal:withdrawal_info"
+      ],
+      "title": {
+        "en-US": "Withdrawing within 14 days",
+        "de-DE": "Widerruf innerhalb von 14 Tagen"
+      },
+      "does": {
+        "en-US": "A member can always withdraw for 14 days, also after reading, watching or loading something. Whoever asked to start at once pays for the days until then.",
+        "de-DE": "Ein Mitglied kann immer 14 Tage lang widerrufen, auch wenn es schon etwas gelesen, angesehen oder geladen hat. Wer sofort beginnen wollte, zahlt die Tage bis dahin."
+      },
+      "why": {
+        "en-US": "Courts see a service like this one more and more as something the right doesn't end for on first use. No court has decided it for a community like yours.",
+        "de-DE": "Gerichte sehen Angebote wie dieses immer öfter als Dienst, bei dem das Recht nicht mit der ersten Nutzung endet. Für eine Community wie deine hat das noch kein Gericht entschieden."
+      },
+      "choice": {
+        "en-US": "We chose the way that takes nothing from the member. The app never says that the right has ended.",
+        "de-DE": "Wir haben den Weg gewählt, der dem Mitglied nichts nimmt. Die App sagt nie, dass das Recht erloschen ist."
+      }
+    },
+    {
+      "key": "teaching",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "DE"
+      ],
+      "where": [
+        "setting:settings.warned_teaching_at"
+      ],
+      "title": {
+        "en-US": "Teaching for money",
+        "de-DE": "Unterricht gegen Geld"
+      },
+      "does": {
+        "en-US": "Settings and the levels show a warning. The app stops nobody.",
+        "de-DE": "Die Einstellungen und die Stufen zeigen eine Warnung. Die App hindert niemanden."
+      },
+      "why": {
+        "en-US": "Paid teaching, mostly not live, with the right to ask questions can need approval in Germany until the law changes. Without it the contract may be void. What you call it makes no difference.",
+        "de-DE": "Bezahlter Unterricht, der überwiegend nicht live ist und bei dem man Fragen stellen darf, kann in Deutschland zulassungspflichtig sein, bis sich das Gesetz ändert. Ohne Zulassung kann der Vertrag nichtig sein. Wie du es nennst, spielt keine Rolle."
+      },
+      "choice": {
+        "en-US": "We warn before a level opens recordings and a space for questions together. Whether yours needs approval you have to find out before you sell.",
+        "de-DE": "Wir warnen, bevor eine Stufe Aufzeichnungen und einen Fragenraum zusammen öffnet. Ob deine eine Zulassung braucht, musst du klären, bevor du verkaufst."
+      }
+    },
+    {
+      "key": "bans",
+      "rev": 1,
+      "ask": "lawyer",
+      "where": [
+        "legal:terms"
+      ],
+      "title": {
+        "en-US": "Shutting out somebody who pays",
+        "de-DE": "Zahlende Mitglieder ausschließen"
+      },
+      "does": {
+        "en-US": "A ban stops every further charge at once. The page suggests giving the unused days back. Giving nothing back needs a reason the member reads.",
+        "de-DE": "Ein Ausschluss stoppt sofort jede weitere Zahlung. Die Seite schlägt vor, die nicht genutzten Tage zurückzuzahlen. Wer nichts zurückzahlt, muss einen Grund angeben, den das Mitglied liest."
+      },
+      "why": {
+        "en-US": "When a warning has to come first, and whether you may keep money, depends on the case and on the country.",
+        "de-DE": "Wann vorher eine Verwarnung nötig ist und ob du Geld behalten darfst, hängt vom Fall und vom Land ab."
+      },
+      "choice": {
+        "en-US": "Warn first unless it is serious, and give the unused days back.",
+        "de-DE": "Verwarne zuerst, wenn es nicht schwer wiegt, und zahl die nicht genutzten Tage zurück."
+      }
+    },
+    {
+      "key": "records",
+      "rev": 1,
+      "ask": "lawyer",
+      "where": [
+        "legal:privacy"
+      ],
+      "title": {
+        "en-US": "How long reports and decisions are kept",
+        "de-DE": "Wie lange Meldungen und Entscheidungen bleiben"
+      },
+      "does": {
+        "en-US": "Reports, decisions and objections are deleted after twelve months. The words of a removed post go at the same time.",
+        "de-DE": "Meldungen, Entscheidungen und Widersprüche werden nach zwölf Monaten gelöscht. Der Text eines entfernten Beitrags verschwindet zur selben Zeit."
+      },
+      "why": {
+        "en-US": "You need them if somebody argues about a decision, and you may not keep them for ever.",
+        "de-DE": "Du brauchst sie, wenn jemand über eine Entscheidung streitet, und darfst sie nicht ewig behalten."
+      },
+      "choice": {
+        "en-US": "Twelve months, twice the time in which somebody can object. You can change it in Adminium.",
+        "de-DE": "Zwölf Monate, doppelt so lang, wie jemand widersprechen kann. Du kannst es in Adminium ändern."
+      }
+    },
+    {
+      "key": "former-members",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU",
+        "GB"
+      ],
+      "where": [
+        "legal:privacy"
+      ],
+      "title": {
+        "en-US": "Posts of somebody who deletes the account",
+        "de-DE": "Beiträge nach dem Löschen eines Kontos"
+      },
+      "does": {
+        "en-US": "The name, the picture and the words of their posts go. Answers by others stay under \"Former member\".",
+        "de-DE": "Der Name, das Bild und der Text der Beiträge verschwinden. Antworten von anderen bleiben unter „Ehemaliges Mitglied“ stehen."
+      },
+      "why": {
+        "en-US": "We know of no court that says whether posts may stay without the name.",
+        "de-DE": "Wir kennen kein Urteil dazu, ob Beiträge ohne den Namen stehen bleiben dürfen."
+      },
+      "choice": {
+        "en-US": "Everything the person wrote is emptied. That is the careful way.",
+        "de-DE": "Alles, was die Person geschrieben hat, wird geleert. Das ist der vorsichtige Weg."
+      }
+    },
+    {
+      "key": "others-data",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU"
+      ],
+      "where": [
+        "legal:terms"
+      ],
+      "title": {
+        "en-US": "What members write about other people",
+        "de-DE": "Was Mitglieder über andere schreiben"
+      },
+      "does": {
+        "en-US": "Anybody can report \"It's about me\", with no account. The draft of the terms lets you show a post in the community and nothing more.",
+        "de-DE": "Jeder kann „Es geht um mich“ melden, auch ohne Konto. Der Entwurf der AGB erlaubt dir, einen Beitrag in der Community zu zeigen, und nichts darüber hinaus."
+      },
+      "why": {
+        "en-US": "Whoever runs a site can answer for personal data in other people's posts, above all with wide rights to reuse them.",
+        "de-DE": "Wer eine Seite betreibt, kann für persönliche Daten in fremden Beiträgen einstehen müssen, vor allem mit weiten Rechten zur Weiterverwendung."
+      },
+      "choice": {
+        "en-US": "Keep the permission narrow, and ask before you quote a member anywhere else.",
+        "de-DE": "Halte die Erlaubnis eng, und frag, bevor du ein Mitglied woanders zitierst."
+      }
+    },
+    {
+      "key": "reports",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU"
+      ],
+      "where": [
+        "legal:legal_notice",
+        "setting:settings.report_days"
+      ],
+      "title": {
+        "en-US": "Reports, reasons and objections",
+        "de-DE": "Meldungen, Gründe und Widersprüche"
+      },
+      "does": {
+        "en-US": "Anybody can report, gets a number and hears when it is decided. Every decision gives its reason and how to object. A person decides.",
+        "de-DE": "Jeder kann melden, bekommt eine Nummer und erfährt, wenn entschieden wurde. Jede Entscheidung nennt ihren Grund und wie man widerspricht. Es entscheidet ein Mensch."
+      },
+      "why": {
+        "en-US": "The EU's rules for hosting services ask this of the smallest community too. Larger ones have more duties.",
+        "de-DE": "Die EU-Regeln für Hostingdienste verlangen das auch von der kleinsten Community. Größere haben mehr Pflichten."
+      },
+      "choice": {
+        "en-US": "The app has the steps. That you decide in time, and what you decide, is yours.",
+        "de-DE": "Die App hat die Schritte. Dass du rechtzeitig entscheidest und wie, liegt bei dir."
+      }
+    },
+    {
+      "key": "police-order",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU"
+      ],
+      "where": [
+        "setting:settings.contact_reports"
+      ],
+      "title": {
+        "en-US": "An order by the police: one hour",
+        "de-DE": "Eine Anordnung der Polizei: eine Stunde"
+      },
+      "does": {
+        "en-US": "You type in the order, and from then on the page counts one hour. The app can't receive orders by itself.",
+        "de-DE": "Du trägst die Anordnung ein, und ab da zählt die Seite eine Stunde. Die App kann Anordnungen nicht selbst empfangen."
+      },
+      "why": {
+        "en-US": "Terrorist content has to go within one hour of an order, whatever your size. Whether a closed group is covered is open.",
+        "de-DE": "Terroristische Inhalte müssen binnen einer Stunde nach einer Anordnung weg, egal wie groß du bist. Ob das für geschlossene Gruppen gilt, ist offen."
+      },
+      "choice": {
+        "en-US": "Name an address that somebody reads every day. In Germany you tell it to the authorities yourself.",
+        "de-DE": "Nenn eine Adresse, die jeden Tag jemand liest. In Deutschland meldest du sie den Behörden selbst."
+      }
+    },
+    {
+      "key": "new-prices",
+      "rev": 1,
+      "ask": "lawyer",
+      "where": [
+        "legal:terms",
+        "email:community-price"
+      ],
+      "title": {
+        "en-US": "A dearer price for members you have",
+        "de-DE": "Höhere Preise für bestehende Mitglieder"
+      },
+      "does": {
+        "en-US": "Members keep their price until they say yes to a new one, where your country or your setting asks for it.",
+        "de-DE": "Mitglieder behalten ihren Preis, bis sie einem neuen zustimmen, wenn dein Land oder deine Einstellung das verlangt."
+      },
+      "why": {
+        "en-US": "Silence is often not enough for a price rise.",
+        "de-DE": "Schweigen reicht für eine Preiserhöhung oft nicht."
+      },
+      "choice": {
+        "en-US": "Ask for a yes everywhere.",
+        "de-DE": "Hol überall eine Zustimmung ein."
+      }
+    },
+    {
+      "key": "yearly",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "DE"
+      ],
+      "where": [
+        "legal:terms"
+      ],
+      "title": {
+        "en-US": "Levels paid by the year",
+        "de-DE": "Stufen, die man jährlich zahlt"
+      },
+      "does": {
+        "en-US": "After the first year a member can leave with a month's notice and gets the unused days back.",
+        "de-DE": "Nach dem ersten Jahr kann ein Mitglied mit einem Monat Frist gehen und bekommt die nicht genutzten Tage zurück."
+      },
+      "why": {
+        "en-US": "A contract may not simply bind somebody for another year. Whether charging a whole year ahead is allowed then is open.",
+        "de-DE": "Ein Vertrag darf niemanden einfach für ein weiteres Jahr binden. Ob man dann ein ganzes Jahr im Voraus berechnen darf, ist offen."
+      },
+      "choice": {
+        "en-US": "Sell by the month if you want no doubt about it.",
+        "de-DE": "Verkauf monatlich, wenn du keinen Zweifel daran willst."
+      }
+    },
+    {
+      "key": "adults",
+      "rev": 1,
+      "ask": "lawyer",
+      "where": [
+        "legal:terms"
+      ],
+      "title": {
+        "en-US": "Adults only",
+        "de-DE": "Nur für Erwachsene"
+      },
+      "does": {
+        "en-US": "People say themselves that they are 18 or older. That is not an age check.",
+        "de-DE": "Wer beitritt, gibt selbst an, 18 oder älter zu sein. Das ist keine Altersprüfung."
+      },
+      "why": {
+        "en-US": "Several countries are writing stricter rules for young people. What a closed community of adults has to do is not settled.",
+        "de-DE": "Mehrere Länder schreiben strengere Regeln für junge Leute. Was eine geschlossene Community für Erwachsene tun muss, steht noch nicht fest."
+      },
+      "choice": {
+        "en-US": "Don't invite anybody younger, and shut out whoever turns out to be.",
+        "de-DE": "Lade niemanden ein, der jünger ist, und schließ aus, wer es doch ist."
+      }
+    },
+    {
+      "key": "weekly-letter",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU",
+        "GB"
+      ],
+      "where": [
+        "setting:settings.weekly_on"
+      ],
+      "title": {
+        "en-US": "The weekly letter",
+        "de-DE": "Der Wochenbrief"
+      },
+      "does": {
+        "en-US": "People are asked when they join, and nothing is ticked for them. Every letter has a way out.",
+        "de-DE": "Beim Beitritt wird gefragt, und nichts ist vorausgewählt. Jeder Brief hat einen Weg zum Abbestellen."
+      },
+      "why": {
+        "en-US": "It can count as advertising, and advertising needs a yes.",
+        "de-DE": "Er kann als Werbung gelten, und Werbung braucht eine Zustimmung."
+      },
+      "choice": {
+        "en-US": "Only people who said yes get it.",
+        "de-DE": "Nur wer zugestimmt hat, bekommt ihn."
+      }
+    },
+    {
+      "key": "money-topics",
+      "rev": 1,
+      "ask": "lawyer",
+      "where": [
+        "setting:settings.warned_money_at"
+      ],
+      "title": {
+        "en-US": "Tips about money",
+        "de-DE": "Tipps zu Geldanlagen"
+      },
+      "does": {
+        "en-US": "A warning stands beside your offer. The app can't tell what you may say.",
+        "de-DE": "Neben deinem Angebot steht eine Warnung. Die App kann nicht sagen, was du sagen darfst."
+      },
+      "why": {
+        "en-US": "Advice made for one person, and signals in a paid group, can need a licence. A sentence like \"not investment advice\" doesn't protect you.",
+        "de-DE": "Ein Rat für eine einzelne Person und Signale in einer bezahlten Gruppe können eine Erlaubnis brauchen. Ein Satz wie „keine Anlageberatung“ schützt dich nicht."
+      },
+      "choice": {
+        "en-US": "Don't sell trading signals here.",
+        "de-DE": "Verkauf hier keine Handelssignale."
+      }
+    },
+    {
+      "key": "health-topics",
+      "rev": 1,
+      "ask": "lawyer",
+      "where": [
+        "setting:settings.warned_health_at"
+      ],
+      "title": {
+        "en-US": "Health",
+        "de-DE": "Gesundheit"
+      },
+      "does": {
+        "en-US": "A warning stands beside your offer. The app offers no words that promise a cure.",
+        "de-DE": "Neben deinem Angebot steht eine Warnung. Die App bietet keine Worte an, die Heilung versprechen."
+      },
+      "why": {
+        "en-US": "Treating people can need a licence, and promises to heal are forbidden in many places. Members will write about their own health, and that is protected data.",
+        "de-DE": "Menschen zu behandeln kann eine Erlaubnis brauchen, und Heilversprechen sind vielerorts verboten. Mitglieder werden über ihre eigene Gesundheit schreiben, und das sind besonders geschützte Daten."
+      },
+      "choice": {
+        "en-US": "Say where to get help in an emergency, and promise nothing.",
+        "de-DE": "Sag, wo es im Notfall Hilfe gibt, und versprich nichts."
+      }
+    },
+    {
+      "key": "legal-notice",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "DE"
+      ],
+      "where": [
+        "legal:legal_notice"
+      ],
+      "title": {
+        "en-US": "Your address is public",
+        "de-DE": "Deine Anschrift ist öffentlich"
+      },
+      "does": {
+        "en-US": "The legal notice shows your name and your address to everybody, also without an account.",
+        "de-DE": "Das Impressum zeigt deinen Namen und deine Anschrift allen, auch ohne Konto."
+      },
+      "why": {
+        "en-US": "The law asks for an address where letters reach you.",
+        "de-DE": "Das Gesetz verlangt eine Anschrift, unter der dich Post erreicht."
+      },
+      "choice": {
+        "en-US": "We don't hide it and we don't suggest leaving it out.",
+        "de-DE": "Wir verstecken sie nicht und raten nicht dazu, sie wegzulassen."
+      }
+    },
+    {
+      "key": "accessibility",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "EU"
+      ],
+      "where": [
+        "legal:accessibility"
+      ],
+      "title": {
+        "en-US": "The accessibility statement",
+        "de-DE": "Die Erklärung zur Barrierefreiheit"
+      },
+      "does": {
+        "en-US": "The pages are built so that everybody can use them, and there is a draft of a statement.",
+        "de-DE": "Die Seiten sind so gebaut, dass alle sie nutzen können, und es gibt einen Entwurf für eine Erklärung."
+      },
+      "why": {
+        "en-US": "Selling online falls under the accessibility rules. Very small businesses that offer services are often excused.",
+        "de-DE": "Verkaufen im Netz fällt unter die Regeln zur Barrierefreiheit. Sehr kleine Betriebe mit Dienstleistungen sind oft ausgenommen."
+      },
+      "choice": {
+        "en-US": "Publish it anyway. It helps whoever gets stuck.",
+        "de-DE": "Veröffentliche sie trotzdem. Sie hilft, wenn jemand nicht weiterkommt."
+      }
+    },
+    {
+      "key": "uk-safety",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "GB"
+      ],
+      "where": [
+        "legal:terms"
+      ],
+      "title": {
+        "en-US": "The Online Safety Act",
+        "de-DE": "Der Online Safety Act"
+      },
+      "does": {
+        "en-US": "The app has reports, reasons and objections. It has no written risk assessment for you.",
+        "de-DE": "Die App hat Meldungen, Gründe und Widersprüche. Eine schriftliche Risikobewertung hat sie nicht für dich."
+      },
+      "why": {
+        "en-US": "A community whose members read each other's posts is covered, whatever its size. You have to write down the risks and look at them again.",
+        "de-DE": "Eine Community, in der Mitglieder die Beiträge der anderen lesen, fällt darunter, egal wie groß sie ist. Du musst die Risiken aufschreiben und wieder ansehen."
+      },
+      "choice": {
+        "en-US": "Use the regulator's own tool for small services, and name one person who answers for it.",
+        "de-DE": "Nutz das Werkzeug der Aufsicht für kleine Dienste, und bestimm eine Person, die dafür einsteht."
+      }
+    },
+    {
+      "key": "uk-subscriptions",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "GB"
+      ],
+      "where": [
+        "legal:withdrawal_info"
+      ],
+      "title": {
+        "en-US": "New rules for subscriptions",
+        "de-DE": "Neue Regeln für Abos"
+      },
+      "does": {
+        "en-US": "The app writes before a trial ends and before a renewal. The draft leaves the new second period of 14 days in brackets.",
+        "de-DE": "Die App schreibt, bevor eine Probezeit endet und bevor sich etwas verlängert. Der Entwurf lässt die neue zweite Frist von 14 Tagen in Klammern."
+      },
+      "why": {
+        "en-US": "New reminders and new times to cancel were announced for 2027. We have not seen the final rules.",
+        "de-DE": "Neue Erinnerungen und neue Fristen sind für 2027 angekündigt. Die endgültigen Regeln haben wir nicht gesehen."
+      },
+      "choice": {
+        "en-US": "Check the dates before you publish the text.",
+        "de-DE": "Prüf die Daten, bevor du den Text veröffentlichst."
+      }
+    },
+    {
+      "key": "us-pictures",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "US"
+      ],
+      "where": [
+        "legal:legal_notice"
+      ],
+      "title": {
+        "en-US": "Intimate pictures: 48 hours",
+        "de-DE": "Intime Bilder: 48 Stunden"
+      },
+      "does": {
+        "en-US": "Anybody can report one without an account or a name, and the page counts 48 hours for you.",
+        "de-DE": "Jeder kann eins ohne Konto und ohne Namen melden, und die Seite zählt 48 Stunden für dich."
+      },
+      "why": {
+        "en-US": "Federal law asks for a plain notice and for removal within 48 hours, with the copies you know of. We have found no limit by size.",
+        "de-DE": "Ein Bundesgesetz verlangt einen klaren Hinweis und das Entfernen binnen 48 Stunden, samt den Kopien, die du kennst. Eine Grenze nach Größe haben wir nicht gefunden."
+      },
+      "choice": {
+        "en-US": "The draft of the legal notice says it. Looking for copies is up to you.",
+        "de-DE": "Der Entwurf des Impressums sagt es. Nach Kopien musst du selbst suchen."
+      }
+    },
+    {
+      "key": "us-copyright",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "US"
+      ],
+      "where": [
+        "legal:legal_notice"
+      ],
+      "title": {
+        "en-US": "Copyright: your agent",
+        "de-DE": "Urheberrecht: dein Ansprechpartner"
+      },
+      "does": {
+        "en-US": "\"My work was copied\" is a reason in the form. The app does not register an agent for you.",
+        "de-DE": "„Meine Arbeit wurde kopiert“ ist ein Grund im Formular. Die App meldet keinen Ansprechpartner für dich an."
+      },
+      "why": {
+        "en-US": "You are protected from claims about members' uploads only if you name an agent at the Copyright Office and end the membership of people who do it again and again.",
+        "de-DE": "Vor Ansprüchen wegen Uploads deiner Mitglieder bist du nur geschützt, wenn du beim Copyright Office einen Ansprechpartner anmeldest und Leute ausschließt, die es immer wieder tun."
+      },
+      "choice": {
+        "en-US": "Register one if members in the United States upload things.",
+        "de-DE": "Melde einen an, wenn Mitglieder in den USA etwas hochladen."
+      }
+    },
+    {
+      "key": "us-states",
+      "rev": 1,
+      "ask": "lawyer",
+      "countries": [
+        "US"
+      ],
+      "where": [
+        "legal:terms",
+        "legal:withdrawal_info"
+      ],
+      "title": {
+        "en-US": "Your state's own rules",
+        "de-DE": "Die Regeln deines Bundesstaats"
+      },
+      "does": {
+        "en-US": "The draft gives 14 days to change one's mind and an easy way to cancel. Your state's own words are missing.",
+        "de-DE": "Der Entwurf gibt 14 Tage zum Umentscheiden und einen einfachen Weg zu kündigen. Die eigenen Worte deines Bundesstaats fehlen."
+      },
+      "why": {
+        "en-US": "Several states set the wording for renewals and for liability.",
+        "de-DE": "Mehrere Bundesstaaten schreiben die Worte für Verlängerungen und für die Haftung vor."
+      },
+      "choice": {
+        "en-US": "Fill the brackets before you publish the text.",
+        "de-DE": "Füll die Klammern, bevor du den Text veröffentlichst."
+      }
+    },
+    {
+      "key": "vat-abroad",
+      "rev": 1,
+      "ask": "tax",
+      "countries": [
+        "EU",
+        "GB"
+      ],
+      "where": [
+        "setting:settings.vat_rate"
+      ],
+      "title": {
+        "en-US": "VAT for members in other countries",
+        "de-DE": "Umsatzsteuer bei Mitgliedern im Ausland"
+      },
+      "does": {
+        "en-US": "The app uses your one VAT rate for everybody, or the rate of the member's country once selling across the EU is set up in Adminium.",
+        "de-DE": "Die App nimmt deinen einen Steuersatz für alle, oder den des Landes, in dem das Mitglied lebt, sobald der Verkauf in der EU in Adminium eingerichtet ist."
+      },
+      "why": {
+        "en-US": "Recordings and live events online are often taxed where the member lives. Which proof of the country you keep matters too.",
+        "de-DE": "Aufzeichnungen und Live-Termine im Netz werden oft dort besteuert, wo das Mitglied lebt. Auch welchen Nachweis des Landes du aufhebst, zählt."
+      },
+      "choice": {
+        "en-US": "Ask the tax office or a tax adviser before you sell abroad.",
+        "de-DE": "Frag das Finanzamt oder eine Steuerberatung, bevor du ins Ausland verkaufst."
+      }
+    }
+  ]
+}

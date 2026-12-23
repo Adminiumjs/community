@@ -1,0 +1,71 @@
+/* What keeping order needs beside the shared parts, on both sides. */
+.com .or-huge { font-size: clamp(42px, 6.6vw, 84px); letter-spacing: -.035em; line-height: 1; }
+.com .or-lead { font-size: 20px; }
+.com .or-big { font-size: 18px; }
+.com .or-say { font: 700 24px/1.18 var(--font-heading); letter-spacing: -.02em; }
+.com .or-outside { display: grid; grid-template-columns: minmax(0, 680px) minmax(0, 400px); gap: 32px 160px; align-items: start; }
+.com .or-outside > aside { position: sticky; top: 24px; }
+.com .or-form { display: flex; flex-direction: column; gap: 24px; }
+.com .or-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.com .or-set { border: none; display: flex; flex-direction: column; }
+.com .or-set > legend { font-weight: 600; padding: 0; margin-bottom: 6px; }
+.com .or-set[aria-invalid="true"] > legend, .com .or-wrong { color: var(--danger); }
+.com .or-sent { padding: 34px 36px; }
+.com .or-sent h1 { font-size: clamp(34px, 4.6vw, 56px); letter-spacing: -.03em; line-height: 1.04; }
+.com .or-reasons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
+.com .or-flagged { padding: 16px; gap: 12px; }
+.com .or-line { border-top: 1px solid var(--border-strong); }
+.com .or-line:last-child { border-bottom: 1px solid var(--border-strong); }
+.com .or-line > a, .com .or-line > .row { padding: 16px 0; gap: 8px 20px; }
+.com .or-line .btn { flex-shrink: 0; }
+.com .or-name { font-weight: 600; font-size: 18px; }
+/* a report and the decision */
+.com .or-three { display: grid; grid-template-columns: minmax(0, 480fr) minmax(0, 270fr) minmax(0, 390fr); gap: 50px; align-items: start; }
+.com .or-stack { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.com .or-part { display: flex; flex-direction: column; gap: 6px; }
+.com .or-said { border-top: 1px solid var(--border-strong); padding: 14px 0; }
+.com .or-said[data-on="true"] { border: 2px solid var(--fg); border-radius: var(--radius-card); background: var(--surface); padding: 14px 16px; margin: 8px 0; }
+.com .or-said[data-on="true"] > .p { font-size: 19px; }
+.com .or-said .p { margin-top: 8px; }
+.com .or-said .pics { margin-top: 10px; border-radius: var(--radius-chip); overflow: hidden; }
+.com .or-cover { width: 100%; aspect-ratio: 4 / 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border: 1px solid var(--border-control); border-radius: 6px; background: repeating-linear-gradient(135deg, var(--surface-3) 0 14px, var(--surface) 14px 28px); color: var(--fg); font: 600 17px/1.3 var(--font-text); cursor: pointer; margin-top: 10px; }
+.com .or-cover > span { background: var(--surface); padding: 6px 12px; border-radius: 4px; }
+.com .or-quote { font: 600 24px/1.32 var(--font-heading); letter-spacing: -.015em; overflow-wrap: anywhere; }
+.com .or-mail { padding: 20px 22px; gap: 12px; }
+.com .or-mail h3 { font-size: 22px; }
+.com .or-red { background: var(--danger); border-color: var(--danger); color: var(--bg); }
+.com .or-red:hover { border-color: var(--fg); }
+.com .yellow .pick .mark { border-color: var(--accent-2-fg); background: transparent; }
+.com .yellow input:checked + .mark { background: var(--accent-2-fg); border-color: var(--accent-2-fg); color: var(--accent-2); }
+.com .yellow :focus-visible, .com .yellow input:focus-visible + .mark { outline-color: var(--accent-2-fg); box-shadow: none; }
+.com .or-ban { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 48px; align-items: start; }
+.com .sheet:has(.or-ban) { width: min(1100px, 100%); }
+.com .or-checks li { border-top: 1px solid var(--border-strong); padding: 12px 0; gap: 12px; font-size: 18px; align-items: flex-start; }
+.com .or-checks svg { margin-top: 3px; }
+.com .or-found { width: 100%; text-align: start; background: none; border: none; border-top: 1px solid var(--border-strong); padding: 14px 0; color: var(--fg); font: inherit; cursor: pointer; min-height: 44px; }
+.com .or-found:hover .b { text-decoration: underline; text-underline-offset: 3px; }
+/* the house rules and the legal pages */
+.com .or-page { display: grid; grid-template-columns: minmax(0, 740px) minmax(0, 340px); gap: 40px 120px; align-items: start; }
+.com .or-rules li { display: flex; align-items: baseline; gap: 28px; border-top: 1px solid var(--border-strong); padding: 26px 0; }
+.com .or-rules .num { font: 700 40px/1 var(--font-heading); min-width: 34px; color: var(--fg-muted); }
+.com .or-rules p { font: 600 32px/1.25 var(--font-heading); letter-spacing: -.018em; text-wrap: pretty; min-width: 0; }
+.com .or-text { display: flex; flex-direction: column; gap: 14px; font-size: 18px; }
+.com .or-text h2 { font-size: 26px; margin-top: 14px; scroll-margin-top: 24px; }
+.com .or-text ul { list-style: disc; padding-inline-start: 22px; } .com .or-text ol { list-style: decimal; padding-inline-start: 22px; }
+.com .or-text a { overflow-wrap: anywhere; }
+.com .or-contents a { display: flex; align-items: center; min-height: 44px; }
+.com .or-draft { max-height: 50vh; overflow-y: auto; padding: 18px 20px; }
+@media (max-width: 1240px) { .com .or-outside { gap: 32px 64px; } .com .or-page { gap: 40px 64px; } .com .or-three { grid-template-columns: minmax(0, 1fr) minmax(0, 390px); gap: 40px; } .com .or-three > :nth-child(3) { grid-column: 2; grid-row: 1 / span 2; } .com .or-three > :nth-child(1) { grid-column: 1; grid-row: 2; } .com .or-three > :nth-child(2) { grid-column: 1; grid-row: 1; } }
+@media (max-width: 900px) {
+  .com .or-outside, .com .or-page, .com .or-three, .com .or-ban { display: flex; flex-direction: column; align-items: stretch; gap: 28px; }
+  .com .or-outside > aside { position: static; order: -1; }
+  .com .or-three > :nth-child(2) { order: -1; }
+}
+@media (max-width: 767px) {
+  .com .or-pair, .com .or-reasons { grid-template-columns: minmax(0, 1fr); }
+  .com .or-lead { font-size: 18px; }
+  .com .or-sent { padding: 22px 20px; }
+  .com .or-rules li { gap: 16px; padding: 18px 0; } .com .or-rules .num { font-size: 26px; min-width: 20px; } .com .or-rules p { font-size: 22px; }
+  .com .or-text h2 { font-size: 22px; }
+  .com .or-said[data-on="true"] > .p { font-size: 18px; }
+}

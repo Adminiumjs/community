@@ -6,7 +6,7 @@ import type { MoneyPanel, TeamPort } from "../../staff/port.ts";
 import { num, str, type Row } from "../core/rows.ts";
 import { BOUND } from "../run/who.ts";
 import { readLines, readNamer, readSomeone, standsInTeam, type Case, type Someone, type Thing } from "./cases.ts";
-import { claim, draftOf, groundOf, linksOf, pronounce, removeToo, type Ground } from "./decide.ts";
+import { claim, draftOf, groundOf, linksOf, pronounce, removeToo, stillOpen, type Ground } from "./decide.ts";
 
 export const DAYS = [1, 3, 7, 14, 30] as const;
 
@@ -70,6 +70,7 @@ const wordsOf = (along: Along): Thing | null => along.one?.thing ?? null;
 
 async function shut(port: TeamPort, who: Who, along: Along, ground: Ground, state: "paused" | "banned", more: Row): Promise<string> {
   const thing = wordsOf(along);
+  if (along.one !== null) await stillOpen(port, along.one);
   const id = await draftOf(port, along.one?.draft ?? null, { ...groundOf(ground), ...linksOf(thing), report_id: along.reportId, person_id: who.id, admission_id: who.admissionId, ...more });
   if (along.one !== null) await claim(port, along.one, true);
   if (along.removeWords && thing !== null) await removeToo(port, thing, ground, along.reportId);

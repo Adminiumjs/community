@@ -68,12 +68,17 @@ export const statusOf = (error: unknown): number | null => (refused(error) ? ((e
 export async function draftOf(port: TeamPort, draft: string | null, values: Row): Promise<string> {
   return String((draft === null ? await port.create("decisions", values) : await port.update("decisions", draft, values))["id"]);
 }
+/** Before anything is written: nobody else has closed one of these reports meanwhile. */
+export async function stillOpen(port: TeamPort, one: Pick<Case, "reports">): Promise<void> {
+  const open = one.reports.filter((r) => r.open).map((r) => r.id);
+  if (open.length === 0) return;
+  const now = await port.rows("reports", { where: [{ column: "id", op: "in", value: open }] });
+  if (now.some((r) => r["state"] !== "open")) throw new Already(await whoDecided(port, open));
+}
 /** Closes every report about these words. The first is the one that counts: whoever closed it decides. */
 export async function claim(port: TeamPort, one: Pick<Case, "reports">, acted: boolean): Promise<void> {
+  await stillOpen(port, one);
   const open = one.reports.filter((r) => r.open);
-  if (open.length === 0) return;
-  const now = await port.rows("reports", { where: [{ column: "id", op: "in", value: open.map((r) => r.id) }] });
-  if (now.some((r) => r["state"] !== "open")) throw new Already(await whoDecided(port, open.map((r) => r.id)));
   for (const [i, r] of open.entries()) {
     try {
       await port.update("reports", r.id, { state: "decided", acted });
@@ -112,8 +117,8 @@ export const reportOf = (one: Pick<Case, "reports">): string | null => one.repor
 
 export async function decide(port: TeamPort, one: Case, verdict: Verdict): Promise<string> {
   const { thing } = one;
-  // A report closed by somebody else says who that was; that the words moved on with it comes second.
-  if (!one.reports.some((r) => r.open)) await stillSo(port, thing);
+  await stillOpen(port, one);
+  await stillSo(port, thing);
   const person = thing?.by.kind === "member" ? thing.by.person.id : null;
   // Where nothing follows nobody is told, so the decision doesn't stand with the person: they would learn that somebody reported them.
   const values: Row = { ...groundOf(verdict), ...linksOf(thing), report_id: reportOf(one), person_id: verdict.step === "no_action" ? null : person };

@@ -43,6 +43,8 @@ export interface Someone {
   id: string;
   name: string | null;
   email: string | null;
+  /** The one they get their mails in. */
+  language: string | null;
   admission: { id: string; state: string; pausedUntil: string | null } | null;
   /** Deleted the account: nothing reaches them, and nothing is decided about them. */
   gone: boolean;
@@ -63,7 +65,7 @@ export async function readSomeone(port: TeamPort, id: string): Promise<Someone |
   const [[person], [card], [admission]] = await Promise.all([port.rows("people", { where: [eq("id", id)], most: 1 }), port.rows("profiles", { where: [eq("person_id", id)], most: 1 }), port.rows("admissions", { where: [eq("person_id", id)], most: 1 })]);
   if (person === undefined) return null;
   return {
-    id, name: str(card?.["name"]) ?? str(person["name"]), email: str(person["email"]),
+    id, name: str(card?.["name"]) ?? str(person["name"]), email: str(person["email"]), language: str(person["language"]),
     admission: admission === undefined ? null : { id: String(admission["id"]), state: str(admission["state"]) ?? "", pausedUntil: str(admission["paused_until"]) },
     gone: str(person["forgotten_at"]) !== null || str(person["email"]) === null,
   };
@@ -216,7 +218,7 @@ export interface Case {
 const YEAR = 365 * 86_400_000;
 
 /** Null: there is nothing under this address, or it is not this person's to read. */
-export async function readCase(port: TeamPort, rest: string): Promise<Case | null> {
+export async function readCase(port: TeamPort, rest: string, picked: Ref | null = null): Promise<Case | null> {
   const began = beganWith(rest);
   const byId = async (table: string, id: string) => (await port.rows(table, { where: [eq("id", id)], most: 1 }))[0];
   const named = await readNamer(port);
@@ -249,7 +251,9 @@ export async function readCase(port: TeamPort, rest: string): Promise<Case | nul
     case "thing":
       ref = began.ref;
   }
-  let thing = ref === null ? null : await readThing(port, ref);
+  // Only a report that names nothing is told by hand what it is about.
+  if (picked !== null && (first === undefined || refOf(first) === null)) ref = picked;
+  const thing = ref === null ? null : await readThing(port, ref);
   if (began.kind === "thing" && thing === null) return null;
   // A link that leads to nothing any more: the report stands by itself, and whoever decides picks the post.
   if (thing === null && first !== undefined && refOf(first) === null) ref = null;
