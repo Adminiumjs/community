@@ -27,7 +27,7 @@ type Entry = (typeof PUBLIC_ACCESS)[number];
 interface Meets { column: string; eq?: Cell; in?: Cell[]; isNull?: boolean }
 interface Life {
   initial: string;
-  moves: Record<string, (string | { to: string; roles?: string[]; requires?: { where?: Meets[] } })[]>;
+  moves: Record<string, (string | { to: string; roles?: string[]; requires?: { where?: Meets[] }; undo?: true; clears?: string[] })[]>;
   lock?: { when: string[]; except?: string[] };
   children?: Record<string, { via: string; moveOnCreate?: string }>;
   effects?: { on: { to: string }; via: string; set: { state: string } }[];
@@ -143,6 +143,16 @@ export class World {
       if (hit) row[c.ref] = value;
     }
   }
+  /** A move that takes one back empties what the state it leaves had written. */
+  private takenBack(table: string, row: Row, was: string): void {
+    const move = (LIVES[table]?.moves[was] ?? []).find((m) => typeof m !== "string" && m.to === row["state"] && m.undo === true);
+    if (move === undefined || typeof move === "string") return;
+    const stamped = TABLES.find((t) => t.ref === table)!.columns.filter((c) => {
+      const stamp = c.rules?.["stamp"] as { clearOnBack?: true; on?: { values?: unknown[] } } | undefined;
+      return stamp?.clearOnBack === true && stamp.on?.values?.includes(was) === true;
+    });
+    for (const column of [...stamped.map((c) => c.ref), ...(move.clears ?? [])]) row[column] = null;
+  }
   private pointed(table: string, row: Row, via: string): { table: string; row: Row } | null {
     const to = TABLES.find((t) => t.ref === table)!.columns.find((c) => c.ref === via)?.references;
     const found = to === undefined ? undefined : this.list(to).find((r) => link(r["@label"]!) === row[via]);
@@ -157,7 +167,7 @@ export class World {
     }
   }
   /** Whether Adminium would take this change of a row that has a life (`states.ts`): a move it does not list is nobody's. */
-  mayMove(table: string, row: Row, values: Loose): boolean {
+  mayMove(table: string, row: Row, values: Loose, saw?: string): boolean {
     const life = LIVES[table];
     if (life === undefined) return true;
     const after: Row = { ...row, ...this.taken(table, values) };
@@ -165,7 +175,7 @@ export class World {
     const from = String(row["state"] ?? life.initial);
     if (changed.includes("state")) {
       const move = (life.moves[from] ?? []).find((m) => (typeof m === "string" ? m : m.to) === after["state"]);
-      if (move === undefined || (typeof move === "object" && (move.roles?.includes(NOBODY) === true || !this.fulfils(after, move.requires?.where)))) return false;
+      if (move === undefined || (typeof move === "object" && (move.roles?.includes(NOBODY) === true || (move.undo === true && saw !== from) || !this.fulfils(after, move.requires?.where)))) return false;
     }
     return life.lock?.when.includes(from) !== true || changed.every((k) => k === "state" || life.lock!.except?.includes(k) === true);
   }
@@ -229,6 +239,7 @@ export class World {
     const was = row["state"];
     Object.assign(row, patch);
     this.stamp(table, row, patch);
+    if (row["state"] !== was) this.takenBack(table, row, String(was));
     for (const effect of row["state"] === was ? [] : (LIVES[table]?.effects ?? [])) {
       const other = effect.on.to === row["state"] ? this.pointed(table, row, effect.via) : null;
       if (other !== null && other.row["state"] !== effect.set.state) this.patch(other.table, other.row, effect.set);
@@ -520,9 +531,9 @@ export function sampleTeam({ world = new World(), as = "mara", offline = false, 
       return { rows: rows.slice(offset, offset + Math.min(limit, 200)), total: rows.length };
     },
     create: async (table, values) => (Object.keys(values).length === 0 ? never("VALIDATION_FAILED", 400) : can(table, "create") ? byHand(() => world.open(table, world.insert(table, values))) : never("FORBIDDEN")),
-    update: async (table, id, patch) => {
+    update: async (table, id, patch, from) => {
       const row = one(table, id, "update");
-      return world.mayMove(table, row, patch) ? byHand(() => world.open(table, world.patch(table, row, patch))) : never("STATE_MOVE_REFUSED", 409);
+      return world.mayMove(table, row, patch, from) ? byHand(() => world.open(table, world.patch(table, row, patch))) : never("STATE_MOVE_REFUSED", 409);
     },
     remove: async (table, id) => world.drop(table, one(table, id, "delete")),
     upload: async (_table, _column, file) => dataUrl(file),

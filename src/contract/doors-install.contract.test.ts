@@ -32,7 +32,7 @@ describe.skipIf(why !== null)(`the app on Adminium${why === null ? "" : `, skipp
         const [settings] = (await visitor.port.page("settings")).rows;
         expect(settings?.["name"]).toBe("Pencil Harbour");
         // What the community keeps for itself is in no answer.
-        for (const hidden of ["contact_police", "report_days", "quiet_from"]) expect(Object.keys(settings ?? {})).not.toContain(hidden);
+        for (const hidden of ["contact_police", "strikes_months", "quiet_from"]) expect(Object.keys(settings ?? {})).not.toContain(hidden);
       });
       it("lets somebody in at once while anybody may join", async () => {
         const member = await at.member("first");

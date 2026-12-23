@@ -75,6 +75,8 @@ export const TEAM: Table = table(
     id,
     createdAt,
     staffUser("user_id", "Signs in as", { ...opt, unique: true }),
+    // Their own account as a member, said by the owner: a decision never pauses or bans somebody of the team.
+    fk("person_id", "people", "As a member", true, { unique: true }),
     text("name", 80, "Name", { rules: OPEN_WORDS }),
     picture("picture", "Picture"),
     text("about", 300, "In a few words", { ...opt, rules: OPEN_WORDS }),

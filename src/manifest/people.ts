@@ -6,6 +6,7 @@ import { withdrawalPeopleCopies } from "@adminiumjs/legal-kit/manifest";
  * (`waits.ts`), and between keeping somebody's words and emptying them, emptying is the safe one.
  */
 const words = (table: string, columns: string[], via = "person_id") => columns.map((column) => ({ table, column, holds: "name", via }));
+const details = (table: string, columns: string[], via = "person_id") => columns.map((column) => ({ table, column, holds: "details", via }));
 
 export const PEOPLE = [
   {
@@ -21,6 +22,11 @@ export const PEOPLE = [
       { table: "memberships", column: "email", holds: "email", via: "person_id" },
       { table: "invite_list", column: "email", holds: "email", via: "person_id" },
       { table: "invite_list", column: "name", holds: "name", via: "person_id" },
+      // What the team wrote about them, and what they and the team wrote to each other.
+      ...details("admissions", ["staff_note", "refusal_note"]),
+      ...details("join_answers", ["answer"]),
+      ...details("threads", ["subject"]),
+      ...details("thread_messages", ["body"]),
       ...words("profiles", ["name", "about", "place", "ask_me", "link"]),
       ...words("posts", ["title", "body", "picture_words", "film_link"]),
       ...words("comments", ["body", "picture_words"]),

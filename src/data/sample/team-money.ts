@@ -59,7 +59,7 @@ export function sampleTeamMoney(world: World, owner: boolean): Pick<TeamPort, "m
       const m = held(id);
       if (m === null) return null;
       const status = String(m["status"]);
-      return { id, status: STATUS[status] ?? status, endsAt: str(m["ends_at"]), graceEndsAt: status !== "past_due" || m["paid_through"] === null ? null : new Date(Date.parse(`${String(m["paid_through"]).slice(0, 10)}T11:00:00Z`) + 7 * DAY).toISOString(), actions: actionsOf(m), unused: unusedOf(m), priceConsent: true, priceOffer: offers.get(id) ?? null, plans: plansOf(m), due: dueOf(m), ways: ["cash", "transfer"] };
+      return { id, status: STATUS[status] ?? status, endsAt: str(m["ends_at"]), graceEndsAt: status !== "past_due" || m["paid_through"] === null ? null : new Date(Date.parse(`${String(m["paid_through"]).slice(0, 10)}T11:00:00Z`) + 7 * DAY).toISOString(), actions: actionsOf(m), unused: unusedOf(m), priceConsent: true, priceOffer: offers.get(id) ?? null, plans: plansOf(m), due: dueOf(m), ways: ["cash", "bank-transfer"] };
     },
     act: async (id, { action, ...input }) => {
       const m = held(id) ?? no("NOT_FOUND", 404, "not-found");

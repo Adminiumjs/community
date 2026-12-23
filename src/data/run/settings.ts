@@ -1,7 +1,7 @@
 /** The community's one row of settings, in the parts the page shows, and what stands beside it: questions, rules, cards, links. */
 import type { Readiness, TeamPort } from "../../staff/port.ts";
 import { dayIn } from "../../i18n/format.ts";
-import { num, str, yes, type Row } from "../core/rows.ts";
+import { idOf, num, str, yes, type Row } from "../core/rows.ts";
 import { cardOf, invitationOf, type Card, type Invitation } from "./start.ts";
 
 export const PARTS = ["name", "looks", "joining", "talking", "rules", "mail", "money", "law", "team"] as const;
@@ -108,6 +108,12 @@ export async function publishRules(port: TeamPort, now: RulesNow, body: string, 
 }
 
 export const readCards = async (port: TeamPort): Promise<Card[]> => (await port.rows("team")).map(cardOf);
+/** The member with this address, or null when nobody has it. */
+export async function memberAt(port: TeamPort, email: string): Promise<string | null> {
+  const [person] = await port.rows("people", { where: [{ column: "email", op: "eq", value: email.trim().toLowerCase() }], most: 1 });
+  return idOf(person?.["id"]);
+}
+export const addressOf = async (port: TeamPort, personId: string): Promise<string> => str((await port.rows("people", { where: [{ column: "id", op: "eq", value: personId }], most: 1 }))[0]?.["email"]) ?? "";
 export const showCard = async (port: TeamPort, id: string, active: boolean): Promise<void> => void (await port.update("team", id, { active }));
 
 /** The three things to read once before selling, and when somebody did. */

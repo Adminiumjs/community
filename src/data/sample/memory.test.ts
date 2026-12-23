@@ -194,6 +194,16 @@ describe("Pencil Harbour in memory", () => {
     expect(await ben.create("hides", { space_id: post!["space_id"], target: "post", post_id: post!["id"], reason: "Advertising" })).toMatchObject({ by_user: "ben" });
     expect((await mara.rows("posts", { where: [{ column: "id", op: "eq", value: post!["id"] }] }))[0]!["state"]).toBe("hidden");
   });
+  it("a no is taken back only by whoever saw it, and leaves nothing behind", async () => {
+    const w = new World();
+    const ben = sampleTeam({ world: w, as: "ben" });
+    const [asked] = await ben.rows("admissions", { where: [{ column: "state", op: "eq", value: "applied" }] });
+    const id = String(asked!["id"]);
+    await ben.update("admissions", id, { state: "refused", refusal_note: "We are full" });
+    await expect(ben.update("admissions", id, { state: "applied" })).rejects.toMatchObject({ status: 409 });
+    expect(await ben.update("admissions", id, { state: "applied" }, "refused")).toMatchObject({ state: "applied", refused_at: null, refusal_note: null });
+    expect(await ben.update("admissions", id, { state: "active" })).toMatchObject({ state: "active" });
+  });
   it("four people wrote to the team: two wait, two have their answer", async () => {
     const threads = await sampleTeam({ world }).rows("threads", { order: "created_at.desc" });
     expect(threads.map((t) => t["state"])).toEqual(["open", "open", "answered", "answered"]);
@@ -217,7 +227,7 @@ describe("Pencil Harbour in memory", () => {
     w.patch("memberships", w.find("memberships", id)!, { way: "link", status: "past_due" });
     const due = w.insert("membership_periods", { membership_id: id, level_id: held!["level_id"], kind: "period", starts_on: "2027-01-10", ends_on: "2027-02-10", amount: 19, due: 19, state: "due" });
     expect((await money()).due).toEqual({ periodId: w.idOf(due["@label"]!), amount: 19 });
-    await ben.act(id, { action: "desk-payment", periodId: w.idOf(due["@label"]!), way: "transfer", reference: null, key: "a-key-of-mine" });
+    await ben.act(id, { action: "desk-payment", periodId: w.idOf(due["@label"]!), way: "bank-transfer", reference: null, key: "a-key-of-mine" });
     expect(await money()).toMatchObject({ due: null, status: "active" });
   });
 });
