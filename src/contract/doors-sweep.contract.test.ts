@@ -72,6 +72,8 @@ describe.skipIf(why !== null)(`what is kept, and for how long${why === null ? ""
         expect(await at.row("admissions", row["after"]!["id"])).toMatchObject({ state: "active" });
       });
       it("ninety days on, the request itself is gone, and so is the address of whoever never came", async () => {
+        // It waits for its answers and its card, and after such a leap is said once those are gone.
+        await nightAfter(8);
         const gone = [(await at.rows("admissions")).some((a) => a["id"] === row["no"]!["id"]), (await at.rows("invite_list")).length];
         expect(gone).toEqual([false, 0]);
       });
