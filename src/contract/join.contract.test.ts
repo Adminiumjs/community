@@ -128,7 +128,14 @@ describe.skipIf(why !== null)(`joining, paying and leaving${why === null ? "" : 
         expect(sum.back).toBeLessThan(49);
         await buyer.port.memberships.withdraw(mine.mine.id);
         // What the demo service gives back stands in Adminium's own list only, never in the community's tables.
-        const back = await until(async () => { const { rows } = ok(await at.owner.caller.get<{ data: { rows: { kind: string; amount: string }[] } }>("/api/v1/payments/activity?state=refunded")).data; const mine = rows.filter((r) => r.kind === "refund"); return mine.length > 0 ? mine : undefined; }, "the money to go back", 60_000, 2000);
+        await at.later(at.now() + 61_000);
+        interface Line { kind: string; amount: string; group: string; state: string; flag: { code: string } | null }
+        let seen: Line[] = [];
+        const back = await until(async () => {
+          seen = ok(await at.owner.caller.get<{ data: { rows: Line[] } }>("/api/v1/payments/activity")).data.rows;
+          const given = seen.filter((r) => r.kind === "refund" && r.group !== "refundFailed");
+          return given.length > 0 ? given : undefined;
+        }, "the money to go back", 60_000, 2000).catch((cause: unknown) => { throw new Error(`${String(cause)}: ${JSON.stringify(seen)}`); });
         expect(back.map((r) => Number(r.amount))).toEqual([sum.back]);
         expect((await buyer.port.memberships.mine()).memberships.filter(stands)).toEqual([]);
         // Then nothing keeps them.
@@ -200,8 +207,9 @@ describe.skipIf(why !== null)(`joining, paying and leaving${why === null ? "" : 
         expect((await held(climber)).mine.status).toBe("active");
 
         const said = { name: "climber Legal-Name", email: climber.email, contract: "Studio" };
-        await sendWithdrawal(visitor.port, said, "en-US", "one-press-one-key");
-        await sendWithdrawal(visitor.port, said, "en-US", "one-press-one-key").catch(() => undefined);
+        const press = crypto.randomUUID();
+        await sendWithdrawal(visitor.port, said, "en-US", press);
+        await sendWithdrawal(visitor.port, said, "en-US", press).catch(() => undefined);
         expect((await at.rows("withdrawal_notices")).filter((w) => w["email"] === climber.email)).toHaveLength(1);
       });
 
