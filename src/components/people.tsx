@@ -12,7 +12,7 @@ import { Avatar, Go, Tag } from "./ui.tsx";
 
 export function PersonPicture({ port, person, size = 44 }: { port: MemberPort; person: Person; size?: number }) {
   const { picture } = person;
-  const file = useFile(port, picture !== null && "cardId" in picture ? { door: "cards", rowId: picture.cardId, column: "picture" } : null);
+  const file = useFile(port, picture !== null && "cardId" in picture ? { door: "cards", rowId: picture.cardId, column: "picture", small: true } : null);
   return <Avatar name={person.name} picture={picture !== null && "url" in picture ? picture.url : file} size={size} />;
 }
 /** Whoever is signed in, with their own picture. */

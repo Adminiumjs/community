@@ -7,7 +7,6 @@
 import type { PublicPayments, PublicTexts } from "@adminiumjs/public-client";
 
 import type { Column } from "../../manifest/columns.ts";
-import { LATER } from "../../manifest/later.ts";
 import { PUBLIC_ACCESS } from "../../manifest/public.ts";
 import { BELONGS } from "../../manifest/belongs.ts";
 import { PEOPLE } from "../../manifest/people.ts";
@@ -18,7 +17,7 @@ import { TABLES } from "../../manifest/tables.ts";
 import { sampleMemberships, type SampleMoney } from "../join/sample-money.ts";
 import type { Answer, Condition, Question, Reach, RowsQuery, TeamPort } from "../../staff/port.ts";
 import MOST from "../core/door-pages.json" with { type: "json" };
-import { Refused, type Door, type KeptDevice, type MemberPort } from "../core/port.ts";
+import { Refused, type Door, type KeptDevice, type MemberPort, type Posts } from "../core/port.ts";
 import { num, yes, type Row as Open } from "../core/rows.ts";
 import { samplePeople, sampleRows, SAMPLE_NOW, SAMPLE_ZONE, toIso } from "./harbour.ts";
 import { Broken, judgeChange, judgeGone, judgeNew, workedOut, type Around } from "./keeps.ts";
@@ -28,6 +27,9 @@ import { sampleTeamMoney } from "./team-money.ts";
 import { instantOf, link, linked, workOut, type Cell, type Row, type Rows } from "./worked.ts";
 
 type Loose = Record<string, unknown>;
+interface Step { table: string; by: string; empty?: string[]; set?: Record<string, Cell> }
+/** What becomes of what somebody made, by their word as they leave. */
+const CHOICES = (PUBLIC_ACCESS.find((e) => e["forget"] !== undefined)!["forget"] as { choices: Record<Posts, Step[]> }).choices;
 type Entry = (typeof PUBLIC_ACCESS)[number];
 interface Life {
   moves: Record<string, (string | { to: string; undo?: true; clears?: string[] })[]>;
@@ -41,10 +43,7 @@ interface HeldRow { table: string; by: string; where?: Where[]; match?: { column
 interface Moment { addDays?: { date: string; days: number | string; map?: Record<string, number> }; moment?: { column: string; plus?: { minutes: number }; minus?: { minutes: number } }; byOrigin?: { public: string; staff: string }; addMinutes?: { minutes: number }; deadline?: { days: number | { table: string; column: string }; time: string } }
 interface Holds { membership?: { table: string; cover: { table: string; plan: string; column: string; row: string } }; rows?: HeldRow[]; requires?: { table: string; column: string; row: string; needs: string; done: { table: string; by: string; column: string; where: Where[] } }[] }
 
-/** The doors that wait for a later Adminium are open here: pages are built on them before it comes. */
-const ENTRIES = new Map([...PUBLIC_ACCESS, ...LATER].map((e) => [e.name ?? e.table, e]));
-/** Where a search looks. */
-const SEARCHED = ["title", "name", "body", "about"];
+const ENTRIES = new Map(PUBLIC_ACCESS.map((e) => [e.name ?? e.table, e]));
 /** Paid for, or on trial: what a level opens is open. */
 const RUNNING = new Set(["trial", "active", "past_due", "ending"]);
 const never = (code: string, status = 403, details: Record<string, unknown> = {}): never => {
@@ -358,9 +357,11 @@ export class World implements Around {
   }
 
   /** Empties every copy of somebody's name, address and words that the manifest says are kept elsewhere. */
-  empties(person: string): void {
+  empties(person: string, posts: Posts): void {
     for (const { table, column, via } of PEOPLE[0]!.copies as { table: string; column: string; via?: string }[])
       if (via !== undefined) for (const row of this.list(table)) if (row[via] === person && (row[column] ?? null) !== null) row[column] = null;
+    // And what they said becomes of their own things.
+    for (const step of CHOICES[posts]) for (const row of this.list(step.table)) if (row[step.by] === person) Object.assign(row, Object.fromEntries((step.empty ?? []).map((column) => [column, null])), step.set ?? {});
     this.settle();
   }
 
@@ -509,8 +510,11 @@ export function sampleMember({ world = new World(), as = null, offline = false, 
     currency: "EUR",
     page: async (door, { offset = 0, limit = 20, where = {}, search = "" } = {}) => {
       const sought = search.trim().toLowerCase();
-      const said = (r: Open) => SEARCHED.some((column) => String(r[column] ?? "").toLowerCase().includes(sought));
-      const rows = list(door).filter((r) => Object.entries(where).every(([column, value]) => String(r[column] ?? "") === value) && (sought === "" || said(r)));
+      const entry = entryOf(door, "GET");
+      // What a door does not offer to filter or search by is refused, as on a live install.
+      if (Object.keys(where).some((column) => !words(entry, "filterable").includes(column)) || (sought !== "" && words(entry, "searchable").length === 0)) never("PUBLIC_FILTER_REFUSED", 400);
+      const said = (r: Open) => words(entry, "searchable").some((column) => String(r[column] ?? "").toLowerCase().includes(sought));
+      const rows = list(door).filter((r) => Object.entries(where).every(([column, value]) => (typeof value === "string" ? [value] : value).includes(String(r[column] ?? ""))) && (sought === "" || said(r)));
       // No page is longer than its door gives, less the one that says there is more.
       const most = Math.max(1, Math.min(limit, ((MOST as Record<string, number>)[door] ?? 100) - 1));
       return { rows: rows.slice(offset, offset + most), more: rows.length > offset + most };
@@ -561,10 +565,18 @@ export function sampleMember({ world = new World(), as = null, offline = false, 
         return saidToMember(error, words(entry, "writable"), TOLD);
       }
     },
+    shot: async (door, id, column, { n = 0, file } = {}) => {
+      const entry = entryOf(door, "GET");
+      if (!words(entry, "pictures").includes(column)) return port.file(door, id, column, file);
+      const row = world.find(entry.table, id);
+      const held = row === undefined || !world.sees(entry, row, me) ? null : (row[column] as unknown);
+      const name = Array.isArray(held) ? (held as string[])[n] : held;
+      return pictures[drawingOf(name as Cell) ?? ""] ?? (typeof name === "string" && name.startsWith("data:") ? name : null);
+    },
     file: async (door, id, column, file) => {
       const entry = entryOf(door, "GET");
       const row = world.find(entry.table, id);
-      if (row === undefined || !world.sees(entry, row, me) || !((entry["files"] ?? []) as string[]).includes(column)) return never("PUBLIC_REF_NOT_FOUND", 404);
+      if (row === undefined || !world.sees(entry, row, me) || ![...words(entry, "files"), ...words(entry, "media")].includes(column)) return never("PUBLIC_REF_NOT_FOUND", 404);
       const held = row[column] as unknown;
       const name = Array.isArray(held) ? (held as string[]).find((f) => file === undefined || f === file) : held;
       return pictures[drawingOf(name) ?? ""] ?? (typeof name === "string" && name.startsWith("data:") ? name : never("PUBLIC_REF_NOT_FOUND", 404));
@@ -605,13 +617,13 @@ export function sampleMember({ world = new World(), as = null, offline = false, 
     },
     // Everything stands on one's own pages here, and the app adds that.
     download: async () => (me === null ? never("PUBLIC_REF_NOT_FOUND", 404) : new Blob([])),
-    forget: async () => {
+    forget: async (posts) => {
       const row = world.list("people").find((p) => link(p["@label"]!) === me);
       if (me === null || row === undefined) return never("PUBLIC_REF_NOT_FOUND", 404);
       const running = world.list("memberships").find((m) => m["person_id"] === me && !["ended", "pending"].includes(String(m["status"])));
       if (running !== undefined) never("PUBLIC_MEMBERSHIP_RUNNING", 409, { reason: running["ends_at"] == null ? "runs" : "ends-later", until: running["ends_at"] ?? running["paid_through"] ?? null });
       // Their name and address, and every copy of their words, wherever one is kept.
-      world.empties(me);
+      world.empties(me, posts);
       world.patch("people", row, { name: null, email: null, language: null, time_zone: null, forgotten_at: new Date(world.now).toISOString() });
       world.tick();
       me = null;

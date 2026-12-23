@@ -3,7 +3,6 @@ import { useState } from "react";
 
 import type { TeamScreenProps } from "../../../app/screens.ts";
 import { teamHref } from "../../../app/address.ts";
-import { YEARLY } from "../../../app/features.ts";
 import { Note, Nothing } from "../../../components/States.tsx";
 import { Back, Btn, SelectField, Switch, TextField } from "../../../components/ui.tsx";
 import { yes } from "../../../data/core/rows.ts";
@@ -55,7 +54,7 @@ function Form({ port, now, ready, line }: { port: TeamPort; now: LevelsNow; read
   const fields: FieldsProps = { now, line, draft, wrong, put };
   const n = line?.members.length ?? 0;
   const change = line === null ? null : changeOf(line, real);
-  const periods: Period[] = ["week", "month", ...(YEARLY || line?.period === "year" ? (["year"] as const) : []), ...(line?.period === "day" ? (["day"] as const) : [])];
+  const periods: Period[] = ["week", "month", "year", ...(line?.period === "day" ? (["day"] as const) : [])];
 
   const press = () => {
     setTried(true);
@@ -75,7 +74,7 @@ function Form({ port, now, ready, line }: { port: TeamPort; now: LevelsNow; read
         <TextField label={t("rn.name")} maxLength={80} value={draft.name} error={problem(wrong, "name")} hint={line === null ? t("rn.levelNameHint") : undefined} onChange={(e) => put({ name: e.target.value })} />
         <About {...fields} />
         <div className="rn-pair">
-          <SelectField label={t("rn.charged")} value={draft.period} disabled={n > 0} onPick={(v) => put({ period: v as Period })} options={periods.map((p) => ({ value: p, label: t(`rn.by.${p}`) }))} hint={n > 0 ? t("rn.periodFixed") : YEARLY ? undefined : t("rn.yearLater")} />
+          <SelectField label={t("rn.charged")} value={draft.period} disabled={n > 0} onPick={(v) => put({ period: v as Period })} options={periods.map((p) => ({ value: p, label: t(`rn.by.${p}`) }))} hint={n > 0 ? t("rn.periodFixed") : undefined} />
           {num(t("rn.everyMany", { unit: units }), "every", draft.every, (every) => put({ every }))}
         </div>
         <Prices trials={ready?.trials !== false} {...fields} />

@@ -48,10 +48,11 @@
   "change_post": "community_posts_verified_6",
   "mark_helpful": "community_posts_verified_7",
   "take_back_post": "community_posts_verified_8",
-  "my_answers": "community_comments_verified",
-  "write_answer": "community_comments_verified_2",
-  "change_answer": "community_comments_verified_3",
-  "take_back_answer": "community_comments_verified_4",
+  "comments": "community_comments_verified",
+  "my_answers": "community_comments_verified_2",
+  "write_answer": "community_comments_verified_3",
+  "change_answer": "community_comments_verified_4",
+  "take_back_answer": "community_comments_verified_5",
   "likes": "community_likes_verified",
   "change_like": "community_likes_verified_2",
   "follows": "community_follows_verified",
@@ -67,6 +68,6 @@
   "member_list": "community_profiles_verified_5",
   "report": "community_reports_verified",
   "reported_posts": "community_posts_verified_9",
-  "reported_answers": "community_comments_verified_5",
+  "reported_answers": "community_comments_verified_6",
   "hide": "community_hides_verified_3"
 }

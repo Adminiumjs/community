@@ -8,7 +8,7 @@ export function WholePictures({ port, door, rowId, column = "pictures", files, b
   if (files.length === 0) return null;
   return (
     <div className="tk-whole tk-edge" data-n={Math.min(files.length, 2)}>
-      {files.map((f, i) => <RowPicture key={`${String(i)}:${f.id}`} port={port} file={{ door, rowId, column, ...(column === "pictures" ? { fileId: f.id } : {}) }} alt={words[i] ?? t("post.pictureBy", { n: i + 1, of: files.length, name: by })} />)}
+      {files.map((f, i) => <RowPicture key={`${String(i)}:${f.id}`} port={port} file={{ door, rowId, column, ...(column === "pictures" ? { fileId: f.id, n: i } : {}) }} alt={words[i] ?? t("post.pictureBy", { n: i + 1, of: files.length, name: by })} />)}
     </div>
   );
 }

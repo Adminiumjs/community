@@ -48,6 +48,7 @@
   "Germany": "德國",
   "Given back": "已退還",
   "Goes back after the withdrawal": "撤回後退還",
+  "Gone with its writer": "隨作者離開",
   "Held": "已暫留",
   "Is the joining fee": "為入會費",
   "Joined": "已加入",
@@ -84,6 +85,7 @@
   "Money goes back": "有款項退還",
   "Monthly": "每月",
   "Name": "名稱",
+  "New answer to a post they follow": "關注的貼文有新回覆",
   "New price from": "新價格生效日",
   "Not sent": "未寄出",
   "On sale": "販售中",
@@ -149,6 +151,7 @@
   "The app": "應用程式",
   "The member": "會員",
   "The payment service": "金流服務",
+  "The week": "本週",
   "Thursday": "星期四",
   "To": "至",
   "Total for the minimum term": "最短期限總額",
@@ -175,5 +178,6 @@
   "Withdrawals sent by form": "表單提交的撤銷",
   "Withdrew too late": "撤回已逾期",
   "Words sent": "寄出的文字",
+  "Words taken along": "文字已帶走",
   "Yearly": "每年"
 }

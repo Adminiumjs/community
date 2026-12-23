@@ -2,7 +2,6 @@
 import { useMemo, useState } from "react";
 
 import { hrefOf } from "../../../app/address.ts";
-import { ANSWERS } from "../../../app/features.ts";
 import type { MemberScreenProps } from "../../../app/screens.ts";
 import { Loading, Nothing, Offline } from "../../../components/States.tsx";
 import { Btn, Find, Go, Icon } from "../../../components/ui.tsx";
@@ -73,7 +72,7 @@ export function Shelves({ port, me, spaceId, spaces }: { port: MemberPort; me: M
   if (items.length === 1) return <ItemLine port={port} item={items[0]!} large />;
   const words = typed.trim();
   const hits = words === "" ? null : itemsSaying(items, words);
-  const ask = ANSWERS ? spaces.find((s) => s.kind === "questions" && s.mayPost) : undefined;
+  const ask = spaces.find((s) => s.kind === "questions" && s.mayPost);
   return (
     <>
       {items.length >= SEARCHED ? <div className={spaceId === undefined ? "tk-head-find" : undefined}><Find label={t("li.search")} value={typed} onChange={setTyped} /></div> : null}

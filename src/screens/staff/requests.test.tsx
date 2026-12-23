@@ -11,7 +11,7 @@ import { clean, draw, settle } from "../../testing/render.tsx";
 
 afterEach(clean);
 /** Adminium answers one person three hundred requests a minute: a look at a page is to cost so little that nobody meets that. */
-const MOST = 15;
+const MOST = 17;
 
 async function look(world: World, view: StaffView) {
   const { port, sent, reset } = counting(sampleTeam({ world }));

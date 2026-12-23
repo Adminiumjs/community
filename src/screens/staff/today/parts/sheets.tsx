@@ -1,7 +1,6 @@
 /** A post read whole with its answers, a form for withdrawing that somebody sent, and the money of somebody who is not in. */
 import { useState } from "react";
 
-import { ANSWERS } from "../../../../app/features.ts";
 import { Sheet } from "../../../../components/Sheet.tsx";
 import { Loading, Nothing, Note, Offline } from "../../../../components/States.tsx";
 import { Btn, Facts, Radio, TextBox } from "../../../../components/ui.tsx";
@@ -47,7 +46,7 @@ export function PostSheet({ port, id, card, onClose }: { port: TeamPort; id: str
               {post.pictures.map((p) => <span key={p.id} className="rn-whole"><TeamPicture port={port} id={p.id} /></span>)}
               <h3 className="b" style={{ fontSize: 19 }}>{post.answers.length === 0 ? t("rn.noAnswer") : t(post.answers.length === 1 ? "rn.oneAnswer" : "rn.someAnswers", { n: post.answers.length })}</h3>
               <ul>{post.answers.map((a) => <li key={a.id} className="rn-line"><p className="s"><b className="b">{a.by ?? t("rn.noName")}</b> <span className="mu">{a.team ? `${t("rn.ofTeam")} · ` : null}{f.when(a.at)}</span></p><p dir="auto" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{a.body}</p></li>)}</ul>
-              {!ANSWERS ? <Note>{t("rn.answersLater")}</Note> : card === null ? <Note>{t("rn.noCard")}</Note> : <AnswerForm port={port} post={post} card={card} name={t("rn.thisPost")} onSent={onClose} />}
+              {card === null ? <Note>{t("rn.noCard")}</Note> : <AnswerForm port={port} post={post} card={card} name={t("rn.thisPost")} onSent={onClose} />}
             </>
           )
         }

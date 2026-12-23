@@ -24,8 +24,6 @@ export interface PostProps {
   onLike?: () => void;
   /** Counts are shown only where the community shows them. */
   showLikes: boolean;
-  /** False while answers cannot be read: no number is shown, and none is asked for. */
-  answers: boolean;
   /** False on somebody's own page, where every post is theirs: only when, and in which space. */
   author?: boolean;
 }
@@ -58,18 +56,16 @@ export function Where({ port, at, space }: { port: MemberPort; at: string; space
     </>
   );
 }
-function Acts({ post, liked, onLike, showLikes, answers }: PostProps) {
+function Acts({ post, liked, onLike, showLikes }: PostProps) {
   const { t } = useI18n();
   const id = String(post["id"]);
   const n = num(post["comments"]) ?? 0;
   return (
     <div className="post-acts">
-      {answers ? (
-        <Go href={hrefOf("post", id)} onGo={() => go("post", id)} className="btn btn-q">
-          <Icon name="message-square" size={19} />
-          <span className="num">{n === 0 ? t("post.firstAnswer") : n === 1 ? t("post.oneAnswer") : t("post.answers", { n })}</span>
-        </Go>
-      ) : null}
+      <Go href={hrefOf("post", id)} onGo={() => go("post", id)} className="btn btn-q">
+        <Icon name="message-square" size={19} />
+        <span className="num">{n === 0 ? t("post.firstAnswer") : n === 1 ? t("post.oneAnswer") : t("post.answers", { n })}</span>
+      </Go>
       <LikeButton count={num(post["likes"]) ?? 0} on={liked} onPress={onLike} shown={showLikes} />
     </div>
   );

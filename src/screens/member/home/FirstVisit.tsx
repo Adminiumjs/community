@@ -1,6 +1,5 @@
 /** The first time somebody is here: a letter from whoever runs it, one small thing to do, and the next event. */
 import { hrefOf } from "../../../app/address.ts";
-import { ANSWERS } from "../../../app/features.ts";
 import { Byline } from "../../../components/people.tsx";
 import { Btn, Go } from "../../../components/ui.tsx";
 import type { Me, Space } from "../../../data/core/community.ts";
@@ -45,10 +44,10 @@ export function Letter({ port, row, talk }: { port: MemberPort; row: Row; talk: 
 export function FirstThing({ port, me, spaces, row, talk, onDone }: { port: MemberPort; me: Me; spaces: readonly Space[]; row: Row | undefined; talk: Talk; onDone: () => void }) {
   const { t } = useI18n();
   const id = String(row?.["id"] ?? "");
-  const answers = useAsync(async () => (ANSWERS && row !== undefined ? (await readAnswers(port, id, undefined, 3)).rows : []), [port, id]);
+  const answers = useAsync(async () => (row !== undefined ? (await readAnswers(port, id, undefined, 3)).rows : []), [port, id]);
   // Whoever has said hello is not asked to again.
   const wrote = useAsync(async () => (await port.page("my_posts", { limit: 1 })).rows.length > 0, [port, me.id]);
-  if (ANSWERS && row !== undefined) {
+  if (row !== undefined) {
     const by = talk.people.of(row);
     const some = answers.status === "ready" ? answers.value.slice(0, 2) : [];
     return (

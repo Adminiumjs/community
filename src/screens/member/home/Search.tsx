@@ -5,7 +5,6 @@
 import { useState, type FormEvent } from "react";
 
 import { hrefOf } from "../../../app/address.ts";
-import { SEARCH } from "../../../app/features.ts";
 import type { MemberScreenProps } from "../../../app/screens.ts";
 import { PersonTile } from "../../../components/people.tsx";
 import { Loading, Nothing, Offline } from "../../../components/States.tsx";
@@ -28,7 +27,7 @@ export default function Search({ port, community, me, spaces }: MemberScreenProp
   const [words, setWords] = useState("");
   const { talk } = useTalk(port, me);
   const found = useAsync(async (): Promise<Page[] | null> => {
-    if (!SEARCH || words === "") return null;
+    if (words === "") return null;
     return Promise.all(WHERE.map((door) => port.page(door, { limit: 10, search: words })));
   }, [port, words]);
   const submit = (e: FormEvent) => {
@@ -36,7 +35,6 @@ export default function Search({ port, community, me, spaces }: MemberScreenProp
     setWords(typed.trim());
   };
   const title = <h1 className="h1">{t("nav.search")}</h1>;
-  if (!SEARCH) return <div className="m-main narrow">{title}<Nothing title={t("se.notYet")} action={<Btn onClick={() => go("spaces")}>{t("nav.spaces")}</Btn>}>{t("se.notYetSub")}</Nothing></div>;
   const [posts, events, items, people] = found.status === "ready" && found.value !== null ? found.value : [];
   const some = (p: Page | undefined): p is Page => p !== undefined && p.rows.length > 0;
   const part = (label: string, page: Page | undefined, draw: (rows: Row[]) => React.ReactNode) => (some(page) ? <section className="col"><h2 className="h3">{label}{page.more ? <span className="s mu"> · {t("se.more")}</span> : null}</h2>{draw(page.rows)}</section> : null);

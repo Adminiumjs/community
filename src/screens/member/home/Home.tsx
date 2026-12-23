@@ -2,7 +2,6 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { hrefOf } from "../../../app/address.ts";
-import { ANSWERS } from "../../../app/features.ts";
 import type { MemberScreenProps } from "../../../app/screens.ts";
 import { WithAside } from "../../../components/Shell.tsx";
 import { Loading, Nothing, Offline } from "../../../components/States.tsx";
@@ -102,7 +101,7 @@ function Inside({ port, community, me, spaces }: { port: MemberPort; community: 
   const [tab, setTab] = useState<"posts" | "answers">("posts");
   const [done, setDone] = useState(false);
   const has = !feed.loading && talk !== null;
-  const forMe = useAsync(async () => (has ? (await readForMe(port, { known: feed.all, hidden: talk.hidden, answers: ANSWERS, me: me.id })).list : null), [port, has, me.id, feed.fresh]);
+  const forMe = useAsync(async () => (has ? (await readForMe(port, { known: feed.all, hidden: talk.hidden, me: me.id })).list : null), [port, has, me.id, feed.fresh]);
   const mine = (forMe.status === "ready" ? (forMe.value ?? []) : []).filter((x) => spaces.some((s) => s.id === x.spaceId && s.lacks === null));
   const fresh = since === null ? [] : newOnes(mine, since);
   const known = forMe.status === "ready" && forMe.value !== null;
@@ -115,8 +114,8 @@ function Inside({ port, community, me, spaces }: { port: MemberPort; community: 
   // The first time only: the letter is pinned; the first question lies far back, among the very first posts.
   const begun = useAsync(async () => {
     if (since !== null || !has) return null;
-    const [pinned, back] = await Promise.all([readPinned(port), ANSWERS ? readOn(port, { rows: feed.all, read: feed.all.length, more: feed.more }, () => true, 200) : null]);
-    return { pinned, rows: back?.rows ?? feed.all };
+    const [pinned, back] = await Promise.all([readPinned(port), readOn(port, { rows: feed.all, read: feed.all.length, more: feed.more }, () => true, 200)]);
+    return { pinned, rows: back.rows };
   }, [port, has, since === null]);
   if (feed.failed || (failed && talk === null)) return <><h1 className="vh">{t("nav.home")}</h1><Offline onRetry={() => { feed.reload(); reload(); }} /></>;
   if (!has || (since === null && begun.status === "loading")) return <><h1 className="vh">{t("nav.home")}</h1><Loading /></>;
@@ -178,7 +177,7 @@ function Inside({ port, community, me, spaces }: { port: MemberPort; community: 
           <p className="s mu">{t("home.newestFirst")}</p>
         </div>
       ) : null}
-      {ANSWERS ? <Chips label={t("home.which")} value={tab} onPick={setTab} options={[{ value: "posts", label: t("home.newPosts") }, { value: "answers", label: t("home.newAnswers") }]} /> : null}
+      <Chips label={t("home.which")} value={tab} onPick={setTab} options={[{ value: "posts", label: t("home.newPosts") }, { value: "answers", label: t("home.newAnswers") }]} />
       {tab === "answers" ? <NewAnswers port={port} talk={talk} spaces={spaces} me={me} /> : feed.rows.length === 0 ? <Nothing title={t("sp.empty")}>{t("sp.emptySub")}</Nothing> : (
         <>
           {fresher.length === 0 ? (

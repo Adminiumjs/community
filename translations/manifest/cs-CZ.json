@@ -48,6 +48,7 @@
   "Germany": "Německo",
   "Given back": "Vráceno",
   "Goes back after the withdrawal": "Vrací se po odstoupení",
+  "Gone with its writer": "Zmizelo s autorem",
   "Held": "Pozdrženo",
   "Is the joining fee": "Je vstupní poplatek",
   "Joined": "Připojeno",
@@ -84,6 +85,7 @@
   "Money goes back": "Peníze se vracejí",
   "Monthly": "Měsíčně",
   "Name": "Jméno",
+  "New answer to a post they follow": "Nová odpověď na sledovaný příspěvek",
   "New price from": "Nová cena od",
   "Not sent": "Neodesláno",
   "On sale": "V prodeji",
@@ -149,6 +151,7 @@
   "The app": "Aplikace",
   "The member": "Člen",
   "The payment service": "Platební služba",
+  "The week": "Týden",
   "Thursday": "Čtvrtek",
   "To": "Komu",
   "Total for the minimum term": "Celkem za minimální dobu",
@@ -175,5 +178,6 @@
   "Withdrawals sent by form": "Odstoupení formulářem",
   "Withdrew too late": "Odstoupení po lhůtě",
   "Words sent": "Odeslaný text",
+  "Words taken along": "Slova odnesena",
   "Yearly": "Ročně"
 }

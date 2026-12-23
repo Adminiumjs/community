@@ -132,10 +132,10 @@ describe("a member's page", () => {
     const { world, id } = open();
     const paying = world.list("memberships").find((m) => m["status"] === "active")!;
     const payer = sampleMember({ world, as: String(paying["person_id"]).replace("→person:", "") });
-    expect(await code(payer.forget())).toBe("409 PUBLIC_MEMBERSHIP_RUNNING runs");
+    expect(await code(payer.forget("take"))).toBe("409 PUBLIC_MEMBERSHIP_RUNNING runs");
     const port = sampleMember({ world, as: "aiko" });
     for (const m of world.list("memberships").filter((r) => r["person_id"] === "→person:aiko")) world.patch("memberships", m, { status: "ended" });
-    await port.forget();
+    await port.forget("take");
     expect(port.signedIn()).toBe(false);
     expect(world.find("people", id("person:aiko"))).toMatchObject({ name: null, email: null });
     expect(world.find("admissions", id("admission:aiko"))).toMatchObject({ state: "left" });

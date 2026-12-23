@@ -8,7 +8,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { readNotices, readThread, readThreads, writeToTeam } from "../data/join/account.ts";
 import { sendCancel, sendWithdrawal } from "../data/join/forms.ts";
 import { join, readRequest, type JoinForm } from "../data/join/joining.ts";
-import { leave } from "../data/join/leaving.ts";
+import { leaveForGood } from "../data/core/leave.ts";
 import { feeApart, firstCharge, hadTrial, mailed, readContractMails, readHeld, stands, type ContractMail } from "../data/join/membership.ts";
 import { noOrder, readNextOpen, readShop, readTeam } from "../data/join/offer.ts";
 import { order, type Order } from "../data/join/paying.ts";
@@ -128,8 +128,7 @@ describe.skipIf(why !== null)(`joining, paying and leaving${why === null ? "" : 
       });
 
       it("nobody deletes an account that pays, and Adminium is not even asked", async () => {
-        expect(await leave(buyer.port, null)).toMatchObject({ may: false, why: "runs" });
-        await expect(leave(buyer.port, "leave")).rejects.toThrow();
+        expect(await leaveForGood(buyer.port, "take")).toMatchObject({ may: false, why: "runs" });
         expect((await at.row("people", buyer.id))["email"]).toBe(buyer.email);
       });
 
@@ -191,7 +190,7 @@ describe.skipIf(why !== null)(`joining, paying and leaving${why === null ? "" : 
         expect(ending.status).toBe("cancelling");
         expect(ending.endsAt!.slice(0, 10)).toBe(mine.renewsAt!.slice(0, 10));
         expect(ending.actions).toContain("undo-cancel");
-        expect(await leave(climber.port, null)).toMatchObject({ may: false, why: "ends-later" });
+        expect(await leaveForGood(climber.port, "take")).toMatchObject({ may: false, why: "ends-later" });
         await climber.port.memberships.undoCancel(mine.id);
         expect((await held(climber)).mine).toMatchObject({ status: "active", renewsAt: mine.renewsAt });
       });
@@ -247,7 +246,7 @@ describe.skipIf(why !== null)(`joining, paying and leaving${why === null ? "" : 
         expect(read.note).toBe("We are full.");
         expect(Date.parse(read.keptUntil!)).toBeGreaterThan(at.now() + 80 * DAY);
         // Taking it back deletes the account, there and then.
-        expect(await leave(asks.port, null)).toEqual({ may: true });
+        expect(await leaveForGood(asks.port, "take")).toEqual({ may: true });
         expect((await at.row("people", asks.id))["email"]).toBeNull();
       });
 
@@ -265,7 +264,7 @@ describe.skipIf(why !== null)(`joining, paying and leaving${why === null ? "" : 
 
       it("somebody under 18 is not kept", async () => {
         const young = await at.account("young");
-        await young.port.forget();
+        await young.port.forget("take");
         expect((await at.row("people", young.id))["email"]).toBeNull();
       });
 

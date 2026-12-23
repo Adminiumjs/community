@@ -8,7 +8,7 @@ import { MAILS, readAccount, readDevices, readNotices, readThread, readThreads, 
 import { sendCancel, sendWithdrawal } from "./forms.ts";
 import { hand, take } from "./handover.ts";
 import { join, nameProblem, readRequest } from "./joining.ts";
-import { leave } from "./leaving.ts";
+import { leaveForGood } from "../core/leave.ts";
 import { hadTrial, inOrder, lastDay, mailed, readHeld, receiptsOf, stands, type MailLine, type PaidPeriod } from "./membership.ts";
 import { withMoney } from "./money-testing.ts";
 import { columnsOf, levelOf, noOrder, readNextOpen, readQuestions, readRules, readShop, readTeam, wayOf } from "./offer.ts";
@@ -332,13 +332,12 @@ describe("the account", () => {
     const devices = [{ id: "1", label: "Firefox on Windows", lastUsedAt: 5, current: false }, { id: "2", label: null, lastUsedAt: 9, current: false }, { id: "3", label: null, lastUsedAt: 1, current: true }];
     expect((await readDevices(Object.assign({}, port, { devices: async () => devices }))).map((d) => d.id)).toEqual(["3", "2", "1"]);
   });
-  it("never deletes posts somebody wants to leave there", async () => {
+  it("leaves posts there for whoever wants that, and takes them along for whoever does not", async () => {
     const port = withMoney({ as: "lucia" });
     const forget = vi.spyOn(port, "forget");
-    await expect(leave(port, "leave")).rejects.toThrow();
-    expect(forget).not.toHaveBeenCalled();
-    expect(await leave(port, null)).toEqual({ may: true });
-    expect(await leave(withMoney({ as: "jonas" }), null)).toMatchObject({ may: false, why: "runs" });
+    expect(await leaveForGood(port, "leave")).toEqual({ may: true });
+    expect(forget).toHaveBeenCalledWith("leave");
+    expect(await leaveForGood(withMoney({ as: "jonas" }), "take")).toMatchObject({ may: false, why: "runs" });
   });
 });
 

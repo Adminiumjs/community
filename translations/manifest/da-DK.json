@@ -48,6 +48,7 @@
   "Germany": "Tyskland",
   "Given back": "Givet tilbage",
   "Goes back after the withdrawal": "Går tilbage efter fortrydelsen",
+  "Gone with its writer": "Væk med forfatteren",
   "Held": "Tilbageholdt",
   "Is the joining fee": "Er indmeldelsesgebyret",
   "Joined": "Meldt ind",
@@ -84,6 +85,7 @@
   "Money goes back": "Der går penge tilbage",
   "Monthly": "Månedligt",
   "Name": "Navn",
+  "New answer to a post they follow": "Nyt svar på et indlæg, de følger",
   "New price from": "Ny pris fra",
   "Not sent": "Ikke sendt",
   "On sale": "Til salg",
@@ -149,6 +151,7 @@
   "The app": "Appen",
   "The member": "Medlemmet",
   "The payment service": "Betalingstjenesten",
+  "The week": "Ugen",
   "Thursday": "Torsdag",
   "To": "Til",
   "Total for the minimum term": "I alt for bindingsperioden",
@@ -175,5 +178,6 @@
   "Withdrawals sent by form": "Fortrydelser via formular",
   "Withdrew too late": "Fortrudt for sent",
   "Words sent": "Sendt tekst",
+  "Words taken along": "Ord taget med",
   "Yearly": "Årligt"
 }

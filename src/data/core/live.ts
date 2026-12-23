@@ -3,10 +3,11 @@ import { PublicApiError, pictureUrl, type PublicClient, type PublicConfig } from
 
 import MOST from "./door-pages.json" with { type: "json" };
 import DOORS from "./doors.json" with { type: "json" };
-import { Refused, type Door, type LegalKind, type LegalShelf, type MemberPort, type OpenDoor } from "./port.ts";
+import { Refused, type Door, type LegalKind, type LegalShelf, type MemberPort } from "./port.ts";
 import { hurried } from "./pace.ts";
 import type { Raw } from "./raw.ts";
 import { idOf, type Row } from "./rows.ts";
+import { Shots } from "./shots.ts";
 
 const PAGE = 20;
 /** Adminium counts how often a list is read in a minute: a long one goes on after the wait it names. */
@@ -24,16 +25,14 @@ const said = (error: unknown): never => {
 };
 
 export function livePort(client: PublicClient, raw: Raw, config: PublicConfig, clock: { zone: string; currency: string; offsetMs: number; baseUrl: string }): MemberPort {
-  const ref = (door: Door): string => {
-    if (door in DOORS) return DOORS[door as OpenDoor];
-    throw new Refused(404, "PUBLIC_REF_NOT_FOUND", `${door} waits for a later Adminium`);
-  };
+  const ref = (door: Door): string => DOORS[door];
+  const shots = new Shots((door, column, ids) => client.pictureLinks(door, column, ids).catch(said));
   /** The most rows a page of this door can hold, one of them being the one that says there is more. */
   const longest = (door: Door): number => ((MOST as Record<string, number>)[door] ?? PAGE + 1) - 1;
   const page: MemberPort["page"] = async (door, { offset = 0, limit: asked = PAGE, where, search } = {}) => {
     // A door that gives one row gives one: nothing can be asked besides.
     const limit = Math.max(1, Math.min(asked, longest(door)));
-    const only = Object.entries(where ?? {}).map(([column, value]) => ({ column, op: "eq" as const, value }));
+    const only = Object.entries(where ?? {}).map(([column, value]) => (typeof value === "string" ? { column, op: "eq" as const, value } : { column, op: "in" as const, value: [...value] }));
     const words = search?.trim() ?? "";
     // One more than asked says whether there is more: nothing is counted.
     const { data } = await client.list<Row>(ref(door), { limit: Math.min(limit + 1, longest(door) + 1), offset, ...(only.length === 0 ? {} : { where: { and: only } }), ...(words === "" ? {} : { q: words }) }).catch((error: unknown) => {
@@ -43,7 +42,7 @@ export function livePort(client: PublicClient, raw: Raw, config: PublicConfig, c
     });
     return { rows: data.slice(0, limit), more: data.length > limit };
   };
-  return {
+  const port: MemberPort = {
     source: "live",
     now: () => Date.now() + clock.offsetMs,
     zone: clock.zone,
@@ -74,6 +73,10 @@ export function livePort(client: PublicClient, raw: Raw, config: PublicConfig, c
       return (await client.createTree<Row>(ref(door), { values, children: tree }).catch(said)).data;
     },
     change: (door, id, values) => client.update<Row>(ref(door), id, values).catch(said),
+    shot: async (door, id, column, { n = 0, file, small = false, anew = false } = {}) => {
+      if (config.refs?.[ref(door)]?.memberPictures?.includes(column) === true) return shots.of(ref(door), column, id, n, small, anew);
+      return port.file(door, id, column, file);
+    },
     file: async (door, id, column, file) => URL.createObjectURL(await raw.bytes(`/public/files/${ref(door)}/${encodeURIComponent(id)}/${column}${file === undefined ? "" : `?file=${encodeURIComponent(file)}`}`)),
     film: async (itemId, column) => {
       const film = await client.mediaLink(ref("library_items"), itemId, column).catch(said);
@@ -102,8 +105,8 @@ export function livePort(client: PublicClient, raw: Raw, config: PublicConfig, c
     devices: () => client.devices().catch(said),
     endDevice: (id) => client.endDevice(id).catch(said),
     download: async () => (await client.downloadMyData().catch(said)).blob,
-    forget: async () => {
-      await client.forgetMe().catch(said);
+    forget: async (posts) => {
+      await client.forgetMe({ choice: posts }).catch(said);
     },
     calendar: {
       link: async () => (await raw.json<Feed>("GET", "/public/calendar-feed")).data.link,
@@ -121,4 +124,5 @@ export function livePort(client: PublicClient, raw: Raw, config: PublicConfig, c
       return { version: version === null ? null : String(version), texts: Object.fromEntries(kept.map(([kind, t]) => [kind as LegalKind, { body: t!.body, language: t!.language ?? null }])) };
     },
   };
+  return port;
 }

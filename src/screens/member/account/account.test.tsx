@@ -372,7 +372,7 @@ describe("deleting the account", () => {
     const { port, w } = await open("account", "lucia");
     const sent = vi.spyOn(port, "sendLink");
     await press(control(main(), "Delete my account"));
-    says("Your texts and pictures go with you. Answers by others stay.");
+    await press(field(main(), /^Take my/));
     await press(control(main(), "Send me the code by mail"));
     expect(sent).toHaveBeenCalledOnce();
     expect(textOf(dialog())).toContain("After this your account is gone, and we can't bring it back.");
@@ -388,6 +388,7 @@ describe("deleting the account", () => {
     const { port } = await open("account", "lucia");
     port.forget = () => Promise.reject(new Refused(409, "PUBLIC_MEMBERSHIP_RUNNING", "x", { reason: "starting" }));
     await press(control(main(), "Delete my account"));
+    await press(field(main(), /^Leave my/));
     await press(control(main(), "Send me the code by mail"));
     await type(field(dialog(), /six digits/), "123456");
     await press(control(dialog(), "Delete my account"));

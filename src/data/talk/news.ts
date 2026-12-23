@@ -1,4 +1,4 @@
-/** What is there for somebody by name: who named them, and, once answers can be read, who answered them. */
+/** What is there for somebody by name: who named them, and who answered them. */
 import type { MemberPort } from "../core/port.ts";
 import { idOf, str, yes, type Row } from "../core/rows.ts";
 import { newestAnswers } from "./answers.ts";
@@ -20,13 +20,13 @@ export interface ForMe {
 /** So many posts are looked up one by one when the newest page does not hold them. */
 const LOOKED_UP = 4;
 
-/** Newest first. `known`: posts the page has read already. `answers`: whether other people's can be read. */
-export async function readForMe(port: MemberPort, { known, hidden, answers, me }: { known: readonly Row[]; hidden: Hidden; answers: boolean; me: string }): Promise<{ list: ForMe[]; more: boolean }> {
+/** Newest first. `known`: posts the page has read already. */
+export async function readForMe(port: MemberPort, { known, hidden, me }: { known: readonly Row[]; hidden: Hidden; me: string }): Promise<{ list: ForMe[]; more: boolean }> {
   const [mentions, replies, posts, mine] = await Promise.all([
     port.page("mentions", { limit: 49 }),
-    answers ? newestAnswers(port) : Promise.resolve<Row[]>([]),
-    answers ? port.page("my_posts", { limit: 49 }).then((p) => p.rows) : Promise.resolve<Row[]>([]),
-    answers ? port.page("my_answers", { limit: 49 }).then((p) => p.rows) : Promise.resolve<Row[]>([]),
+    newestAnswers(port),
+    port.page("my_posts", { limit: 49 }).then((p) => p.rows),
+    port.page("my_answers", { limit: 49 }).then((p) => p.rows),
   ]);
   const post = new Map([...known, ...posts].map((r) => [String(r["id"]), r]));
   const answer = new Map(replies.map((r) => [String(r["id"]), r]));
@@ -47,8 +47,7 @@ export async function readForMe(port: MemberPort, { known, hidden, answers, me }
     const inAnswer = idOf(m["comment_id"]);
     const base = { id: `m${String(m["id"])}`, kind: "mention" as const, at: String(m["created_at"]), spaceId: spaceOf(m) };
     if (inAnswer !== null) {
-      // An answer nobody can read yet: nothing to show, and nowhere to go.
-      if (!answers || told.has(`a${inAnswer}`)) continue;
+      if (told.has(`a${inAnswer}`)) continue;
       const row = answer.get(inAnswer) ?? null;
       list.push({ ...base, postId: row === null ? null : idOf(row["post_id"]), row, post: row === null ? null : (post.get(idOf(row["post_id"]) ?? "") ?? null) });
       continue;

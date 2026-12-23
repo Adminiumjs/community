@@ -1,7 +1,6 @@
 /** One's own account: the card others see, which e-mails come, the language, whom one hid, one's data, and leaving. */
 import { useState } from "react";
 
-import { WEEKLY_MAIL } from "../../../app/features.ts";
 import type { MemberScreenProps } from "../../../app/screens.ts";
 import { OwnPicture } from "../../../components/people.tsx";
 import { Loading, Offline } from "../../../components/States.tsx";
@@ -99,7 +98,7 @@ function Mails({ port, mine, names, weekly }: { port: MemberPort; mine: Mine; na
   return (
     <Part title={t("jn.mails")}>
       <div>
-        {MAILS.filter((k) => k !== "weekly_ok" || (weekly && WEEKLY_MAIL)).map((k) => <Switch key={k} checked={mails[k]} disabled={busy === k} onChange={(on) => void flip(k, on)} label={t(MAIL_WORDS[k][0])} sub={t(MAIL_WORDS[k][1], { names })} />)}
+        {MAILS.filter((k) => k !== "weekly_ok" || weekly).map((k) => <Switch key={k} checked={mails[k]} disabled={busy === k} onChange={(on) => void flip(k, on)} label={t(MAIL_WORDS[k][0])} sub={t(MAIL_WORDS[k][1], { names })} />)}
       </div>
       <p className="s mu">{t("jn.mailsAlways")}</p>
     </Part>

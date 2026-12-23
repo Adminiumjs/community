@@ -2,7 +2,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 
 import { hrefOf } from "../../../app/address.ts";
-import { ANSWERS, SEARCH } from "../../../app/features.ts";
 import type { MemberScreenProps } from "../../../app/screens.ts";
 import { Byline } from "../../../components/people.tsx";
 import { WithAside } from "../../../components/Shell.tsx";
@@ -71,14 +70,14 @@ function KeepsOrder({ port, people, space }: { port: MemberPort; people: readonl
     </section>
   );
 }
-/** Looked for in everything of this space, once Adminium searches for a member; null: what is loaded is looked through. */
+/** Looked for in everything of this space; null while it is on its way: what is loaded is looked through meanwhile. */
 function useSearch(port: MemberPort, spaceId: string, words: string): Page | null {
   const [still, setStill] = useState("");
   useEffect(() => {
     const wait = setTimeout(() => setStill(words), 300);
     return () => clearTimeout(wait);
   }, [words]);
-  const read = useAsync(async () => (SEARCH && still.length > 1 ? { still, page: await port.page("feed", { limit: 49, where: { space_id: spaceId }, search: still }) } : null), [port, spaceId, still]);
+  const read = useAsync(async () => (still.length > 1 ? { still, page: await port.page("feed", { limit: 49, where: { space_id: spaceId }, search: still }) } : null), [port, spaceId, still]);
   return read.status === "ready" && read.value !== null && read.value.still === words ? read.value.page : null;
 }
 
@@ -110,7 +109,7 @@ function Talking({ port, community, me, spaces, space, head }: { head: ReactNode
   const plain = words === "" && filter === "all";
   const start = space.mayPost ? <Btn kind="primary" onClick={() => go("write", space.id)}>{t("sp.start")}</Btn> : undefined;
   // An evening with one post in it: that one, large, with the field open under it.
-  const only = ANSWERS && plain && !feed.more && feed.rows.length === 1 && space.mayAnswer ? feed.rows[0]! : null;
+  const only = plain && !feed.more && feed.rows.length === 1 && space.mayAnswer ? feed.rows[0]! : null;
   const firstWaiting = rows.find(isWaiting);
   return (
     <WithAside aside={next === null && order.length === 0 ? null : <><KeepsOrder port={port} people={order} space={space.name} />{next === null ? null : <NextCard event={next} zone={me.timeZone} coming={coming} writes={me.standing === "active"} />}</>}>
@@ -119,7 +118,7 @@ function Talking({ port, community, me, spaces, space, head }: { head: ReactNode
       <FreshStrip n={feed.fresh} onShow={feed.showFresh} />
       <AsOf at={feed.asOf} />
       <HiddenOnes port={port} me={me} spaceId={space.id} talk={talk} />
-      {questions && ANSWERS ? <Chips label={t("sp.filter")} value={filter} onPick={setFilter} options={[{ value: "all", label: t("sp.all") }, { value: "waiting", label: t("sp.waiting") }, { value: "answered", label: t("sp.answered") }]} /> : null}
+      {questions ? <Chips label={t("sp.filter")} value={filter} onPick={setFilter} options={[{ value: "all", label: t("sp.all") }, { value: "waiting", label: t("sp.waiting") }, { value: "answered", label: t("sp.answered") }]} /> : null}
       {feed.rows.length >= 8 || !plain || feed.more ? <Find label={t("sp.search", { space: space.name })} value={typed} onChange={setTyped} /> : null}
       {words !== "" ? (
         <p className="s mu" role="status">
@@ -129,7 +128,7 @@ function Talking({ port, community, me, spaces, space, head }: { head: ReactNode
       {rows.length + pinned.length === 0 ? null : <h2 className="vh">{t("se.posts")}</h2>}
       {pinned.map((r) => <PinnedRow key={String(r["id"])} row={r} />)}
       {rows.length === 0 && pinned.length > 0 ? null : found.length === 0 ? (
-        words !== "" ? <Nothing title={t("sp.noHit", { words, space: space.name })} action={<>{SEARCH ? <Btn onClick={() => go("search")}>{t("sp.everywhere")}</Btn> : null}<Btn onClick={() => setTyped("")}>{t("tk.clear")}</Btn></>} />
+        words !== "" ? <Nothing title={t("sp.noHit", { words, space: space.name })} action={<><Btn onClick={() => go("search")}>{t("sp.everywhere")}</Btn><Btn onClick={() => setTyped("")}>{t("tk.clear")}</Btn></>} />
           : filter !== "all" ? <Nothing title={t(filter === "waiting" ? "sp.noneWaiting" : "sp.noneAnswered")} />
             : older ? <Nothing title={t("sp.notNew")}>{t("sp.notNewSub")}</Nothing>
               : space.kind === "announcements" || !space.mayPost ? <Nothing title={t("sp.emptyTeam")} action={<Btn onClick={() => go("home")}>{t("nav.home")}</Btn>} />
@@ -140,7 +139,7 @@ function Talking({ port, community, me, spaces, space, head }: { head: ReactNode
           {(num(only["comments"]) ?? 0) === 0 ? <AnswerBox port={port} me={me.id} people={talk.people} post={{ id: String(only["id"]), spaceId: space.id }} label={t("tk.yourAnswer")} aside={<span className="s mu">{t("pt.first")}</span>} onSent={() => go("post", String(only["id"]))} /> : null}
         </>
       ) : questions ? (
-        <div>{rows.map((r) => <QuestionRow key={String(r["id"])} port={port} row={r} talk={talk} marked={ANSWERS && r === firstWaiting} />)}</div>
+        <div>{rows.map((r) => <QuestionRow key={String(r["id"])} port={port} row={r} talk={talk} marked={r === firstWaiting} />)}</div>
       ) : (
         <Posts port={port} talk={talk} spaces={spaces} community={community} rows={rows} named={false} />
       )}
@@ -177,7 +176,7 @@ export default function Space({ port, community, me, spaces, rest }: MemberScree
           {space.about !== null ? <p className="mu" dir="auto">{space.about}</p> : null}
           {space.lacks === null ? <p className="s su"><ForWhom space={space} port={port} /></p> : null}
         </div>
-        {space.mayPost ? <Btn kind="primary" onClick={() => go("write", space.id)}>{t(space.kind === "questions" && ANSWERS ? "sp.ask" : "nav.write")}</Btn> : null}
+        {space.mayPost ? <Btn kind="primary" onClick={() => go("write", space.id)}>{t(space.kind === "questions" ? "sp.ask" : "nav.write")}</Btn> : null}
       </header>
     </>
   );

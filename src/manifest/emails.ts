@@ -47,6 +47,7 @@ const TO: Partial<Record<OwnKind, string>> = {
   withdrawn: page("membership"),
   change: page("membership/notices"),
   reply: page("posts/{{comment.post_id}}"),
+  follow: page("posts/{{comment.post_id}}"),
   mention: page("replies"),
   news: page("posts/{{post.id}}"),
   event_soon: page("events/{{event.id}}"),
@@ -54,6 +55,7 @@ const TO: Partial<Record<OwnKind, string>> = {
   event_cancelled: page("events/{{event.id}}"),
   event_place: page("events/{{event.id}}"),
   recording: page("library/{{item.id}}"),
+  weekly: page(""),
   hidden: page("account/decisions"),
   decided: page("account/decisions"),
   restored: page("account/decisions"),
@@ -93,6 +95,9 @@ function blocks(kind: OwnKind, tag: Tag): Block[] {
   ];
   const to = TO[kind];
   const button: Block[] = to === undefined || words.button === undefined ? [] : [{ block: "email.button", id: "button", data: { label: f(words.button), url: to } }];
+  /** Somebody's words, left out where there are none. */
+  const said = (variable: string): Block => ({ block: "email.text", id: variable.split(".")[1]!, data: { paras: [`{{${variable}}}`] }, showWhen: { var: variable } });
+  const event: Block[] = [said("event.title"), line("when", "event.starts_at", n.day, moment("event.starts_at")), line("place", "event.place", n.place)];
   const extra: Partial<Record<OwnKind, Block[]>> = {
     refused: [line("note", "admission.refusal_note", n.answer)],
     welcome: [
@@ -109,6 +114,16 @@ function blocks(kind: OwnKind, tag: Tag): Block[] {
     renews: charge(n.renewal),
     ending: [only("paid", "membership.paid_through", n.runsTo), only("free", "membership.free_mark", n.freeTo), only("unbegun", "membership.unbegun_mark", n.neverBegan)],
     withdrawn: [only("late", "declared.membership.late_mark", n.tooLate, n.inTime), only("back", "declared.membership.owed_mark", n.wentBack, n.goesBack)],
+    // What the reader's own page would show of it, no more.
+    reply: [said("comment.body")],
+    follow: [said("comment.body")],
+    news: [said("post.title"), said("post.body")],
+    event_soon: event,
+    event_moved: event,
+    event_place: event,
+    event_cancelled: [...event, said("event.cancel_note")],
+    recording: [said("item.title")],
+    weekly: [{ block: "email.rows", id: "posts", data: { from: { entry: "feed", since: { column: "created_at", days: 7 }, orderBy: "comments.desc", limit: 10, except: [{ is: "person_id" }, { table: "hidden_people", person: "person_id", other: "hidden_id", is: "person_id" }] }, row: { title: `{{row.title|${n.untitled}}}`, meta: "{{row.created_at.date}}" } } } as unknown as Block],
     change: [line("from", "notice.effective_on", n.from)],
     hidden: [line("reason", "hide.reason", n.reason), line("rule", "hide.rule", n.rule)],
     decided: [line("what", "decision.state", n.decision, "{{decision.state.label}}"), line("reason", "decision.reason", n.reason), line("rule", "decision.rule", n.rule), line("until", "decision.until", n.until), { block: "email.text", id: "charged", data: { paras: [n.stopped] }, showWhen: { var: "decision.banned_again_at" } }],

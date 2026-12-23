@@ -6,7 +6,7 @@
  *   "r"   read
  *   "rw"  read, and write what members write
  */
-import type { Door, OpenDoor } from "../data/core/port.ts";
+import type { Door } from "../data/core/port.ts";
 
 export const SPACES = {
   open: { access: "all", door: "in" },
@@ -67,7 +67,7 @@ export const READS: { door: Door; column: string; of: keyof Things }[] = [
   { door: "library_items", column: "id", of: "item" },
 ];
 /** The files behind the gate: a door, its row and the column that holds them. */
-export const FILES: { door: OpenDoor; of: keyof Things; column: string }[] = [
+export const FILES: { door: Door; of: keyof Things; column: string }[] = [
   { door: "inside", of: "space", column: "picture" },
   { door: "feed", of: "post", column: "pictures" },
   { door: "one_post", of: "post", column: "files" },

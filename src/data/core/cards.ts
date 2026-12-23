@@ -3,7 +3,7 @@
  * they are in. Somebody who left, was banned or deleted their account has no card any more: "Former member".
  *
  * A community can have thousands of cards, so a page asks for those of the people on it: the newest hundred in one request,
- * which is everybody in most communities, then whoever is missing. The names stay while the app is open: page after page is
+ * which is everybody in most communities, then whoever is missing, in one more. The names stay while the app is open: page after page is
  * written by the same people. Gone is only who Adminium says is gone. "Too many requests" and a broken line are neither: the
  * name stays empty, and is asked for again.
  */
@@ -29,9 +29,9 @@ export interface Cards {
 export interface Named { cardId: string; personId: string; name: string }
 const GONE: Person = { cardId: null, name: null, team: false, picture: null, helped: 0 };
 const ASKED: Person = { ...GONE, asked: true };
-const AT_ONCE = 6;
-/** So many pages of cards for whoever types a name: past that, Adminium has to search (`memberLists` in `waits.ts`). */
-const PAGES = 10;
+/** So many cards in one request, and so many names for whoever types one. */
+const AT_ONCE = 50;
+const FOUND = 20;
 /** So long the newest cards are taken as they came, and all of them: a card may be changed, or taken off. */
 const FRESH_MS = 60_000;
 const KEPT_MS = 10 * 60_000;
@@ -68,14 +68,13 @@ export class CardBook implements Cards {
   /** Adminium said that they are not there. */
   private readonly missing = new Set<string>();
   private readonly tries = new Map<string, number>();
-  private flying = 0;
+  private setOff = false;
   /** Not before then: Adminium said "too many". */
   private rest = 0;
-  /** Cards that came one by one, and stand further on in the list. */
-  private readonly alone = new Set<string>();
-  private pages = 0;
+  /** Words looked for, and those of them that found few enough to have come whole. */
+  private readonly found = new Set<string>();
+  private readonly few = new Set<string>();
   private whole = false;
-  private further: Promise<void> | null = null;
   private begun = 0;
   private read = 0;
   constructor(port: MemberPort) {
@@ -120,82 +119,70 @@ export class CardBook implements Cards {
     if (now - this.read < FRESH_MS) return;
     const got = await this.port.page("cards", { limit: 99 });
     if (!got.more || now - this.begun > KEPT_MS) {
-      for (const kept of [this.byId, this.byPerson, this.people, this.alone, this.missing, this.tries]) kept.clear();
-      [this.pages, this.whole, this.further, this.begun] = [1, !got.more, null, now];
+      for (const kept of [this.byId, this.byPerson, this.people, this.missing, this.tries, this.found, this.few]) kept.clear();
+      [this.whole, this.begun] = [!got.more, now];
     }
-    got.rows.forEach((c) => {
-      this.alone.delete(String(c["id"]));
-      this.put(c);
-    });
+    got.rows.forEach((c) => this.put(c));
     this.read = now;
   }
-  private async next(): Promise<void> {
-    const got = await this.port.page("cards", { offset: this.byId.size - this.alone.size, limit: 99 });
-    got.rows.forEach((c) => {
-      this.alone.delete(String(c["id"]));
-      this.put(c);
-    });
-    this.pages += 1;
-    this.whole = !got.more;
-  }
-  /** Everybody, for whoever types a name: on through the list, once. */
-  everybody(): Promise<void> {
-    return (this.further ??= (async () => {
-      while (!this.whole && this.pages < PAGES) {
-        await this.next();
-        this.tell();
-      }
-    })().catch(() => {
-      this.further = null;
-    }));
+  /** Those whose name holds these words, for whoever types one. Each words are looked for once. */
+  async find(words: string): Promise<void> {
+    const term = words.trim().toLocaleLowerCase();
+    if (term === "" || this.whole || [...this.found].some((f) => term === f || (this.few.has(f) && term.includes(f)))) return;
+    this.found.add(term);
+    try {
+      const got = await this.port.page("cards", { search: term, limit: FOUND });
+      if (!got.more) this.few.add(term);
+      got.rows.forEach((c) => this.put(c));
+      this.tell();
+    } catch {
+      this.found.delete(term);
+    }
   }
   private seek(cardId: string): void {
     if (this.sought.has(cardId)) return;
     this.sought.add(cardId);
     this.queue.add(cardId);
-    queueMicrotask(() => this.fly());
+    // Whoever else the page draws in the same moment goes in the same request.
+    if (!this.setOff) setTimeout(() => void this.fly(), Math.max(0, this.rest - Date.now()));
+    this.setOff = true;
   }
-  private fly(): void {
-    if (Date.now() < this.rest) return;
-    for (const id of this.queue) {
-      if (this.flying >= AT_ONCE) return;
-      this.queue.delete(id);
-      this.flying += 1;
-      void this.fetch(id).then((again) => {
-        this.flying -= 1;
-        if (again === null) this.sought.delete(id);
-        else this.later(id, again);
-        this.tell();
-        this.fly();
-      });
+  private async fly(): Promise<void> {
+    this.setOff = false;
+    const ids = [...this.queue];
+    this.queue.clear();
+    for (let i = 0; i < ids.length; i += AT_ONCE) {
+      const some = ids.slice(i, i + AT_ONCE);
+      const again = await this.fetch(some);
+      if (again === null) some.forEach((id) => this.sought.delete(id));
+      else some.forEach((id) => this.later(id, again));
+      this.tell();
     }
   }
   /** Asked for again after a wait. After many tries it is let be, until a page looks for it anew. */
   private later(id: string, seconds: number): void {
+    this.sought.delete(id);
     const tries = (this.tries.get(id) ?? 0) + 1;
     this.tries.set(id, tries);
     if (tries > TRIES) {
       this.tries.delete(id);
-      this.sought.delete(id);
       return;
     }
-    this.queue.add(id);
     this.rest = Math.max(this.rest, Date.now() + seconds * 1000);
-    setTimeout(() => this.fly(), this.rest - Date.now() + 1);
+    this.seek(id);
   }
-  /** Null: it is known now whether there is such a card. Else after how many seconds to ask again. */
-  private async fetch(id: string): Promise<number | null> {
+  /** Null: it is known now which of them there are. Else after how many seconds to ask again. */
+  private async fetch(ids: readonly string[]): Promise<number | null> {
     try {
-      const row = await this.port.one("cards", id);
-      if (row === null) this.missing.add(id);
-      else if (!this.byId.has(id)) {
-        this.alone.add(id);
-        this.put(row);
+      const { rows } = await this.port.page("cards", { where: { id: ids }, limit: AT_ONCE });
+      rows.forEach((c) => this.put(c));
+      for (const id of ids) {
+        if (!this.byId.has(id)) this.missing.add(id);
+        this.tries.delete(id);
       }
-      this.tries.delete(id);
       return null;
     } catch (error) {
-      return Math.min(LONGEST_WAIT_S, (error instanceof Refused ? error.retryAfter : null) ?? WAIT_S * 2 ** (this.tries.get(id) ?? 0));
+      return Math.min(LONGEST_WAIT_S, (error instanceof Refused ? error.retryAfter : null) ?? WAIT_S * 2 ** Math.max(0, ...ids.map((id) => this.tries.get(id) ?? 0)));
     }
   }
   private card(id: string | null): Person {
@@ -221,7 +208,7 @@ export class CardBook implements Cards {
   /** Asks for the cards of these before a page is drawn. One that could not be had just now is asked for again as the page draws it. */
   async have(cardIds: readonly (string | null)[]): Promise<this> {
     const missing = this.whole ? [] : [...new Set(cardIds)].filter((id): id is string => id !== null && !this.byId.has(id) && !this.missing.has(id));
-    for (let i = 0; i < missing.length; i += AT_ONCE) await Promise.all(missing.slice(i, i + AT_ONCE).map((id) => this.fetch(id)));
+    for (let i = 0; i < missing.length; i += AT_ONCE) await this.fetch(missing.slice(i, i + AT_ONCE));
     return this;
   }
 }

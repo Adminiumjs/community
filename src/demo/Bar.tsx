@@ -75,8 +75,8 @@ export function Bar() {
   );
 }
 
-const told = (story: Story, n: 0 | 1): DemoWord => `demo.${story.words ?? story.id}.${n === 0 ? "a" : "b"}` as DemoWord;
-const titled = (story: Story): DemoWord => `demo.${story.words ?? story.id}.title` as DemoWord;
+const told = (story: Story, n: 0 | 1): DemoWord => `demo.${story.id}.${n === 0 ? "a" : "b"}` as DemoWord;
+const titled = (story: Story): DemoWord => `demo.${story.id}.title` as DemoWord;
 const iconOf = (side: Side): IconName => ("team" in side ? "shield-check" : side.as === null ? "eye" : "user-round");
 /** The story on show, from the side it is seen, the way to the other side, and the moment worth skipping to. */
 function StoryStrip({ story }: { story: Story }) {

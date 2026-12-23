@@ -110,7 +110,7 @@ describe.skipIf(why !== null)(`talk${why === null ? "" : `, skipped: ${why}`}`, 
         const names = cardsNamed(body, people.named, bo!.id);
         expect(names).toHaveLength(1);
         expect(await calm(() => send(bo!.port, letter(bo!, body, { mentions: names.map((id) => ({ space_id: hello, profile_id: id })) })))).toMatchObject({ ok: true });
-        const read = async (who: Person) => (await calm(async () => readForMe(who.port, { known: [], hidden: await readHidden(who.port), answers: false, me: who.id }))).list;
+        const read = async (who: Person) => (await calm(async () => readForMe(who.port, { known: [], hidden: await readHidden(who.port), me: who.id }))).list;
         expect((await read(ana!)).map((x) => [x.kind, x.row?.["body"]])).toEqual([["mention", body]]);
         expect(await read(bo!)).toEqual([]);
         // Hidden from one's own view, they are not heard of; shown again, they are.

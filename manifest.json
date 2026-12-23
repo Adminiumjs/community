@@ -19,7 +19,7 @@
     "operations"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.10",
+    "minAdminiumVersion": "0.4.14",
     "engines": [
       "sqlite",
       "postgres",
@@ -695,23 +695,23 @@
             "ref": "weekly_day",
             "type": "enum",
             "enum": [
-              "mon",
-              "tue",
-              "wed",
-              "thu",
-              "fri",
-              "sat",
-              "sun"
+              "monday",
+              "tuesday",
+              "wednesday",
+              "thursday",
+              "friday",
+              "saturday",
+              "sunday"
             ],
             "label": {
               "en-US": "The weekly e-mail goes out on",
               "de-DE": "Die Wochenmail geht raus am"
             },
-            "default": "sun",
+            "default": "sunday",
             "rules": {
               "enumLabels": {
                 "labels": {
-                  "mon": {
+                  "monday": {
                     "en-US": "Monday",
                     "de-DE": "Montag",
                     "fr-FR": "Lundi",
@@ -721,7 +721,7 @@
                     "zh-CN": "星期一",
                     "zh-TW": "星期一"
                   },
-                  "tue": {
+                  "tuesday": {
                     "en-US": "Tuesday",
                     "de-DE": "Dienstag",
                     "fr-FR": "Mardi",
@@ -731,7 +731,7 @@
                     "zh-CN": "星期二",
                     "zh-TW": "星期二"
                   },
-                  "wed": {
+                  "wednesday": {
                     "en-US": "Wednesday",
                     "de-DE": "Mittwoch",
                     "fr-FR": "Mercredi",
@@ -741,7 +741,7 @@
                     "zh-CN": "星期三",
                     "zh-TW": "星期三"
                   },
-                  "thu": {
+                  "thursday": {
                     "en-US": "Thursday",
                     "de-DE": "Donnerstag",
                     "fr-FR": "Jeudi",
@@ -751,7 +751,7 @@
                     "zh-CN": "星期四",
                     "zh-TW": "星期四"
                   },
-                  "fri": {
+                  "friday": {
                     "en-US": "Friday",
                     "de-DE": "Freitag",
                     "fr-FR": "Vendredi",
@@ -761,7 +761,7 @@
                     "zh-CN": "星期五",
                     "zh-TW": "星期五"
                   },
-                  "sat": {
+                  "saturday": {
                     "en-US": "Saturday",
                     "de-DE": "Samstag",
                     "fr-FR": "Samedi",
@@ -771,7 +771,7 @@
                     "zh-CN": "星期六",
                     "zh-TW": "星期六"
                   },
-                  "sun": {
+                  "sunday": {
                     "en-US": "Sunday",
                     "de-DE": "Sonntag",
                     "fr-FR": "Dimanche",
@@ -9135,6 +9135,60 @@
             }
           },
           {
+            "ref": "emptied",
+            "type": "bool",
+            "default": false,
+            "label": {
+              "en-US": "Words taken along",
+              "de-DE": "Worte mitgenommen",
+              "fr-FR": "Textes emportés",
+              "da-DK": "Ord taget med",
+              "cs-CZ": "Slova odnesena",
+              "ar-EG": "الكلمات أُخذت",
+              "zh-CN": "文字已带走",
+              "zh-TW": "文字已帶走"
+            }
+          },
+          {
+            "ref": "gone",
+            "type": "int",
+            "label": {
+              "en-US": "Gone with its writer",
+              "de-DE": "Mit dem Verfasser weg",
+              "fr-FR": "Parti avec son auteur",
+              "da-DK": "Væk med forfatteren",
+              "cs-CZ": "Zmizelo s autorem",
+              "ar-EG": "ذهب مع كاتبه",
+              "zh-CN": "随作者离开",
+              "zh-TW": "隨作者離開"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "eq": [
+                          "emptied",
+                          true
+                        ]
+                      },
+                      {
+                        "lte": [
+                          "comments",
+                          0
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
             "ref": "tell_all",
             "type": "bool",
             "default": false,
@@ -14238,6 +14292,7 @@
               "withdrawal",
               "change",
               "reply",
+              "follow",
               "mention",
               "news",
               "event_soon",
@@ -14245,6 +14300,7 @@
               "event_cancelled",
               "event_place",
               "recording",
+              "weekly",
               "report_received",
               "report_decided",
               "report_kept",
@@ -14365,6 +14421,16 @@
                     "en-US": "Reply",
                     "de-DE": "Antwort"
                   },
+                  "follow": {
+                    "en-US": "New answer to a post they follow",
+                    "de-DE": "Neue Antwort auf einen Beitrag, dem sie folgen",
+                    "fr-FR": "Nouvelle réponse à une publication suivie",
+                    "da-DK": "Nyt svar på et indlæg, de følger",
+                    "cs-CZ": "Nová odpověď na sledovaný příspěvek",
+                    "ar-EG": "رد جديد على منشور يتابعونه",
+                    "zh-CN": "关注的帖子有新回复",
+                    "zh-TW": "關注的貼文有新回覆"
+                  },
                   "mention": {
                     "en-US": "Named by somebody",
                     "de-DE": "Von jemandem erwähnt"
@@ -14392,6 +14458,16 @@
                   "recording": {
                     "en-US": "Recording is there",
                     "de-DE": "Aufzeichnung ist da"
+                  },
+                  "weekly": {
+                    "en-US": "The week",
+                    "de-DE": "Die Woche",
+                    "fr-FR": "La semaine",
+                    "da-DK": "Ugen",
+                    "cs-CZ": "Týden",
+                    "ar-EG": "الأسبوع",
+                    "zh-CN": "本周",
+                    "zh-TW": "本週"
                   },
                   "report_received": {
                     "en-US": "Report received",
@@ -16749,6 +16825,8 @@
             "helpful_id",
             "helped_by_id",
             "helped_profile_id",
+            "emptied",
+            "gone",
             "tell_all",
             "space_access",
             "nth",
@@ -16767,6 +16845,7 @@
             "files",
             "film_link",
             "pinned_at",
+            "emptied",
             "tell_all"
           ],
           "creatableValues": {
@@ -17179,31 +17258,13 @@
         },
         {
           "table": "posts",
-          "column": "title",
-          "holds": "name",
-          "via": "person_id"
-        },
-        {
-          "table": "posts",
-          "column": "body",
-          "holds": "name",
+          "column": "pictures",
+          "holds": "details",
           "via": "person_id"
         },
         {
           "table": "posts",
           "column": "picture_words",
-          "holds": "name",
-          "via": "person_id"
-        },
-        {
-          "table": "posts",
-          "column": "film_link",
-          "holds": "name",
-          "via": "person_id"
-        },
-        {
-          "table": "posts",
-          "column": "pictures",
           "holds": "details",
           "via": "person_id"
         },
@@ -17215,14 +17276,8 @@
         },
         {
           "table": "comments",
-          "column": "body",
-          "holds": "name",
-          "via": "person_id"
-        },
-        {
-          "table": "comments",
           "column": "picture_words",
-          "holds": "name",
+          "holds": "details",
           "via": "person_id"
         },
         {
@@ -17625,11 +17680,6 @@
           "column": "on_shop",
           "op": "eq",
           "value": true
-        },
-        {
-          "column": "period",
-          "op": "neq",
-          "value": "year"
         }
       ],
       "pagination": {
@@ -18014,7 +18064,85 @@
           "time_zone"
         ],
         "stamp": "forgotten_at",
-        "copies": true
+        "copies": true,
+        "choices": {
+          "take": [
+            {
+              "table": "posts",
+              "by": "person_id",
+              "empty": [
+                "title",
+                "body",
+                "pictures",
+                "picture_words",
+                "files",
+                "film_link"
+              ],
+              "set": {
+                "emptied": true
+              }
+            },
+            {
+              "table": "comments",
+              "by": "person_id",
+              "empty": [
+                "body",
+                "picture",
+                "picture_words"
+              ],
+              "set": {
+                "state": "taken_back"
+              }
+            },
+            {
+              "table": "profiles",
+              "by": "person_id",
+              "empty": [
+                "picture",
+                "about",
+                "place",
+                "ask_me",
+                "link"
+              ],
+              "set": {
+                "listed": false
+              }
+            }
+          ],
+          "leave": [
+            {
+              "table": "posts",
+              "by": "person_id",
+              "empty": [
+                "pictures",
+                "picture_words",
+                "files"
+              ]
+            },
+            {
+              "table": "comments",
+              "by": "person_id",
+              "empty": [
+                "picture",
+                "picture_words"
+              ]
+            },
+            {
+              "table": "profiles",
+              "by": "person_id",
+              "empty": [
+                "picture",
+                "about",
+                "place",
+                "ask_me",
+                "link"
+              ],
+              "set": {
+                "listed": false
+              }
+            }
+          ]
+        }
       }
     },
     {
@@ -18800,7 +18928,7 @@
         "accent",
         "position"
       ],
-      "files": [
+      "pictures": [
         "picture"
       ],
       "pagination": {
@@ -18980,7 +19108,21 @@
           "column": "state",
           "op": "eq",
           "value": "shown"
+        },
+        {
+          "column": "gone",
+          "op": "eq",
+          "value": 0
         }
+      ],
+      "filterable": [
+        "space_id",
+        "kind",
+        "person_id"
+      ],
+      "searchable": [
+        "title",
+        "body"
       ],
       "pagination": {
         "defaultLimit": 20,
@@ -19069,8 +19211,10 @@
           }
         ]
       },
+      "pictures": [
+        "pictures"
+      ],
       "files": [
-        "pictures",
         "files"
       ]
     },
@@ -19194,8 +19338,10 @@
           }
         ]
       },
+      "pictures": [
+        "pictures"
+      ],
       "files": [
-        "pictures",
         "files"
       ]
     },
@@ -19235,6 +19381,11 @@
           "column": "state",
           "op": "eq",
           "value": "shown"
+        },
+        {
+          "column": "gone",
+          "op": "eq",
+          "value": 0
         },
         {
           "column": "pinned_at",
@@ -19328,8 +19479,10 @@
           }
         ]
       },
+      "pictures": [
+        "pictures"
+      ],
       "files": [
-        "pictures",
         "files"
       ]
     },
@@ -19527,6 +19680,10 @@
           ],
           "max": 10
         }
+      },
+      "perPerson": {
+        "hour": 20,
+        "day": 60
       },
       "claimedBy": {
         "table": "people",
@@ -20007,6 +20164,139 @@
     },
     {
       "table": "comments",
+      "name": "comments",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "space_id",
+        "post_id",
+        "answers_id",
+        "person_id",
+        "card_id",
+        "by_team",
+        "team_id",
+        "body",
+        "picture",
+        "picture_words",
+        "state",
+        "created_at",
+        "edited_at",
+        "likes"
+      ],
+      "filters": [
+        {
+          "column": "state",
+          "op": "eq",
+          "value": "shown"
+        }
+      ],
+      "filterable": [
+        "post_id"
+      ],
+      "searchable": [
+        "body"
+      ],
+      "pagination": {
+        "defaultLimit": 20,
+        "maxLimit": 100,
+        "order": "created_at.desc"
+      },
+      "level": "verified",
+      "holds": {
+        "membership": {
+          "table": "memberships",
+          "cover": {
+            "table": "level_spaces",
+            "plan": "level_id",
+            "column": "space_id",
+            "row": "space_id"
+          }
+        },
+        "rows": [
+          {
+            "table": "admissions",
+            "by": "person_id",
+            "where": [
+              {
+                "column": "let_in_at",
+                "empty": false
+              },
+              {
+                "column": "state",
+                "in": [
+                  "active",
+                  "paused"
+                ]
+              }
+            ],
+            "match": {
+              "column": "opens",
+              "row": "space_id",
+              "through": [
+                {
+                  "table": "spaces",
+                  "from": "access",
+                  "to": "id"
+                }
+              ]
+            }
+          },
+          {
+            "table": "space_people",
+            "by": "person_id",
+            "where": [
+              {
+                "column": "left_at",
+                "empty": true
+              }
+            ],
+            "match": {
+              "column": "space_id",
+              "row": "space_id"
+            }
+          }
+        ],
+        "requires": [
+          {
+            "table": "spaces",
+            "column": "id",
+            "row": "space_id",
+            "needs": "door",
+            "done": {
+              "table": "admissions",
+              "by": "person_id",
+              "column": "door",
+              "where": [
+                {
+                  "column": "let_in_at",
+                  "empty": false
+                },
+                {
+                  "column": "state",
+                  "in": [
+                    "active",
+                    "paused"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "visibleWith": {
+        "table": "posts",
+        "via": "post_id",
+        "entry": "one_post",
+        "holds": true
+      },
+      "pictures": [
+        "picture"
+      ]
+    },
+    {
+      "table": "comments",
       "name": "my_answers",
       "methods": [
         "GET"
@@ -20076,6 +20366,10 @@
           ],
           "max": 10
         }
+      },
+      "perPerson": {
+        "hour": 60,
+        "day": 300
       },
       "claimedBy": {
         "table": "people",
@@ -20459,6 +20753,10 @@
         "defaultLimit": 20,
         "maxLimit": 50,
         "order": "created_at.desc"
+      },
+      "perPerson": {
+        "hour": 200,
+        "day": 1000
       },
       "claimedBy": {
         "table": "people",
@@ -20861,6 +21159,7 @@
     },
     {
       "table": "mentions",
+      "name": "mentions",
       "methods": [
         "GET"
       ],
@@ -20965,6 +21264,7 @@
     },
     {
       "table": "events",
+      "name": "events",
       "methods": [
         "GET"
       ],
@@ -20992,6 +21292,13 @@
           "op": "neq",
           "value": "draft"
         }
+      ],
+      "filterable": [
+        "space_id"
+      ],
+      "searchable": [
+        "title",
+        "body"
       ],
       "pagination": {
         "defaultLimit": 20,
@@ -21523,6 +21830,7 @@
     },
     {
       "table": "library_items",
+      "name": "library_items",
       "methods": [
         "GET"
       ],
@@ -21535,6 +21843,9 @@
         "kind",
         "picture",
         "film_link",
+        "film",
+        "sound",
+        "captions",
         "file",
         "link",
         "post_id",
@@ -21544,16 +21855,6 @@
         "until"
       ],
       "filters": [
-        {
-          "column": "kind",
-          "op": "in",
-          "value": [
-            "film_link",
-            "file",
-            "link",
-            "post"
-          ]
-        },
         {
           "column": "published_at",
           "op": "not-after-now"
@@ -21651,9 +21952,25 @@
           }
         ]
       },
+      "filterable": [
+        "space_id",
+        "collection_id",
+        "kind"
+      ],
+      "searchable": [
+        "title",
+        "about"
+      ],
       "files": [
-        "file",
+        "file"
+      ],
+      "pictures": [
         "picture"
+      ],
+      "media": [
+        "film",
+        "sound",
+        "captions"
       ]
     },
     {
@@ -21683,6 +22000,12 @@
           "op": "eq",
           "value": "shown"
         }
+      ],
+      "filterable": [
+        "id"
+      ],
+      "searchable": [
+        "name"
       ],
       "pagination": {
         "defaultLimit": 20,
@@ -21771,7 +22094,7 @@
           }
         ]
       },
-      "files": [
+      "pictures": [
         "picture"
       ]
     },
@@ -21812,6 +22135,14 @@
           "op": "eq",
           "value": true
         }
+      ],
+      "filterable": [
+        "id"
+      ],
+      "searchable": [
+        "name",
+        "place",
+        "ask_me"
       ],
       "pagination": {
         "defaultLimit": 20,
@@ -21900,7 +22231,7 @@
           }
         ]
       },
-      "files": [
+      "pictures": [
         "picture"
       ]
     },
@@ -22112,7 +22443,7 @@
           }
         ]
       },
-      "files": [
+      "pictures": [
         "pictures"
       ]
     },
@@ -22204,7 +22535,7 @@
           }
         ]
       },
-      "files": [
+      "pictures": [
         "picture"
       ]
     },
@@ -22230,6 +22561,10 @@
         "target",
         "reason"
       ],
+      "perPerson": {
+        "hour": 60,
+        "day": 300
+      },
       "claimedBy": {
         "table": "people",
         "column": "helper_id"
@@ -22360,6 +22695,22 @@
   "memberships": [
     {
       "members": "memberships",
+      "startRequires": {
+        "table": "admissions",
+        "by": "person_id",
+        "where": [
+          {
+            "column": "let_in_at",
+            "empty": false
+          },
+          {
+            "column": "state",
+            "in": [
+              "active"
+            ]
+          }
+        ]
+      },
       "plans": {
         "table": "levels",
         "name": "name",
@@ -22378,6 +22729,7 @@
         "joiningFee": "joining_fee",
         "maxPeriods": "max_periods",
         "minimumPeriods": "minimum_periods",
+        "noticeMonths": "notice_months",
         "memberPause": {
           "allowed": "pause_on",
           "longest": "pause_max_periods",
@@ -22411,6 +22763,7 @@
         "startsAt": "starts_at",
         "trialEndsAt": "trial_ends_at",
         "pausesAt": "pauses_at",
+        "endsAt": "ends_at",
         "priceMovesAt": "price_moves_at",
         "way": "way",
         "legal": {
@@ -22526,7 +22879,8 @@
       "message": "message_id",
       "mention": "mention_id",
       "declared": "declared_id",
-      "withdrawal": "withdrawal_id"
+      "withdrawal": "withdrawal_id",
+      "who": "person_id"
     },
     "recipient": {
       "via": "person_id",
@@ -22563,6 +22917,7 @@
       "withdrawal": "community-withdrawal",
       "change": "community-change",
       "reply": "community-reply",
+      "follow": "community-follow",
       "mention": "community-mention",
       "news": "community-news",
       "event_soon": "community-event-soon",
@@ -22570,6 +22925,7 @@
       "event_cancelled": "community-event-cancelled",
       "event_place": "community-event-place",
       "recording": "community-recording",
+      "weekly": "community-weekly",
       "report_received": "community-report-received",
       "report_decided": "community-report-decided",
       "report_kept": "community-report-kept",
@@ -22606,6 +22962,7 @@
       "withdrawal": "service",
       "change": "service",
       "reply": "service",
+      "follow": "service",
       "mention": "service",
       "news": "service",
       "event_soon": "service",
@@ -22613,6 +22970,7 @@
       "event_cancelled": "service",
       "event_place": "service",
       "recording": "service",
+      "weekly": "marketing",
       "report_received": "service",
       "report_decided": "service",
       "report_kept": "service",
@@ -22924,6 +23282,111 @@
             }
           ]
         },
+        "readsAs": "comments",
+        "except": [
+          {
+            "is": "person_id"
+          },
+          {
+            "table": "hidden_people",
+            "person": "person_id",
+            "other": "hidden_id",
+            "is": "person_id"
+          }
+        ],
+        "batchMinutes": 15,
+        "quiet": {
+          "from": {
+            "table": "settings",
+            "column": "quiet_from"
+          },
+          "to": {
+            "table": "settings",
+            "column": "quiet_to"
+          }
+        },
+        "dropWhen": [
+          {
+            "column": "state",
+            "in": [
+              "hidden",
+              "removed",
+              "taken_back"
+            ],
+            "reason": "no-longer-needed"
+          }
+        ]
+      },
+      {
+        "kind": "follow",
+        "link": "comment_id",
+        "onCreate": {
+          "table": "comments"
+        },
+        "each": {
+          "from": "post_id",
+          "through": [
+            {
+              "table": "follows",
+              "from": "post_id",
+              "to": "person_id",
+              "where": [
+                {
+                  "column": "on",
+                  "in": [
+                    true
+                  ]
+                }
+              ]
+            },
+            {
+              "table": "admissions",
+              "from": "person_id",
+              "to": "person_id",
+              "where": [
+                {
+                  "column": "state",
+                  "in": [
+                    "active",
+                    "paused"
+                  ]
+                },
+                {
+                  "column": "let_in_at",
+                  "empty": false
+                }
+              ]
+            },
+            {
+              "table": "people",
+              "from": "id",
+              "to": "id",
+              "where": [
+                {
+                  "column": "reply_mails",
+                  "in": [
+                    true
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "readsAs": "comments",
+        "except": [
+          {
+            "is": "person_id"
+          },
+          {
+            "table": "hidden_people",
+            "person": "person_id",
+            "other": "hidden_id",
+            "is": "person_id"
+          },
+          {
+            "is": "post_author_id"
+          }
+        ],
         "batchMinutes": 15,
         "quiet": {
           "from": {
@@ -22989,6 +23452,7 @@
             }
           ]
         },
+        "readsAs": "mentions",
         "quiet": {
           "from": {
             "table": "settings",
@@ -23065,6 +23529,7 @@
             }
           ]
         },
+        "readsAs": "feed",
         "quiet": {
           "from": {
             "table": "settings",
@@ -23160,6 +23625,7 @@
             }
           ]
         },
+        "readsAs": "feed",
         "quiet": {
           "from": {
             "table": "settings",
@@ -23246,6 +23712,7 @@
             }
           ]
         },
+        "readsAs": "feed",
         "quiet": {
           "from": {
             "table": "settings",
@@ -23338,7 +23805,8 @@
               ]
             }
           ]
-        }
+        },
+        "readsAs": "events"
       },
       {
         "kind": "event_moved",
@@ -23357,9 +23825,6 @@
         },
         "repeat": true,
         "holdSeconds": 60,
-        "was": [
-          "starts_at"
-        ],
         "each": {
           "from": "id",
           "through": [
@@ -23395,7 +23860,8 @@
               ]
             }
           ]
-        }
+        },
+        "readsAs": "events"
       },
       {
         "kind": "event_cancelled",
@@ -23440,7 +23906,8 @@
               ]
             }
           ]
-        }
+        },
+        "readsAs": "events"
       },
       {
         "kind": "event_place",
@@ -23492,7 +23959,8 @@
               "to": "id"
             }
           ]
-        }
+        },
+        "readsAs": "events"
       },
       {
         "kind": "recording",
@@ -23559,6 +24027,7 @@
             }
           ]
         },
+        "readsAs": "library_items",
         "quiet": {
           "from": {
             "table": "settings",
@@ -23639,6 +24108,7 @@
             }
           ]
         },
+        "readsAs": "library_items",
         "quiet": {
           "from": {
             "table": "settings",
@@ -23649,6 +24119,36 @@
             "column": "quiet_to"
           }
         }
+      },
+      {
+        "kind": "weekly",
+        "link": "person_id",
+        "gate": {
+          "setting": {
+            "table": "settings",
+            "column": "weekly_on"
+          }
+        },
+        "every": {
+          "table": "people",
+          "day": {
+            "setting": {
+              "table": "settings",
+              "column": "weekly_day"
+            }
+          },
+          "at": {
+            "setting": {
+              "table": "settings",
+              "column": "weekly_at"
+            }
+          },
+          "where": {
+            "column": "weekly_ok",
+            "eq": true
+          }
+        },
+        "onlyWithRows": true
       },
       {
         "kind": "report_received",
@@ -26000,6 +26500,18 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{comment.body}}"
+                ]
+              },
+              "showWhen": {
+                "var": "comment.body"
+              }
+            },
+            {
               "block": "email.button",
               "id": "button",
               "data": {
@@ -26028,6 +26540,126 @@
                 "paras": [
                   "Unter einem Beitrag von dir steht eine neue Antwort."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{comment.body}}"
+                ]
+              },
+              "showWhen": {
+                "var": "comment.body"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Lesen",
+                "url": "{{booking_url}}posts/{{comment.post_id}}"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
+        }
+      }
+    },
+    {
+      "key": "community-follow",
+      "name": {
+        "en-US": "New answer to a post they follow",
+        "de-DE": "Neue Antwort auf einen Beitrag, dem sie folgen",
+        "fr-FR": "Nouvelle réponse à une publication suivie",
+        "da-DK": "Nyt svar på et indlæg, de følger",
+        "cs-CZ": "Nová odpověď na sledovaný příspěvek",
+        "ar-EG": "رد جديد على منشور يتابعونه",
+        "zh-CN": "关注的帖子有新回复",
+        "zh-TW": "關注的貼文有新回覆"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#6a2c5f",
+        "fromName": "",
+        "fromEmail": ""
+      },
+      "locales": {
+        "en-US": {
+          "subject": "A new answer to a post you follow",
+          "preheader": "Read the answer in {{appName}}",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "A new answer to a post you follow"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Somebody answered a post you follow. You can stop following it on its page."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{comment.body}}"
+                ]
+              },
+              "showWhen": {
+                "var": "comment.body"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Read it",
+                "url": "{{booking_url}}posts/{{comment.post_id}}"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
+        },
+        "de-DE": {
+          "subject": "Neue Antwort auf einen Beitrag, dem du folgst",
+          "preheader": "Lies die Antwort bei {{appName}}",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Neue Antwort auf einen Beitrag, dem du folgst"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Jemand hat auf einen Beitrag geantwortet, dem du folgst. Auf seiner Seite kannst du ihm auch wieder entfolgen."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{comment.body}}"
+                ]
+              },
+              "showWhen": {
+                "var": "comment.body"
               }
             },
             {
@@ -26156,6 +26788,30 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "title",
+              "data": {
+                "paras": [
+                  "{{post.title}}"
+                ]
+              },
+              "showWhen": {
+                "var": "post.title"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{post.body}}"
+                ]
+              },
+              "showWhen": {
+                "var": "post.body"
+              }
+            },
+            {
               "block": "email.button",
               "id": "button",
               "data": {
@@ -26184,6 +26840,30 @@
                 "paras": [
                   "Das Team hat etwas für alle geschrieben."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "title",
+              "data": {
+                "paras": [
+                  "{{post.title}}"
+                ]
+              },
+              "showWhen": {
+                "var": "post.title"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{post.body}}"
+                ]
+              },
+              "showWhen": {
+                "var": "post.body"
               }
             },
             {
@@ -26234,6 +26914,42 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "title",
+              "data": {
+                "paras": [
+                  "{{event.title}}"
+                ]
+              },
+              "showWhen": {
+                "var": "event.title"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "when",
+              "data": {
+                "paras": [
+                  "Day: {{event.starts_at.date}}, {{event.starts_at.time}}"
+                ]
+              },
+              "showWhen": {
+                "var": "event.starts_at"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "place",
+              "data": {
+                "paras": [
+                  "Where: {{event.place}}"
+                ]
+              },
+              "showWhen": {
+                "var": "event.place"
+              }
+            },
+            {
               "block": "email.button",
               "id": "button",
               "data": {
@@ -26262,6 +26978,42 @@
                 "paras": [
                   "Du hast bei diesem Termin zugesagt. Auf seiner Seite steht alles, auch der Link zum Gespräch: ab einer Stunde vor Beginn."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "title",
+              "data": {
+                "paras": [
+                  "{{event.title}}"
+                ]
+              },
+              "showWhen": {
+                "var": "event.title"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "when",
+              "data": {
+                "paras": [
+                  "Tag: {{event.starts_at.date}}, {{event.starts_at.time}}"
+                ]
+              },
+              "showWhen": {
+                "var": "event.starts_at"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "place",
+              "data": {
+                "paras": [
+                  "Wo: {{event.place}}"
+                ]
+              },
+              "showWhen": {
+                "var": "event.place"
               }
             },
             {
@@ -26307,8 +27059,44 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "The time or the place of an event you said yes to has changed. If that no longer suits you, say no on its page."
+                  "The time or the place of an event you said yes to has changed. Below is how it is now. If that no longer suits you, say no on its page."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "title",
+              "data": {
+                "paras": [
+                  "{{event.title}}"
+                ]
+              },
+              "showWhen": {
+                "var": "event.title"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "when",
+              "data": {
+                "paras": [
+                  "Day: {{event.starts_at.date}}, {{event.starts_at.time}}"
+                ]
+              },
+              "showWhen": {
+                "var": "event.starts_at"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "place",
+              "data": {
+                "paras": [
+                  "Where: {{event.place}}"
+                ]
+              },
+              "showWhen": {
+                "var": "event.place"
               }
             },
             {
@@ -26338,8 +27126,44 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Bei einem Termin, zu dem du zugesagt hast, haben sich Zeit oder Ort geändert. Passt es dir nicht mehr, sag auf seiner Seite ab."
+                  "Bei einem Termin, zu dem du zugesagt hast, haben sich Zeit oder Ort geändert. Unten steht, wie es jetzt ist. Passt es dir nicht mehr, sag auf seiner Seite ab."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "title",
+              "data": {
+                "paras": [
+                  "{{event.title}}"
+                ]
+              },
+              "showWhen": {
+                "var": "event.title"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "when",
+              "data": {
+                "paras": [
+                  "Tag: {{event.starts_at.date}}, {{event.starts_at.time}}"
+                ]
+              },
+              "showWhen": {
+                "var": "event.starts_at"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "place",
+              "data": {
+                "paras": [
+                  "Wo: {{event.place}}"
+                ]
+              },
+              "showWhen": {
+                "var": "event.place"
               }
             },
             {
@@ -26390,6 +27214,54 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "title",
+              "data": {
+                "paras": [
+                  "{{event.title}}"
+                ]
+              },
+              "showWhen": {
+                "var": "event.title"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "when",
+              "data": {
+                "paras": [
+                  "Day: {{event.starts_at.date}}, {{event.starts_at.time}}"
+                ]
+              },
+              "showWhen": {
+                "var": "event.starts_at"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "place",
+              "data": {
+                "paras": [
+                  "Where: {{event.place}}"
+                ]
+              },
+              "showWhen": {
+                "var": "event.place"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "cancel_note",
+              "data": {
+                "paras": [
+                  "{{event.cancel_note}}"
+                ]
+              },
+              "showWhen": {
+                "var": "event.cancel_note"
+              }
+            },
+            {
               "block": "email.button",
               "id": "button",
               "data": {
@@ -26418,6 +27290,54 @@
                 "paras": [
                   "Ein Termin, zu dem du zugesagt hast, findet nicht statt. Das tut uns leid."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "title",
+              "data": {
+                "paras": [
+                  "{{event.title}}"
+                ]
+              },
+              "showWhen": {
+                "var": "event.title"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "when",
+              "data": {
+                "paras": [
+                  "Tag: {{event.starts_at.date}}, {{event.starts_at.time}}"
+                ]
+              },
+              "showWhen": {
+                "var": "event.starts_at"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "place",
+              "data": {
+                "paras": [
+                  "Wo: {{event.place}}"
+                ]
+              },
+              "showWhen": {
+                "var": "event.place"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "cancel_note",
+              "data": {
+                "paras": [
+                  "{{event.cancel_note}}"
+                ]
+              },
+              "showWhen": {
+                "var": "event.cancel_note"
               }
             },
             {
@@ -26468,6 +27388,42 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "title",
+              "data": {
+                "paras": [
+                  "{{event.title}}"
+                ]
+              },
+              "showWhen": {
+                "var": "event.title"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "when",
+              "data": {
+                "paras": [
+                  "Day: {{event.starts_at.date}}, {{event.starts_at.time}}"
+                ]
+              },
+              "showWhen": {
+                "var": "event.starts_at"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "place",
+              "data": {
+                "paras": [
+                  "Where: {{event.place}}"
+                ]
+              },
+              "showWhen": {
+                "var": "event.place"
+              }
+            },
+            {
               "block": "email.button",
               "id": "button",
               "data": {
@@ -26496,6 +27452,42 @@
                 "paras": [
                   "Bei einem Termin, auf den du gewartet hast, ist ein Platz frei geworden, oder es gibt jetzt mehr Plätze. Du stehst als dabei auf der Liste. Kannst du doch nicht, sag auf der Seite ab, damit jemand anderes den Platz bekommt."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "title",
+              "data": {
+                "paras": [
+                  "{{event.title}}"
+                ]
+              },
+              "showWhen": {
+                "var": "event.title"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "when",
+              "data": {
+                "paras": [
+                  "Tag: {{event.starts_at.date}}, {{event.starts_at.time}}"
+                ]
+              },
+              "showWhen": {
+                "var": "event.starts_at"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "place",
+              "data": {
+                "paras": [
+                  "Wo: {{event.place}}"
+                ]
+              },
+              "showWhen": {
+                "var": "event.place"
               }
             },
             {
@@ -26546,6 +27538,18 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "title",
+              "data": {
+                "paras": [
+                  "{{item.title}}"
+                ]
+              },
+              "showWhen": {
+                "var": "item.title"
+              }
+            },
+            {
               "block": "email.button",
               "id": "button",
               "data": {
@@ -26577,11 +27581,167 @@
               }
             },
             {
+              "block": "email.text",
+              "id": "title",
+              "data": {
+                "paras": [
+                  "{{item.title}}"
+                ]
+              },
+              "showWhen": {
+                "var": "item.title"
+              }
+            },
+            {
               "block": "email.button",
               "id": "button",
               "data": {
                 "label": "Ansehen",
                 "url": "{{booking_url}}library/{{item.id}}"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
+        }
+      }
+    },
+    {
+      "key": "community-weekly",
+      "name": {
+        "en-US": "The week",
+        "de-DE": "Die Woche",
+        "fr-FR": "La semaine",
+        "da-DK": "Ugen",
+        "cs-CZ": "Týden",
+        "ar-EG": "الأسبوع",
+        "zh-CN": "本周",
+        "zh-TW": "本週"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#6a2c5f",
+        "fromName": "",
+        "fromEmail": ""
+      },
+      "locales": {
+        "en-US": {
+          "subject": "The week in {{appName}}",
+          "preheader": "What was new",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "The week in {{appName}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "This was new in your spaces."
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "posts",
+              "data": {
+                "from": {
+                  "entry": "feed",
+                  "since": {
+                    "column": "created_at",
+                    "days": 7
+                  },
+                  "orderBy": "comments.desc",
+                  "limit": 10,
+                  "except": [
+                    {
+                      "is": "person_id"
+                    },
+                    {
+                      "table": "hidden_people",
+                      "person": "person_id",
+                      "other": "hidden_id",
+                      "is": "person_id"
+                    }
+                  ]
+                },
+                "row": {
+                  "title": "{{row.title|A new post}}",
+                  "meta": "{{row.created_at.date}}"
+                }
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Go inside",
+                "url": "{{booking_url}}"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
+        },
+        "de-DE": {
+          "subject": "Die Woche bei {{appName}}",
+          "preheader": "Was neu war",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Die Woche bei {{appName}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Das war neu in deinen Räumen."
+                ]
+              }
+            },
+            {
+              "block": "email.rows",
+              "id": "posts",
+              "data": {
+                "from": {
+                  "entry": "feed",
+                  "since": {
+                    "column": "created_at",
+                    "days": 7
+                  },
+                  "orderBy": "comments.desc",
+                  "limit": 10,
+                  "except": [
+                    {
+                      "is": "person_id"
+                    },
+                    {
+                      "table": "hidden_people",
+                      "person": "person_id",
+                      "other": "hidden_id",
+                      "is": "person_id"
+                    }
+                  ]
+                },
+                "row": {
+                  "title": "{{row.title|Ein neuer Beitrag}}",
+                  "meta": "{{row.created_at.date}}"
+                }
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Reingehen",
+                "url": "{{booking_url}}"
               }
             }
           ],

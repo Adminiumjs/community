@@ -1,15 +1,14 @@
 /** Deleting one's account: refused while a membership runs, and then by a code, as nothing brings it back. */
 import { useState } from "react";
 
-import { LEAVING_CHOICE } from "../../../../app/features.ts";
 import { Loading, Note, Offline } from "../../../../components/States.tsx";
 import { Back, Btn, Radio } from "../../../../components/ui.tsx";
 import { hrefOf } from "../../../../app/address.ts";
 import type { Me } from "../../../../data/core/community.ts";
-import { mayLeave, type MayLeave } from "../../../../data/core/leave.ts";
+import { leaveForGood, mayLeave, type MayLeave } from "../../../../data/core/leave.ts";
 import type { MemberPort } from "../../../../data/core/port.ts";
 import { hand } from "../../../../data/join/handover.ts";
-import { leave, type Posts } from "../../../../data/join/leaving.ts";
+import type { Posts } from "../../../../data/core/port.ts";
 import { lastDay, readHeld, stands } from "../../../../data/join/membership.ts";
 import { useI18n } from "../../../../i18n/index.tsx";
 import { useFormat } from "../../../../i18n/useFormat.tsx";
@@ -24,7 +23,7 @@ export function Delete({ port, me, onKeep }: { port: MemberPort; me: Me; onKeep:
     const [may, held] = await Promise.all([mayLeave(port), readHeld(port).catch(() => [])]);
     return { may, level: held.find((h) => stands(h.mine))?.name ?? "", paid: held.some((h) => h.periods.some((p) => p.amount > 0)) };
   }, [port]);
-  const [posts, setPosts] = useState<Posts>(null);
+  const [posts, setPosts] = useState<Posts | null>(null);
   const [tried, setTried] = useState(false);
   const [asks, setAsks] = useState(false);
   const [stopped, setStopped] = useState<MayLeave | null>(null);
@@ -40,10 +39,11 @@ export function Delete({ port, me, onKeep }: { port: MemberPort; me: Me; onKeep:
   if (!may.may) return <>{top}<Runs port={port} may={may} level={read.value.level} onKeep={onKeep} /></>;
   const on = () => {
     setTried(true);
-    if (!LEAVING_CHOICE || posts !== null) setAsks(true);
+    if (posts !== null) setAsks(true);
   };
   const gone = async () => {
-    const left = await leave(port, posts);
+    if (posts === null) return;
+    const left = await leaveForGood(port, posts);
     if (!left.may) {
       setAsks(false);
       setStopped(left);
@@ -57,20 +57,13 @@ export function Delete({ port, me, onKeep }: { port: MemberPort; me: Me; onKeep:
   return (
     <>
       {top}
-      {LEAVING_CHOICE ? (
-        <fieldset className="col" style={{ gap: 10 }} {...(tried && posts === null ? { "aria-invalid": true } : {})}>
-          <legend className="h2" style={{ marginBottom: 12 }}>{t("jn.whatPosts")}</legend>
-          <Radio boxed name="posts" checked={posts === "take"} onChange={() => setPosts("take")} label={t("jn.takePosts")} sub={t("jn.takePostsSub")} />
-          <Radio boxed name="posts" checked={posts === "leave"} onChange={() => setPosts("leave")} label={t("jn.leavePosts")} sub={t("jn.leavePostsSub")} />
-          {tried && posts === null ? <p className="s b danger" role="alert">{t("jn.pickOne")}</p> : null}
-          <p className="mu">{t("jn.picturesGo")}</p>
-        </fieldset>
-      ) : (
-        <div className="col">
-          <h2 className="h2">{t("jn.whatPosts")}</h2>
-          <p className="jn-lead">{t("jn.postsGo")}</p>
-        </div>
-      )}
+      <fieldset className="col" style={{ gap: 10 }} {...(tried && posts === null ? { "aria-invalid": true } : {})}>
+        <legend className="h2" style={{ marginBottom: 12 }}>{t("jn.whatPosts")}</legend>
+        <Radio boxed name="posts" checked={posts === "take"} onChange={() => setPosts("take")} label={t("jn.takePosts")} sub={t("jn.takePostsSub")} />
+        <Radio boxed name="posts" checked={posts === "leave"} onChange={() => setPosts("leave")} label={t("jn.leavePosts")} sub={t("jn.leavePostsSub")} />
+        {tried && posts === null ? <p className="s b danger" role="alert">{t("jn.pickOne")}</p> : null}
+        <p className="mu">{t("jn.picturesGo")}</p>
+      </fieldset>
       {read.value.paid ? <p className="mu">{t("jn.invoicesKept")}</p> : null}
       <div className="row"><DownloadData port={port} label={t("jn.loadFirst")} /></div>
       <div className="row wrap">

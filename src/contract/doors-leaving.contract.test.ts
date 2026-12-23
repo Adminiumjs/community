@@ -57,12 +57,12 @@ describe.skipIf(why !== null)(`starting and leaving${why === null ? "" : `, skip
       });
       it("somebody who pays cannot delete their account, and the app does not even ask", async () => {
         const { sent, port } = watched(pays!);
-        expect(await leaveForGood(port)).toMatchObject({ may: false, why: "runs" });
+        expect(await leaveForGood(port, "take")).toMatchObject({ may: false, why: "runs" });
         const row = (await at.rows("memberships")).find((m) => String(m["person_id"]) === pays!.id)!;
         const money = (await at.owner.port.money(String(row["id"])))!;
         await at.owner.port.act(money.id, { action: "cancel" });
         // Cancelled, and paid until the end of the month.
-        expect(await leaveForGood(port)).toMatchObject({ may: false, why: "ends-later" });
+        expect(await leaveForGood(port, "take")).toMatchObject({ may: false, why: "ends-later" });
         expect(sent).toEqual([]);
         expect((await at.row("people", pays!.id))["name"]).toBe("pays Legal-Name");
       });
@@ -72,7 +72,7 @@ describe.skipIf(why !== null)(`starting and leaving${why === null ? "" : `, skip
         const said = await free!.port.make("write_post", { space_id: open, kind: "post", title: "Said", body: "Only words" });
         const talked = await free!.port.make("write_post", { space_id: open, kind: "question", title: "Asked", body: "Why?" });
         await at.make("comments", { space_id: open, post_id: talked["id"], by_team: true, team_id: post!["team_id"], body: "Because." });
-        expect(await leaveForGood(free!.port)).toEqual({ may: true });
+        expect(await leaveForGood(free!.port, "take")).toEqual({ may: true });
         // What was answered stays, without a word of theirs.
         expect(await at.row("posts", talked["id"])).toMatchObject({ state: "shown", title: null, body: null });
         for (const id of [drawn["id"], said["id"]]) {

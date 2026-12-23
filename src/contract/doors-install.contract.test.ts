@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import DOORS from "../data/core/doors.json" with { type: "json" };
 import { firstRun } from "../data/core/first-run.ts";
-import type { Door, OpenDoor } from "../data/core/port.ts";
+import type { Door } from "../data/core/port.ts";
 import { PUBLIC_ACCESS } from "../manifest/public.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
 import { communityOn, refusal, why } from "../testing/community.ts";
@@ -18,7 +18,7 @@ describe.skipIf(why !== null)(`the app on Adminium${why === null ? "" : `, skipp
         const said = Array.isArray(refs) ? refs.map((r) => (typeof r === "string" ? r : (r as { ref: string }).ref)) : Object.keys(refs);
         expect(said.filter((ref) => !(Object.values(DOORS) as string[]).includes(ref))).toEqual([]);
         // Those a stranger is not told of are the ones only somebody who is in may read.
-        const silent = (Object.keys(DOORS) as OpenDoor[]).filter((door) => !said.includes(DOORS[door]));
+        const silent = (Object.keys(DOORS) as Door[]).filter((door) => !said.includes(DOORS[door]));
         expect(silent.map((door) => PUBLIC_ACCESS.find((e) => (e.name ?? e.table) === door)?.["holds"] !== undefined)).toEqual(silent.map(() => true));
       });
       it("answers a member at every door that is read", async () => {

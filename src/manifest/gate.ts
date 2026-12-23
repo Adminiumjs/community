@@ -17,7 +17,7 @@ type Row = "space_id" | "id";
 export const READ = ["active", "paused"];
 export const WRITE = ["active"];
 
-const LET_IN = { column: "let_in_at", empty: false };
+export const LET_IN = { column: "let_in_at", empty: false };
 const stateIn = (states: string[]) => ({ column: "state", in: states });
 
 /** Only a space whose `needs` says `in`, which only an admission that is let in carries. */

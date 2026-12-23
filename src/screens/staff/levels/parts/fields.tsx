@@ -1,5 +1,4 @@
 /** The fields of a level, the same in its column and on its own page. */
-import { YEARLY } from "../../../../app/features.ts";
 import { Check, Switch, TextBox, TextField } from "../../../../components/ui.tsx";
 import type { LevelDraft, LevelField, LevelLine, LevelsNow, Period } from "../../../../data/run/levels.ts";
 import type { MessageKey } from "../../../../i18n/en.ts";
@@ -38,7 +37,7 @@ export function Prices({ draft, wrong, put, year, onYear, trials = true }: Field
     <>
       <div className="rn-pair">
         <TextField label={one ? t(PER[draft.period]) : t("rn.every", { time: length(draft, 1) })} inputMode="decimal" value={draft.price} error={problem(wrong, "price")} onChange={(e) => put({ price: e.target.value })} />
-        {year === undefined ? null : <TextField label={t("rn.aYear")} inputMode="decimal" value={year} placeholder={t("rn.notOffered")} readOnly={!YEARLY} hint={YEARLY ? undefined : t("rn.yearLater")} onChange={(e) => onYear?.(e.target.value)} />}
+        {year === undefined ? null : <TextField label={t("rn.aYear")} inputMode="decimal" value={year} placeholder={t("rn.notOffered")} onChange={(e) => onYear?.(e.target.value)} />}
       </div>
       <div className="rn-pair">
         <TextField label={t("rn.freeDays")} inputMode="numeric" value={draft.freeDays} placeholder="0" error={problem(wrong, "freeDays")} hint={trials || !(Number(draft.freeDays) > 0) ? undefined : t("rn.trialsOff")} onChange={(e) => put({ freeDays: e.target.value })} />

@@ -4,11 +4,10 @@
  */
 import { describe, expect, it } from "vitest";
 
-import { LATER } from "./later.ts";
 import { PUBLIC_ACCESS, type Entry } from "./public.ts";
 import { TABLES } from "./tables.ts";
 
-const DOORS: Entry[] = [...PUBLIC_ACCESS, ...LATER];
+const DOORS: Entry[] = PUBLIC_ACCESS;
 const nameOf = (e: Entry) => e.name ?? e.table;
 /** The links a browser writes, by door: also into the rows it sends along. */
 const links = PUBLIC_ACCESS.flatMap((e) => {

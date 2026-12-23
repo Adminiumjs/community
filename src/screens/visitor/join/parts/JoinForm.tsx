@@ -1,7 +1,6 @@
 /** "Come in": a name, being an adult, the house rules, the team's questions. Nothing is ticked or answered for anybody. */
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
-import { WEEKLY_MAIL } from "../../../../app/features.ts";
 import { Loading, Note, Offline } from "../../../../components/States.tsx";
 import { Btn, Check, TextBox, TextField } from "../../../../components/ui.tsx";
 import type { Community, Me } from "../../../../data/core/community.ts";
@@ -107,7 +106,7 @@ export function JoinForm({ port, community, me }: { port: MemberPort; community:
   };
   // The account was made a minute ago by the link: it goes again, and only then does the page say that nothing is kept.
   const forget = async () => {
-    await port.forget();
+    await port.forget("take");
     forgetWanted();
     setAsks(false);
     setDone("young");
@@ -147,7 +146,7 @@ export function JoinForm({ port, community, me }: { port: MemberPort; community:
       {questions.map((q) => (
         <TextBox key={q.id} label={<span dir="auto">{q.question}</span>} aside={q.required ? undefined : t("jn.optional")} rows={2} maxLength={1000} value={answers[q.id] ?? ""} onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })} hint={t("jn.whoReads", { names: names.and })} error={tried && open.includes(q) ? t("jn.answerMissing") : undefined} />
       ))}
-      {community.weekly && WEEKLY_MAIL ? (
+      {community.weekly ? (
         <fieldset className="col" style={{ gap: 10 }}>
           <legend className="b" style={{ padding: 0, marginBottom: 10 }}>{t("jn.weekly")}</legend>
           <div className="row">

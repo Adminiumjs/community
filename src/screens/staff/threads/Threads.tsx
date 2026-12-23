@@ -5,7 +5,6 @@
 import { useEffect, useRef, useState } from "react";
 
 import { teamHref } from "../../../app/address.ts";
-import { WEEKLY_MAIL } from "../../../app/features.ts";
 import type { TeamScreenProps } from "../../../app/screens.ts";
 import { Nothing, Note } from "../../../components/States.tsx";
 import { Back, Btn, Go, Tag, TextBox } from "../../../components/ui.tsx";
@@ -162,7 +161,7 @@ function Leaves({ port, talk, name }: { port: TeamPort; talk: ThreadWhole; name:
   );
 }
 
-const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
+const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
 /** When the weekly mail goes out next, or null while it is off. */
 export function nextWeekly(now: number, zone: string, today: string, day: string, at: string): string {
   const weekday = (new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7;
@@ -173,7 +172,6 @@ export function nextWeekly(now: number, zone: string, today: string, day: string
 function Weekly({ port }: { port: TeamPort }) {
   const { t } = useI18n();
   const f = useFormat();
-  if (!WEEKLY_MAIL) return <section className="col pe-weekly"><h2 className="h2">{t("pe.weekly")}</h2><p className="mu">{t("rn.weeklyLater")}</p></section>;
   return (
     <section className="col pe-weekly">
       <h2 className="h2">{t("pe.weekly")}</h2>
@@ -182,7 +180,7 @@ function Weekly({ port }: { port: TeamPort }) {
           const address = str(settings["postal_address"]) !== null;
           const on = yes(settings["weekly_on"]);
           const said_ = t(said === 1 ? "pe.weeklyOne" : "pe.weeklyMany", { n: num(said) ?? 0 });
-          const title = !address ? t("pe.weeklyMissing") : on ? t("pe.weeklyNext", { when: f.when(nextWeekly(port.now(), f.zone, f.dayOf(new Date(port.now()).toISOString()), str(settings["weekly_day"]) ?? "sun", str(settings["weekly_at"]) ?? "18:00")) }) : t("pe.weeklyOff");
+          const title = !address ? t("pe.weeklyMissing") : on ? t("pe.weeklyNext", { when: f.when(nextWeekly(port.now(), f.zone, f.dayOf(new Date(port.now()).toISOString()), str(settings["weekly_day"]) ?? "sunday", str(settings["weekly_at"]) ?? "18:00")) }) : t("pe.weeklyOff");
           return <section className="yellow col" style={{ gap: 8 }}><h3 className="h3">{title}</h3><p>{address ? said_ : `${t("pe.weeklyAddress")} ${said_}`}</p><Go className="btn btn-i start" href={teamHref("settings", "mail")} onGo={() => goTeam("settings", "mail")}>{t("pe.weeklySettings")}</Go></section>;
         }}
       </Read>

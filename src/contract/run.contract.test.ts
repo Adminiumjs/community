@@ -332,7 +332,7 @@ describe.skipIf(why !== null)(`running the community${why === null ? "" : `, ski
           const wrote = await at.write(who.free, "write_post", { space_id: (await spaceNow("Talk")).id, kind: "question", title: "Who has the notes?", body: "For Tuesday." });
           expect(wrote.status, JSON.stringify(wrote.body)).toBe(201);
           const id = String((wrote.body.data as Record<string, unknown>)["id"]);
-          const waiting = async () => { const t = await readToday(port, { answers: true }); if (!t.waiting.ok) throw new Error("not read"); return t.waiting.value.list; };
+          const waiting = async () => { const t = await readToday(port); if (!t.waiting.ok) throw new Error("not read"); return t.waiting.value.list; };
           const post = (await waiting()).find((w) => w.id === id)!;
           expect(post).toMatchObject({ title: "Who has the notes?", space: "Talk" });
           await answer(port, post, "I have them.", (await readStart(port)).card!.id);
@@ -351,7 +351,7 @@ describe.skipIf(why !== null)(`running the community${why === null ? "" : `, ski
           await putOnList(ben.port, id, who.free.id, "helper");
           expect((await at.list(who.free, "inside")).some((s) => s["name"] === "Ben's corner")).toBe(true);
           await endInvitation(ben.port, String((await makeInvitation(ben.port, { label: "By Ben", levelId: null, most: "3", endsOn: "" }))["id"]));
-          const [today, levels, spaces] = [await readToday(ben.port, { answers: true }), await readLevels(ben.port), await readSpaces(ben.port)];
+          const [today, levels, spaces] = [await readToday(ben.port), await readLevels(ben.port), await readSpaces(ben.port)];
           expect((["decide", "settle", "waiting", "asking", "messages", "quiet", "week"] as const).map((k) => [k, today[k]] as const).filter(([, p]) => !p.ok).map(([k]) => k)).toEqual([]);
           expect(levels.levels.length).toBeGreaterThan(1);
           expect(await ben.port.reach()).toBeNull();

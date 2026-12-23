@@ -2,8 +2,6 @@
 import { useState } from "react";
 
 import { teamHref } from "../../../../app/address.ts";
-import { WEEKLY_MAIL } from "../../../../app/features.ts";
-import { Note } from "../../../../components/States.tsx";
 import { Go, Tag } from "../../../../components/ui.tsx";
 import { idOf } from "../../../../data/core/rows.ts";
 import { BOUND } from "../../../../data/run/who.ts";
@@ -59,10 +57,10 @@ export function TalkingPart(props: PartProps) {
     </div>
   );
 }
-const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
+const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] as const;
 export function MailPart(props: PartProps) {
   const { t, locale } = useI18n();
-  const form = useForm(props, ["mails_on", "event_reminder_hours", "quiet_from", "quiet_to", ...(WEEKLY_MAIL ? ["weekly_on", "weekly_day", "weekly_at", "postal_address"] : [])]);
+  const form = useForm(props, ["mails_on", "event_reminder_hours", "quiet_from", "quiet_to", "weekly_on", "weekly_day", "weekly_at", "postal_address"]);
   const [sure, setSure] = useState(false);
   const day = (i: number) => new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2027, 0, 4 + i)));
   return (
@@ -74,17 +72,13 @@ export function MailPart(props: PartProps) {
         <Text form={form} column="quiet_to" label={t("rn.quietTo")} />
       </div>
       <p className="s mu">{t("rn.quietHint", { zone: props.port.zone() })}</p>
-      {WEEKLY_MAIL ? (
-        <>
-          <h2 className="h3">{t("rn.weekly")}</h2>
-          <Yes form={form} column="weekly_on" label={t("rn.weeklyOn")} sub={t("rn.weeklyOnSub")} />
-          <div className="rn-pair">
-            <Pick form={form} column="weekly_day" label={t("rn.weeklyDay")} options={DAYS.map((value, i) => ({ value, label: day(i) }))} />
-            <Text form={form} column="weekly_at" label={t("rn.weeklyAt")} />
-          </div>
-          <Text form={form} column="postal_address" label={t("rn.postal")} hint={t("rn.postalHint")} />
-        </>
-      ) : <Note>{t("rn.weeklyLater")}</Note>}
+      <h2 className="h3">{t("rn.weekly")}</h2>
+      <Yes form={form} column="weekly_on" label={t("rn.weeklyOn")} sub={t("rn.weeklyOnSub")} />
+      <div className="rn-pair">
+        <Pick form={form} column="weekly_day" label={t("rn.weeklyDay")} options={DAYS.map((value, i) => ({ value, label: day(i) }))} />
+        <Text form={form} column="weekly_at" label={t("rn.weeklyAt")} />
+      </div>
+      <Text form={form} column="postal_address" label={t("rn.postal")} hint={t("rn.postalHint")} />
       <SaveRow form={form} onSave={() => (form.patch["mails_on"] === false ? setSure(true) : form.save())} />
       {sure ? <Ask title={t("rn.mailsOffTitle")} label={t("rn.mailsOffDo")} danger busy={form.busy} failed={form.failed} onClose={() => setSure(false)} onDo={() => form.save({}, () => setSure(false))}><p>{t("rn.mailsOffSays")}</p></Ask> : null}
     </div>

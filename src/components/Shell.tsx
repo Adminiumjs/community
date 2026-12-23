@@ -2,7 +2,6 @@
 import type { ReactNode } from "react";
 
 import { hrefOf } from "../app/address.ts";
-import { SEARCH } from "../app/features.ts";
 import { isIn } from "../data/core/community.ts";
 import type { MessageKey } from "../i18n/en.ts";
 import { useI18n } from "../i18n/index.tsx";
@@ -97,7 +96,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <span className="grow" />
           {inside ? (
             <>
-              {SEARCH ? <IconBtn icon="search" label={t("nav.search")} onClick={() => go("search")} /> : null}
+              <IconBtn icon="search" label={t("nav.search")} onClick={() => go("search")} />
               <IconBtn icon="bell" count={news} label={news > 0 ? t("nav.newForYou", { n: news }) : t("nav.replies")} onClick={() => go("replies")} />
             </>
           ) : null}
