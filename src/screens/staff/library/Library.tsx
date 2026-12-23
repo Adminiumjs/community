@@ -68,7 +68,7 @@ function Shelves({ port, now, rest }: { port: TeamPort; now: LibraryNow; rest: s
       <nav className="pe-inbox" aria-label={t("pe.shelves")}>
         <ul className="pe-list">
           {now.shelves.map((s) => (
-            <li key={s.id}><Go className="pe-pick" href={teamHref("library", s.id)} onGo={() => { setChosen([]); goTeam("library", s.id); }} {...(s.id === shelf?.id ? { "aria-current": "true" as const } : {})}><span className="rn-name grow pe-who" dir="auto">{s.title}{s.active ? null : <> <Tag>{t("pe.hidden")}</Tag></>}</span><span className="num mu" aria-label={t("pe.things", { n: s.items.length })}>{s.items.length}</span></Go></li>
+            <li key={s.id}><Go className="pe-pick" href={teamHref("library", s.id)} onGo={() => { setChosen([]); goTeam("library", s.id); }} {...(s.id === shelf?.id ? { "aria-current": "true" as const } : {})}><span className="rn-name grow pe-who"><bdi>{s.title}</bdi>{s.active ? null : <> <Tag>{t("pe.hidden")}</Tag></>}</span><span className="num mu" aria-label={t("pe.things", { n: s.items.length })}>{s.items.length}</span></Go></li>
           ))}
         </ul>
         {me.can("collections", "create") ? <Btn icon="plus" className="start" onClick={() => setOpen({ is: "shelf", shelf: null })}>{t("pe.newShelf")}</Btn> : null}
@@ -78,7 +78,7 @@ function Shelves({ port, now, rest }: { port: TeamPort; now: LibraryNow; rest: s
         {shelf === null ? <Nothing title={t("state.notFound")}>{t("state.notFoundSub")}</Nothing> : (
           <>
             <header className="row wrap between" style={{ alignItems: "flex-end", gap: 8 }}>
-              <div style={{ minWidth: 0 }}><h2 style={{ fontSize: 32 }} dir="auto">{shelf.title}</h2><p className="mu">{t("pe.shelfIn", { space: shelf.space?.name ?? "", who: who(shelf.space) })}</p>{shelf.about === "" ? null : <p dir="auto" style={{ marginTop: 6 }}>{shelf.about}</p>}</div>
+              <div style={{ minWidth: 0 }}><h2 style={{ fontSize: 32 }}><bdi>{shelf.title}</bdi></h2><p className="mu">{t("pe.shelfIn", { space: shelf.space?.name ?? "", who: who(shelf.space) })}</p>{shelf.about === "" ? null : <p dir="auto" style={{ marginTop: 6 }}>{shelf.about}</p>}</div>
               {me.can("collections", "update") ? (
                 <span className="row" style={{ gap: 4 }}>
                   <IconBtn icon="arrow-up" label={t("pe.moveUp", { title: shelf.title })} disabled={busy || now.shelves[0]?.id === shelf.id} onClick={() => void run(() => moveTo(port, "collections", now.shelves, shelf.id, -1))} />
@@ -132,7 +132,7 @@ function Line({ port, item, pick, tools }: { port: TeamPort; item: Item; pick: R
       {pick}
       <span className="rn-pic pe-item-pic">{item.picture === null ? <Icon name={kind?.icon ?? "film"} size={22} /> : <TeamPicture port={port} id={item.picture} />}</span>
       <span className="grow" style={{ minWidth: 0 }}>
-        <b className="b" style={{ fontSize: 18 }} dir="auto">{item.title}</b> {item.published ? null : <Tag draft>{t("pe.draft")}</Tag>}
+        <b className="b" style={{ fontSize: 18 }}><bdi>{item.title}</bdi></b> {item.published ? null : <Tag draft>{t("pe.draft")}</Tag>}
         <br /><span className="s mu">{words}{item.until === null ? "" : ` · ${t(item.past ? "pe.wasUntil" : "li.until", { day: f.day(item.until) })}`}</span>
         {item.noCaptions ? <><br /><span className="s b" style={{ color: "var(--warn)" }}>{t("pe.noCaptions")}</span></> : null}
       </span>

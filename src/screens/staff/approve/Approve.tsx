@@ -150,7 +150,7 @@ function Request({ port, one, first, onDone }: { port: TeamPort; one: Asking; fi
     <article className="yellow pe-ask" aria-labelledby="pe-ask">
       <div>
         <h2 id="pe-ask" ref={head} tabIndex={-1} style={{ outline: "none" }}>{name}</h2>
-        <p style={{ marginTop: 4 }}>{one.wants === null ? t("pe.since", { when: since }) : t(one.wants.free ? "pe.sinceWantsFree" : "pe.sinceWants", { when: since, level: one.wants.name })}</p>
+        <p style={{ marginTop: 4 }}>{one.wants === null ? t("pe.since", { when: since }) : t("pe.sinceWants", { when: since, level: one.wants.name })}</p>
         {one.invitation === null ? null : <p className="s">{t("pe.invited", { name: one.invitation })}</p>}
       </div>
       {one.answers.length === 0 ? <p>{t("pe.noAnswer")}</p> : one.answers.map((a, i) => (

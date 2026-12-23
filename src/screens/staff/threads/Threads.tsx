@@ -65,7 +65,7 @@ function Line({ port, line, on }: { port: TeamPort; line: ThreadLine; on: boolea
     <li>
       <Go className="pe-pick" href={teamHref("message", line.id)} onGo={() => goTeam("message", line.id)} {...(on ? { "aria-current": "true" as const } : {})}>
         <FacePic port={port} name={line.person.name} picture={line.person.picture} size={40} />
-        <span className="grow" style={{ minWidth: 0 }}><span className="pe-who">{named(line.person.name)}</span> <span className="s mu num">{when(line.at)}</span><span className="clamp1" dir="auto">{line.last === "" ? line.subject : line.last}</span></span>
+        <span className="grow" style={{ minWidth: 0 }}><span className="pe-who">{named(line.person.name)}</span> <span className="s mu num">{when(line.at)}</span><span className="clamp1"><bdi>{line.last === "" ? line.subject : line.last}</bdi></span></span>
         <span className={line.state === "open" ? "new" : "s mu"}>{t(`pe.t.${line.state}`)}</span>
       </Go>
     </li>
@@ -106,7 +106,7 @@ function Talk({ port, talk }: { port: TeamPort; talk: ThreadWhole }) {
       <header className="row wrap" style={{ gap: 12 }}>
         <FacePic port={port} name={talk.person.name} picture={talk.person.picture} size={44} />
         <div className="grow" style={{ minWidth: 0 }}>
-          <h2 className="h3" dir="auto">{talk.subject}</h2>
+          <h2 className="h3"><bdi>{talk.subject}</bdi></h2>
           <p className="row wrap" style={{ gap: 8 }}><Go href={teamHref("member", talk.person.id)} onGo={() => goTeam("member", talk.person.id)}>{talk.person.name === null ? t("pe.openMember") : full}</Go>{talk.state === "closed" ? <Tag>{t("pe.t.closed")}</Tag> : null}</p>
         </div>
       </header>

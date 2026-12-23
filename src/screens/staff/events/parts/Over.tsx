@@ -29,7 +29,7 @@ export function Over({ port, event }: { port: TeamPort; event: EventWhole }) {
   return (
     <div className="rn-form">
       <div className="col" style={{ gap: 6 }}>
-        <h2 style={{ fontSize: 40 }} dir="auto">{str(event.row["title"])}</h2>
+        <h2 style={{ fontSize: 40 }}><bdi>{str(event.row["title"])}</bdi></h2>
         <p className="num">{f.slot(String(event.row["starts_at"]), String(event.row["ends_at"]))}{came === 0 ? "" : ` · ${t("pe.evCame", { n: came })}`}</p>
       </div>
       {event.recorded ? <Note icon="check" action={add ? <Btn onClick={() => setAdding(true)}>{t("pe.addMore")}</Btn> : undefined}>{t("pe.evRecorded")}</Note> : !add ? null : asks ? (
@@ -54,7 +54,7 @@ export function Cancelled({ event }: { event: EventWhole }) {
   const why = str(event.row["cancel_note"]);
   return (
     <div className="rn-form">
-      <div className="col" style={{ gap: 6 }}><h2 style={{ fontSize: 40 }} dir="auto">{str(event.row["title"])}</h2><p className="num">{f.slot(String(event.row["starts_at"]), String(event.row["ends_at"]))}</p></div>
+      <div className="col" style={{ gap: 6 }}><h2 style={{ fontSize: 40 }}><bdi>{str(event.row["title"])}</bdi></h2><p className="num">{f.slot(String(event.row["starts_at"]), String(event.row["ends_at"]))}</p></div>
       <Note tone="warn" icon="ban" title={t("pe.evCancelled")}>{why === null ? undefined : <p dir="auto">{why}</p>}</Note>
       <p className="mu">{t("pe.cancelledSub")}</p>
     </div>

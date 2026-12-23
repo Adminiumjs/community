@@ -3,7 +3,7 @@
  * row stays 90 days, or until the team lets the person ask again.
  */
 import type { TeamPort } from "../../staff/port.ts";
-import { idOf, num, str, type Row } from "../core/rows.ts";
+import { idOf, str, type Row } from "../core/rows.ts";
 import { askPage, eq, oneOf, readFaces, readTeamNames, refusedBy } from "./ask.ts";
 
 /** The most a word to the person holds. */
@@ -23,7 +23,7 @@ export interface Asking {
   at: string;
   answers: { question: string; answer: string }[];
   /** The level they would like, and whether it costs nothing. */
-  wants: { name: string; free: boolean } | null;
+  wants: { name: string } | null;
   /** The invitation they came with. */
   invitation: string | null;
 }
@@ -56,7 +56,7 @@ export async function readDoor(port: TeamPort, most: number): Promise<Door> {
     return {
       id: String(a["id"]), personId: String(a["person_id"]), name: face(a)?.name ?? null, email: face(a)?.email ?? null, at: String(a["created_at"]),
       answers: answers.filter((x) => String(x["admission_id"]) === String(a["id"])).flatMap((x) => (str(x["answer"]) === null ? [] : [{ question: str(x["question"]) ?? "", answer: str(x["answer"])! }])),
-      wants: level === undefined ? null : { name: str(level["name"]) ?? "", free: (num(level["price"]) ?? 0) === 0 },
+      wants: level === undefined ? null : { name: str(level["name"]) ?? "" },
       invitation: str(invitations.find((i) => String(i["id"]) === idOf(a["invitation_id"]))?.["label"]),
     };
   });

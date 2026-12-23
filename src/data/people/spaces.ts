@@ -1,6 +1,6 @@
 /** Spaces as the pages for posts, events and the library need them: whom each opens to, and who would hear of something new. */
 import type { TeamPort } from "../../staff/port.ts";
-import { num, str } from "../core/rows.ts";
+import { num, str, yes } from "../core/rows.ts";
 import { onList, readPeople, rulesOf, sees, type SpaceRules } from "../run/who.ts";
 import { eq } from "./ask.ts";
 
@@ -34,7 +34,7 @@ export async function countHears(port: TeamPort, spaceId: string): Promise<numbe
     port.rows("spaces", { where: [eq("id", spaceId)], most: 1 }), port.rows("level_spaces", { where: [eq("space_id", spaceId)] }), readPeople(port),
     port.rows("people", { where: [eq("announce_mails", false)] }), port.rows("settings", { most: 1 }),
   ]);
-  if (space === undefined || settings?.["mails_on"] === false) return null;
+  if (space === undefined || !yes(settings?.["mails_on"])) return null;
   const quiet = new Set(off.map((p) => String(p["id"])));
   const rules = rulesOf(space, opens);
   const hears = (p: (typeof people)[number]) => (rules.access === "all" ? rules.open : rules.access === "levels" ? sees(p, rules) : onList(p, rules));

@@ -97,3 +97,8 @@
 @media (max-width: 767px) { .com .pe-item-pic { width: 64px; } .com .pe-items > li > .grow { flex-basis: calc(100% - 90px); } }
 .com textarea.pe-mid { min-height: 96px; }
 .com .pe-mini .tk-day { width: auto; align-items: flex-start; text-align: start; }
+.com .pe-import { display: grid; grid-template-columns: minmax(0, 680px) minmax(280px, 1fr); gap: 64px; align-items: start; }
+.com .pe-letter > summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 1100px) { .com .pe-import { grid-template-columns: minmax(0, 1fr); gap: 40px; } }
+.com .pe-invited > li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.com .pe-invited > li > span { min-width: 0; overflow-wrap: anywhere; }

@@ -93,7 +93,7 @@ function Lines({ port, title, list, on, none, children }: { port: TeamPort; titl
               <Go className="pe-pick top" href={teamHref("event", e.id)} onGo={() => goTeam("event", e.id)} {...(e.id === on ? { "aria-current": "true" as const } : {})}>
                 <Day event={e.row} />
                 <span className="grow" style={{ minWidth: 0 }}>
-                  <span className="rn-name pe-who" dir="auto" style={{ display: "block" }}>{str(e.row["title"])}</span>
+                  <span className="rn-name pe-who" style={{ display: "block" }}><bdi>{str(e.row["title"])}</bdi></span>
                   <span className="s mu"><span className="num">{f.dayOf(String(e.row["starts_at"])).slice(0, 4) === f.dayOf(new Date(now).toISOString()).slice(0, 4) ? f.time(String(e.row["starts_at"])) : f.dayYear(String(e.row["starts_at"]))}</span> · {who(e.space)}</span>
                   <span className="s" style={{ display: "block" }}>{state(e)}</span>
                 </span>
