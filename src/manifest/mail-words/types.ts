@@ -5,7 +5,7 @@ export interface MailText { s: string; p: string; h: string; b: string[]; button
 export interface MailWords {
   /** Below every e-mail: why this address got it. */
   why: { member: string; team: string; address: string };
-  label: { from: string; until: string; amount: string; reason: string; rule: string; day: string; price: string; opens: string; minimum: string; answer: string; decideBy: string; early: string; back: string; kept: string };
+  label: { from: string; until: string; amount: string; reason: string; rule: string; day: string; price: string; opens: string; minimum: string; answer: string; decideBy: string; early: string; back: string; kept: string; stopped: string };
   /** The receipt of a withdrawal is the legal kit's. */
   mail: Record<Exclude<MailKind, "withdrawal">, MailText>;
 }

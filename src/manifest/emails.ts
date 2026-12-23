@@ -66,7 +66,7 @@ const TO: Partial<Record<OwnKind, string>> = {
   team_message: staff("messages/{{message.thread_id}}"),
 };
 const TO_TEAM: OwnKind[] = ["team_report", "team_order", "team_hidden", "team_joining", "owner_banned", "team_message"];
-const TO_ADDRESS: OwnKind[] = ["invited", "report_received", "report_decided"];
+const TO_ADDRESS: OwnKind[] = ["invited", "report_received", "report_decided", "report_kept"];
 
 const IDENTITY = { name: "{{appName}}", address: "{{practice.address|}}", email: "{{practice.email|}}" };
 
@@ -90,7 +90,7 @@ function blocks(kind: OwnKind, tag: Tag): Block[] {
     ],
     change: [line("from", "notice.effective_on", n.from)],
     hidden: [line("reason", "hide.reason", n.reason), line("rule", "hide.rule", n.rule)],
-    decided: [line("what", "decision.state", n.answer, "{{decision.state.label}}"), line("reason", "decision.reason", n.reason), line("rule", "decision.rule", n.rule), line("until", "decision.until", n.until)],
+    decided: [line("what", "decision.state", n.answer, "{{decision.state.label}}"), line("reason", "decision.reason", n.reason), line("rule", "decision.rule", n.rule), line("until", "decision.until", n.until), { block: "email.text", id: "charged", data: { paras: [n.stopped] }, showWhen: { var: "decision.banned_again_at" } }],
     settled: [line("back", "decision.settled_sum", n.back, "{{decision.settled_sum.money}}"), line("kept", "decision.settled_reason", n.kept)],
     objection_decided: [line("what", "objection.state", n.answer, "{{objection.state.label}}"), line("answer", "objection.answer", n.answer)],
     house_rules: [line("what", "rules.what_changed", n.reason)],

@@ -90,7 +90,7 @@ describe.skipIf(why !== null)(`keeping order${why === null ? "" : `, skipped: ${
           await decide(at.owner.port, one, verdict("no_action"));
           expect((await readDesk(at.owner.port)).open).toEqual([]);
           // Whoever wrote hears both: that it came, and that somebody decided.
-          await until(async () => ((await at.rows("outbox")).filter((m) => ["report_received", "report_decided"].includes(String(m["kind"])) && m["status"] === "sent").length === 2 ? true : undefined), "the two e-mails to whoever reported", 60_000, 500);
+          await until(async () => ((await at.rows("outbox")).filter((m) => ["report_received", "report_kept"].includes(String(m["kind"])) && m["status"] === "sent").length === 2 ? true : undefined), "the two e-mails to whoever reported", 60_000, 500);
         });
       });
 

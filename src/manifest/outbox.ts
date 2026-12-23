@@ -72,8 +72,11 @@ export const PRODUCERS: Producer[] = [
   // ── keeping order ──
   { kind: "report_received", link: link("report"), onCreate: { table: "reports", where: { column: "source", eq: "member" } }, ...person("reporter_id") },
   { kind: "report_received", link: link("report"), onCreate: { table: "reports", where: [{ column: "source", eq: "outside" }, { column: "reporter_email", isNull: false }] }, recipient: { column: "reporter_email", language: "language" } },
-  { kind: "report_decided", link: link("report"), ...becomes("reports", "decided", { where: { column: "source", eq: "member" } }), ...person("reporter_id") },
-  { kind: "report_decided", link: link("report"), ...becomes("reports", "decided", { where: [{ column: "source", eq: "outside" }, { column: "reporter_email", isNull: false }] }), recipient: { column: "reporter_email", language: "language" } },
+  // Whoever reported hears whether something was done, in words of its own for each.
+  { kind: "report_decided", link: link("report"), ...becomes("reports", "decided", { where: [{ column: "source", eq: "member" }, { column: "acted", eq: true }] }), ...person("reporter_id") },
+  { kind: "report_decided", link: link("report"), ...becomes("reports", "decided", { where: [{ column: "source", eq: "outside" }, { column: "reporter_email", isNull: false }, { column: "acted", eq: true }] }), recipient: { column: "reporter_email", language: "language" } },
+  { kind: "report_kept", link: link("report"), ...becomes("reports", "decided", { where: [{ column: "source", eq: "member" }, { column: "acted", eq: false }] }), ...person("reporter_id") },
+  { kind: "report_kept", link: link("report"), ...becomes("reports", "decided", { where: [{ column: "source", eq: "outside" }, { column: "reporter_email", isNull: false }, { column: "acted", eq: false }] }), recipient: { column: "reporter_email", language: "language" } },
   { kind: "hidden", link: link("hide"), onCreate: { table: "hides", where: { column: "target", eq: "post" } }, ...person("post_author_id") },
   { kind: "hidden", link: link("hide"), onCreate: { table: "hides", where: { column: "target", eq: "comment" } }, ...person("comment_author_id") },
   { kind: "decided", link: link("decision"), ...becomes("decisions", ["put_back", "removed", "warned", "paused", "banned", "lifted", "card_emptied"]) },

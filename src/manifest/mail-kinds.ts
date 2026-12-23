@@ -31,7 +31,8 @@ export const MAIL_KINDS = {
   recording: "Recording is there",
   // keeping order
   report_received: "Report received",
-  report_decided: "Report decided",
+  report_decided: "Report decided, and something was done",
+  report_kept: "Report decided, and nothing was done",
   hidden: "Post hidden",
   decided: "Decision about you",
   settled: "The money of a banned member",

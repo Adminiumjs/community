@@ -12967,6 +12967,7 @@
               "recording",
               "report_received",
               "report_decided",
+              "report_kept",
               "hidden",
               "decided",
               "settled",
@@ -13111,8 +13112,12 @@
                     "de-DE": "Meldung erhalten"
                   },
                   "report_decided": {
-                    "en-US": "Report decided",
-                    "de-DE": "Meldung entschieden"
+                    "en-US": "Report decided, and something was done",
+                    "de-DE": "Meldung entschieden, etwas wurde unternommen"
+                  },
+                  "report_kept": {
+                    "en-US": "Report decided, and nothing was done",
+                    "de-DE": "Meldung entschieden, nichts wurde unternommen"
                   },
                   "hidden": {
                     "en-US": "Post hidden",
@@ -21094,6 +21099,7 @@
       "recording": "community-recording",
       "report_received": "community-report-received",
       "report_decided": "community-report-decided",
+      "report_kept": "community-report-kept",
       "hidden": "community-hidden",
       "decided": "community-decided",
       "settled": "community-settled",
@@ -21133,6 +21139,7 @@
       "recording": "service",
       "report_received": "service",
       "report_decided": "service",
+      "report_kept": "service",
       "hidden": "service",
       "decided": "service",
       "settled": "service",
@@ -22206,10 +22213,16 @@
           "table": "reports",
           "column": "state",
           "to": "decided",
-          "where": {
-            "column": "source",
-            "eq": "member"
-          }
+          "where": [
+            {
+              "column": "source",
+              "eq": "member"
+            },
+            {
+              "column": "acted",
+              "eq": true
+            }
+          ]
         },
         "each": {
           "from": "reporter_id",
@@ -22237,6 +22250,66 @@
             {
               "column": "reporter_email",
               "isNull": false
+            },
+            {
+              "column": "acted",
+              "eq": true
+            }
+          ]
+        },
+        "recipient": {
+          "column": "reporter_email",
+          "language": "language"
+        }
+      },
+      {
+        "kind": "report_kept",
+        "link": "report_id",
+        "onChange": {
+          "table": "reports",
+          "column": "state",
+          "to": "decided",
+          "where": [
+            {
+              "column": "source",
+              "eq": "member"
+            },
+            {
+              "column": "acted",
+              "eq": false
+            }
+          ]
+        },
+        "each": {
+          "from": "reporter_id",
+          "through": [
+            {
+              "table": "people",
+              "from": "id",
+              "to": "id"
+            }
+          ]
+        }
+      },
+      {
+        "kind": "report_kept",
+        "link": "report_id",
+        "onChange": {
+          "table": "reports",
+          "column": "state",
+          "to": "decided",
+          "where": [
+            {
+              "column": "source",
+              "eq": "outside"
+            },
+            {
+              "column": "reporter_email",
+              "isNull": false
+            },
+            {
+              "column": "acted",
+              "eq": false
             }
           ]
         },
@@ -24559,8 +24632,8 @@
     {
       "key": "community-report-decided",
       "name": {
-        "en-US": "Report decided",
-        "de-DE": "Meldung entschieden"
+        "en-US": "Report decided, and something was done",
+        "de-DE": "Meldung entschieden, etwas wurde unternommen"
       },
       "brand": {
         "name": "",
@@ -24586,7 +24659,8 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "If you think the decision is wrong, answer this e-mail. Somebody looks at it again."
+                  "It broke the law or our rules, and we did something about it. A person decided that.",
+                  "If you think it is not enough, answer this e-mail. Somebody looks at it again."
                 ]
               }
             }
@@ -24609,6 +24683,71 @@
               "id": "body",
               "data": {
                 "paras": [
+                  "Es verstieß gegen das Gesetz oder unsere Regeln, und wir haben etwas unternommen. Das hat ein Mensch entschieden.",
+                  "Reicht dir das nicht, antworte auf diese E-Mail. Dann sieht noch einmal jemand hin."
+                ]
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil {{appName}} diese Adresse genannt wurde."
+        }
+      }
+    },
+    {
+      "key": "community-report-kept",
+      "name": {
+        "en-US": "Report decided, and nothing was done",
+        "de-DE": "Meldung entschieden, nichts wurde unternommen"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#6a2c5f",
+        "fromName": "",
+        "fromEmail": ""
+      },
+      "locales": {
+        "en-US": {
+          "subject": "Your report {{report.ref}} was decided",
+          "preheader": "We left it as it is",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Your report was decided"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "A person read it and found nothing that breaks the law or our rules. It stays as it is.",
+                  "If you think the decision is wrong, answer this e-mail. Somebody looks at it again."
+                ]
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because this address was given to {{appName}}."
+        },
+        "de-DE": {
+          "subject": "Über deine Meldung {{report.ref}} ist entschieden",
+          "preheader": "Wir haben es so gelassen",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Über deine Meldung ist entschieden"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Ein Mensch hat es gelesen und nichts gefunden, das gegen das Gesetz oder unsere Regeln verstößt. Es bleibt, wie es ist.",
                   "Hältst du die Entscheidung für falsch, antworte auf diese E-Mail. Dann sieht noch einmal jemand hin."
                 ]
               }
@@ -24821,6 +24960,18 @@
             },
             {
               "block": "email.text",
+              "id": "charged",
+              "data": {
+                "paras": [
+                  "Nothing more is charged. If you paid ahead, we write to you about the days you can't use."
+                ]
+              },
+              "showWhen": {
+                "var": "decision.banned_again_at"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "body",
               "data": {
                 "paras": [
@@ -24896,6 +25047,18 @@
               },
               "showWhen": {
                 "var": "decision.until"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "charged",
+              "data": {
+                "paras": [
+                  "Es wird nichts mehr abgebucht. Hast du im Voraus gezahlt, schreiben wir dir zu den Tagen, die du nicht nutzen kannst."
+                ]
+              },
+              "showWhen": {
+                "var": "decision.banned_again_at"
               }
             },
             {
