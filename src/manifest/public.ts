@@ -229,11 +229,11 @@ export const PUBLIC_ACCESS: Entry[] = [
   { table: "follows", methods: ["GET", "POST"], select: ["id", "post_id", "on", "created_at"], writable: ["space_id", "post_id"], requires: ["space_id", "post_id"], ...newest, ...mine(), holds: gate("space_id", READ) },
   { table: "follows", name: "change_follow", methods: ["PATCH"], select: ["id", "on"], writable: ["on"], ...mine(), holds: { ...gate("space_id", READ), changes: true } },
   { table: "mentions", methods: ["GET"], select: ["id", "space_id", "post_id", "comment_id", "created_at"], ...newest, ...mine(), holds: gate("space_id", READ) },
-  { table: "events", methods: ["GET"], select: ["id", "space_id", "title", "body", "starts_at", "ends_at", "where_kind", "place", "places", "coming", "team_id", "link_from", "state", "cancel_note"], filters: [{ column: "state", op: "neq", value: "draft" }], ...pages("starts_at.desc"), ...verified, holds: gate("space_id", READ) },
+  { table: "events", methods: ["GET"], select: ["id", "space_id", "title", "body", "starts_at", "ends_at", "where_kind", "place", "places", "coming", "waiting", "team_id", "link_from", "state", "move_note", "cancel_note"], filters: [{ column: "state", op: "neq", value: "draft" }], ...pages("starts_at.desc"), ...verified, holds: gate("space_id", READ) },
   // The link to the call: from an hour before the start to a day after the end.
   { table: "events", name: "call", methods: ["GET"], select: ["id", "call_link"], filters: [eq("state", "published"), { column: "link_from", op: "not-after-now" }, { column: "link_until", op: "not-before-now" }], ...verified, holds: gate("space_id", READ) },
-  { table: "event_replies", methods: ["GET", "POST"], select: ["id", "event_id", "state", "created_at"], writable: ["space_id", "event_id"], requires: ["space_id", "event_id"], ...newest, ...mine(), holds: gate("space_id", WRITE) },
-  { table: "event_replies", name: "change_reply", methods: ["PATCH"], select: ["id", "state"], writable: ["state"], writableValues: { state: ["coming", "not_coming"] }, ...mine(), holds: changes },
+  { table: "event_replies", methods: ["GET", "POST"], select: ["id", "event_id", "state", "created_at"], writable: ["space_id", "event_id", "state"], writableValues: { state: ["coming", "waiting"] }, requires: ["space_id", "event_id"], ...newest, ...mine(), holds: gate("space_id", WRITE) },
+  { table: "event_replies", name: "change_reply", methods: ["PATCH"], select: ["id", "state"], writable: ["state"], writableValues: { state: ["coming", "not_coming", "waiting"] }, ...mine(), holds: changes },
   { table: "collections", methods: ["GET"], select: ["id", "space_id", "title", "about", "position"], filters: active, ...byPosition, ...verified, holds: gate("space_id", READ) },
   // Films and sound files of our own wait: a link to one would outlive the gate (`waits.ts`).
   {

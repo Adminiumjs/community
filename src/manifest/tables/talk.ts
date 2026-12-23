@@ -188,9 +188,13 @@ export const EVENTS: Table = table(
     at("link_until", "Link shown until", { ...opt, rules: { stamp: { set: { moment: { column: "ends_at", plus: { minutes: 1440 } } }, on: { columns: ["ends_at"] } } } }),
     int("places", "Places", { ...opt, rules: { validation: { min: 1, max: 100000 } } }),
     int("coming", "Coming", { default: 0, rules: { rollup: { from: "event_replies", via: "event_id", count: true, where: { column: "state", eq: "coming" } } } }),
+    int("waiting", "Waiting for a place", { default: 0, rules: { rollup: { from: "event_replies", via: "event_id", count: true, where: { column: "state", eq: "waiting" } } } }),
     fk("team_id", "team", "Host", true),
     // Visitors see that it is coming: its title and time, no link and no space.
     bool("on_shop", "Visitors see that it is coming", false),
+    // On the event's page, as the next one, and never in the e-mail: somebody who lost the space since gets that too.
+    // Written anew with each move, or emptied.
+    text("move_note", 300, "Why it has moved", { ...opt, rules: OPEN_WORDS }),
     text("cancel_note", 300, "Why it is off", { ...opt, rules: OPEN_WORDS }),
     choice("state", "Status", { draft: "Draft", published: "Planned", over: "Over", cancelled: "Cancelled" }, { default: "draft", tones: { draft: "neutral", published: "pos", over: "neutral", cancelled: "danger" } }),
   ],
@@ -208,7 +212,9 @@ export const EVENT_REPLIES: Table = table(
     // One that is over keeps its replies; the capacity's window takes no new one once an event began.
     fk("event_id", "events", "Event", false, { rules: sameSpace({ where: [{ column: "state", in: ["published", "over"] }] }) }),
     fk("person_id", "people", "Person"),
-    choice("state", "Status", { coming: "Coming", not_coming: "Not coming" }, { default: "coming", tones: { coming: "pos", not_coming: "neutral" } }),
+    choice("state", "Status", { coming: "Coming", not_coming: "Not coming", waiting: "On the waiting list" }, { default: "coming", tones: { coming: "pos", not_coming: "neutral", waiting: "info" } }),
+    // Whose doing the newest status is: somebody who is given a place hears of it, somebody who says yes knows.
+    choice("said_by", "Said by", { member: "The member", team: "The team" }, { default: "member", rules: { stamp: { set: { byOrigin: { public: "member", staff: "team" } }, on: { columns: ["state"] } } } }),
   ],
   { unique: [["event_id", "person_id"]] },
 );

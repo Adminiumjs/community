@@ -103,7 +103,6 @@ export const MEMBERSHIPS_TABLE: Table = table(
     // The offer as it was sold: copied when the membership starts, never again.
     fk("offer_id", "offer_copies", "Offer as sold", true, { rules: copied("level_id", "offer_id") }),
     text("language", 16, "Language", { ...opt, rules: followed("person_id", "language") }),
-    text("staff_note", 500, "Note for the team", { ...opt, rules: { personal: true } }),
   ],
   { keyField: "email" },
 );

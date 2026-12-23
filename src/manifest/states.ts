@@ -26,6 +26,7 @@ const talk = (own: string, more: Record<string, unknown> = {}) =>
     },
   );
 
+const BEFORE_IT_STARTS = { requires: { time: { before: { column: "starts_at", via: "event_id" } } } };
 const SIX_MONTHS = { days: 184 };
 const REASON = { column: "reason", isNull: false };
 const filled = (column: string) => ({ column, isNull: false });
@@ -45,7 +46,7 @@ export const STATES: Record<string, Record<string, unknown>> = {
       // Final for this request: the row goes, and then the person may ask again.
       refused: [],
       active: [...byEffect("paused", "banned"), "left"],
-      paused: ["active", ...byEffect("banned")],
+      paused: byEffect("active", "banned"),
       banned: byEffect("active"),
       left: [],
     },
@@ -74,8 +75,13 @@ export const STATES: Record<string, Record<string, unknown>> = {
   ),
   event_replies: states(
     "coming",
-    { coming: ["not_coming"], not_coming: [{ to: "coming", requires: { time: { before: { column: "starts_at", via: "event_id" } } } }] },
-    { create: { requires: { time: { before: { column: "starts_at", via: "event_id" } } } } },
+    {
+      coming: ["not_coming"],
+      not_coming: ["coming", "waiting"].map((to) => ({ to, ...BEFORE_IT_STARTS })),
+      // Nobody moves up by themself: the team gives a place that got free, in the order people asked.
+      waiting: [{ to: "coming", ...BEFORE_IT_STARTS }, "not_coming"],
+    },
+    { starts: ["waiting"], create: BEFORE_IT_STARTS },
   ),
   change_notices: states(
     "draft",

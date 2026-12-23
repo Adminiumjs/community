@@ -40,9 +40,11 @@ export interface EventViewProps {
   event: Row;
   spaceName: string;
   now: number;
-  /** "I'm coming" and back; absent: only looked at. */
-  onReply?: (coming: boolean) => void;
+  /** "I'm coming" and back, or onto the waiting list; absent: only looked at. */
+  onReply?: (answer: "coming" | "not_coming" | "waiting") => void;
   coming: boolean;
+  /** On its waiting list. */
+  waiting?: boolean;
   /** The link to the call, once it may be shown. */
   callLink: string | null;
 }

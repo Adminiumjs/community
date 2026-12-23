@@ -22,6 +22,14 @@ export function phaseOf(e: Row, now: number): Phase {
 export const inCall = (e: Row): boolean => e["where_kind"] !== "place";
 /** All places taken; no number of places is no end of them. */
 export const isFull = (e: Row): boolean => num(e["places"]) !== null && (num(e["coming"]) ?? 0) >= num(e["places"])!;
+/**
+ * Whether this person can only wait: the places that are free are fewer than those who wait for one, and them. Whoever waits
+ * comes before whoever looks later; once there is room for everybody who waits, nobody has to.
+ */
+export function mustWait(e: Row, waits: boolean): boolean {
+  const places = num(e["places"]);
+  return places !== null && places - (num(e["coming"]) ?? 0) < (num(e["waiting"]) ?? 0) + (waits ? 0 : 1);
+}
 
 export interface EventShelves {
   /** The next one that takes place. */
@@ -40,28 +48,29 @@ export function shelvesOf(rows: readonly Row[], now: number): EventShelves {
 }
 export const readEvents = async (port: MemberPort, offset = 0): Promise<{ rows: Row[]; more: boolean }> => port.page("events", { offset, limit: 49 });
 
-export interface Reply { id: string; coming: boolean }
+export type Answer = "coming" | "not_coming" | "waiting";
+export interface Reply { id: string; answer: Answer }
 export type Replies = ReadonlyMap<string, Reply>;
 export async function readReplies(port: MemberPort): Promise<Map<string, Reply>> {
-  return new Map((await port.page("event_replies", { limit: 49 })).rows.map((r) => [idOf(r["event_id"]) ?? "", { id: String(r["id"]), coming: r["state"] === "coming" }]));
+  return new Map((await port.page("event_replies", { limit: 49 })).rows.map((r) => [idOf(r["event_id"]) ?? "", { id: String(r["id"]), answer: r["state"] as Answer }]));
 }
 /** "full": the last place went while they looked. */
-export async function reply(port: MemberPort, event: Row, coming: boolean): Promise<"done" | "full"> {
+export async function reply(port: MemberPort, event: Row, answer: Answer): Promise<"done" | "full"> {
   const id = String(event["id"]);
   const write = async (held: Reply | undefined) => {
     if (held !== undefined) {
-      if (held.coming !== coming) await port.change("change_reply", held.id, { state: coming ? "coming" : "not_coming" });
-    } else if (coming) await port.make("event_replies", { space_id: idOf(event["space_id"]), event_id: id });
+      if (held.answer !== answer) await port.change("change_reply", held.id, { state: answer });
+    } else if (answer !== "not_coming") await port.make("event_replies", { space_id: idOf(event["space_id"]), event_id: id, state: answer });
   };
   try {
     await write((await readReplies(port)).get(id));
     return "done";
   } catch (error) {
-    if (!(error instanceof Refused) || !coming || error.status === 429 || error.status === 401) throw error;
+    if (!(error instanceof Refused) || answer === "not_coming" || error.status === 429 || error.status === 401) throw error;
     const now = (await port.page("events", { limit: 49 })).rows.find((e) => String(e["id"]) === id);
-    if (now !== undefined && isFull(now)) return "full";
-    // Said yes in another tab meanwhile: there is one already.
-    if ((await readReplies(port)).get(id)?.coming === true) return "done";
+    if (answer === "coming" && now !== undefined && isFull(now)) return "full";
+    // Said so in another tab meanwhile: there is one already.
+    if ((await readReplies(port)).get(id)?.answer === answer) return "done";
     throw error;
   }
 }

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import type { EventViewProps } from "../../../app/pieces.tsx";
 import { Icon } from "../../../components/ui.tsx";
 import { str } from "../../../data/core/rows.ts";
-import { callService, inCall, isFull, phaseOf } from "../../../data/talk/events.ts";
+import { callService, inCall, mustWait, phaseOf } from "../../../data/talk/events.ts";
 import { safeLink } from "../../../data/talk/text.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
@@ -14,7 +14,7 @@ import { ComingButton, EventWhen, HowMany } from "./pieces.tsx";
 import "../post/parts/talk.css";
 
 /** `picture` is of a sheet that belongs to it; `below` stands under what is written about it, `beside` under the panel with the yes. */
-export default function EventView({ event, spaceName, now, onReply, coming, callLink, picture, below, beside }: EventViewProps & { picture?: ReactNode; below?: ReactNode; beside?: ReactNode }) {
+export default function EventView({ event, spaceName, now, onReply, coming, waiting = false, callLink, picture, below, beside }: EventViewProps & { picture?: ReactNode; below?: ReactNode; beside?: ReactNode }) {
   const { t } = useI18n();
   const f = useFormat();
   const zone = useApp((s) => s.me?.timeZone ?? null);
@@ -24,6 +24,7 @@ export default function EventView({ event, spaceName, now, onReply, coming, call
   const [start, end, from] = [String(event["starts_at"]), str(event["ends_at"]), str(event["link_from"])];
   const place = inCall(event) ? null : str(event["place"]);
   const note = str(event["cancel_note"]);
+  const moved = phase === "before" || phase === "open" ? str(event["move_note"]) : null;
   const body = str(event["body"]);
   const opens = service === null ? "" : `${t("ev.opensIn", { service })} `;
   const call = link === null ? null : <WebLink href={link.href} className="btn btn-i btn-l btn-wide"><Icon name="video" size={18} /><span>{t("ev.openCall")}</span></WebLink>;
@@ -53,12 +54,13 @@ export default function EventView({ event, spaceName, now, onReply, coming, call
         <section className="yellow col" style={{ gap: 4 }}><h2 className="h3">{t(coming ? "ev.thanks" : "ev.over")}</h2><p>{t("ev.thanksSub")}</p></section>
       ) : phase === "past" ? null : (
         <section className="yellow col">
-          {coming ? <h2 className="h3">{t("ev.youCome")}</h2> : isFull(event) ? null : <h2 className="h3">{t("ev.soon")}</h2>}
+          {coming ? <h2 className="h3">{t("ev.youCome")}</h2> : mustWait(event, waiting) ? null : <h2 className="h3">{t("ev.soon")}</h2>}
           <p><HowMany event={event} /></p>
-          <div className="tk-full"><ComingButton event={event} coming={coming} kind="ink" quiet {...(onReply === undefined ? {} : { onReply })} /></div>
+          <div className="tk-full"><ComingButton event={event} coming={coming} waiting={waiting} kind="ink" quiet {...(onReply === undefined ? {} : { onReply })} /></div>
           {inCall(event) && from !== null ? <p className="s">{t("ev.linkFrom", { when: f.when(from) })}</p> : null}
         </section>
       )}
+      {moved === null ? null : <section className="note col" style={{ gap: 4 }}><h2 className="h3">{t("ev.moved")}</h2><p dir="auto">{moved}</p></section>}
       {beside}
       </div>
       <div className="m-main tk-text">

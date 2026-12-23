@@ -8,7 +8,7 @@ import { Loading, Nothing, Offline } from "../../../components/States.tsx";
 import { Back, Btn } from "../../../components/ui.tsx";
 import { readCards } from "../../../data/core/cards.ts";
 import { idOf, str, type Row } from "../../../data/core/rows.ts";
-import { callLink, inCall, phaseOf } from "../../../data/talk/events.ts";
+import { callLink, inCall, phaseOf, type Answer } from "../../../data/talk/events.ts";
 import { filmOf } from "../../../data/talk/film.ts";
 import { isFilm, readLibrary } from "../../../data/talk/library.ts";
 import { useI18n } from "../../../i18n/index.tsx";
@@ -86,7 +86,7 @@ export default function Event({ port, me, spaces, rest }: MemberScreenProps) {
       <AsOf at={asOf} />
       <PausedNote me={me} />
       {recording !== undefined && film !== null ? <Player film={film} title={str(recording["title"]) ?? ""} poster={<ItemPoster port={port} item={recording} />} /> : null}
-      <EventView event={row} spaceName={spaces.find((s) => s.id === idOf(row["space_id"]))?.name ?? ""} now={now} coming={is === true} callLink={link} {...(me?.standing === "active" && is !== null ? { onReply: (on: boolean) => coming.set(row, on) } : {})}
+      <EventView event={row} spaceName={spaces.find((s) => s.id === idOf(row["space_id"]))?.name ?? ""} now={now} coming={is === true} waiting={coming.waits(id)} callLink={link} {...(me?.standing === "active" && is !== null ? { onReply: (on: Answer) => coming.set(row, on) } : {})}
         picture={drawn === undefined || film !== null ? null : <div className="tk-small tk-edge"><ItemPoster port={port} item={drawn} /></div>}
         below={host !== null && host.name !== null ? <Byline port={port} person={host} sub={t("ev.host")} /> : null}
         beside={sheets.length === 0 ? null : (

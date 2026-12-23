@@ -34,7 +34,7 @@ const WRITES: Record<string, Action[]> = {
   posts: ["read", "create", "update"],
   comments: ["read", "create", "update"],
   events: ["read", "create", "update", "delete"],
-  event_replies: ["read"],
+  event_replies: ["read", "update"],
   collections: ["read", "create", "update", "delete"],
   library_items: ["read", "create", "update", "delete"],
   reports: ["read", "create", "update"],
@@ -45,7 +45,7 @@ const WRITES: Record<string, Action[]> = {
   thread_messages: ["read", "create", "update"],
 };
 /** Whose names and addresses the team reads: the people it answers. */
-const PII = ["people", "memberships", "invite_list", "reports", "outbox"];
+const PII = ["people", "admissions", "memberships", "invite_list", "reports", "outbox"];
 
 /** Columns Adminium works out are nobody's to write. */
 const WORKED_OUT = new Set(["copy", "formula", "rollup", "stamp", "code", "linkBy", "lookup", "sequence"]);
@@ -67,14 +67,19 @@ const BY_TEAM = { creatableValues: { by_team: [true] } };
 /** What became of the money is said by whoever settled it. */
 const OWNERS_WORD = SETTLED.filter((c) => c !== "settled_at");
 
+const TAKES_BACK = { state: ["taken_back"] };
+
 const TEAM_LIMITS: Record<string, Limit> = {
   // Their own card; who signs in as whom is the owner's.
   team: { rows: { update: OWN }, writable: ["name", "picture", "about"] },
-  admissions: { writable: ["state", "refusal_note"], writableValues: { state: ["active", "refused"] }, writableFrom: { state: ["applied"] } },
+  // A yes or no reaches only somebody who asked: every other move of an admission is a decision's (`states.ts`).
+  admissions: { writable: ["state", "refusal_note", "staff_note"], writableValues: { state: ["active", "refused"] } },
+  // A place for somebody who waits for one, or none. Nobody else's yes is the team's to say.
+  event_replies: { writable: ["state"], writableFrom: { state: ["waiting"] }, writableValues: { state: ["coming", "not_coming"] } },
   // How many reports are open counts orders by the police too, so the team reads that there is one, not how many.
-  // Nobody's words are somebody else's to change, a member's or a colleague's: only the owner may.
-  posts: { rows: { update: OWN }, readable: allBut("posts", ["open_reports"]), creatable: ownWords("posts", ["person_id", "state", "helpful_id"]), ...BY_TEAM, writable: ["pinned_at", "helpful_id", "title", "body", "pictures", "picture_words", "files", "film_link", "tell_all"] },
-  comments: { rows: { update: OWN }, readable: allBut("comments", ["open_reports"]), creatable: ownWords("comments", ["person_id", "state"]), ...BY_TEAM, writable: ["body", "picture", "picture_words"] },
+  // Nobody's words are somebody else's to change, a member's or a colleague's: only the owner may. Their own they take back.
+  posts: { rows: { update: OWN }, readable: allBut("posts", ["open_reports"]), creatable: ownWords("posts", ["person_id", "state", "helpful_id"]), ...BY_TEAM, writable: ["pinned_at", "helpful_id", "title", "body", "pictures", "picture_words", "files", "film_link", "tell_all", "state"], writableValues: TAKES_BACK },
+  comments: { rows: { update: OWN }, readable: allBut("comments", ["open_reports"]), creatable: ownWords("comments", ["person_id", "state"]), ...BY_TEAM, writable: ["body", "picture", "picture_words", "state"], writableValues: TAKES_BACK },
   // An order by the police is the owner's to type in, to read and to decide.
   reports: { rows: { read: NOT_POLICE, update: NOT_POLICE }, creatable: ownWords("reports", ["state", "acted", "reporter_id"]), creatableValues: { source: ["outside"] }, writable: ["state", "acted"] },
   hides: { creatable: ["space_id", "target", "post_id", "comment_id", "reason", "rule"] },
