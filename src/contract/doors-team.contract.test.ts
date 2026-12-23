@@ -62,6 +62,33 @@ describe.skipIf(why !== null)(`what the team may${why === null ? "" : `, skipped
         await at.set("admissions", admission, { staff_note: "Paid in cash at the fair" }, ben!.caller);
         await at.set("settings", settings!["id"], { joining: "open" });
       });
+      it("takes a no back, saying what it saw, and lets them in after all", async () => {
+        const late = await at.account("late");
+        await at.set("settings", (await at.rows("settings"))[0]!["id"], { joining: "approval" });
+        await at.asks(late);
+        const id = String((await at.admissionOf(late))["id"]);
+        await ben!.port.update("admissions", id, { state: "refused", refusal_note: "We are full" });
+        expect((await at.row("admissions", id))["refused_at"]).toBeTruthy();
+        await refused(ben!, "PATCH", "admissions", id, { state: "applied" });
+        await ben!.port.update("admissions", id, { state: "applied" }, "refused");
+        // Nothing of the no is left: what is kept for ninety days after one is not this row.
+        expect(await at.row("admissions", id)).toMatchObject({ state: "applied", refused_at: null, refusal_note: null });
+        await ben!.port.update("admissions", id, { state: "active" });
+        expect((await at.list(late, "feed")).length).toBeGreaterThan(0);
+        // Whoever is in is not put back in the line.
+        for (const from of [undefined, "active", "refused"]) await expect(ben!.port.update("admissions", id, { state: "applied" }, from)).rejects.toBeTruthy();
+        await at.set("settings", (await at.rows("settings"))[0]!["id"], { joining: "open" });
+      });
+      it("deletes an invited address somebody was mailed at", async () => {
+        const invitation = await at.make("invitations", { label: "Old friends" }, ben!.caller);
+        const invited = await ben!.port.create("invite_list", { email: `old.${engine}@community-members.dev`, name: "Old friend", basis: "asked", invitation_id: invitation["id"] });
+        await ben!.port.update("invite_list", String(invited["id"]), { state: "sent" });
+        const mail = async () => (await at.rows("outbox")).filter((m) => m["kind"] === "invited");
+        await until(async () => ((await mail()).length > 0 ? true : undefined), "the invitation", 30_000, 500);
+        await ben!.port.remove("invite_list", String(invited["id"]));
+        expect((await at.rows("invite_list")).map((r) => r["id"])).not.toContain(invited["id"]);
+        expect((await mail()).map((m) => m["invite_id"])).toEqual([null]);
+      });
       it("changes no price, no setting, no copy of an offer, and sells nothing", async () => {
         await refused(ben!, "PATCH", "levels", row.level["id"], { price: "1.00" });
         await refused(ben!, "POST", "levels", null, { name: "Mine", price: "1.00", period: "month" });
@@ -174,6 +201,57 @@ describe.skipIf(why !== null)(`what the team may${why === null ? "" : `, skipped
         await refused(ben!, "POST", "reports", null, { source: "police", reason: "illegal", space_id: open });
         const [post] = (await ben!.port.rows("posts")).filter((p) => p["id"] === String(row.membersPost["id"]));
         expect(Object.keys(post!)).not.toContain("open_reports");
+      });
+      it("says what a report from outside is about, until it is decided", async () => {
+        const visitor = await at.visitor("outside");
+        await visitor.port.make("report_outside", { link: "https://example.com/p/1", reason: "copyright", note: "My drawing", reporter_email: "eva@example.com", reporter_name: "Eva", language: "en-US", good_faith: true });
+        const [outside] = (await ben!.port.rows("reports")).filter((r) => r["source"] === "outside");
+        expect(outside).toMatchObject({ target: null, post_id: null });
+        const id = String(outside!["id"]);
+        await refused(ben!, "PATCH", "reports", id, { target: "post" });
+        await ben!.port.update("reports", id, { target: "post", space_id: open, post_id: row.membersPost["id"] });
+        // The words as they are now are kept with it, and so is who wrote them.
+        expect(await at.row("reports", id)).toMatchObject({ target: "post", quote_post: "A member's words", post_by: Number(member.id), note: "My drawing" });
+        for (const values of [{ note: "Mine" }, { reporter_email: "ben@example.com" }, { source: "police" }]) await refused(ben!, "PATCH", "reports", id, values);
+        await refused(ben!, "PATCH", "reports", row.police["id"], { target: "comment", comment_id: row.membersAnswer["id"] });
+        await ben!.port.update("reports", id, { state: "decided" });
+        await refused(ben!, "PATCH", "reports", id, { target: "comment", post_id: null, comment_id: row.membersAnswer["id"] });
+      });
+      it("puts back what was removed, by a decision alone", async () => {
+        const post = (await at.write(member, "write_post", { space_id: open, kind: "post", title: "Wrongly", body: "Removed by mistake" })).body.data as Row;
+        const about = { person_id: member.id, post_id: post["id"], reason: "Looked at" };
+        const decided = async (state: string) => at.set("decisions", (await at.make("decisions", about, ben!.caller))["id"], { state }, ben!.caller);
+        const now = async () => at.row("posts", post["id"]);
+        expect((await now())["words_from"]).toBeNull();
+        await decided("removed");
+        expect(await now()).toMatchObject({ state: "removed" });
+        expect(String((await now())["words_from"]).slice(0, 10)).toBe(at.iso(at.now()).slice(0, 10));
+        await refused(ben!, "PATCH", "posts", post["id"], { state: "shown" });
+        await refused({ caller: at.owner.caller } as Staff, "PATCH", "posts", post["id"], { words_from: null, title: "x" });
+        await decided("put_back");
+        expect(await now()).toMatchObject({ state: "shown", body: "Removed by mistake" });
+        // Its words are no removed post's any more: they are not emptied a year from now.
+        expect(Number(String((await now())["words_from"]).slice(0, 4))).toBeGreaterThan(2035);
+        expect((await at.edit(member, "change_post", post["id"], { body: "Mine again" })).status).toBeLessThan(300);
+      });
+      it("pauses and bans nobody of the team, whoever decides; that somebody is no more is the owner's to say", async () => {
+        const cleoToo = await at.member("cleo-too");
+        for (const card of [row.bensCard, row.cleosCard]) await refused(ben!, "PATCH", "team", card["id"], { person_id: cleoToo.id });
+        await at.set("team", row.cleosCard["id"], { person_id: cleoToo.id });
+        await refused(cleo!, "PATCH", "team", row.cleosCard["id"], { person_id: null });
+        const admission_id = (await at.admissionOf(cleoToo))["id"];
+        for (const who of [ben!, { caller: at.owner.caller } as Staff]) {
+          const draft = await at.make("decisions", { person_id: cleoToo.id, admission_id, reason: "Cross with her", days: 3 }, who.caller);
+          expect(String(draft["team_id"])).toBe(String(row.cleosCard["id"]));
+          await refused(who, "PATCH", "decisions", draft["id"], { team_id: null, state: "banned" });
+          for (const state of ["paused", "banned"]) await refused(who, "PATCH", "decisions", draft["id"], { state });
+          await at.set("decisions", draft["id"], { state: "warned" }, who.caller);
+        }
+        expect((await at.row("admissions", admission_id))["state"]).toBe("active");
+        // Which member somebody of the team is, no door tells.
+        expect(JSON.stringify(await at.list(member, "team"))).not.toContain("person_id");
+        await at.set("team", row.cleosCard["id"], { person_id: null });
+        expect((await at.decide(cleoToo, "banned", {}, ben!.caller))["state"]).toBe("banned");
       });
       it("decides about a report, once, and always with a reason", async () => {
         const [report] = await ben!.port.rows("reports");

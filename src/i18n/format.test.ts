@@ -13,6 +13,8 @@ describe("a moment", () => {
     expect(dayIn("2026-10-15T22:30:00Z", ZONE)).toBe("2026-10-16");
     // The night the clocks go back: 09:00 is winter time already.
     expect(instantIn("2026-10-25", "09:00", ZONE)).toBe("2026-10-25T08:00:00.000Z");
+    // The night the clocks change: before it, and after it.
+    for (const [day, time, at] of [["2027-03-28", "01:00", "2027-03-28T00:00"], ["2027-03-28", "03:00", "2027-03-28T01:00"], ["2027-10-31", "01:00", "2027-10-30T23:00"], ["2027-10-31", "03:30", "2027-10-31T02:30"]] as const) expect(instantIn(day, time, "Europe/Berlin"), `${day} ${time}`).toBe(`${at}:00.000Z`);
   });
   it("reads as the boards write it", () => {
     const en = formatFor("en-US", ZONE, "EUR");

@@ -7,8 +7,8 @@ import { dayIn } from "../../i18n/format.ts";
 import { filesOf, idOf, num, str, yes, type Row } from "../core/rows.ts";
 import { readPeople, type Someone } from "./who.ts";
 
-export interface Card { id: string; userId: string | null; name: string; about: string; picture: string | null; active: boolean }
-export const cardOf = (r: Row): Card => ({ id: String(r["id"]), userId: idOf(r["user_id"]), name: str(r["name"]) ?? "", about: str(r["about"]) ?? "", picture: filesOf(r["picture"])[0]?.id ?? null, active: yes(r["active"]) });
+export interface Card { id: string; userId: string | null; /** Their own account as a member. */ personId: string | null; name: string; about: string; picture: string | null; active: boolean }
+export const cardOf = (r: Row): Card => ({ id: String(r["id"]), userId: idOf(r["user_id"]), personId: idOf(r["person_id"]), name: str(r["name"]) ?? "", about: str(r["about"]) ?? "", picture: filesOf(r["picture"])[0]?.id ?? null, active: yes(r["active"]) });
 export interface Written { id: string; title: string; body: string; picture: string | null; spaceId: string }
 export interface Invitation { id: string; label: string; code: string; levelId: string | null; most: number | null; used: number; endsOn: string | null; /** Works today. */ works: boolean; over: boolean }
 export interface StartNow {
@@ -72,8 +72,8 @@ export async function saveWho(port: TeamPort, now: Pick<StartNow, "settings" | "
   if (d.community.trim() !== (str(now.settings["name"]) ?? "")) await port.update("settings", String(now.settings["id"]), { name: d.community.trim() });
   await saveCard(port, now.card, d);
 }
-export async function saveCard(port: TeamPort, card: Card | null, d: Omit<WhoDraft, "community">, /** Whose card it is. Left out: a new one is mine, and one that is there stays with whoever has it. */ userId?: string | null): Promise<void> {
-  const values = { ...(card !== null && userId !== undefined ? { user_id: userId } : {}), name: d.name.trim(), about: d.about.trim() === "" ? null : d.about.trim(), ...(d.picture === undefined ? {} : { picture: d.picture }) };
+export async function saveCard(port: TeamPort, card: Card | null, d: Omit<WhoDraft, "community">, /** Whose card it is. Left out: a new one is mine, and one that is there stays with whoever has it. */ userId?: string | null, /** Their account as a member. Left out: as it is. */ personId?: string | null): Promise<void> {
+  const values = { ...(personId === undefined ? {} : { person_id: personId }), ...(card !== null && userId !== undefined ? { user_id: userId } : {}), name: d.name.trim(), about: d.about.trim() === "" ? null : d.about.trim(), ...(d.picture === undefined ? {} : { picture: d.picture }) };
   if (card !== null) await port.update("team", card.id, values);
   else await port.create("team", { ...values, user_id: userId === undefined ? port.me().id : userId, active: true });
 }

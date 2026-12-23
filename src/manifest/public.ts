@@ -40,7 +40,7 @@ export const PUBLIC_ACCESS: Entry[] = [
     table: "settings",
     methods: ["GET"],
     everySurface: true,
-    select: ["name", "tagline", "about", "logo", "cover", "accent", "look", "legal_name", "address", "email", "phone", "country", "currency", "vat_rate", "joining", "free_joining", "show_likes", "edit_hours", "weekly_on", "legal_profile", "contact_reports", "eu_on"],
+    select: ["name", "tagline", "about", "logo", "cover", "accent", "look", "legal_name", "address", "email", "phone", "country", "currency", "vat_rate", "joining", "free_joining", "show_likes", "edit_hours", "weekly_on", "legal_profile", "contact_reports", "report_days", "eu_on"],
     pictures: ["logo", "cover"],
   },
   // The shop: what stands here can be bought, and nothing else. A yearly level waits (`waits.ts`).

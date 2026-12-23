@@ -16,11 +16,12 @@ const talk = (own: string, more: Record<string, unknown> = {}) =>
       // Taken back by whoever wrote it, never while somebody waits for a decision about it.
       shown: [...byEffect("hidden", "removed"), { to: "taken_back", requires: { where: [{ column: "reported", eq: 0 }] } }],
       hidden: byEffect("shown", "removed"),
-      removed: [],
+      // An objection that is right brings it back, as long as the words are there (`record-classes.ts`).
+      removed: [{ to: "shown", roles: [NOBODY], requires: { time: { before: { column: "removed_at", plus: { days: 360 } } } } }],
       taken_back: [],
     },
     {
-      lock: { when: ["hidden", "removed", "taken_back"], except: ["edited_at", "removed_at"] },
+      lock: { when: ["hidden", "removed", "taken_back"], except: ["edited_at", "removed_at", "words_from"] },
       children: { hides: { via: own, moveOnCreate: "hidden" } },
       ...more,
     },
@@ -30,9 +31,11 @@ const BEFORE_IT_STARTS = { requires: { time: { before: { column: "starts_at", vi
 const SIX_MONTHS = { days: 184 };
 const REASON = { column: "reason", isNull: false };
 const filled = (column: string) => ({ column, isNull: false });
+/** Nobody of the team is paused or banned as a member: first the owner says that they are on the team no more. */
+const NOT_ON_TEAM = { column: "team_id", isNull: true };
 const NEEDS: Record<string, unknown[]> = {
-  paused: [filled("days"), filled("admission_id")],
-  banned: [filled("admission_id")],
+  paused: [filled("days"), filled("admission_id"), NOT_ON_TEAM],
+  banned: [filled("admission_id"), NOT_ON_TEAM],
   lifted: [filled("admission_id")],
   card_emptied: [filled("profile_id")],
 };
@@ -43,8 +46,8 @@ export const STATES: Record<string, Record<string, unknown>> = {
     "applied",
     {
       applied: ["active", "refused", "left"],
-      // Final for this request: the row goes, and then the person may ask again.
-      refused: [],
+      // Taken back, it waits again as if nobody had said anything, and then it is decided the usual way.
+      refused: [{ to: "applied", undo: true, clears: ["refusal_note"] }],
       active: [...byEffect("paused", "banned"), "left"],
       paused: byEffect("active", "banned"),
       banned: byEffect("active"),

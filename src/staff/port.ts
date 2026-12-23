@@ -65,7 +65,7 @@ export interface MoneyPanel {
   plans: { id: string; name: string; amount: number }[];
   /** What is still to pay and may be marked as paid by hand (`desk-payment` with `periodId`, `way`, `reference`, `key`), or null. */
   due: { periodId: string; amount: number } | null;
-  /** By which ways such a payment may be marked: `cash`, `transfer` … */
+  /** By which ways such a payment may be marked, in Adminium's names: `cash`, `card`, `bank-transfer`, `till-receipt`. */
   ways: string[];
 }
 
@@ -91,7 +91,9 @@ export interface TeamPort {
   /** One page of them, and how many there are in all. */
   page(table: string, query?: PageQuery): Promise<{ rows: Row[]; total: number }>;
   create(table: string, values: Row): Promise<Row>;
-  update(table: string, id: string, patch: Row): Promise<Row>;
+  /** `from`: the state the page saw, needed for a move that takes one back (`undo` in `states.ts`). */
+  update(table: string, id: string, patch: Row, from?: string): Promise<Row>;
+  /** For good: the page asks first. E-mails about it stay, and name it no more; a row others belong to is refused. */
   remove(table: string, id: string): Promise<void>;
   /** Hands a file in for a column; what it answers is the value to write there. */
   upload(table: string, column: string, file: Blob, name: string): Promise<string>;

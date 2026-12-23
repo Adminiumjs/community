@@ -109,6 +109,8 @@ export const DECISIONS: Table = table(
     text("ref", 12, "Reference", { ...opt, unique: true, rules: { code: { prefix: "D-", length: 6 } } }),
     fk("report_id", "reports", "Report", true),
     fk("person_id", "people", "About", true),
+    // Filled when the person is somebody of the team (`team.person_id`).
+    fk("team_id", "team", "Of the team", true, { rules: { linkBy: { table: "team", on: [{ column: "person_id", equals: "person_id" }] } } }),
     fk("admission_id", "admissions", "Admission", true, { rules: { linkable: { same: [{ column: "person_id", as: "person_id" }] } } }),
     fk("membership_id", "memberships", "Membership that runs", true, { rules: { linkable: { same: [{ column: "person_id", as: "person_id" }] } } }),
     fk("post_id", "posts", "Post", true),

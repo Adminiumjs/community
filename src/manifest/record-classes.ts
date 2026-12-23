@@ -16,7 +16,9 @@ const cls = (key: string, label: string, tables: Record<string, string>, keep: {
 
 export const RECORD_CLASSES = [
   cls("sign-ins", "Sign-ins asked for", { sign_ups: "person_id" }, { n: 30, unit: "days", from: ["created_at"] }),
-  // The answers go with it. Whoever was not let in may ask again then.
+  // What they said and the card they made go first: the request itself cannot go while either names it.
+  cls("not-let-in-answers", "Answers of people who were not let in", { join_answers: "person_id" }, { n: 90, unit: "days", from: ["admission_id", "refused_at"] }),
+  cls("not-let-in-cards", "Name cards of people who were not let in", { profiles: "person_id" }, { n: 90, unit: "days", from: ["admission_id", "refused_at"] }),
   cls("not-let-in", "People who were not let in", { admissions: "person_id" }, { n: 90, unit: "days", from: ["refused_at"] }),
   cls("invited", "Invited, never joined", { invite_list: "person_id" }, { n: 90, unit: "days", from: ["sent_at"] }),
   cls("reports", "Reports", { reports: "reporter_id" }, { n: 12, unit: "months", from: ["decided_at"] }),
@@ -24,8 +26,8 @@ export const RECORD_CLASSES = [
   cls("objections", "Objections", { objections: "person_id" }, { n: 12, unit: "months", from: ["answered_at"] }),
   cls("hides", "Quick hidings", { hides: "post_author_id" }, { n: 12, unit: "months", from: ["created_at"] }),
   // What a removed post said stays with its decision, and goes with it; that there was one stays.
-  cls("removed-posts", "Posts that were removed", { posts: "person_id" }, { n: 12, unit: "months", from: ["removed_at"] }, { then: "empty", empties: ["title", "body", "pictures", "picture_words", "files", "film_link"] }),
-  cls("removed-answers", "Answers that were removed", { comments: "person_id" }, { n: 12, unit: "months", from: ["removed_at"] }, { then: "empty", empties: ["body", "picture", "picture_words"] }),
+  cls("removed-posts", "Posts that were removed", { posts: "person_id" }, { n: 12, unit: "months", from: ["words_from"] }, { then: "empty", empties: ["title", "body", "pictures", "picture_words", "files", "film_link"] }),
+  cls("removed-answers", "Answers that were removed", { comments: "person_id" }, { n: 12, unit: "months", from: ["words_from"] }, { then: "empty", empties: ["body", "picture", "picture_words"] }),
   cls("mail", "E-mails sent", { outbox: "person_id" }, { n: 12, unit: "months", from: ["created_at"] }),
   cls("offers", "Offers as sold", { offer_copies: "" }, { n: 13, unit: "years", from: ["created_at"] }, { person: undefined }),
 ];

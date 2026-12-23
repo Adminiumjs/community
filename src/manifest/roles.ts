@@ -73,15 +73,16 @@ const TEAM_LIMITS: Record<string, Limit> = {
   // Their own card; who signs in as whom is the owner's.
   team: { rows: { update: OWN }, writable: ["name", "picture", "about"] },
   // A yes or no reaches only somebody who asked: every other move of an admission is a decision's (`states.ts`).
-  admissions: { writable: ["state", "refusal_note", "staff_note"], writableValues: { state: ["active", "refused"] } },
+  admissions: { writable: ["state", "refusal_note", "staff_note"], writableValues: { state: ["applied", "active", "refused"] } },
   // A place for somebody who waits for one, or none. Nobody else's yes is the team's to say.
   event_replies: { writable: ["state"], writableFrom: { state: ["waiting"] }, writableValues: { state: ["coming", "not_coming"] } },
   // How many reports are open counts orders by the police too, so the team reads that there is one, not how many.
   // Nobody's words are somebody else's to change, a member's or a colleague's: only the owner may. Their own they take back.
   posts: { rows: { update: OWN }, readable: allBut("posts", ["open_reports"]), creatable: ownWords("posts", ["person_id", "state", "helpful_id"]), ...BY_TEAM, writable: ["pinned_at", "helpful_id", "title", "body", "pictures", "picture_words", "files", "film_link", "tell_all", "state"], writableValues: TAKES_BACK },
   comments: { rows: { update: OWN }, readable: allBut("comments", ["open_reports"]), creatable: ownWords("comments", ["person_id", "state"]), ...BY_TEAM, writable: ["body", "picture", "picture_words", "state"], writableValues: TAKES_BACK },
-  // An order by the police is the owner's to type in, to read and to decide.
-  reports: { rows: { read: NOT_POLICE, update: NOT_POLICE }, creatable: ownWords("reports", ["state", "acted", "reporter_id"]), creatableValues: { source: ["outside"] }, writable: ["state", "acted"] },
+  // An order by the police is the owner's to type in, to read and to decide. A report from outside carries a link: whoever
+  // looks at it says what it is about, until it is decided.
+  reports: { rows: { read: NOT_POLICE, update: NOT_POLICE }, creatable: ownWords("reports", ["state", "acted", "reporter_id"]), creatableValues: { source: ["outside"] }, writable: ["state", "acted", "target", "space_id", "post_id", "comment_id", "profile_id"] },
   hides: { creatable: ["space_id", "target", "post_id", "comment_id", "reason", "rule"] },
   // Any decision; for the money of somebody banned only the wish that needs no refund.
   decisions: { creatable: ownWords("decisions", ["state", ...OWNERS_WORD]), writable: ownWords("decisions", OWNERS_WORD), writableValues: { state: DECIDED } },

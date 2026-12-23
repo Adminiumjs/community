@@ -14,7 +14,7 @@ export const TEAM_MENU: readonly TeamItem[] = [
   { view: "levels", label: "team.levels", needs: ["levels", "read"] },
   { view: "settings", label: "team.settings", needs: ["settings", "update"] },
 ];
-const UNDER: Partial<Record<StaffView, StaffView>> = { space: "spaces", member: "members", approve: "members", import: "members", messages: "members", message: "members", event: "events", report: "reports", level: "levels", start: "today", write: "today" };
+const UNDER: Partial<Record<StaffView, StaffView>> = { space: "spaces", member: "members", approve: "members", import: "members", messages: "members", message: "members", event: "events", report: "reports", level: "levels", start: "today", write: "spaces" };
 export const underOf = (view: StaffView): StaffView => UNDER[view] ?? view;
 /** What an address asks for by itself, as Adminium's sidebar reads it: the start list stands under Today, and only the owner has it. */
 const asks = (view: StaffView): TeamItem["needs"] | null => {

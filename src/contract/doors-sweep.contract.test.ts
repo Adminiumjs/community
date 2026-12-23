@@ -1,0 +1,80 @@
+/**
+ * WHAT IS KEPT GOES WHEN IT SAID IT WOULD: every night Adminium goes through the record classes. Tried with rows that others
+ * name (an e-mail, an answer, a card), as they are in a community that is used.
+ */
+import { beforeAll, describe, expect, it } from "vitest";
+
+import { ENGINES, until } from "../testing/contract-harness.ts";
+import { communityOn, DAY, HOUR, why, type Row } from "../testing/community.ts";
+
+describe.skipIf(why !== null)(`what is kept, and for how long${why === null ? "" : `, skipped: ${why}`}`, () => {
+  for (const [engine, available] of ENGINES)
+    describe.skipIf(!available)(`on ${engine}`, () => {
+      const at = communityOn(engine, "sweep");
+      const row: Record<string, Row> = {};
+      const swept = async () => (await at.owner.caller.get<{ data: { at: number | string | null } }>("/api/v1/privacy/records/sweep")).body.data;
+      /** The night so many days on: three o'clock, a little before, and then the sweep has run. */
+      const nightAfter = async (days: number): Promise<void> => {
+        const day = new Date(at.now() + days * DAY).toISOString().slice(0, 10);
+        const before = (await swept()).at;
+        await at.later(Date.parse(`${day}T00:00:00Z`));
+        for (let hour = 0; hour < 5; hour += 1) {
+          await at.later(Date.parse(`${day}T00:59:50Z`) + hour * HOUR);
+          const ran = await until(async () => ((await swept()).at !== before ? true : undefined), "the sweep", 75_000, 2000).catch(() => false);
+          if (ran) return;
+        }
+        throw new Error("no sweep ran that night");
+      };
+
+      beforeAll(async () => {
+        const open = await at.space("Open");
+        const writer = await at.member("writer");
+        for (const key of ["gone", "back"] as const) {
+          row[key] = (await at.write(writer, "write_post", { space_id: open, kind: "post", title: key, body: `Words ${key}` })).body.data as Row;
+          const decided = async (state: string) => at.set("decisions", (await at.make("decisions", { person_id: writer.id, post_id: row[key]!["id"], reason: "Looked at" }))["id"], { state });
+          await decided("removed");
+          if (key === "back") await decided("put_back");
+        }
+        const question = await at.make("join_questions", { question: "Why?", active: true });
+        const [settings] = await at.rows("settings");
+        await at.set("settings", settings!["id"], { joining: "approval" });
+        for (const key of ["no", "after"] as const) {
+          const person = await at.account(key);
+          await at.asks(person);
+          row[key] = await at.admissionOf(person);
+          await at.make("join_answers", { admission_id: row[key]["id"], question_id: question["id"], answer: "To draw" });
+          await at.write(person, "make_card", { admission_id: row[key]["id"], name: `${key} Card` });
+          await at.set("admissions", row[key]["id"], { state: "refused", refusal_note: "We are full" });
+        }
+        await at.owner.port.update("admissions", String(row["after"]!["id"]), { state: "applied" }, "refused");
+        await at.owner.port.update("admissions", String(row["after"]!["id"]), { state: "active" });
+        const invitation = await at.make("invitations", { label: "Old friends" });
+        row["invited"] = await at.make("invite_list", { email: `old.sweep.${engine}@community-members.dev`, name: "Old friend", basis: "asked", invitation_id: invitation["id"] });
+        await at.set("invite_list", row["invited"]["id"], { state: "sent" });
+        await until(async () => ((await at.rows("outbox")).filter((m) => ["invited", "refused"].includes(String(m["kind"])) && m["status"] === "sent").length >= 3 ? true : undefined), "the e-mails", 60_000, 1000);
+      }, 900_000);
+
+      it("ninety days on, the words and the card of whoever was not let in are gone; whoever was let in after all has theirs", async () => {
+        await nightAfter(93);
+        const of = async (table: string) => (await at.rows(table)).map((r) => String(r["admission_id"]));
+        for (const table of ["join_answers", "profiles"]) {
+          expect(await of(table), table).not.toContain(String(row["no"]!["id"]));
+          expect(await of(table), table).toContain(String(row["after"]!["id"]));
+        }
+        expect(await at.row("admissions", row["after"]!["id"])).toMatchObject({ state: "active" });
+      });
+      // Adminium refuses to delete a row an e-mail names, so these stay. The day it lets go of them, this test says so.
+      it.fails("ninety days on, the request itself is gone, and so is the address of whoever never came", async () => {
+        const gone = [(await at.rows("admissions")).some((a) => a["id"] === row["no"]!["id"]), (await at.rows("invite_list")).length];
+        expect(gone).toEqual([false, 0]);
+      });
+      it("a year on, a removed post is empty, and one that was put back is not", async () => {
+        await nightAfter(290);
+        expect(await at.row("posts", row["gone"]!["id"])).toMatchObject({ state: "removed", title: null, body: null });
+        expect(await at.row("posts", row["back"]!["id"])).toMatchObject({ state: "shown", title: "back", body: "Words back" });
+      });
+      it.fails("a year on, the decisions are gone too", async () => {
+        expect(await at.rows("decisions")).toEqual([]);
+      });
+    });
+});

@@ -10,7 +10,7 @@ import { LANGUAGES, NATIVE, setLanguage, useLanguage, type Language } from "../i
 import { go, useApp } from "../state/app.ts";
 import type { MemberView } from "../surface-nav.ts";
 import type { IconName } from "./icons.ts";
-import { SpaceList } from "./SpaceList.tsx";
+import { SpaceList, useKeepsOrder } from "./SpaceList.tsx";
 import { Avatar, Go, Icon, IconBtn, initialsOf } from "./ui.tsx";
 
 const MENU: { view: MemberView; label: MessageKey; icon: IconName; phone?: true }[] = [
@@ -75,7 +75,8 @@ function Foot() {
 
 export function Shell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
-  const { community, me, spaces, view, rest, news, fresh } = useApp((s) => s);
+  const { port, community, me, spaces, view, rest, news, fresh } = useApp((s) => s);
+  const keeps = useKeepsOrder(port, me);
   const inside = isIn(me);
   const at = UNDER[view] ?? view;
   const beside = inside && BESIDE.has(view);
@@ -111,6 +112,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <nav className="col" aria-label={t("nav.spaces")}>
             <h2 className="lab">{t("nav.spaces")}</h2>
             <SpaceList spaces={spaces} active={view === "space" ? rest : null} fresh={fresh} />
+            {keeps ? <Go href={hrefOf("reported")} onGo={() => go("reported")} className="s mu" aria-current={view === "reported" ? "page" : undefined}>{t("nav.reported")}</Go> : null}
             <Go href={hrefOf("members")} onGo={() => go("members")} className="s mu">{t("nav.members")}</Go>
             <Go href={hrefOf("messages")} onGo={() => go("messages")} className="s mu">{t("nav.writeToTeam")}</Go>
           </nav>

@@ -21,6 +21,19 @@ describe("the settings", () => {
     const { page } = await openTeam("settings", { as: "mara", world: new World({ empty: true }) });
     for (const words of ["No name yet", "No house rules yet", "Who runs this is missing", "No card yet"]) expect(textOf(page)).toContain(words);
   });
+  it("the owner says which member somebody of the team is, by their address", async () => {
+    const { page, port } = await openTeam("settings", { as: "mara", rest: "team" });
+    const card = async () => (await port.rows("team")).find((c) => c["name"] === "Ben Okafor" || String(c["name"]).startsWith("Ben"))!;
+    const jonas = (await port.rows("people", { most: 1 }))[0]!;
+    await press(control(page, `Change: ${String((await card())["name"])}`));
+    await type(field(dialog(), "Their e-mail as a member"), "nobody@example.org");
+    await press(control(dialog(), "Save"));
+    expect(textOf(dialog())).toContain("No member has this address.");
+    expect((await card())["person_id"] ?? null).toBeNull();
+    await type(field(dialog(), "Their e-mail as a member"), String(jonas["email"]).toUpperCase());
+    await press(control(dialog(), "Save"));
+    expect((await card())["person_id"]).toBe(jonas["id"]);
+  });
   it("saves only what was changed, and refuses what cannot be", async () => {
     const { page, port } = await openTeam("settings", { as: "mara", rest: "talking" });
     await type(field(page, "Decide a report within (days)"), "0");
