@@ -35,7 +35,7 @@ export interface LevelLine {
   /** The spaces its rows open. */
   spaces: string[];
   /** Who has a contract for it: it runs, waits for its first day, or takes a break. */
-  members: { rowId: string; personId: string; pays: boolean }[];
+  members: { rowId: string; personId: string; /** The price in the offer they bought, and when another one starts for them. */ bought: number | null; movesAt: string | null }[];
 }
 export interface NoticeLine { id: string; title: string; body: string; from: string; leaveUntil: string | null; sentAt: string | null; worse: boolean; levels: string[]; /** Its day has come, and the level was not saved since. */ due: boolean }
 export interface LevelsNow {
@@ -65,7 +65,7 @@ export async function readLevels(port: TeamPort): Promise<LevelsNow> {
       breaks: { on: yes(l["pause_on"]), aYear: num(l["pauses_a_year"]), shortest: num(l["pause_min_periods"]), longest: num(l["pause_max_periods"]), notice: num(l["pause_notice_days"]), movesTerm: yes(l["pause_moves_term"]) },
       onShop: yes(l["on_shop"]), active: yes(l["active"]), sort: num(l["sort"]) ?? 0, offerId: idOf(l["offer_id"]),
       spaces: opens.filter((o) => String(o["level_id"]) === id).map((o) => String(o["space_id"])),
-      members: memberships.filter((m) => String(m["level_id"]) === id).map((m) => ({ rowId: String(m["id"]), personId: String(m["person_id"]), pays: m["status"] !== "trial" })),
+      members: memberships.filter((m) => String(m["level_id"]) === id).map((m) => ({ rowId: String(m["id"]), personId: String(m["person_id"]), bought: num(offers.find((o) => String(o["id"]) === String(m["offer_id"]))?.["price"]), movesAt: str(m["price_moves_at"]) })),
     };
   });
   const bound = new Set(lines.flatMap((l) => l.members.map((m) => m.personId)));
@@ -225,25 +225,40 @@ export async function sendNotice(port: TeamPort, d: NoticeDraft): Promise<string
 /** Whether a change for the worse was announced to this level's people, and its day has come. */
 export const mayDoNow = (now: LevelsNow, levelId: string): boolean => now.notices.some((n) => n.due && n.worse && n.levels.includes(levelId));
 
-/** What Adminium says of a member's price besides, once the port hands it on (`priceConsent`: it changes only with their yes). */
-type Priced = MoneyPanel & { priceConsent?: boolean; priceOffer?: { amount: number; accepted: boolean } | null };
-export type PriceStep = "ask" | "none" | "unknown";
 /**
- * Whether the people on a level can be asked for its new price. Only where Adminium waits for their yes: elsewhere it would
- * simply charge more from a day on, and no e-mail of the community says so yet.
+ * What can be done about the price of the people who are on a level already:
+ *
+ *   `ask`     each is asked by e-mail and pays the old price until they say yes
+ *   `move`    each is told by e-mail, and pays the new price from a day at least thirty days away
+ *   `switch`  the community is in Germany and Adminium does not wait for a yes: that is switched on first, or a dearer price would
+ *             move without one
+ *   `none`    nobody is left to ask
  */
-export async function priceStep(port: TeamPort, l: LevelLine): Promise<{ step: PriceStep; ask: string[]; asked: number }> {
-  const panels = (await Promise.all(l.members.map((m) => port.money(m.rowId).catch(() => null)))).filter((p): p is Priced => p !== null);
-  const movable = panels.filter((p) => p.actions.includes("move-price"));
-  const asked = panels.filter((p) => p.priceOffer != null && !p.priceOffer.accepted).length;
-  if (movable.length === 0) return { step: "none", ask: [], asked };
-  if (movable.some((p) => p.priceConsent === undefined)) return { step: "unknown", ask: [], asked };
-  const ask = movable.filter((p) => p.priceConsent === true && p.priceOffer == null).map((p) => p.id);
-  return { step: ask.length > 0 ? "ask" : "none", ask, asked };
+export type PriceStep = "ask" | "move" | "switch" | "none";
+export interface PriceNow { step: PriceStep; ids: string[]; /** Asked, and has not answered. */ open: number; agreed: number }
+export async function priceStep(port: TeamPort, l: LevelLine, settings: Row): Promise<PriceNow> {
+  // Who bought it at this price, or has its day for it already, is not asked again.
+  const others = l.members.filter((m) => m.movesAt === null && (m.bought === null || Math.round(m.bought * 100) !== Math.round(l.price * 100)));
+  const panels = (await Promise.all(others.map((m) => port.money(m.rowId)))).filter((p): p is MoneyPanel => p !== null);
+  const same = (p: MoneyPanel) => p.priceOffer !== null && Math.round(p.priceOffer.amount * 100) === Math.round(l.price * 100);
+  const count = { open: panels.filter((p) => same(p) && !p.priceOffer!.accepted).length, agreed: panels.filter((p) => same(p) && p.priceOffer!.accepted).length };
+  const left = panels.filter((p) => p.actions.includes("move-price") && !same(p));
+  const ids = left.map((p) => p.id);
+  if (ids.length === 0) return { step: "none", ids, ...count };
+  const consent = left.every((p) => p.priceConsent);
+  const german = str(settings["country"])?.toUpperCase() === "DE" || settings["legal_profile"] === "de";
+  return { step: consent ? "ask" : german ? "switch" : "move", ids, ...count };
 }
-/** Asks each of them; whoever could not be asked is counted, never passed over in silence. */
-export async function askForPrice(port: TeamPort, ids: readonly string[]): Promise<{ asked: number; failed: number }> {
-  let [asked, failed] = [0, 0];
-  for (const id of ids) await port.act(id, { action: "move-price" }).then(() => (asked += 1), () => (failed += 1));
-  return { asked, failed };
+/** One after the other. Who pays this price already is no failure; whoever could not be reached is counted, not passed over. */
+export async function movePrices(port: TeamPort, ids: readonly string[]): Promise<{ asked: number; moved: number; same: number; failed: number }> {
+  const out = { asked: 0, moved: 0, same: 0, failed: 0 };
+  for (const id of ids) {
+    try {
+      out[(await port.act(id, { action: "move-price" })).offered ? "asked" : "moved"] += 1;
+    } catch (error) {
+      const { code, details } = error as { code?: string; details?: { reason?: string } };
+      out[code === "SAME_PLAN" || details?.reason === "same-plan" ? "same" : "failed"] += 1;
+    }
+  }
+  return out;
 }
