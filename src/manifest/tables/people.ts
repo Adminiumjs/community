@@ -38,6 +38,8 @@ export const PEOPLE_TABLE: Table = table(
     bool("recording_mails", "E-mail: a recording is there", true),
     int("posts_made", "Posts", { default: 0, rules: { rollup: { from: "posts", via: "person_id", count: true } } }),
     int("answers_made", "Answers", { default: 0, rules: { rollup: { from: "comments", via: "person_id", count: true } } }),
+    // How the admission stands, so that a list of people is narrowed and ordered by one question. No gate reads it.
+    choice("standing", "Status", ADMISSION_STATES, { ...opt, rules: { rollup: { from: "admissions", via: "person_id", latest: { of: "state", by: "created_at" } } } }),
     // The page counts a visit; Adminium writes when it was. What the visit before saw is the page's to remember.
     int("visit", "Visit", { default: 0 }),
     at("seen_at", "Last here", { ...opt, rules: { stamp: { set: "now", on: { columns: ["visit"] } } } }),

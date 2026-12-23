@@ -51,6 +51,8 @@ export interface MoneyPanel {
   status: string;
   /** The last day, once it is known that there is one. */
   endsAt: string | null;
+  /** A late payment is waited for until then; its level's spaces stay open. Else null. */
+  graceEndsAt: string | null;
   /** What this person may do with it now, by Adminium's names (`cancel`, `cancel-now`, `move-price` …). */
   actions: string[];
   /** What the days not used would come to, or null when nobody can say. */
@@ -97,8 +99,11 @@ export interface TeamPort {
   file(id: string): Promise<string>;
   /** A member's membership: null when none was ever started. `id` is the key of the `memberships` row. */
   money(id: string): Promise<MoneyPanel | null>;
-  /** `offered`: a dearer price was put to the member and moves only with their yes. */
-  act(moneyId: string, input: { action: string } & Row): Promise<{ offered: boolean }>;
+  /**
+   * `offered`: a dearer price was put to the member and moves only with their yes. `refunded`: whether money went back; null
+   * where none was to go. `false` is a membership that ended while its refund did not work.
+   */
+  act(moneyId: string, input: { action: string } & Row): Promise<{ offered: boolean; refunded: boolean | null }>;
   /** Whether payments are set up, and which services. */
   payments(): { on: boolean; online: boolean; services: string[] };
   /** Null for whoever may not know, as the team may not. */

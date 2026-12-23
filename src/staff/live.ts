@@ -98,7 +98,7 @@ export function liveTeam(config: StaffConfig, refreshToken: () => Promise<string
     file: async (id) => URL.createObjectURL((await transport.bytes(`/api/v1/files/${encodeURIComponent(id)}/content`)).blob),
     money: async (id) => {
       const ask = new URLSearchParams({ connectionId: await transport.connection(), table: await transport.tableId(real("memberships")), memberKey: id });
-      interface Reply { membership: { id: string; status: string; cancelAtPeriodEnd: boolean; paidThrough: string | null; endedAt: string | null }; actions: string[]; unused: { amount: string } | null; priceConsent: boolean; priceOffer: { amount: string; acceptedAt: string | null } | null; plans: { key: string; name: string; amount: string }[]; periods: { id: string; state: string; amount: string; periodKey: string | null }[]; deskWays: string[] }
+      interface Reply { membership: { id: string; status: string; cancelAtPeriodEnd: boolean; paidThrough: string | null; endedAt: string | null; graceEndsAt: string | null }; actions: string[]; unused: { amount: string } | null; priceConsent: boolean; priceOffer: { amount: string; acceptedAt: string | null } | null; plans: { key: string; name: string; amount: string }[]; periods: { id: string; state: string; amount: string; periodKey: string | null }[]; deskWays: string[] }
       let reply: Reply | null;
       try {
         reply = (await transport.get<{ data: Reply | null }>(`/api/v1/payments/memberships/member?${ask.toString()}`)).data;
@@ -112,14 +112,17 @@ export function liveTeam(config: StaffConfig, refreshToken: () => Promise<string
       // The oldest first, as anybody would settle them; they come newest first.
       const due = reply.periods.filter((p) => p.state === "due" && p.periodKey !== null).at(-1);
       return {
-        id: m.id, status: m.status, endsAt: m.endedAt ?? (m.cancelAtPeriodEnd ? m.paidThrough : null), actions: reply.actions, unused: unused === null ? null : Number(unused.amount),
+        id: m.id, status: m.status, endsAt: m.endedAt ?? (m.cancelAtPeriodEnd ? m.paidThrough : null), graceEndsAt: m.graceEndsAt, actions: reply.actions, unused: unused === null ? null : Number(unused.amount),
         priceConsent: reply.priceConsent, priceOffer: offer === null ? null : { amount: Number(offer.amount), accepted: offer.acceptedAt !== null },
         plans: reply.plans.map((p) => ({ id: p.key, name: p.name, amount: Number(p.amount) })),
         due: due === undefined || !reply.actions.includes("desk-payment") ? null : { periodId: due.id, amount: Number(due.amount) },
         ways: reply.deskWays,
       } satisfies MoneyPanel;
     },
-    act: async (id, input) => ({ offered: (await send<{ data: { offered?: boolean } }>("/api/v1/payments/memberships/action", "POST", { id, ...input })).data.offered === true }),
+    act: async (id, input) => {
+      const { data } = await send<{ data: { offered?: boolean; refunded: boolean | null } }>("/api/v1/payments/memberships/action", "POST", { id, ...input });
+      return { offered: data.offered === true, refunded: data.refunded };
+    },
     payments: () => ({ on: config.payments?.on ?? false, online: config.payments?.online ?? false, services: Object.keys(config.addOns ?? {}).filter((k) => k.startsWith("payments-")).map((k) => k.slice("payments-".length)) }),
     readiness: async () => {
       interface Sold { settings: { connectionId: string; appKey: string; membersTable: string; enabled: boolean } }

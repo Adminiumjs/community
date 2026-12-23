@@ -13,7 +13,7 @@ describe("today", () => {
   it("says what waits, and leads there", async () => {
     const { page } = await openTeam("today", { as: "mara" });
     expect(textOf(page.querySelector("h1"))).toBe("Tuesday, 12 January");
-    expect(heads(page)).toEqual(["Decide", "To settle", "Say hello", "Waiting for an answer, 4", "Want to join, 2", "Gone quiet, 6", "This week"]);
+    expect(heads(page)).toEqual(["Decide", "To settle", "Say hello", "Waiting for an answer, 4", "Want to join, 2", "Messages, 2", "Gone quiet, 6", "This week"]);
     await press(control(page, /^Does this need a second line\?/));
     expect(textOf(dialog())).toContain("Nobody has answered yet");
   });

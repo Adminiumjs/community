@@ -1802,6 +1802,73 @@
             }
           },
           {
+            "ref": "standing",
+            "type": "enum",
+            "enum": [
+              "applied",
+              "active",
+              "refused",
+              "paused",
+              "banned",
+              "left"
+            ],
+            "label": {
+              "en-US": "Status",
+              "de-DE": "Status",
+              "fr-FR": "Statut",
+              "da-DK": "Status",
+              "cs-CZ": "Stav",
+              "ar-EG": "الحالة",
+              "zh-CN": "状态",
+              "zh-TW": "狀態"
+            },
+            "nullable": true,
+            "rules": {
+              "rollup": {
+                "from": "admissions",
+                "via": "person_id",
+                "latest": {
+                  "of": "state",
+                  "by": "created_at"
+                }
+              },
+              "enumLabels": {
+                "labels": {
+                  "applied": {
+                    "en-US": "Asked to join",
+                    "de-DE": "Möchte beitreten"
+                  },
+                  "active": {
+                    "en-US": "Member",
+                    "de-DE": "Mitglied",
+                    "fr-FR": "Membre",
+                    "da-DK": "Medlem",
+                    "cs-CZ": "Člen",
+                    "ar-EG": "العضو",
+                    "zh-CN": "会员",
+                    "zh-TW": "會員"
+                  },
+                  "refused": {
+                    "en-US": "Not let in",
+                    "de-DE": "Nicht aufgenommen"
+                  },
+                  "paused": {
+                    "en-US": "Paused by the team",
+                    "de-DE": "Vom Team stummgeschaltet"
+                  },
+                  "banned": {
+                    "en-US": "Banned",
+                    "de-DE": "Gesperrt"
+                  },
+                  "left": {
+                    "en-US": "Left",
+                    "de-DE": "Ausgetreten"
+                  }
+                }
+              }
+            }
+          },
+          {
             "ref": "visit",
             "type": "int",
             "label": {

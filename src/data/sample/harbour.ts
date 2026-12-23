@@ -204,6 +204,18 @@ export function sampleRows(): Rows {
   add("decisions", { created_at: at.r3.decided, report_id: link("report:3"), person_id: person("oskar"), admission_id: link("admission:oskar"), post_id: link(`post:${at.r3.post!}`), basis: "rules", rule: data.house.rules[0], rules_version: 1, reason: "You wrote about Felix, not about the drawing.", days: 7, given_at: at.r3.decided, until: String(at.r3.until).slice(0, 10), state: "paused" }, "decision:2");
   add("objections", { created_at: at.r3.objection!.at, target: "decision", decision_id: link("decision:2"), person_id: person("oskar"), text: at.r3.objection!.text, state: "open" });
 
+  // ── written to the team ── A conversation's words are in the order they were written.
+  const talks: [who: string, subject: string, state: string, words: [when: string, body: string, team?: string][]][] = [
+    ["felix", "The open table", "answered", [["2027-01-09 12:10", "Can I bring a friend on Tuesday?"], ["2027-01-09 12:45", "Yes, if they join first. It costs nothing.", "ben"]]],
+    ["zoe", "A recording stays black", "answered", [["2027-01-10 17:20", "\"Hands, live\" stays black on my tablet."], ["2027-01-10 18:05", "Open it in the browser of the tablet, not out of the mail.", "mara"], ["2027-01-10 18:40", "Thank you, that worked."]]],
+    ["henrik", "My name card", "open", [["2027-01-12 11:05", "My card is on the other boat. Friday?"]]],
+    ["elif", "Stopping in the free week", "open", [["2027-01-12 16:05", "Do I pay anything if I stop before Tuesday?"]]],
+  ];
+  for (const [who, subject, state, words] of talks) {
+    add("threads", { created_at: words[0]![0], person_id: person(who), subject, state }, `thread:${who}`);
+    for (const [when, body, team] of words) add("thread_messages", { created_at: when, thread_id: link(`thread:${who}`), person_id: person(who), from_team: team !== undefined, team_id: team === undefined ? undefined : link(`team:${team}`), body });
+  }
+
   workOut(TABLES, rows);
   return rows;
 }

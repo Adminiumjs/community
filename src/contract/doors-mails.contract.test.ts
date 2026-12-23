@@ -88,14 +88,14 @@ describe.skipIf(why !== null)(`what e-mail says${why === null ? "" : `, skipped:
         await at.set("levels", level!["id"], { price: "21.00" });
         let is = await about("paying");
         expect(is.money).toMatchObject({ priceConsent: true, priceOffer: null });
-        expect(await at.owner.port.act(is.money.id, { action: "move-price" })).toEqual({ offered: true });
+        expect(await at.owner.port.act(is.money.id, { action: "move-price" })).toEqual({ offered: true, refunded: null });
         is = await about("paying");
         expect(is.money.priceOffer).toEqual({ amount: 21, accepted: false });
         expect(is.row["price_moves_at"]).toBeNull();
         await asksFirst("off");
         await at.set("levels", level!["id"], { price: "23.00" });
         expect(is.mails).toEqual([]);
-        expect(await at.owner.port.act(is.money.id, { action: "move-price" })).toEqual({ offered: false });
+        expect(await at.owner.port.act(is.money.id, { action: "move-price" })).toEqual({ offered: false, refunded: null });
         const mail = await until(async () => { await at.later(at.now() + MINUTE); return (await about("paying")).mails.find((m) => m["status"] === "sent"); }, "the e-mail about the new price", 60_000, 1000);
         expect(mail).toBeDefined();
         is = await about("paying");
