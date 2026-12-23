@@ -5,7 +5,7 @@
 import type { TeamPort } from "../../staff/port.ts";
 import { idOf, num, str, type Row } from "../core/rows.ts";
 import { BOUND, RUNNING } from "../run/who.ts";
-import { askPage, eq, faceOf, like, oneOf, type Condition, type Face } from "./ask.ts";
+import { askPage, eq, faceOf, like, oneOf, readNamesakes, type Condition, type Face } from "./ask.ts";
 
 export const FILTERS = ["all", "new", "quiet", "late", "paused", "banned", "helpers"] as const;
 export type Filter = (typeof FILTERS)[number];
@@ -31,6 +31,8 @@ export type Standing =
 export interface Member extends Face {
   admissionId: string;
   helper: boolean;
+  /** The name of somebody of the team, which they go by and are not. */
+  namesake: string | null;
   level: string | null;
   standing: Standing;
   since: string;
@@ -95,7 +97,7 @@ async function found(port: TeamPort, typed: string): Promise<string[]> {
   return [...new Set([...people.rows.map((p) => String(p["id"])), ...cards.rows.map((c) => String(c["person_id"]))])];
 }
 
-/** The first page begins with those who need somebody: a payment that is late, money still open after a ban, a pause. */
+/** The first page begins with those who need somebody: a payment that is late, money still open after a ban, a name of the team's, a pause. */
 export async function readMembers(port: TeamPort, { filter = "all", search = "", offset = 0, limit = PAGE }: { filter?: Filter; search?: string; offset?: number; limit?: number } = {}): Promise<Members> {
   const q = await questionOf(port, filter);
   if (search.trim() !== "") {
@@ -105,7 +107,7 @@ export async function readMembers(port: TeamPort, { filter = "all", search = "",
   const page = await askAdmissions(port, q, offset, limit);
   let rows = page.rows;
   if (filter === "all" && search.trim() === "") {
-    const needs = [...new Set([...(await lateIds(port)), ...(await moneyOpen(port))])];
+    const needs = [...new Set([...(await lateIds(port)), ...(await moneyOpen(port)), ...(await (await readNamesakes(port)).ids())])];
     const [some, paused] = await Promise.all([askPage(port, "admissions", { where: [IN, oneOf("person_id", needs)], limit: 200 }), askPage(port, "admissions", { where: [eq("state", "paused")], order: "let_in_at.desc", limit: 50 })]);
     const rank = (a: Row) => (needs.includes(String(a["person_id"])) ? needs.indexOf(String(a["person_id"])) : needs.length);
     const first = [...some.rows, ...paused.rows.filter((p) => !some.rows.some((s) => s["id"] === p["id"]))].sort((a, b) => rank(a) - rank(b));
@@ -119,9 +121,9 @@ async function described(port: TeamPort, admissions: Row[]): Promise<Member[]> {
   const ids = admissions.map((a) => String(a["person_id"]));
   if (ids.length === 0) return [];
   const mine = [oneOf("person_id", ids)];
-  const [people, cards, memberships, levels, lists, open, days] = await Promise.all([
+  const [people, cards, memberships, levels, lists, open, days, namesakes] = await Promise.all([
     port.rows("people", { where: [oneOf("id", ids)] }), port.rows("profiles", { where: mine }), port.rows("memberships", { where: [...mine, oneOf("status", BOUND)] }), port.rows("levels"),
-    port.rows("space_people", { where: [...mine, eq("role", "helper")] }), moneyOpen(port, ids), quietDays(port),
+    port.rows("space_people", { where: [...mine, eq("role", "helper")] }), moneyOpen(port, ids), quietDays(port), readNamesakes(port),
   ]);
   // Until when a level stays open is Adminium's to say, for the few whose payment is late.
   const late = memberships.filter((m) => m["status"] === "past_due").slice(0, LATE_ASKED);
@@ -137,6 +139,7 @@ async function described(port: TeamPort, admissions: Row[]): Promise<Member[]> {
     return {
       ...faceOf(person, cards.find((c) => String(c["person_id"]) === id) ?? null),
       admissionId: String(a["id"]), since, seen,
+      namesake: namesakes.of(id, faceOf(person, cards.find((c) => String(c["person_id"]) === id) ?? null).name),
       helper: lists.some((l) => String(l["person_id"]) === id && (l["left_at"] ?? null) === null),
       level: str((m === undefined ? free : levels.find((l) => String(l["id"]) === idOf(m["level_id"])))?.["name"]),
       posts: num(person["posts_made"]) ?? 0, answers: num(person["answers_made"]) ?? 0,

@@ -76,6 +76,7 @@ function One({ port, one }: { port: TeamPort; one: OneMember }) {
           <p className="mu" style={{ fontSize: 18, marginTop: 4 }}>{facts.map((x, i) => <span key={i}>{i === 0 ? null : " · "}{x}</span>)}</p>
         </div>
       </div>
+      {one.namesake === null ? null : <Note tone="warn" icon="triangle-alert" title={t("pe.namesake", { name: one.namesake })}>{t("pe.namesakeSub")}</Note>}
       <div className="pe-one">
         <div>
           {one.decided.length === 0 ? null : <DecidedBlock one={one} when={when} />}

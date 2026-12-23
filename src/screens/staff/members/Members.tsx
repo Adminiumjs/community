@@ -117,7 +117,7 @@ function Everybody({ port, head }: { port: TeamPort; head: Head }) {
     }
   };
   const name = (p: Member) => (
-    <Go href={teamHref("member", p.id)} onGo={() => goTeam("member", p.id)} className="plain row pe-name"><FacePic port={port} name={p.name} picture={p.picture} size={28} /><span className="row wrap" style={{ gap: "2px 10px", minWidth: 0 }}><b className="b">{named(p.name)}</b>{p.name === null && p.email !== null ? <bdi className="mu s">{p.email}</bdi> : null}{p.helper ? <Tag>{t("pe.helper")}</Tag> : null}</span></Go>
+    <Go href={teamHref("member", p.id)} onGo={() => goTeam("member", p.id)} className="plain row pe-name"><FacePic port={port} name={p.name} picture={p.picture} size={28} /><span className="row wrap" style={{ gap: "2px 10px", minWidth: 0 }}><b className="b">{named(p.name)}</b>{p.name === null && p.email !== null ? <bdi className="mu s">{p.email}</bdi> : null}{p.helper ? <Tag>{t("pe.helper")}</Tag> : null}{p.namesake === null ? null : <Tag>{t("pe.namesakeTag")}</Tag>}</span></Go>
   );
   const got = held.status === "ready" ? held.value : null;
   return (

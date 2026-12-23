@@ -4,7 +4,7 @@
  */
 import type { TeamPort } from "../../staff/port.ts";
 import { idOf, str, type Row } from "../core/rows.ts";
-import { askPage, eq, oneOf, readFaces, readTeamNames, refusedBy } from "./ask.ts";
+import { askPage, eq, oneOf, readFaces, readNamesakes, readTeamNames, refusedBy } from "./ask.ts";
 
 /** The most a word to the person holds. */
 export const NOTE = 300;
@@ -26,6 +26,8 @@ export interface Asking {
   wants: { name: string } | null;
   /** The invitation they came with. */
   invitation: string | null;
+  /** The name of somebody of the team, which they go by and are not. */
+  namesake: string | null;
 }
 export interface SaidNo { id: string; name: string | null; at: string; by: string | null; note: string | null; until: string }
 export interface Door {
@@ -38,13 +40,14 @@ export interface Door {
 }
 
 export async function readDoor(port: TeamPort, most: number): Promise<Door> {
-  const [applied, refused, [settings], levels, invitations, by] = await Promise.all([
+  const [applied, refused, [settings], levels, invitations, by, namesakes] = await Promise.all([
     askPage(port, "admissions", { where: [eq("state", "applied")], order: "created_at.asc", limit: most }),
     port.rows("admissions", { where: [eq("state", "refused")], order: "created_at.desc", most: 50 }),
     port.rows("settings", { most: 1 }),
     port.rows("levels"),
     port.rows("invitations"),
     readTeamNames(port),
+    readNamesakes(port),
   ]);
   const [faces, answers] = await Promise.all([
     readFaces(port, [...applied.rows, ...refused].map((a) => idOf(a["person_id"]))),
@@ -58,6 +61,7 @@ export async function readDoor(port: TeamPort, most: number): Promise<Door> {
       answers: answers.filter((x) => String(x["admission_id"]) === String(a["id"])).flatMap((x) => (str(x["answer"]) === null ? [] : [{ question: str(x["question"]) ?? "", answer: str(x["answer"])! }])),
       wants: level === undefined ? null : { name: str(level["name"]) ?? "" },
       invitation: str(invitations.find((i) => String(i["id"]) === idOf(a["invitation_id"]))?.["label"]),
+      namesake: namesakes.of(String(a["person_id"]), face(a)?.name ?? null),
     };
   });
   const joining = str(settings?.["joining"]) ?? "approval";

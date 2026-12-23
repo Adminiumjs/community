@@ -661,5 +661,8 @@
   "pe.im.s.stopped": "gestoppt",
   "pe.im.forget": "Löschen",
   "pe.im.forgetNamed": "{email} löschen",
-  "pe.im.forgotten": "Die Adresse ist gelöscht."
+  "pe.im.forgotten": "Die Adresse ist gelöscht.",
+  "pe.namesake": "Heißt genauso wie {name} vom Team",
+  "pe.namesakeSub": "Das kann Zufall sein. Soll es täuschen, schreib der Person oder sperr sie. Gehört sie wirklich zum Team, verknüpfst du sie unter Einstellungen, Team.",
+  "pe.namesakeTag": "Heißt wie das Team"
 }

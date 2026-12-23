@@ -102,6 +102,21 @@ describe("one member", () => {
     expect(has(page, "Pause or ban")).toBe(false);
     expect(text(page)).toContain("is on the team, so there is no pause and no ban");
   });
+  it("whoever goes by a name of the team's is pointed out to the team, unless they are that person", async () => {
+    const world = new World();
+    const { port } = await openTeam("today", { as: "mara", world });
+    const [crew] = await port.rows("team");
+    const active = await port.rows("admissions", { where: [{ column: "state", op: "eq", value: "active" }] });
+    const [card] = await port.rows("profiles", { where: [{ column: "person_id", op: "eq", value: active.at(-1)!["person_id"] }] });
+    const rest = String(card!["person_id"]);
+    expect(text((await openTeam("member", { as: "ben", world, rest })).page)).not.toContain("Has the same name");
+    await port.update("profiles", String(card!["id"]), { name: ` ${String(crew!["name"]).toUpperCase()}.` });
+    expect(text((await openTeam("member", { as: "ben", world, rest })).page)).toContain(`Has the same name as ${String(crew!["name"])} of the team`);
+    const { page } = await openTeam("members", { as: "ben", world });
+    expect([...page.querySelectorAll("tbody tr")].filter((r) => textOf(r).includes("Named like the team"))).toHaveLength(1);
+    await port.update("team", String(crew!["id"]), { person_id: card!["person_id"] });
+    expect(text((await openTeam("member", { as: "ben", world, rest })).page)).not.toContain("Has the same name");
+  });
   it("somebody who is not there is said to be gone", async () => {
     const { page } = await openTeam("member", { rest: "999999" });
     expect(text(page)).toContain("Nothing here");

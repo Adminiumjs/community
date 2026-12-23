@@ -1,6 +1,6 @@
 /** Asking the server for one page of a long list, and who the people in it are. */
 import type { Condition, PageQuery, Row, TeamPort } from "../../staff/port.ts";
-import { filesOf, str } from "../core/rows.ts";
+import { filesOf, idOf, str, yes } from "../core/rows.ts";
 
 export type { Condition };
 export const eq = (column: string, value: unknown): Condition => ({ column, op: "eq", value });
@@ -30,6 +30,27 @@ export async function readTeamNames(port: TeamPort): Promise<(userId: unknown) =
   const cards = await port.rows("team");
   const names = new Map(cards.filter((c) => c["user_id"] != null).map((c) => [String(c["user_id"]), str(c["name"])]));
   return (id) => (id === null || id === undefined ? null : (names.get(String(id)) ?? null));
+}
+/** A name without what the eye passes over: case, spaces, dots, wide letters. */
+const plainName = (name: string): string => name.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+export interface Namesakes {
+  /** The name on the team's card that this person goes by too, or null. Whoever has the card themselves is nobody's namesake. */
+  of(personId: string, name: string | null): string | null;
+  /** Everybody whose card says a name of the team's. */
+  ids(): Promise<string[]>;
+}
+/** Nobody is refused a name. A member who goes by one of the team's is pointed out to the team, who may know better. */
+export async function readNamesakes(port: TeamPort): Promise<Namesakes> {
+  const team = (await port.rows("team")).filter((c) => yes(c["active"]) && plainName(str(c["name"]) ?? "") !== "");
+  const of = (personId: string, name: string | null): string | null => {
+    const said = plainName(name ?? "");
+    if (said === "" || team.some((c) => idOf(c["person_id"]) === personId)) return null;
+    return str(team.find((c) => plainName(str(c["name"])!) === said)?.["name"]);
+  };
+  return {
+    of,
+    ids: async () => (team.length === 0 ? [] : (await port.rows("profiles", { any: team.slice(0, 20).map((c) => ({ column: "name", op: "ilike" as const, value: like(str(c["name"])!) })), most: 200 })).filter((p) => of(String(p["person_id"]), str(p["name"])) !== null).map((p) => String(p["person_id"]))),
+  };
 }
 /** The server answered and said no, which is something else than a line that is down. */
 export const refusedBy = (error: unknown): boolean => {
