@@ -252,6 +252,8 @@ describe.skipIf(why !== null)(`running the community${why === null ? "" : `, ski
           expect(mayDoNow(await readLevels(port), old.id)).toBe(false);
           expect((await at.list(who.paying, "inside")).some((s) => s["name"] === "Rehearsal room")).toBe(true);
           await at.later(at.now() + 31 * DAY);
+          // Signed in again a month later, the page is a new one.
+          port = await at.portOf(at.owner.caller);
           const now = await readLevels(port);
           expect(mayDoNow(now, old.id)).toBe(true);
           const line = now.levels.find((l) => l.id === old.id)!;
