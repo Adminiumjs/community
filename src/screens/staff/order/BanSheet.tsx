@@ -83,7 +83,7 @@ function Form({ port, standing, one, reportId, which, setWhich, start, name, onD
   // Nothing was paid for the days that are left: there is nothing to give back, and that is the whole reason.
   const nothingPaid = money !== null && settles && (back === null || back <= 0);
   const wanted: Wish = nothingPaid && wish === "end_refund" ? "end_no_refund" : wish;
-  const reason = nothingPaid && wanted === "end_no_refund" ? t("or.b.nothingPaid") : wanted === "keep" && why.trim() === "" ? t("or.b.keepWhy") : why;
+  const reason = nothingPaid && wanted === "end_no_refund" ? t(money.disputed ? "or.b.disputedWhy" : "or.b.nothingPaid") : wanted === "keep" && why.trim() === "" ? t("or.b.keepWhy") : why;
   const ready = ground !== null && (!asksWords || words !== null) && (which === "pause" || !settles || wanted !== "end_no_refund" || reason.trim() !== "");
   const until = f.dayOf(new Date(port.now() + days * DAY).toISOString());
   const paused = person.admission!.state === "paused" ? person.admission!.pausedUntil?.slice(0, 10) ?? null : null;
@@ -172,10 +172,11 @@ function MoneyPart({ money, back, nothingPaid, wish, setWish, why, setWhy, name 
   return (
     <section className="col" style={{ gap: 12 }}>
       <h3 className="or-say">{t("or.b.money")}</h3>
+      {money.disputed ? <Note tone="warn" icon="circle-alert" title={t("or.b.disputed")}>{t("or.b.disputedSub")}</Note> : null}
       {money.paid === null ? null : <p className="mu">{t("or.b.paid", { sum: f.money(money.paid.amount), day: f.day(money.paid.at), left: money.paid.left, days: money.paid.days })}</p>}
       <div className="col" style={{ gap: 4 }} role="radiogroup" aria-label={t("or.b.money")}>
         {nothingPaid ? null : wish === "end_refund" ? <div className="yellow" style={{ padding: "8px 16px" }}>{refund}</div> : refund}
-        <Radio name="money" checked={wish === "end_no_refund"} onChange={() => setWish("end_no_refund")} label={t(nothingPaid ? "or.b.endNow" : "or.b.endNone")} sub={nothingPaid ? t("or.b.nothingPaid") : t("or.b.endNoneSub")} />
+        <Radio name="money" checked={wish === "end_no_refund"} onChange={() => setWish("end_no_refund")} label={t(nothingPaid ? "or.b.endNow" : "or.b.endNone")} sub={nothingPaid ? t(money.disputed ? "or.b.disputedNone" : "or.b.nothingPaid") : t("or.b.endNoneSub")} />
         {wish === "end_no_refund" && !nothingPaid ? <div style={{ paddingInlineStart: 36 }}><TextBox className="or-box" label={t("or.b.whyNone")} rows={2} maxLength={500} value={why} hint={t("or.b.reads", { name })} onChange={(e) => setWhy(e.target.value)} /></div> : null}
         <Radio name="money" checked={wish === "keep"} onChange={() => setWish("keep")} label={money.until === null ? t("or.b.runOut") : t("or.b.runOutOn", { day: f.day(money.until) })} sub={t("or.b.runOutSub", { name })} />
         {wish === "keep" ? <div style={{ paddingInlineStart: 36 }}><TextBox className="or-box" label={t("or.b.whyKeep")} aside={t("or.in.optional")} rows={2} maxLength={500} value={why} hint={t("or.b.reads", { name })} onChange={(e) => setWhy(e.target.value)} /></div> : null}

@@ -19,6 +19,8 @@ export interface Money {
   status: string;
   /** The last payment of the time that runs, and how much of that time is left. */
   paid: { amount: number; at: string; days: number; left: number } | null;
+  /** The bank is still deciding about the payment of the time that runs: nothing can go back from here meanwhile. */
+  disputed: boolean;
   /** The last day, when nothing more is charged. */
   until: string | null;
   /** What Adminium says may be done with it, and what the unused days come to; null: it could not be asked. */
@@ -53,9 +55,10 @@ async function readMoney(port: TeamPort, m: Row, today: string): Promise<Money> 
     port.rows("levels", { where: [{ column: "id", op: "eq", value: m["level_id"] }], most: 1 }), port.rows("membership_periods", { where: [{ column: "membership_id", op: "eq", value: id }] }), port.money(id).catch(() => null),
   ]);
   const last = periods.filter((p) => p["kind"] === "period" && p["state"] === "paid" && (num(p["amount"]) ?? 0) > 0).sort((a, b) => dayOf(b["starts_on"]) - dayOf(a["starts_on"]))[0];
+  const disputed = periods.some((p) => p["kind"] === "period" && p["state"] === "disputed" && dayOf(p["ends_on"]) > dayOf(today));
   const left = last === undefined ? 0 : Math.round((dayOf(last["ends_on"]) - dayOf(today)) / DAY);
   return {
-    id, level: str(level?.["name"]) ?? "", period: str(level?.["period"]) ?? "month", every: num(level?.["period_count"]) ?? 1, status: str(m["status"]) ?? "",
+    id, level: str(level?.["name"]) ?? "", period: str(level?.["period"]) ?? "month", every: num(level?.["period_count"]) ?? 1, status: str(m["status"]) ?? "", disputed,
     paid: last === undefined || left <= 0 ? null : { amount: num(last["amount"]) ?? 0, at: String(last["created_at"] ?? last["starts_on"]), days: Math.round((dayOf(last["ends_on"]) - dayOf(last["starts_on"])) / DAY), left },
     until: panel?.endsAt ?? str(m["ends_at"]) ?? str(m["paid_through"]) ?? str(m["trial_ends_at"]), panel,
   };
@@ -84,9 +87,9 @@ export type Wish = "end_refund" | "end_no_refund" | "keep";
 export type Open = "renewal" | "money" | "back" | "note";
 export interface Banned { decisionId: string; open: Open | null }
 
-/** `money` null: no membership. `wish` null: whoever bans may not settle it, so only the renewal is stopped. */
+/** `money` null: no membership. `wish` null: whoever bans may not settle it, so only the renewal is stopped, and until the owner says otherwise the unused days are to go back. */
 export async function ban(port: TeamPort, who: Who, along: Along, ground: Ground, money: Money | null, wish: Wish | null, why: string): Promise<Banned> {
-  const decisionId = await shut(port, who, along, ground, "banned", money === null ? { was_member: false, money: "nothing_runs" } : { was_member: true, membership_id: money.id, money: wish ?? "keep" });
+  const decisionId = await shut(port, who, along, ground, "banned", money === null ? { was_member: false, money: "nothing_runs" } : { was_member: true, membership_id: money.id, money: wish ?? "end_refund" });
   // From here on they are out. What follows is only about the money, and never undoes that.
   return { decisionId, open: money === null ? null : await settle(port, decisionId, money, wish, why) };
 }
