@@ -18351,6 +18351,7 @@
         "id",
         "kind",
         "membership_id",
+        "declared_id",
         "status",
         "created_at"
       ],

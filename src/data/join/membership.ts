@@ -39,7 +39,13 @@ export interface Held {
 /** The e-mails a page may speak of. */
 export type ContractMail = "welcome" | "ending" | "withdrawn";
 export interface MailLine { kind: string; membershipId: string | null; status: string; at: string }
-export const readContractMails = async (port: MemberPort): Promise<MailLine[]> => (await port.all("my_mails")).map((r) => ({ kind: str(r["kind"]) ?? "", membershipId: idOf(r["membership_id"]), status: str(r["status"]) ?? "", at: String(r["created_at"]) }));
+export async function readContractMails(port: MemberPort): Promise<MailLine[]> {
+  const mails = await port.all("my_mails");
+  // The mail about a withdrawal hangs on what they declared, and that names the membership.
+  const declared = mails.some((m) => idOf(m["declared_id"]) !== null) ? await port.all("withdrawals") : [];
+  const about = (m: Row) => idOf(m["membership_id"]) ?? idOf(declared.find((d) => String(d["id"]) === idOf(m["declared_id"]))?.["membership_id"]);
+  return mails.map((r) => ({ kind: str(r["kind"]) ?? "", membershipId: about(r), status: str(r["status"]) ?? "", at: String(r["created_at"]) }));
+}
 /** `sent`: it went out. `coming`: it is written and waits. Null: there is none, so no page speaks of one. */
 export function mailed(mails: readonly MailLine[], kind: ContractMail, rowId: string | null, since: string | null = null): "sent" | "coming" | null {
   // One that was cancelled, taken up again and cancelled once more has an older e-mail about the first time.

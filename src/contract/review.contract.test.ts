@@ -5,7 +5,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { ban } from "../data/order/ban.ts";
-import { readHeld } from "../data/join/membership.ts";
+import { mailed, readContractMails, readHeld } from "../data/join/membership.ts";
 import { readShop } from "../data/join/offer.ts";
 import { order } from "../data/join/paying.ts";
 import { declare, giveBack } from "../data/join/withdraw.ts";
@@ -98,7 +98,7 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
         await who.port.memberships.withdraw(id);
         expect(Number((await contract(who))["owed_back"])).toBe(told);
         // Only then may a page say so.
-        expect((await who.port.all("my_mails")).filter((m) => m["kind"] === "withdrawn").map((m) => [String(m["membership_id"]), m["status"]])).toEqual([[String(row["id"]), "sent"]]);
+        expect(mailed(await readContractMails(who.port), "withdrawn", String(row["id"]))).toBe("sent");
       });
       it("a withdrawal the payment service could not end: days later the team gives back what they were told, the joining fee with it", async () => {
         const dear = await at.level("Dear", { joining_fee: "10.00" });
