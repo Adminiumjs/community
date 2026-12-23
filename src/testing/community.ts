@@ -26,7 +26,7 @@ export const why = missing();
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the contract must run here, and cannot: ${why}`);
 /** Each file takes four ports an engine from its own place after `CONTRACT_PORT_BASE` (5681). */
 const PORT_BASE = Number(process.env["CONTRACT_PORT_BASE"] ?? 5681);
-const FILES = ["install", "spaces", "own", "ban", "team", "leaving", "join", "talk", "run", "people", "order", "sample", "mails", "sweep"] as const;
+const FILES = ["install", "spaces", "own", "ban", "team", "leaving", "join", "talk", "run", "people", "order", "sample", "mails", "sweep", "review", "first"] as const;
 export type FileName = (typeof FILES)[number];
 const SUFFIX = process.env["CONTRACT_DB_SUFFIX"] ?? "";
 const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", password: process.env["E2E_ADMIN_PASSWORD"] ?? "adminium-e2e-password" };

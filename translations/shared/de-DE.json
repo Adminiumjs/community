@@ -106,5 +106,12 @@
   "team.spaces": "Räume",
   "team.start": "Erste Schritte",
   "team.today": "Heute",
-  "team.write": "An Mitglieder schreiben"
+  "team.write": "An Mitglieder schreiben",
+  "state.unloaded": "Dieser Teil der Seite wurde nicht geladen",
+  "state.broken": "Auf dieser Seite ist etwas schiefgegangen",
+  "state.unloadedSub": "Was du gespeichert hast, ist sicher. Lade es noch einmal. Hilft das nicht, komm etwas später wieder.",
+  "state.loadAgain": "Noch einmal laden",
+  "state.updated": "Es gibt eine neue Version",
+  "state.updatedSub": "Für diesen Teil muss die Seite neu geladen werden. Was du hier geschrieben und nicht gespeichert hast, geht dabei verloren. Kopiere es vorher.",
+  "state.loadPage": "Seite neu laden"
 }

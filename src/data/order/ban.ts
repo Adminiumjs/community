@@ -99,8 +99,15 @@ export interface Banned { decisionId: string; open: Open | null }
 /** `money` null: no membership. `wish` null: whoever bans may not settle it, so only the renewal is stopped, and until the owner says otherwise the unused days are to go back. */
 export async function ban(port: TeamPort, who: Who, along: Along, ground: Ground, money: Money | null, wish: Wish | null, why: string): Promise<Banned> {
   const decisionId = await shut(port, who, along, ground, "banned", money === null ? { was_member: false, money: "nothing_runs" } : { was_member: true, membership_id: money.id, money: wish ?? "end_refund" });
-  // From here on they are out. What follows is only about the money, and never undoes that.
+  // From here on they are out. What follows never undoes that. A place that stays taken harms nobody who is out.
+  await freePlaces(port, who.id).catch(() => undefined);
   return { decisionId, open: money === null ? null : await settle(port, decisionId, money, wish, why) };
+}
+/** Their yes to an event to come takes nobody's place any more. */
+async function freePlaces(port: TeamPort, personId: string): Promise<void> {
+  const said = await port.rows("event_replies", { where: [{ column: "person_id", op: "eq", value: personId }, { column: "state", op: "in", value: ["coming", "waiting"] }] });
+  const ahead = new Set((await port.rows("events", { where: [{ column: "id", op: "in", value: said.map((r) => r["event_id"]) }, { column: "starts_at", op: "gt", value: new Date(port.now()).toISOString() }] })).map((e) => String(e["id"])));
+  for (const r of said) if (ahead.has(String(r["event_id"]))) await port.update("event_replies", String(r["id"]), { state: "not_coming" });
 }
 /** Asked of Adminium again each time: a second try begins where the first one stopped. */
 export async function settle(port: TeamPort, decisionId: string, money: Money, wish: Wish | null, why: string): Promise<Open | null> {

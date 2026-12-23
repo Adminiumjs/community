@@ -3,11 +3,13 @@
  * what comes back is fixed here, so neither waits for the other.
  * What only the team opens is in `staff/pieces.tsx`: a build makes a file of every piece named here.
  */
-import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from "react";
+import { Suspense, type ComponentType, type ReactNode } from "react";
 
 import { Loading } from "../components/States.tsx";
 import type { Community, Me } from "../data/core/community.ts";
 import type { MemberPort, Row } from "../data/core/port.ts";
+import { piece } from "../lib/pieces.tsx";
+import { CaughtHere } from "./Caught.tsx";
 
 /** Report a post, an answer or a card. Opened from a post, an answer, and a member's page. */
 export interface ReportSheetProps {
@@ -40,11 +42,16 @@ export interface EventViewProps {
   callLink: string | null;
 }
 
-export const held = <P extends object>(Piece: LazyExoticComponent<ComponentType<P>>) => (props: P) => (
-  <Suspense fallback={<Loading />}>
-    <Piece {...props} />
-  </Suspense>
-);
-export const ReportSheet = held<ReportSheetProps>(lazy(() => import("../screens/helper/ReportSheet.tsx")));
-export const StartNow = held<StartNowProps>(lazy(() => import("../screens/visitor/pay/StartNow.tsx")));
-export const EventView = held<EventViewProps>(lazy(() => import("../screens/member/events/EventView.tsx")));
+export function held<P extends object>(load: () => Promise<{ default: ComponentType<P> }>): (props: P) => ReactNode {
+  const Piece = piece(load);
+  return (props: P) => (
+    <CaughtHere>
+      <Suspense fallback={<Loading />}>
+        <Piece {...props} />
+      </Suspense>
+    </CaughtHere>
+  );
+}
+export const ReportSheet = held<ReportSheetProps>(() => import("../screens/helper/ReportSheet.tsx"));
+export const StartNow = held<StartNowProps>(() => import("../screens/visitor/pay/StartNow.tsx"));
+export const EventView = held<EventViewProps>(() => import("../screens/member/events/EventView.tsx"));

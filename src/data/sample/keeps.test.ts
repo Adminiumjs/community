@@ -175,10 +175,11 @@ describe("somebody of the team", () => {
     expect((await ben.rows("reports")).map((r) => r["id"])).not.toContain(police["id"]);
     expect(await code(ben.create("reports", { source: "police", reason: "illegal" }))).toBe("403 COLUMN_FORBIDDEN");
   });
-  it("gives a place to whoever waits, and answers for nobody else", async () => {
+  it("gives a place free again, and says yes in nobody's name", async () => {
     const { team, world, id } = open();
     const yes = world.list("event_replies").find((r) => r["event_id"] === "→event:water")!;
-    expect(await code(team("ben").update("event_replies", id(yes["@label"]!), { state: "not_coming" }))).toBe("403 COLUMN_FORBIDDEN");
+    await team("ben").update("event_replies", id(yes["@label"]!), { state: "not_coming" });
+    expect(await code(team("ben").update("event_replies", id(yes["@label"]!), { state: "coming" }))).toBe("403 COLUMN_FORBIDDEN");
   });
   it("decides with a reason, once; what is decided stays, and so does whatever another row names", async () => {
     const { team, id } = open();
