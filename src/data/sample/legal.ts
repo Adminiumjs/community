@@ -1,7 +1,7 @@
 /** Pencil Harbour's own legal texts, short and made up: what a visitor of the sample reads under Terms, and on the legal pages. */
 import type { LegalShelf } from "../core/port.ts";
 
-const SELLER = "Pencil Harbour, Mara Lindqvist, Große Elbstraße 1, 22767 Hamburg, Germany. E-mail: hello@example.com";
+const SELLER = "Pencil Harbour, Mara Lindqvist, Pencil Quay 0, 00000 Harbour, Germany. E-mail: hello@example.com";
 const TEXTS: Record<"legal_notice" | "privacy" | "terms" | "withdrawal_info", string> = {
   legal_notice: `## Who runs this community\n\n${SELLER}\n\nPencil Harbour is made up. Nothing here is sold, and nobody is charged.`,
   privacy: `## What we keep about you\n\n- Your name, your e-mail address and what you write here.\n- Which membership you have, and since when. The payment service keeps your card; we never see it.\n\n## How long\n\nUntil you delete your account. Invoices stay for as long as the tax office asks.\n\n## Your rights\n\nDownload everything or delete your account under "Your account", or write to us: hello@example.com`,

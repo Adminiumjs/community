@@ -10,8 +10,10 @@ import { parseManifest, sampleBundleIssues, sampleBundleSchema } from "@adminium
 import { describe, expect, it } from "vitest";
 
 import { TABLES } from "../../manifest/tables.ts";
+import { addDays, dayIn, timeIn } from "../../i18n/format.ts";
 import { buildSample, SAMPLE_FILE } from "./bundle.ts";
 import { samplePeople, sampleRows } from "./harbour.ts";
+import { sampleMember, World } from "./memory.ts";
 
 const root = join(import.meta.dirname, "..", "..", "..");
 const read = (path: string) => readFileSync(join(root, path), "utf8");
@@ -95,5 +97,31 @@ describe("the rows keep the community's own rules", () => {
   });
   it("every hidden word and every decision gives its reason", () => {
     for (const ref of ["hides", "decisions"]) for (const row of all(ref)) expect(String(row["reason"] ?? ""), ref).not.toBe("");
+  });
+});
+
+describe("whichever day it is opened", () => {
+  // Over a change of the clocks, a leap day, the ends of short months, a year.
+  it.each([-26, 0, 17, 48, 76, 77, 140, 292, 400])("%i days later it is the same story", async (days) => {
+    const world = new World({ days });
+    const day = (cell: unknown) => dayIn(new Date(world.instant(cell as string)).toISOString(), "Europe/Berlin");
+    const today = world.today();
+    expect(today).toBe(addDays("2027-01-12", days));
+    expect(timeIn(new Date(world.now).toISOString(), "Europe/Berlin")).toBe("19:40");
+    const at = (table: string, label: string) => world.list(table).find((r) => r["@label"] === label)!;
+    const water = at("events", "event:water");
+    expect(day(water["starts_at"])).toBe(addDays(today, 2));
+    expect(timeIn(new Date(world.instant(water["starts_at"]!)).toISOString(), "Europe/Berlin")).toBe("18:00");
+    const weekday = new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "UTC" }).format(new Date(`${addDays(today, 2)}T12:00:00Z`));
+    expect(world.list("posts").some((p) => p["title"] === `${weekday}: drawing water, live`)).toBe(true);
+    expect(JSON.stringify(world.list("posts"))).not.toContain("{on:");
+    const mine = async (who: string) => (await sampleMember({ world, as: who }).memberships.mine()).memberships[0]!;
+    expect(await mine("noor")).toMatchObject({ status: "active", actions: expect.arrayContaining(["withdraw", "cancel"]) });
+    expect(await mine("elif")).toMatchObject({ status: "trialing" });
+    expect(Date.parse((await mine("elif")).trialEndsAt!)).toBeGreaterThan(world.now + 6 * 86_400_000);
+    expect(await mine("henrik")).toMatchObject({ status: "past_due" });
+    // Nobody's paid time ran out unseen, and no row is from tomorrow.
+    for (const m of world.list("memberships")) if (m["status"] === "active") expect(day(m["paid_through"]) >= today, m["@label"]!).toBe(true);
+    for (const table of ["posts", "comments", "likes", "payments", "admissions"]) for (const r of world.list(table)) expect(world.instant(r["created_at"]!), `${table} ${r["@label"]!}`).toBeLessThanOrEqual(world.now);
   });
 });

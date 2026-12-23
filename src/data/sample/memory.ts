@@ -20,7 +20,7 @@ import type { Condition, RowsQuery, TeamPort } from "../../staff/port.ts";
 import MOST from "../core/door-pages.json" with { type: "json" };
 import { Refused, type Door, type KeptDevice, type MemberPort } from "../core/port.ts";
 import { num, yes, type Row as Open } from "../core/rows.ts";
-import { samplePeople, sampleRows, SAMPLE_MOMENT, SAMPLE_ZONE, toIso } from "./harbour.ts";
+import { samplePeople, sampleRows, SAMPLE_NOW, SAMPLE_ZONE, toIso } from "./harbour.ts";
 import { Broken, judgeChange, judgeGone, judgeNew, workedOut, type Around } from "./keeps.ts";
 import { LEGAL } from "./legal.ts";
 import { drawingOf } from "./pictures.ts";
@@ -96,13 +96,16 @@ export class World implements Around {
   readonly rows: Rows = new Map();
   /** The rows the sample put in, and nothing somebody made since. */
   private sampled: Row[] = [];
-  now = SAMPLE_MOMENT;
+  now: number;
   /** Who of the team writes just now; null: a member, or the clock. */
   hand: string | null = null;
   private ids = new Map<string, string>();
   private labels = new Map<string, string>();
-  /** `empty`: as on the first evening, before anybody did anything. */
-  constructor({ empty = false }: { empty?: boolean } = {}) {
+  private days: number;
+  /** `empty`: as on the first evening, before anybody did anything. `days`: the whole community, so many days later. */
+  constructor({ empty = false, days = 0 }: { empty?: boolean; days?: number } = {}) {
+    this.days = days;
+    this.now = Date.parse(toIso(`${addDays(SAMPLE_NOW.slice(0, 10), days)}${SAMPLE_NOW.slice(10)}`));
     if (!empty) this.putSample();
   }
   get hasSample(): boolean {
@@ -110,7 +113,7 @@ export class World implements Around {
   }
   putSample(): void {
     if (this.hasSample) return;
-    for (const [table, list] of sampleRows()) {
+    for (const [table, list] of sampleRows(this.days)) {
       list.forEach((row) => this.name(table, row));
       // On a live install the owner says whose card it is.
       if (table === "team") for (const row of list) row["user_id"] = row["@label"]!.replace("team:", "");
