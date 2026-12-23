@@ -104,9 +104,14 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
         // The fee at the order, the first month once the free days are over: two payments, and both within the fourteen days.
         const dear = await at.level("Dear", { joining_fee: "10.00", trial_days: 7 });
         const who = await at.member("wait", dear);
-        await at.later(at.now() + 8 * 24 * HOUR);
-        await at.owner.caller.put("/api/v1/payments/rehearsal", { on: true });
-        await at.again(who);
+        const on = async (ms: number) => {
+          await at.later(at.now() + ms);
+          await at.owner.caller.put("/api/v1/payments/rehearsal", { on: true });
+          await at.again(who);
+        };
+        await on(7 * DAY + HOUR);
+        await until(async () => ((await at.rows("membership_periods")).filter((p) => String(p["person_id"]) === who.id && p["state"] === "paid" && Number(p["amount"]) > 0).length === 2 ? true : undefined), "the first month to be charged", 60_000, 1000);
+        await on(DAY);
         const held = await until(async () => { const h = (await readHeld(who.port))[0]; return h !== undefined && h.periods.filter((p) => p.state === "paid").length === 2 ? h : undefined; }, "both payments", 60_000, 3_000);
         const told = giveBack(held.mine, held.periods, held.earlyStart, at.now()).back;
         await declare(who.port, held);

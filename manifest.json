@@ -5544,9 +5544,48 @@
                         "ceil": {
                           "div": [
                             {
-                              "hoursBetween": [
-                                "last_price_at",
-                                "withdrew_at"
+                              "if": [
+                                {
+                                  "or": [
+                                    {
+                                      "isNull": "trial_ends_at"
+                                    },
+                                    {
+                                      "gt": [
+                                        {
+                                          "hoursBetween": [
+                                            "last_price_at",
+                                            "trial_ends_at"
+                                          ]
+                                        },
+                                        0
+                                      ]
+                                    },
+                                    {
+                                      "gt": [
+                                        {
+                                          "hoursBetween": [
+                                            "trial_ends_at",
+                                            "last_price_at"
+                                          ]
+                                        },
+                                        24
+                                      ]
+                                    }
+                                  ]
+                                },
+                                {
+                                  "hoursBetween": [
+                                    "last_price_at",
+                                    "withdrew_at"
+                                  ]
+                                },
+                                {
+                                  "hoursBetween": [
+                                    "trial_ends_at",
+                                    "withdrew_at"
+                                  ]
+                                }
                               ]
                             },
                             24
@@ -7383,7 +7422,8 @@
                       "past_due",
                       "lapsed",
                       "paused",
-                      "ending"
+                      "ending",
+                      "ended"
                     ]
                   }
                 ],

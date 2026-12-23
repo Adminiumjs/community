@@ -130,8 +130,9 @@ export const MEMBERSHIPS_TABLE: Table = table(
     money("paid_more", "Upgrades paid", { default: 0, rules: { rollup: { ...PERIODS, where: { column: "kind", eq: "difference" }, sum: "paid_part" } } }),
     // Fourteen days from the order, and until a later start: a withdrawal after that is a wish.
     int("late_mark", "Withdrew too late", { ...opt, rules: { formula: { if: [{ and: [{ gt: [{ hoursBetween: ["joined_at", "withdrew_at"] }, 14 * 24] }, { or: [{ isNull: "starts_at" }, { gt: [{ hoursBetween: ["starts_at", "withdrew_at"] }, 0] }] }] }, 1, NOTHING] } } }),
-    // Days that are left whole of the period that ran then: one that began is used up.
-    int("days_left", "Days left when they withdrew", { ...opt, rules: { formula: { max: [0, { sub: [{ daysBetween: ["last_from", "last_to"] }, { ceil: { div: [{ hoursBetween: ["last_price_at", "withdrew_at"] }, 24] } }] }] } } }),
+    // Days that are left whole of the period that ran then: one that began is used up. The first after free days began as those
+    // ended; its charge is written down a little later, and is not what the days are counted from.
+    int("days_left", "Days left when they withdrew", { ...opt, rules: { formula: { max: [0, { sub: [{ daysBetween: ["last_from", "last_to"] }, { ceil: { div: [{ if: [{ or: [{ isNull: "trial_ends_at" }, after("trial_ends_at", "last_price_at"), after("last_price_at", "trial_ends_at", 24)] }, { hoursBetween: ["last_price_at", "withdrew_at"] }, { hoursBetween: ["trial_ends_at", "withdrew_at"] }] }, 24] } }] }] } } }),
     // What a withdrawal gives back, fixed by the moment it was declared, however late it is settled: the page, the team's sheet
     // and the e-mail all read this one. The fee goes back whole; the time too, unless they asked to start early. Empty: declared
     // too late, or not to be said in one sum (an upgrade in between, a new period since, or it had ended before: then Adminium
@@ -265,7 +266,7 @@ export const WITHDRAWALS: Table = table(
   "withdrawals",
   "Withdrawal",
   "Withdrawals",
-  [id, createdAt, fk("membership_id", "memberships", "Membership", false, { unique: true, rules: { linkable: { where: [{ column: "status", in: ["scheduled", "trial", "active", "past_due", "lapsed", "paused", "ending"] }], same: [{ column: "person_id", as: "person_id" }] } } }), fk("person_id", "people", "Member"),
+  [id, createdAt, fk("membership_id", "memberships", "Membership", false, { unique: true, rules: { linkable: { where: [{ column: "status", in: ["scheduled", "trial", "active", "past_due", "lapsed", "paused", "ending", "ended"] }], same: [{ column: "person_id", as: "person_id" }] } } }), fk("person_id", "people", "Member"),
     fk("level_id", "levels", "Level", true, { rules: copied("membership_id", "level_id") })],
   { keep: KEPT_FOR_CONTRACT },
 );
