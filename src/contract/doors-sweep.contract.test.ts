@@ -56,6 +56,7 @@ describe.skipIf(why !== null)(`what is kept, and for how long${why === null ? ""
           await at.set("settings", settings!["id"], { answers_days: key === "long" ? 200 : 30 });
           await at.set("admissions", row[key]["id"], key === "short" || key === "long" ? { state: "active" } : { state: "refused", refusal_note: "We are full" });
         }
+        await at.set("settings", settings!["id"], { answers_days: 30 });
         await at.owner.port.update("admissions", String(row["after"]!["id"]), { state: "applied" }, "refused");
         await at.owner.port.update("admissions", String(row["after"]!["id"]), { state: "active" });
         const invitation = await at.make("invitations", { label: "Old friends" });
@@ -95,7 +96,9 @@ describe.skipIf(why !== null)(`what is kept, and for how long${why === null ? ""
         const pause = await at.make("decisions", { person_id: before["person_id"], admission_id: id, reason: "Three warnings", days: 7 });
         await at.set("decisions", pause["id"], { state: "paused" });
         expect(await at.row("admissions", id)).toMatchObject({ state: "paused", answers_until: before["answers_until"] });
-        await at.set("decisions", pause["id"], { state: "lifted" });
+        // The end of a pause is a decision of its own.
+        const end = await at.make("decisions", { person_id: before["person_id"], admission_id: id, reason: "It was a mistake" });
+        await at.set("decisions", end["id"], { state: "lifted" });
         expect(await at.row("admissions", id)).toMatchObject({ state: "active", answers_until: before["answers_until"] });
       });
       it("the longest of those answers go when their own time is over", async () => {
@@ -108,7 +111,8 @@ describe.skipIf(why !== null)(`what is kept, and for how long${why === null ? ""
         expect(await at.row("posts", row["back"]!["id"])).toMatchObject({ state: "shown", title: "back", body: "Words back" });
       });
       it("a year on, the decisions are gone too", async () => {
-        expect(await at.rows("decisions")).toEqual([]);
+        // The pause above is younger, and stays.
+        expect((await at.rows("decisions")).filter((d) => d["reason"] === "Looked at")).toEqual([]);
       });
     });
 });
