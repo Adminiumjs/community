@@ -10,6 +10,7 @@
   "pe.saved": "Gemt.",
   "pe.ifYouLike": "kun hvis du har lyst",
   "pe.left": {
+    "one": "{n} tilbage",
     "other": "{n} tilbage"
   },
   "pe.quote": "»{text}«",
@@ -31,7 +32,8 @@
   "pe.sentenceFor": "En sætning til {name}",
   "pe.sendNo": "Send afslaget",
   "pe.noFinal": {
-    "other": "{name} får det på e-mail med din sætning, hvis du skriver en, og uden anden begrundelse. Det, {name} har skrevet, slettes efter {days} dage; indtil da kan du stadig lukke vedkommende ind."
+    "one": "{name} får det på e-mail med din sætning, hvis du skriver en, og uden anden begrundelse. Det, {name} har skrevet, slettes efter {n} dag; indtil da kan du stadig lukke vedkommende ind.",
+    "other": "{name} får det på e-mail med din sætning, hvis du skriver en, og uden anden begrundelse. Det, {name} har skrevet, slettes efter {n} dage; indtil da kan du stadig lukke vedkommende ind."
   },
   "pe.isIn": "{name} er med og får en e-mail.",
   "pe.isOut": "{name} får dit svar på e-mail.",
@@ -41,35 +43,41 @@
   "pe.alreadyNoBy": "{by} har allerede sagt nej til {name}.",
   "pe.askedGone": "{name} spørger ikke længere.",
   "pe.ruleOff": {
-    "other": "{n} venter, selvom de kunne være kommet ind af sig selv.",
-    "one": "Nogen venter, selvom det ikke var nødvendigt."
+    "one": "{n} person venter, selvom vedkommende kunne være kommet ind af sig selv.",
+    "other": "{n} personer venter, selvom de kunne være kommet ind af sig selv."
   },
-  "pe.ruleOffSub": "Reglen, der lukker folk ind af sig selv, ser ud til at være slået fra i Adminium under Automatiseringer: »Luk folk ind, mens alle må være med« og »Luk folk ind med en invitation«. Når den er slået til, gælder den for de næste. Dem her lukker du selv ind.",
+  "pe.ruleOffSub": "Reglerne, der lukker folk ind af sig selv, ser ud til at være slået fra i Adminium under Automatiseringer: {rules}. Når de er slået til, gælder de for de næste. Dem her lukker du selv ind.",
   "pe.ruleOffAsk": "Bed ejeren om at se efter.",
   "pe.letAll": {
-    "other": "Luk disse {n} ind",
-    "one": "Luk ind"
+    "one": "Luk ind",
+    "other": "Luk disse {n} ind"
   },
   "pe.manyWait": {
-    "other": "{n} venter."
+    "one": "{n} person venter.",
+    "other": "{n} personer venter."
   },
   "pe.longestFirst": "Den, der har ventet længst, står først.",
   "pe.chooseSeveral": "Vælg flere",
   "pe.chooseOne": "Én ad gangen",
   "pe.chosen": {
+    "one": "{n} valgt",
     "other": "{n} valgt"
   },
   "pe.letNIn": {
+    "one": "Luk {n} ind",
     "other": "Luk {n} ind"
   },
   "pe.nNo": {
-    "other": "Ikke denne gang, for {n}"
+    "one": "Ikke denne gang ({n})",
+    "other": "Ikke denne gang ({n})"
   },
   "pe.nNoTitle": {
-    "other": "Vil du sige nej til {n}?"
+    "one": "Vil du sige nej til {n} person?",
+    "other": "Vil du sige nej til {n} personer?"
   },
   "pe.nNoSub": "Hver af dem får det på e-mail uden begrundelse. Du kan stadig lukke dem ind senere, en ad gangen.",
   "pe.didAll": {
+    "one": "{n} besvaret.",
     "other": "{n} besvaret."
   },
   "pe.saidNo": "Du har sagt nej til",
@@ -81,8 +89,8 @@
   "pe.afterAllSub": "{name} fik et nej på e-mail. Nu får {name} en e-mail mere om at være med.",
   "pe.people": "Personer, der venter",
   "pe.nAsk": {
-    "other": "{n} personer vil gerne være med.",
-    "one": "1 person vil gerne være med."
+    "one": "{n} person vil gerne være med.",
+    "other": "{n} personer vil gerne være med."
   },
   "pe.look": "Se",
   "pe.nobodyYet": "Her er ingen endnu",
@@ -93,6 +101,7 @@
   "pe.cameOn": "kom {day}",
   "pe.writeTo": "Skriv til {name}",
   "pe.writeAll": {
+    "one": "Skriv til alle {n}",
     "other": "Skriv til alle {n}"
   },
   "pe.writeThem": "Skriv til dem",
@@ -130,7 +139,8 @@
   "pe.s.openUntil": "åbent indtil {day}",
   "pe.s.moneyOpen": "{day}, penge uafklaret",
   "pe.quietSub": {
-    "other": "Intet besøg i {days} dage. En venlig linje gør mere end tre e-mails."
+    "one": "Intet besøg i {n} dag. En venlig linje gør mere end tre e-mails.",
+    "other": "Intet besøg i {n} dage. En venlig linje gør mere end tre e-mails."
   },
   "pe.nOf": "{n} af {total}.",
   "pe.needsFirst": "Det, der har brug for dig, står øverst.",
@@ -141,27 +151,33 @@
   "pe.msgWhom": "Hvem skriver du til?",
   "pe.msgTo": "Skriv til {name}",
   "pe.msgToMany": {
+    "one": "Skriv til {n} person",
     "other": "Skriv til {n} personer"
   },
   "pe.msgEach": "Hver enkelt får den for sig, på e-mail og her, og ser ingen andre:",
   "pe.msgOne": "Den kommer på e-mail og her. Et svar lander under Beskeder.",
   "pe.andMore": {
-    "other": "{n} flere"
+    "one": "{n} mere",
+    "other": "{n} mere"
   },
   "pe.msgFirstOnly": {
+    "one": "Den går til den første. Skriv til de andre bagefter.",
     "other": "Den går til de første {n}. Skriv til de andre bagefter."
   },
   "pe.msgAbout": "Hvad det handler om",
   "pe.msgText": "Din besked",
   "pe.send": "Send",
   "pe.sendN": {
+    "one": "Send til {n} person",
     "other": "Send til {n} personer"
   },
   "pe.msgSentOne": "{name} har fået din besked.",
   "pe.msgSent": {
+    "one": "{n} person har fået din besked.",
     "other": "{n} personer har fået din besked."
   },
   "pe.msgSome": {
+    "one": "{n} af {total} har fået den. Send igen til de andre: ingen får den to gange.",
     "other": "{n} af {total} har fået den. Send igen til de andre: ingen får den to gange."
   },
   "pe.needCard": "Du har ikke noget navnekort endnu, og medlemmer ser, hvem der skriver til dem. Bed ejeren om at lave et til dig.",
@@ -170,8 +186,8 @@
   "pe.neverHere": "aldrig her siden",
   "pe.byInvitation": "via invitationen »{name}«",
   "pe.nPosts": {
-    "other": "{n} opslag",
-    "one": "1 opslag"
+    "one": "{n} opslag",
+    "other": "{n} opslag"
   },
   "pe.wroteNothing": "Intet, der vises lige nu.",
   "pe.decided": "Det har teamet besluttet",
@@ -387,8 +403,8 @@
   "pe.weeklyNext": "Næste: {when}",
   "pe.weeklyOff": "Den er slået fra",
   "pe.weeklyMany": {
-    "other": "{n} personer har sagt ja til den.",
-    "one": "1 person har sagt ja til den."
+    "one": "{n} person har sagt ja til den.",
+    "other": "{n} personer har sagt ja til den."
   },
   "pe.weeklySettings": "Dag, tid og adresse",
   "pe.weeklyOwn": "Alle får kun det, de må læse.",
@@ -404,10 +420,12 @@
   "pe.evRecorded": "Noget fra det ligger i biblioteket",
   "pe.evOver": "Slut",
   "pe.evCame": {
+    "one": "{n} sagde ja",
     "other": "{n} sagde ja"
   },
   "pe.evNobody": "Ingen har sagt ja endnu.",
   "pe.evWait": {
+    "one": "{n} venter",
     "other": "{n} venter"
   },
   "pe.evNoLink": "intet link endnu",
@@ -441,7 +459,8 @@
   "pe.linkHour": "Medlemmer får det en time før. Du kan tilføje det senere.",
   "pe.linkWrong": "Det er ikke et link. Et link begynder med https://",
   "pe.linkLate": {
-    "other": "Intet link endnu. {n} kommer kl. {time}, og de leder efter det fra kl. {from}."
+    "one": "Intet link endnu. {n} person kommer kl. {time} og leder efter det fra kl. {from}.",
+    "other": "Intet link endnu. {n} personer kommer kl. {time} og leder efter det fra kl. {from}."
   },
   "pe.linkSoon": "Det begynder {when} og har intet link.",
   "pe.linkNow": "Det er begyndt og har intet link.",
@@ -449,6 +468,7 @@
   "pe.places": "Pladser",
   "pe.placesNone": "tomt: ingen grænse",
   "pe.placesFew": {
+    "one": "{n} har allerede sagt ja.",
     "other": "{n} har allerede sagt ja."
   },
   "pe.placesWrong": "Skriv et helt tal, eller lad det være tomt.",
@@ -474,8 +494,8 @@
   "pe.waiting": "Venter på en plads, {n}",
   "pe.waitFull": "Ingen plads er ledig. Sæt antallet af pladser op, eller vent, til nogen melder fra.",
   "pe.waitFree": {
-    "other": "{n} pladser er ledige. Den, du giver en til, får en e-mail.",
-    "one": "1 plads er ledig. Den, du giver den til, får en e-mail."
+    "one": "{n} plads er ledig. Den, du giver den til, får en e-mail.",
+    "other": "{n} pladser er ledige. Den, du giver en til, får en e-mail."
   },
   "pe.waitFreeAll": "Der er ingen grænse længere. Den, du giver en plads til, får en e-mail.",
   "pe.waitSince": "siden {when}",
@@ -487,12 +507,13 @@
   "pe.offListDone": "{name} er taget af listen.",
   "pe.whoComes": "Hvem der kommer, {n}",
   "pe.showAll": {
+    "one": "Vis alle {n}",
     "other": "Vis alle {n}"
   },
   "pe.moveTitle": "Flyt »{title}«",
   "pe.moveMany": {
-    "other": "Flyt, og giv {n} personer besked",
-    "one": "Flyt, og giv 1 person besked"
+    "one": "Flyt, og giv {n} person besked",
+    "other": "Flyt, og giv {n} personer besked"
   },
   "pe.moveNone": "Gem",
   "pe.movedTold": "Det er flyttet. De, der har sagt ja, får en e-mail.",
@@ -502,8 +523,8 @@
   "pe.whyNobody": "Ingen har sagt ja, så der sendes ingen e-mail.",
   "pe.cancelTitle": "Vil du aflyse »{title}«?",
   "pe.cancelMany": {
-    "other": "Aflys, og giv {n} personer besked",
-    "one": "Aflys, og giv 1 person besked"
+    "one": "Aflys, og giv {n} person besked",
+    "other": "Aflys, og giv {n} personer besked"
   },
   "pe.cancelNone": "Aflys det",
   "pe.cancelFinal": "Et aflyst arrangement kommer ikke tilbage. Skal det være en anden dag, så flyt det i stedet.",
@@ -553,6 +574,7 @@
   "pe.shelf": "Samling",
   "pe.hidden": "skjult",
   "pe.things": {
+    "one": "{n} ting",
     "other": "{n} ting"
   },
   "pe.shelfIn": "I {space}. Hvem der ser det: {who}.",
@@ -561,6 +583,7 @@
   "pe.shelfHidden": "Skjult. Medlemmer ser hverken samlingen eller det, der er i den.",
   "pe.shelfShut": "{space} er lukket, så ingen ser dette.",
   "pe.publishN": {
+    "one": "Offentliggør {n}",
     "other": "Offentliggør {n}"
   },
   "pe.published": "Det er i biblioteket.",
@@ -624,13 +647,13 @@
   "pe.wr.pinSub": "Indtil du frigør det.",
   "pe.wr.mail": "Giv alle besked på e-mail",
   "pe.wr.mailMany": {
-    "other": "{n} personer kan se det og ønsker sådanne e-mails.",
-    "one": "1 person kan se det og ønsker sådanne e-mails."
+    "one": "{n} person kan se det og ønsker sådanne e-mails.",
+    "other": "{n} personer kan se det og ønsker sådanne e-mails."
   },
   "pe.wr.post": "Slå op",
   "pe.wr.postMail": {
-    "other": "Slå op, og send {n} e-mails",
-    "one": "Slå op, og send 1 e-mail"
+    "one": "Slå op, og send {n} e-mail",
+    "other": "Slå op, og send {n} e-mails"
   },
   "pe.wr.before": "Det har teamet skrevet",
   "pe.wr.nothing": "Intet indtil nu.",
@@ -659,11 +682,12 @@
   "pe.im.column": "Kolonne {n}: {like}",
   "pe.im.pasted": "Indsatte adresser",
   "pe.im.lines": {
-    "other": "{n} linjer",
-    "one": "1 linje"
+    "one": "{n} linje",
+    "other": "{n} linjer"
   },
   "pe.im.cut": {
-    "other": "Kun de første {n} linjer bliver set på. Efter dem står der {more} mere: tag dem med i en ny liste."
+    "one": "Kun den første linje bliver set på. Der står {more} mere bagefter: tag dem med i en ny liste.",
+    "other": "Kun de første {n} linjer bliver set på. Der står {more} mere bagefter: tag dem med i en ny liste."
   },
   "pe.im.c.email": "E-mailadresse",
   "pe.im.c.name": "Navn",
@@ -673,6 +697,7 @@
   "pe.im.first": "De første af dem",
   "pe.im.noName": "intet",
   "pe.im.andSo": {
+    "one": "Og {n} mere.",
     "other": "Og {n} mere."
   },
   "pe.im.why": "Hvorfor må du skrive til disse personer?",
@@ -689,22 +714,23 @@
   "pe.im.once": "Én invitation hver, ingen påmindelse. Ingen er medlem, før de siger ja.",
   "pe.im.mailsOff": "E-mails er slået fra i indstillingerne, så ingen invitation kan sendes.",
   "pe.im.stopped": {
+    "one": "{n} af {total} er sendt. Forbindelsen var væk et øjeblik. Tryk igen: ingen får en til.",
     "other": "{n} af {total} er sendt. Forbindelsen var væk et øjeblik. Tryk igen: ingen får en til."
   },
   "pe.im.choose": "Vælg en. Uden den sendes ingen invitation.",
   "pe.im.send": {
-    "other": "Send {n} invitationer",
-    "one": "Send 1 invitation"
+    "one": "Send {n} invitation",
+    "other": "Send {n} invitationer"
   },
   "pe.im.going": "{n} af {total}",
   "pe.im.sent": {
-    "other": "{n} invitationer er på vej.",
-    "one": "1 invitation er på vej."
+    "one": "{n} invitation er på vej.",
+    "other": "{n} invitationer er på vej."
   },
   "pe.im.allGood": "Alle linjer er i orden",
   "pe.im.left": {
-    "other": "{n} linjer udelades",
-    "one": "1 linje udelades"
+    "one": "{n} linje udelades",
+    "other": "{n} linjer udelades"
   },
   "pe.im.faults": "Linjer, der udelades",
   "pe.im.line": "Linje",
@@ -722,6 +748,7 @@
   "pe.im.kept": "Adresser på personer, der ikke bliver medlem, slettes efter 90 dage. En adresse, du sletter, kan inviteres igen via en senere liste.",
   "pe.im.over": "virker ikke længere",
   "pe.im.sendRest": {
+    "one": "Send den, der mangler",
     "other": "Send de {n}, der mangler"
   },
   "pe.im.end": "Afslut invitationen",
@@ -738,12 +765,15 @@
   "pe.namesakeSub": "Det kan være et tilfælde. Er det ment som bedrag, så skriv til vedkommende, eller udeluk vedkommende. Er det virkelig en fra teamet, forbinder du personen under Indstillinger, Team.",
   "pe.namesakeTag": "Hedder som en fra teamet",
   "pe.didSome": {
-    "other": ""
+    "one": "{n} havde allerede fået svar.",
+    "other": "{n} havde allerede fået svar."
   },
   "pe.im.nSent": {
-    "other": ""
+    "one": "{n} sendt",
+    "other": "{n} sendt"
   },
   "pe.im.nJoined": {
-    "other": ""
+    "one": "{n} kom med",
+    "other": "{n} kom med"
   }
 }

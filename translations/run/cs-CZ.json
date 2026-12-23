@@ -20,8 +20,10 @@
   "rn.moreFit": "Je jich víc. Napište pár písmen jména.",
   "rn.noName": "Někdo beze jména",
   "rn.people": {
-    "other": "{n} os.",
-    "one": "1 os."
+    "one": "{n} člověk",
+    "few": "{n} lidé",
+    "many": "{n} člověka",
+    "other": "{n} lidí"
   },
   "rn.newSpace": "Nová sekce",
   "rn.aNewSpace": "Nová sekce",
@@ -34,12 +36,18 @@
   "rn.shut": "Zavřeno",
   "rn.onlyTeam": "jen tým",
   "rn.seenAll": {
-    "other": "Všichni, {n} os."
+    "one": "Všichni, {n} člověk",
+    "few": "Všichni, {n} lidé",
+    "many": "Všichni, {n} člověka",
+    "other": "Všichni, {n} lidí"
   },
   "rn.seenLevels": "{levels}, {people}",
   "rn.seenNobody": "Nikdo: žádná úroveň ji neotevírá",
   "rn.seenInvited": {
-    "other": "Pozvaní: {n}"
+    "one": "{n} pozvaný",
+    "few": "{n} pozvaní",
+    "many": "{n} pozvaného",
+    "other": "{n} pozvaných"
   },
   "rn.kind": "Druh",
   "rn.kind.talk": "Povídání",
@@ -74,15 +82,19 @@
   "rn.theyAnswer": "Mohou odpovídat. Příspěvky píše jen tým.",
   "rn.theyRead": "Mohou číst. Píše jen tým.",
   "rn.somePaused": {
-    "other": "Jen číst smí ti, komu tým pozastavil přístup: {n}.",
-    "one": "1 z nich má od týmu pozastavený přístup a může jen číst."
+    "one": "{n} z nich má od týmu pozastavený přístup a může jen číst.",
+    "few": "{n} z nich mají od týmu pozastavený přístup a mohou jen číst.",
+    "many": "{n} z nich má od týmu pozastavený přístup a může jen číst.",
+    "other": "{n} z nich má od týmu pozastavený přístup a může jen číst."
   },
   "rn.onceOpen": "Až ji otevřete. Teď ji vidí jen tým.",
   "rn.membersSpace": "Tuto sekci mají všichni členové",
   "rn.membersSpaceSub": "Jsou v ní jmenovky. Bez ní by žádný příspěvek neměl jméno, a proto ji nejde zavřít ani nechat jen pro někoho.",
   "rn.soldTitle": {
-    "other": "{levels} už má {n} os. a tato sekce k tomu patří",
-    "one": "{levels} má 1 člověk a tato sekce k tomu patří"
+    "one": "{n} člověk má {levels} a tato sekce k tomu patří",
+    "few": "{n} lidé mají {levels} a tato sekce k tomu patří",
+    "many": "{n} člověka má {levels} a tato sekce k tomu patří",
+    "other": "{n} lidí má {levels} a tato sekce k tomu patří"
   },
   "rn.soldSub": "Co si někdo koupil, nemůžete vzít ze dne na den. Oznamte změnu aspoň 30 dní předem, nebo pro nové lidi vytvořte novou úroveň bez této sekce.",
   "rn.toLevel": "Přejít: {name}",
@@ -136,34 +148,50 @@
   "rn.leaveOpen": "Nechat otevřené",
   "rn.closeEmpty": "Zatím je prázdná. Můžete ji znovu otevřít.",
   "rn.closePosts": {
-    "other": "Příspěvky ({n}) a jejich odpovědi pak uvidí jen tým. Nic se nesmaže. Můžete ji znovu otevřít.",
-    "one": "1 příspěvek a odpovědi na něj pak uvidí jen tým. Nic se nesmaže. Můžete ji znovu otevřít."
+    "one": "{n} příspěvek a odpovědi na něj pak uvidí jen tým. Nic se nesmaže. Můžete ji znovu otevřít.",
+    "few": "{n} příspěvky a odpovědi na ně pak uvidí jen tým. Nic se nesmaže. Můžete ji znovu otevřít.",
+    "many": "{n} příspěvku a odpovědi na ně pak uvidí jen tým. Nic se nesmaže. Můžete ji znovu otevřít.",
+    "other": "{n} příspěvků a odpovědi na ně pak uvidí jen tým. Nic se nesmaže. Můžete ji znovu otevřít."
   },
   "rn.closeThings": "Co v ní je, pak uvidí jen tým. Příspěvky: {n}. Položky v knihovně: {things}. Nic se nesmaže. Můžete ji znovu otevřít.",
   "rn.closeEvents": {
-    "other": "Naplánované akce v ní: {n}. Dokud sekci znovu neotevřete, nikdo neotevře jejich stránky ani se nedostane k hovorům.",
-    "one": "Je v ní naplánovaná 1 akce. Dokud sekci znovu neotevřete, nikdo neotevře její stránku ani se nedostane k hovoru."
+    "one": "Je v ní naplánovaná {n} akce. Dokud sekci znovu neotevřete, nikdo neotevře její stránku ani se nedostane k hovoru.",
+    "few": "Jsou v ní naplánované {n} akce. Dokud sekci znovu neotevřete, nikdo neotevře jejich stránky ani se nedostane k hovorům.",
+    "many": "Je v ní naplánováno {n} akce. Dokud sekci znovu neotevřete, nikdo neotevře jejich stránky ani se nedostane k hovorům.",
+    "other": "Je v ní naplánováno {n} akcí. Dokud sekci znovu neotevřete, nikdo neotevře jejich stránky ani se nedostane k hovorům."
   },
   "rn.closePaid": {
-    "other": "{levels} už má {n} os. a tato sekce k tomu patří. Zavřete ji, jen když musíte, a jen nakrátko. Pokud ji chcete vzít natrvalo, nejdřív to oznamte v části Úrovně.",
-    "one": "{levels} má 1 člověk a tato sekce k tomu patří. Zavřete ji, jen když musíte, a jen nakrátko. Pokud ji chcete vzít natrvalo, nejdřív to oznamte v části Úrovně."
+    "one": "{n} člověk má {levels} a tato sekce k tomu patří. Zavřete ji, jen když musíte, a jen nakrátko. Pokud ji chcete vzít natrvalo, nejdřív to oznamte v části Úrovně.",
+    "few": "{n} lidé mají {levels} a tato sekce k tomu patří. Zavřete ji, jen když musíte, a jen nakrátko. Pokud ji chcete vzít natrvalo, nejdřív to oznamte v části Úrovně.",
+    "many": "{n} člověka má {levels} a tato sekce k tomu patří. Zavřete ji, jen když musíte, a jen nakrátko. Pokud ji chcete vzít natrvalo, nejdřív to oznamte v části Úrovně.",
+    "other": "{n} lidí má {levels} a tato sekce k tomu patří. Zavřete ji, jen když musíte, a jen nakrátko. Pokud ji chcete vzít natrvalo, nejdřív to oznamte v části Úrovně."
   },
   "rn.saveNamed": "Uložit {name}?",
   "rn.gain": {
-    "other": "Nově ji uvidí {n} os.: {names}.",
-    "one": "Nově ji uvidí 1 člověk: {names}."
+    "one": "Nově ji uvidí {n} člověk: {names}.",
+    "few": "Nově ji uvidí {n} lidé: {names}.",
+    "many": "Nově ji uvidí {n} člověka: {names}.",
+    "other": "Nově ji uvidí {n} lidí: {names}."
   },
   "rn.lose": {
-    "other": "Už ji neuvidí {n} os.: {names}. Co napsali, zůstane na místě pro všechny, kdo ji vidí dál.",
-    "one": "Už ji neuvidí 1 člověk: {names}. Co napsal, zůstane na místě pro všechny, kdo ji vidí dál."
+    "one": "Už ji neuvidí {n} člověk: {names}. Co napsal, zůstane na místě pro všechny, kdo ji vidí dál.",
+    "few": "Už ji neuvidí {n} lidé: {names}. Co napsali, zůstane na místě pro všechny, kdo ji vidí dál.",
+    "many": "Už ji neuvidí {n} člověka: {names}. Co napsali, zůstane na místě pro všechny, kdo ji vidí dál.",
+    "other": "Už ji neuvidí {n} lidí: {names}. Co napsali, zůstane na místě pro všechny, kdo ji vidí dál."
   },
   "rn.namesMore": {
-    "other": "{names} a další ({n})"
+    "one": "{names} a {n} další",
+    "few": "{names} a {n} další",
+    "many": "{names} a {n} dalšího",
+    "other": "{names} a {n} dalších"
   },
   "rn.nowFree": "Patřila k {levels}. Odteď je zdarma pro všechny členy, i pro ty, kdo nic neplatí.",
   "rn.levelsOpen": "Odteď patří k {levels}, i na stránce s nabídkou.",
   "rn.manySpaces": {
-    "other": "Počet sekcí {n} na {n} os. je hodně."
+    "one": "S {n} sekcí se rozhovory tříští.",
+    "few": "S {n} sekcemi se rozhovory tříští.",
+    "many": "S {n} sekce se rozhovory tříští.",
+    "other": "S {n} sekcemi se rozhovory tříští."
   },
   "rn.manySpacesSub": "Tři živé jsou lepší než dvanáct prázdných.",
   "rn.aDay": "Za den",
@@ -214,8 +242,10 @@
   "rn.levelNameHint": "Slovo, které se členům bude líbit, například Přátelé nebo Ateliér.",
   "rn.nobodyHas": "Zatím ji nikdo nemá.",
   "rn.haveIt": {
-    "other": "Už ji má {n} os..",
-    "one": "Má ji jeden člověk."
+    "one": "Má ji jeden člověk.",
+    "few": "Mají ji {n} lidé.",
+    "many": "Má ji {n} člověka.",
+    "other": "Má ji {n} lidí."
   },
   "rn.charged": "Účtuje se",
   "rn.everyMany": "Délka období ({unit})",
@@ -236,8 +266,10 @@
   "rn.movesTermSub": "Dny pauzy se přičtou k době, po kterou musí člen zůstat.",
   "rn.nothingChanged": "Nic se nezměnilo.",
   "rn.savedGain": {
-    "other": "Uloženo. Platí to hned pro všechny, kdo ji mají ({n} os.).",
-    "one": "Uloženo. Platí to hned pro toho jednoho člověka, který ji má."
+    "one": "Uloženo. Platí to hned pro jediného člověka, který ji má.",
+    "few": "Uloženo. Platí to hned pro {n} lidi, kteří ji mají.",
+    "many": "Uloženo. Platí to hned pro {n} člověka, kteří ji mají.",
+    "other": "Uloženo. Platí to hned pro {n} lidí, kteří ji mají."
   },
   "rn.moreOn": "Víc k úrovni {name}",
   "rn.seeOffer": "Zobrazit stránku s nabídkou",
@@ -255,8 +287,10 @@
   "rn.allFree": "Teď je všechno zdarma.",
   "rn.allFreeSub": "Pro začátek je to dobré. Přidejte úroveň, až budete mít něco, za co lidé chtějí platit.",
   "rn.someOnOffer": {
-    "other": "Úrovně na stránce s nabídkou: {n}.",
-    "one": "Na stránce s nabídkou je 1 úroveň."
+    "one": "Na stránce s nabídkou je {n} úroveň.",
+    "few": "Na stránce s nabídkou jsou {n} úrovně.",
+    "many": "Na stránce s nabídkou je {n} úrovně.",
+    "other": "Na stránce s nabídkou je {n} úrovní."
   },
   "rn.withTax": "Ceny jsou včetně daně.",
   "rn.testService": "zkušební službu",
@@ -293,20 +327,26 @@
   "rn.notNow": "Teď ne",
   "rn.done": "Hotovo",
   "rn.boughtOldText": {
-    "other": "Starý text si koupilo {n} os. a platí pro ně dál. Nový je pro ty, kdo se přidají odteď.",
-    "one": "Starý text si koupil jeden člověk a platí pro něj dál. Nový je pro ty, kdo se přidají odteď."
+    "one": "Starý text si koupil jeden člověk a platí pro něj dál. Nový je pro ty, kdo se přidají odteď.",
+    "few": "Starý text si koupili {n} lidé a platí pro ně dál. Nový je pro ty, kdo se přidají odteď.",
+    "many": "Starý text si koupilo {n} člověka a platí pro ně dál. Nový je pro ty, kdo se přidají odteď.",
+    "other": "Starý text si koupilo {n} lidí a platí pro ně dál. Nový je pro ty, kdo se přidají odteď."
   },
   "rn.boughtAsWas": {
-    "other": "V této podobě si ji koupilo {n} os. a zůstane jim.",
-    "one": "V této podobě si ji koupil jeden člověk a zůstane mu."
+    "one": "V této podobě si ji koupil jeden člověk a zůstane mu.",
+    "few": "V této podobě si ji koupili {n} lidé a zůstane jim.",
+    "many": "V této podobě si ji koupilo {n} člověka a zůstane jim.",
+    "other": "V této podobě si ji koupilo {n} lidí a zůstane jim."
   },
   "rn.loses": "Už by neotevírala: {spaces}.",
   "rn.losesNow": "Odteď už neotevírá: {spaces}. Kdo nemá jiný přístup, už tam nic neuvidí.",
   "rn.termsHarder": "Podmínky se zpřísní: jak dlouho je třeba zůstat nebo kdy je možná pauza.",
   "rn.forkSays": "Pro nové lidi vytvoříme druhou úroveň s tímto názvem. Stará {name} zmizí ze stránky s nabídkou a všem, kdo ji mají, zůstane, jak je.",
   "rn.wasAnnounced": {
-    "other": "Tuto změnu jste oznámili a její den nastal. Platí hned pro všechny, kdo úroveň mají ({n} os.).",
-    "one": "Tuto změnu jste oznámili a její den nastal. Platí hned pro toho jednoho člověka, který úroveň má."
+    "one": "Tuto změnu jste oznámili a její den nastal. Platí hned pro jediného člověka, který úroveň má.",
+    "few": "Tuto změnu jste oznámili a její den nastal. Platí hned pro {n} lidi, kteří úroveň mají.",
+    "many": "Tuto změnu jste oznámili a její den nastal. Platí hned pro {n} člověka, kteří úroveň mají.",
+    "other": "Tuto změnu jste oznámili a její den nastal. Platí hned pro {n} lidí, kteří úroveň mají."
   },
   "rn.priceTitle": "{name} za {price}?",
   "rn.raiseTo": "Zvýšit na {price}",
@@ -316,58 +356,82 @@
   "rn.payNew": "platí ode dneška {price}.",
   "rn.keepOld": {
     "one": "*Jediný člen s úrovní {name}* zůstává na {price}. Uložením se pro něj nic nemění.",
-    "other": "*Stávající členové s úrovní {name} ({n} os.)* zůstávají na {price}. Uložením se pro ně nic nemění."
+    "few": "*{n} členové s úrovní {name}* zůstávají na {price}. Uložením se pro ně nic nemění.",
+    "many": "*{n} člena s úrovní {name}* zůstává na {price}. Uložením se pro ně nic nemění.",
+    "other": "*{n} členů s úrovní {name}* zůstává na {price}. Uložením se pro ně nic nemění."
   },
   "rn.wordsToo": "I nový text je pro nové členy.",
   "rn.askNext": "Potom se jich můžete zeptat na novou cenu.",
   "rn.whoHasNow": "Co platí členové s úrovní {name}",
   "rn.nobodyToAsk": "Každý, kdo ji má, platí {price}, už dostal otázku, nebo má určený den. Není už koho se ptát.",
   "rn.askSays": {
-    "other": "Původní cenu platí ještě {n} os.. Můžeme se každého e-mailem zeptat, jestli souhlasí s {price}. Kdo neodpoví, tomu zůstane stará cena. Souhlas platí od obnovení, které je nejméně 30 dní daleko.",
-    "one": "Jeden člověk platí ještě původní cenu. Můžeme se ho e-mailem zeptat, jestli souhlasí s {price}. Když neodpoví, zůstane mu stará cena. Souhlas platí od obnovení, které je nejméně 30 dní daleko."
+    "one": "Jeden člověk platí ještě původní cenu. Můžeme se ho e-mailem zeptat, jestli souhlasí s cenou {price}. Když neodpoví, zůstane mu stará. Souhlas platí od obnovení, které je nejméně 30 dní daleko.",
+    "few": "{n} lidé platí ještě původní cenu. Můžeme se každého e-mailem zeptat, jestli souhlasí s cenou {price}. Kdo neodpoví, tomu zůstane stará. Souhlas platí od obnovení, které je nejméně 30 dní daleko.",
+    "many": "{n} člověka platí ještě původní cenu. Můžeme se každého e-mailem zeptat, jestli souhlasí s cenou {price}. Kdo neodpoví, tomu zůstane stará. Souhlas platí od obnovení, které je nejméně 30 dní daleko.",
+    "other": "{n} lidí platí ještě původní cenu. Můžeme se každého e-mailem zeptat, jestli souhlasí s cenou {price}. Kdo neodpoví, tomu zůstane stará. Souhlas platí od obnovení, které je nejméně 30 dní daleko."
   },
   "rn.moveSays": {
-    "other": "Původní cenu platí ještě {n} os.. Lze je převést na {price}. Každý dostane e-mail se dnem, od kdy to platí, a s tím, jak předtím odejít. Vyšší cena začne prvním obnovením, které je nejméně 30 dní daleko. Jestli to smíte bez souhlasu, záleží na právu, které pro ně platí: nejdřív se zeptejte.",
-    "one": "Jeden člověk platí ještě původní cenu. Lze ho převést na {price}. Dostane e-mail se dnem, od kdy to platí, a s tím, jak předtím odejít. Vyšší cena začne prvním obnovením, které je nejméně 30 dní daleko. Jestli to smíte bez souhlasu, záleží na právu, které pro něj platí: nejdřív se zeptejte."
+    "one": "Jeden člověk platí ještě původní cenu. Lze ho převést na {price}. Dostane e-mail se dnem, od kdy to platí, a s tím, jak předtím odejít. Vyšší cena začne prvním obnovením, které je nejméně 30 dní daleko. Jestli to smíte bez souhlasu, záleží na právu, které pro něj platí: nejdřív se zeptejte.",
+    "few": "{n} lidé platí ještě původní cenu. Lze je převést na {price}. Každý dostane e-mail se dnem, od kdy to platí, a s tím, jak předtím odejít. Vyšší cena začne prvním obnovením, které je nejméně 30 dní daleko. Jestli to smíte bez souhlasu, záleží na právu, které pro ně platí: nejdřív se zeptejte.",
+    "many": "{n} člověka platí ještě původní cenu. Lze je převést na {price}. Každý dostane e-mail se dnem, od kdy to platí, a s tím, jak předtím odejít. Vyšší cena začne prvním obnovením, které je nejméně 30 dní daleko. Jestli to smíte bez souhlasu, záleží na právu, které pro ně platí: nejdřív se zeptejte.",
+    "other": "{n} lidí platí ještě původní cenu. Lze je převést na {price}. Každý dostane e-mail se dnem, od kdy to platí, a s tím, jak předtím odejít. Vyšší cena začne prvním obnovením, které je nejméně 30 dní daleko. Jestli to smíte bez souhlasu, záleží na právu, které pro ně platí: nejdřív se zeptejte."
   },
   "rn.switchSays": "Vaše komunita je v Německu a Adminium by lidi převedlo na {price} bez ptaní. Zapněte tam, že vyšší cena potřebuje souhlas člena. Do té doby se nikdo nepřevede.",
   "rn.askThem": {
-    "other": "Zeptat se e-mailem ({n})",
-    "one": "Zeptat se e-mailem"
+    "one": "Zeptat se e-mailem",
+    "few": "Zeptat se {n} lidí e-mailem",
+    "many": "Zeptat se {n} člověka e-mailem",
+    "other": "Zeptat se {n} lidí e-mailem"
   },
   "rn.moveThem": {
-    "other": "Převést na novou cenu ({n})",
-    "one": "Převést na novou cenu"
+    "one": "Převést na novou cenu",
+    "few": "Převést {n} lidi na novou cenu",
+    "many": "Převést {n} člověka na novou cenu",
+    "other": "Převést {n} lidí na novou cenu"
   },
   "rn.letThemKeep": "Nechat jim jejich cenu",
   "rn.askedOpen": {
-    "other": "Na otázku o ceně {price} ještě neodpovědělo {n} os..",
-    "one": "Na otázku o ceně {price} ještě neodpověděl jeden člověk."
+    "one": "Jeden člověk dostal otázku na cenu {price} a ještě neodpověděl.",
+    "few": "{n} lidé dostali otázku na cenu {price} a ještě neodpověděli.",
+    "many": "{n} člověka dostalo otázku na cenu {price} a ještě neodpovědělo.",
+    "other": "{n} lidí dostalo otázku na cenu {price} a ještě neodpovědělo."
   },
   "rn.agreed": {
-    "other": "S cenou {price} souhlasí {n} os..",
-    "one": "S cenou {price} souhlasí jeden člověk."
+    "one": "S cenou {price} souhlasí jeden člověk.",
+    "few": "S cenou {price} souhlasí {n} lidé.",
+    "many": "S cenou {price} souhlasí {n} člověka.",
+    "other": "S cenou {price} souhlasí {n} lidí."
   },
   "rn.wereAsked": {
-    "other": "E-mail dostalo {n} os.. Dokud nebudou souhlasit, cena se jim nemění.",
-    "one": "E-mail dostal jeden člověk. Dokud nebude souhlasit, cena se mu nemění."
+    "one": "E-mail dostal jeden člověk. Dokud nebude souhlasit, cena se mu nemění.",
+    "few": "E-mail dostali {n} lidé. Dokud nebudou souhlasit, cena se jim nemění.",
+    "many": "E-mail dostalo {n} člověka. Dokud nebudou souhlasit, cena se jim nemění.",
+    "other": "E-mail dostalo {n} lidí. Dokud nebudou souhlasit, cena se jim nemění."
   },
   "rn.wereMoved": {
-    "other": "Na novou cenu přejde {n} os.. Každý dostal e-mail se dnem.",
-    "one": "Na novou cenu přejde jeden člověk a dostal e-mail se dnem."
+    "one": "Na novou cenu přejde jeden člověk a dostal e-mail se dnem.",
+    "few": "Na novou cenu přejdou {n} lidé. Každý dostal e-mail se dnem.",
+    "many": "Na novou cenu přejde {n} člověka. Každý dostal e-mail se dnem.",
+    "other": "Na novou cenu přejde {n} lidí. Každý dostal e-mail se dnem."
   },
   "rn.paySame": {
-    "other": "Už ji platí {n} os..",
-    "one": "Už ji platí jeden člověk."
+    "one": "Už ji platí jeden člověk.",
+    "few": "Už ji platí {n} lidé.",
+    "many": "Už ji platí {n} člověka.",
+    "other": "Už ji platí {n} lidí."
   },
   "rn.notReached": {
-    "other": "Teď se nepodařilo převést {n} os.. Zkuste to později.",
-    "one": "Teď se nepodařilo převést jednoho člověka. Zkuste to později."
+    "one": "Teď se nepodařilo převést jednoho člověka. Zkuste to později.",
+    "few": "Teď se nepodařilo převést {n} lidi. Zkuste to později.",
+    "many": "Teď se nepodařilo převést {n} člověka. Zkuste to později.",
+    "other": "Teď se nepodařilo převést {n} lidí. Zkuste to později."
   },
   "rn.whatTheyPay": "Co platí",
   "rn.tellThem": {
-    "other": "Dát vědět členům s úrovní {name} ({n} os.)",
-    "one": "Dát vědět jedinému členovi s úrovní {name}"
+    "one": "Dát vědět jedinému členovi s úrovní {name}",
+    "few": "Dát vědět {n} členům s úrovní {name}",
+    "many": "Dát vědět {n} členům s úrovní {name}",
+    "other": "Dát vědět {n} členům s úrovní {name}"
   },
   "rn.whatChanges": "Co se mění",
   "rn.noticeLoses": "{name} už neotevírá: {spaces}.",
@@ -380,8 +444,10 @@
   "rn.unusedBack": "Kdo kvůli tomu odejde, dostane zpět peníze za nevyužité dny. Tlačítko stisknete u každého sami.",
   "rn.changeWaits": "Samotná úroveň zůstane do toho dne, jak je. Pak vám tato stránka a část Dnes připomenou, abyste změnu provedli.",
   "rn.sendMails": {
-    "other": "Odeslat e-maily ({n})",
-    "one": "Odeslat 1 e-mail"
+    "one": "Odeslat {n} e-mail",
+    "few": "Odeslat {n} e-maily",
+    "many": "Odeslat {n} e-mailu",
+    "other": "Odeslat {n} e-mailů"
   },
   "rn.noticeSent": "Odesláno. Před {day} se nic nezmění.",
   "rn.byTheYear": "{name} na rok",
@@ -396,8 +462,10 @@
   "rn.offNamed": "Stáhnout {name} ze stránky s nabídkou?",
   "rn.endSub": "Nikdo ji nemá. Zmizí ze stránky s nabídkou i odtud. Můžete ji vrátit.",
   "rn.offSub": {
-    "other": "Odteď ji nikdo nemůže koupit. Kdo ji má ({n} os.), tomu zůstane i se sekcemi a za jeho cenu, dokud neodejde.",
-    "one": "Odteď ji nikdo nemůže koupit. Jedinému člověku, který ji má, zůstane i se sekcemi a za jeho cenu, dokud neodejde."
+    "one": "Odteď ji nikdo nemůže koupit. Jedinému člověku, který ji má, zůstane i se sekcemi a za jeho cenu, dokud neodejde.",
+    "few": "Odteď ji nikdo nemůže koupit. {n} lidem, kteří ji mají, zůstane i se sekcemi a za jejich cenu, dokud neodejdou.",
+    "many": "Odteď ji nikdo nemůže koupit. {n} lidem, kteří ji mají, zůstane i se sekcemi a za jejich cenu, dokud neodejdou.",
+    "other": "Odteď ji nikdo nemůže koupit. {n} lidem, kteří ji mají, zůstane i se sekcemi a za jejich cenu, dokud neodejdou."
   },
   "rn.endOthers": "Pokud má skončit i pro ně, dejte jim vědět nejméně 30 dní předem a pak každé členství ukončete na stránce člena.",
   "rn.ended": "{name}: odloženo.",
@@ -415,8 +483,10 @@
   "rn.goodDay": "Dobrý den.",
   "rn.goodDayName": "Dobrý den, {name}.",
   "rn.manyIn": {
-    "other": "Je tu {n} os..",
-    "one": "Je tu jeden člověk."
+    "one": "Je tu jeden člověk.",
+    "few": "Jsou tu {n} lidé.",
+    "many": "Je tu {n} člověka.",
+    "other": "Je tu {n} lidí."
   },
   "rn.oneMore": "Ještě jedna věc.",
   "rn.oneMoreSub": "Všechno je připravené pro prvního člověka.",
@@ -454,8 +524,10 @@
   "rn.linkOver": "Tento odkaz platil do {day}. Teď se s ním nikdo dovnitř nedostane.",
   "rn.notUsed": "Zatím ho nikdo nepoužil. Osobní zpráva funguje líp než příspěvek kdesi.",
   "rn.used": {
-    "other": "Přišlo s ním lidí: {n}.",
-    "one": "Přišel s ním 1 člověk."
+    "one": "Přišel s ním {n} člověk.",
+    "few": "Přišli s ním {n} lidé.",
+    "many": "Přišlo s ním {n} člověka.",
+    "other": "Přišlo s ním {n} lidí."
   },
   "rn.linkSkips": "Kdo má tento odkaz, dostane se dovnitř hned a nečeká na váš souhlas.",
   "rn.whoIsIn": "Kdo tu je",
@@ -518,12 +590,17 @@
   "rn.someMessages": "Týmu napsalo víc lidí.",
   "rn.readThem": "Přečíst",
   "rn.noVisit": {
-    "other": "Bez návštěvy déle než {days} dnů."
+    "one": "{n} den bez návštěvy.",
+    "few": "{n} dny bez návštěvy.",
+    "many": "{n} dne bez návštěvy.",
+    "other": "{n} dní bez návštěvy."
   },
   "rn.seeWho": "Zobrazit kdo",
   "rn.startLeft": {
-    "other": "Ze seznamu pro začátek ještě zbývá: {n}",
-    "one": "Ze seznamu pro začátek zbývá jedna věc"
+    "one": "Ze seznamu pro začátek zbývá jedna věc",
+    "few": "Ze seznamu pro začátek zbývají {n} věci",
+    "many": "Ze seznamu pro začátek zbývá {n} věci",
+    "other": "Ze seznamu pro začátek zbývá {n} věcí"
   },
   "rn.myCard": "Moje jmenovka",
   "rn.myCardSub": "Členové ji vidí vedle toho, co píšete.",
@@ -566,17 +643,29 @@
   "rn.firstPost": "{name}: první příspěvek, {when}. Zatím nikdo neodpověděl.",
   "rn.readWhole": "Přečíst celé",
   "rn.manyWait": {
-    "other": "Otázky, které čekají na odpověď: {n}"
+    "one": "{n} otázka čeká na odpověď",
+    "few": "{n} otázky čekají na odpověď",
+    "many": "{n} otázky čeká na odpověď",
+    "other": "{n} otázek čeká na odpověď"
   },
   "rn.oldestFirst": "Začněte nejstarší.",
   "rn.showTen": {
-    "other": "Zobrazit nejstarší ({n})"
+    "one": "Zobrazit {n} nejstarší",
+    "few": "Zobrazit {n} nejstarší",
+    "many": "Zobrazit {n} nejstaršího",
+    "other": "Zobrazit {n} nejstarších"
   },
   "rn.theOldest": {
-    "other": "Nejstarší ({n})"
+    "one": "{n} nejstarší",
+    "few": "{n} nejstarší",
+    "many": "{n} nejstaršího",
+    "other": "{n} nejstarších"
   },
   "rn.nWaiting": {
-    "other": "čeká: {n}"
+    "one": "{n} čeká",
+    "few": "{n} čekají",
+    "many": "{n} čeká",
+    "other": "{n} čeká"
   },
   "rn.answered": "Vaše odpověď je tam.",
   "rn.answerTo": "Vaše odpověď: {name}",
@@ -614,8 +703,10 @@
   "rn.miss.rules": "Zatím bez pravidel",
   "rn.miss.seller": "Chybí, kdo to provozuje",
   "rn.miss.texts": {
-    "other": "Texty, které jsou zatím koncepty: {n}",
-    "one": "1 text je zatím koncept"
+    "one": "{n} text je zatím jen v konceptu",
+    "few": "{n} texty jsou zatím jen v konceptu",
+    "many": "{n} textu je zatím jen v konceptu",
+    "other": "{n} textů je zatím jen v konceptu"
   },
   "rn.miss.team": "Zatím žádná jmenovka",
   "rn.errRange": "Celé číslo od {min} do {max}.",
@@ -733,33 +824,42 @@
   "rn.waySub.invitation": "Ostatní si přečtou vaši stránku, ale přidat se nemohou.",
   "rn.joinFromNow": "Platí pro ty, kdo požádají odteď. Kdo je uvnitř, zůstává.",
   "rn.stillWait": {
-    "other": "Na váš souhlas ještě čeká {n} os.: najdete je v části Členové.",
-    "one": "Na váš souhlas ještě čeká 1 člověk: najdete ho v části Členové."
+    "one": "Na váš souhlas ještě čeká {n} člověk: najdete ho v části Členové.",
+    "few": "Na váš souhlas ještě čekají {n} lidé: najdete je v části Členové.",
+    "many": "Na váš souhlas ještě čeká {n} člověka: najdete je v části Členové.",
+    "other": "Na váš souhlas ještě čeká {n} lidí: najdete je v části Členové."
   },
   "rn.freeJoining": "Přidat se lze zdarma",
   "rn.freeJoiningSub": "Vypnuto: kdo se přidá odteď, potřebuje nejdřív úroveň.",
   "rn.freeOffNoLevel": "Zatím není žádná úroveň. Bez ní by se dovnitř nedostal nikdo nový.",
   "rn.keeping": "Jak dlouho se co uchovává",
   "rn.answersDays": "Odpovědi na vaše otázky (dny)",
-  "rn.answersDaysHint": "Počítá se od vašeho ano nebo ne. Pak se smažou.",
+  "rn.answersDaysHint": "Počítá se od vašeho ano, pro lidi, které přijmete odteď. Odmítnutá žádost se po 90 dnech smaže celá i s odpověďmi.",
   "rn.keepIn": "Členové zůstanou přihlášení (dny)",
   "rn.keepInHint": "Pak potřebují nový odkaz e-mailem.",
   "rn.idle": "Odhlášení po nepřítomnosti (dny)",
   "rn.idleHint": "Na sdíleném počítači je kratší doba bezpečnější.",
   "rn.freeOffTitle": "Tyto sekce jsou pořád otevřené",
   "rn.freeOffSays": {
-    "other": "Sekce otevřené všem členům ({n}): {names}. Číst a psát v nich pořád může i {n} os. bez úrovně.",
-    "one": "Jedna sekce je otevřená všem členům: {names}. Číst a psát v ní pořád může i {n} os. bez úrovně."
+    "one": "Jedna sekce je otevřená všem členům: {names}.",
+    "few": "{n} sekce jsou otevřené všem členům: {names}.",
+    "many": "{n} sekce je otevřeno všem členům: {names}.",
+    "other": "{n} sekcí je otevřených všem členům: {names}."
   },
   "rn.whichMove": "Zavřít lidem bez úrovně",
   "rn.onlyFor": "Otevřeno jen pro ty, kdo mají",
   "rn.moveSpaces": {
-    "other": "Změnit ({n})"
+    "one": "Změnit {n} sekci",
+    "few": "Změnit {n} sekce",
+    "many": "Změnit {n} sekce",
+    "other": "Změnit {n} sekcí"
   },
   "rn.leaveAllOpen": "Nechat otevřené",
   "rn.thenShut": {
-    "other": "{n} os. bez úrovně je pak už neotevře. Co napsali, zůstane.",
-    "one": "1 člověk bez úrovně je pak už neotevře. Co napsal, zůstane."
+    "one": "{n} člověk bez úrovně je pak už neotevře. Co napsal, zůstane.",
+    "few": "{n} lidé bez úrovně je pak už neotevřou. Co napsali, zůstane.",
+    "many": "{n} člověka bez úrovně je pak už neotevře. Co napsali, zůstane.",
+    "other": "{n} lidí bez úrovně je pak už neotevře. Co napsali, zůstane."
   },
   "rn.questions": "Na co se ptáte",
   "rn.questionsSub": "Lidé odpovídají, než se přidají. Odpovědi čte jen tým.",
@@ -767,7 +867,10 @@
   "rn.mustAnswer": "odpověď je povinná",
   "rn.mayAnswerQ": "může zůstat prázdná",
   "rn.fiveMost": {
-    "other": "Nejvyšší počet otázek je {n}. Méně je lépe."
+    "one": "Nejvýš {n} otázka. Méně je lépe.",
+    "few": "Nejvýš {n} otázky. Méně je lépe.",
+    "many": "Nejvýš {n} otázky. Méně je lépe.",
+    "other": "Nejvýš {n} otázek. Méně je lépe."
   },
   "rn.addQuestion": "Přidat otázku",
   "rn.changeQuestion": "Upravit otázku",
@@ -780,6 +883,9 @@
   "rn.linksSub": "Kdo má platný odkaz, dostane se dovnitř hned a nečeká na váš souhlas.",
   "rn.over": "Skončilo",
   "rn.atMost": {
+    "one": "Nejvýš {n}.",
+    "few": "Nejvýš {n}.",
+    "many": "Nejvýš {n}.",
     "other": "Nejvýš {n}."
   },
   "rn.until": "Do {day}.",
@@ -811,8 +917,10 @@
   "rn.draftKept": "Váš koncept je uložený. Nikdo jiný ho nevidí.",
   "rn.rulesNobody": "Odteď s nimi souhlasí každý, kdo se přidá.",
   "rn.rulesTold": {
-    "other": "{n} os. dostane e-mail s tím, co se změnilo. Odteď s novými souhlasí každý, kdo se přidá.",
-    "one": "1 člověk dostane e-mail s tím, co se změnilo. Odteď s novými souhlasí každý, kdo se přidá."
+    "one": "{n} člověk dostane e-mail s tím, co se změnilo. Odteď s novými souhlasí každý, kdo se přidá.",
+    "few": "{n} lidé dostanou e-mail s tím, co se změnilo. Odteď s novými souhlasí každý, kdo se přidá.",
+    "many": "{n} člověka dostane e-mail s tím, co se změnilo. Odteď s novými souhlasí každý, kdo se přidá.",
+    "other": "{n} lidí dostane e-mail s tím, co se změnilo. Odteď s novými souhlasí každý, kdo se přidá."
   },
   "rn.rulesStand": "Pravidla platí.",
   "rn.cards": "Kdo tu píše",
@@ -844,8 +952,10 @@
   "rn.writeHere": "Něco sem napsat",
   "rn.sixThings": "Šest věcí a lidé mohou přijít. Ceny, obchodní podmínky a placení počkají, až budete prodávat.",
   "rn.othersCannot": {
-    "other": "Další ne: {n}.",
-    "one": "1 další člověk ne."
+    "one": "{n} další člověk ne.",
+    "few": "{n} další lidé ne.",
+    "many": "{n} dalšího člověka ne.",
+    "other": "{n} dalších lidí ne."
   },
   "rn.reachTitle": "Dostanou se k vám lidé?",
   "rn.reachSub": "Potřebují od Adminia tři věci: otevřenou stránku, adresu, kam přijít, a e-mail, kterým se přihlásí.",
@@ -895,8 +1005,10 @@
   "rn.outWithdrew": "Po odstoupení pořád běží {level}: {name}",
   "rn.outWithdrewSub": "Oznámeno {day}. Platební služba neodpověděla, ukončete ho tedy ručně.",
   "rn.moreLate": {
-    "other": "Další platby, které neprošly: {n}",
-    "one": "Neprošla ještě jedna platba"
+    "one": "Neprošla ještě {n} platba",
+    "few": "Neprošly ještě {n} platby",
+    "many": "Neprošlo ještě {n} platby",
+    "other": "Neprošlo ještě {n} plateb"
   },
   "rn.linksLater": "Odkazy se tu objeví, až se k vám lidé dostanou. Co chybí, říká seznam pro začátek.",
   "rn.noTax": "Vaše ceny neobsahují daň: sazba v nastavení je 0 %.",
@@ -919,15 +1031,27 @@
   "rn.byHand": "{sum} z toho nepřišlo přes platební službu. Pošlete to zpět sami, stejnou cestou, jakou peníze přišly.",
   "rn.stillOwed": "Skončilo. Ještě je třeba vrátit {sum}: v Adminiu v části Platby, nebo je pošlete sami.",
   "rn.gainPosts": {
-    "other": ""
+    "one": "Bude možné číst i příspěvek, který v ní už je.",
+    "few": "Bude možné číst i {n} příspěvky, které v ní už jsou.",
+    "many": "Bude možné číst i {n} příspěvku, který v ní už je.",
+    "other": "Bude možné číst i {n} příspěvků, které v ní už jsou."
   },
   "rn.weekJoined": {
-    "other": ""
+    "one": "{n} nový člen",
+    "few": "{n} noví členové",
+    "many": "{n} nového člena",
+    "other": "{n} nových členů"
   },
   "rn.weekLeft": {
-    "other": ""
+    "one": "{n} odešel",
+    "few": "{n} odešli",
+    "many": "{n} odešlo",
+    "other": "{n} odešlo"
   },
   "rn.freeOffPeople": {
-    "other": ""
+    "one": "{n} člověk bez úrovně tam pořád může číst a psát.",
+    "few": "{n} lidé bez úrovně tam pořád mohou číst a psát.",
+    "many": "{n} člověka bez úrovně tam pořád může číst a psát.",
+    "other": "{n} lidí bez úrovně tam pořád může číst a psát."
   }
 }

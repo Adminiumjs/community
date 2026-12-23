@@ -13,8 +13,8 @@
   "or.out.inside": "Er det et opslag eller et medlem? Så er »Anmeld« ved siden af hurtigere.",
   "or.out.danger": "Er nogen i fare, så ring først til politiet.",
   "or.out.promise": {
-    "other": "Vi træffer en afgørelse inden for {n} dage, og vi skriver til dig. Et intimt billede: inden for 48 timer.",
-    "one": "Vi træffer en afgørelse inden for {n} dag, og vi skriver til dig. Et intimt billede: inden for 48 timer."
+    "one": "Vi træffer en afgørelse inden for {n} dag, og vi skriver til dig. Et intimt billede: inden for 48 timer.",
+    "other": "Vi træffer en afgørelse inden for {n} dage, og vi skriver til dig. Et intimt billede: inden for 48 timer."
   },
   "or.out.where": "Hvor er det?",
   "or.out.whereHint": "Et link, eller fortæl, hvor du så det.",
@@ -93,7 +93,7 @@
   "or.help.notYouSub": "Teamet vælger, hvem der gør. Du kan stadig anmelde et opslag.",
   "or.help.notNow": "Det her kan du ikke skjule. Teamet træffer afgørelsen.",
   "or.help.many": "Du har skjult meget på kort tid. Vent lidt. Teamet ser stadig, hvad der er anmeldt.",
-  "or.help.wrongOne": "Var det den forkerte?",
+  "or.help.wrongOne": "Skjult ved en fejl?",
   "or.help.wrongTitle": "Var det den forkerte?",
   "or.help.wrongSub": "Du kan ikke selv sætte det tilbage. Sig det til teamet, de gør det i ét trin.",
   "or.help.for": "Til {names}",
@@ -138,8 +138,8 @@
   "or.r.this": "Det her blev anmeldt",
   "or.r.cover": "Tryk for at se billedet",
   "or.r.more": {
-    "other": "Der står {n} svar mere før eller efter disse.",
-    "one": "Der står {n} svar mere før eller efter disse."
+    "one": "Der står {n} svar mere før eller efter disse.",
+    "other": "Der står {n} svar mere før eller efter disse."
   },
   "or.r.noWordsLeft": "Der er intet tilbage af det.",
   "or.r.whatWrote": "Hvad der blev skrevet",
@@ -156,16 +156,16 @@
   "or.r.byLaw": "48 timer for et intimt billede.",
   "or.r.whyWho": "Hvorfor og fra hvem",
   "or.r.andMore": {
-    "other": "{n} mere",
-    "one": "{n} mere"
+    "one": "{n} mere",
+    "other": "{n} mere"
   },
   "or.r.onlyTeam": "Navnene er kun til teamet.",
   "or.r.noAccount": "En uden konto",
   "or.r.before": "Før dette",
   "or.r.nothingBefore": "Intet i 12 måneder.",
   "or.r.hidTimes": {
-    "other": "Noget fra samme person er blevet skjult {n} gange før.",
-    "one": "Noget fra samme person er blevet skjult én gang før."
+    "one": "Noget fra samme person er blevet skjult én gang før.",
+    "other": "Noget fra samme person er blevet skjult {n} gange før."
   },
   "or.r.withAccount": "Væk sammen med kontoen.",
   "or.r.byTeam": "Teamet har skrevet det her.",
@@ -224,8 +224,8 @@
   "or.d.warned": "Advarsel givet",
   "or.d.paused": "Sat på pause",
   "or.d.pausedFor": {
-    "other": "Sat på pause i {n} dage",
-    "one": "Sat på pause i {n} dag"
+    "one": "Sat på pause i {n} dag",
+    "other": "Sat på pause i {n} dage"
   },
   "or.d.banned": "Udelukket",
   "or.d.lifted": "Lukket ind igen",
@@ -302,7 +302,7 @@
   "or.b.until": "{name} kan læse, men ikke skrive, indtil {day}.",
   "or.b.byItself": "Så slutter det af sig selv.",
   "or.b.instead": "{name} er på pause indtil {day}. Den nye pause gælder i stedet.",
-  "or.b.shorter": "{name} er på pause indtil {day}. Den nye pause slutter før og gælder i stedet.",
+  "or.b.shorter": "{name} er allerede på pause, indtil {day}. Den nye pause slutter før og gælder i stedet.",
   "or.b.events": "Medlemskabet fortsætter. {name} kan stadig komme til arrangementer.",
   "or.b.eventsFree": "{name} kan stadig komme til arrangementer.",
   "or.b.atOnce": "Hvad der sker med det samme",
@@ -315,8 +315,8 @@
   "or.b.noPanel": "Vi kan ikke se pengene lige nu",
   "or.b.noPanelSub": "Udelukkelsen virker alligevel. Pengene bliver stående under »Skal afklares« på I dag.",
   "or.b.money": "Pengene",
-  "or.b.paid": "{sum} betalt {day}. {left} af {days} dage er ikke brugt.",
-  "or.b.counted": "Beløbet nedenfor er regnet på minuttet. Hvis {name} fortryder, tæller en påbegyndt dag som brugt, så det beløb kan blive lidt mindre.",
+  "or.b.paid": "{sum} betalt {day}.",
+  "or.b.counted": "Det beløb, der går tilbage, er regnet på minuttet. Hvis {name} fortryder, tæller en påbegyndt dag som brugt, så det beløb kan blive lidt mindre.",
   "or.b.endBack": "Afslut nu, og betal de ubrugte dage tilbage: {sum}",
   "or.b.endNow": "Afslut nu",
   "or.b.endNone": "Afslut nu, betal intet tilbage",
@@ -425,6 +425,7 @@
   "or.k.askTax": "skat",
   "or.k.pick": "Det ville vi gøre:",
   "or.b.unused": {
-    "other": ""
+    "one": "{n} af {of} dage er ikke brugt.",
+    "other": "{n} af {of} dage er ikke brugt."
   }
 }

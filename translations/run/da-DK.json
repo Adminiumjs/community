@@ -20,8 +20,8 @@
   "rn.moreFit": "Der er flere. Skriv et par bogstaver af navnet.",
   "rn.noName": "En uden navn",
   "rn.people": {
-    "other": "{n} personer",
-    "one": "1 person"
+    "one": "{n} person",
+    "other": "{n} personer"
   },
   "rn.newSpace": "Nyt rum",
   "rn.aNewSpace": "Et nyt rum",
@@ -34,11 +34,13 @@
   "rn.shut": "Ikke åbent",
   "rn.onlyTeam": "kun teamet",
   "rn.seenAll": {
+    "one": "Alle, {n} person",
     "other": "Alle, {n} personer"
   },
   "rn.seenLevels": "{levels}, {people}",
   "rn.seenNobody": "Ingen: intet niveau åbner det",
   "rn.seenInvited": {
+    "one": "{n} inviteret",
     "other": "{n} inviteret"
   },
   "rn.kind": "Type",
@@ -74,15 +76,15 @@
   "rn.theyAnswer": "De kan svare. Kun teamet skriver opslag.",
   "rn.theyRead": "De kan læse. Kun teamet skriver.",
   "rn.somePaused": {
-    "other": "{n} af dem er sat på pause af teamet og kan kun læse.",
-    "one": "1 af dem er sat på pause af teamet og kan kun læse."
+    "one": "{n} af dem er sat på pause af teamet og kan kun læse.",
+    "other": "{n} af dem er sat på pause af teamet og kan kun læse."
   },
   "rn.onceOpen": "Når du åbner det. Lige nu ser kun teamet det.",
   "rn.membersSpace": "Alle, der er med, har dette rum",
   "rn.membersSpaceSub": "Det rummer navnekortene. Uden det ville intet opslag have et navn, så det kan ikke lukkes eller holdes for nogle få.",
   "rn.soldTitle": {
-    "other": "{n} personer har {levels}, og dette rum er en del af det",
-    "one": "1 person har {levels}, og dette rum er en del af det"
+    "one": "{n} person har {levels}, og dette rum er en del af det",
+    "other": "{n} personer har {levels}, og dette rum er en del af det"
   },
   "rn.soldSub": "Du kan ikke fra den ene dag til den anden tage det væk, som nogen har købt. Varsl ændringen mindst 30 dage i forvejen, eller lav et nyt niveau uden dette rum til nye medlemmer.",
   "rn.toLevel": "Gå til {name}",
@@ -136,34 +138,36 @@
   "rn.leaveOpen": "Lad det være åbent",
   "rn.closeEmpty": "Der er ikke noget i det endnu. Du kan åbne det igen.",
   "rn.closePosts": {
-    "other": "{n} opslag og deres svar kan så kun ses af teamet. Intet slettes. Du kan åbne det igen.",
-    "one": "1 opslag og svarene på det kan så kun ses af teamet. Intet slettes. Du kan åbne det igen."
+    "one": "{n} opslag og svarene på det kan så kun ses af teamet. Intet slettes. Du kan åbne det igen.",
+    "other": "{n} opslag og deres svar kan så kun ses af teamet. Intet slettes. Du kan åbne det igen."
   },
   "rn.closeThings": "Det, der er i det, kan så kun ses af teamet. Opslag: {n}. Ting i biblioteket: {things}. Intet slettes. Du kan åbne det igen.",
   "rn.closeEvents": {
-    "other": "{n} arrangementer er planlagt i det. Ingen kan åbne deres sider eller komme til opkaldene, før rummet er åbent igen.",
-    "one": "1 arrangement er planlagt i det. Ingen kan åbne dets side eller komme til opkaldet, før rummet er åbent igen."
+    "one": "{n} arrangement er planlagt i det. Ingen kan åbne dets side eller komme til opkaldet, før rummet er åbent igen.",
+    "other": "{n} arrangementer er planlagt i det. Ingen kan åbne deres sider eller komme til opkaldene, før rummet er åbent igen."
   },
   "rn.closePaid": {
-    "other": "{n} personer har {levels}, og dette rum er en del af det. Luk det kun, hvis du er nødt til det, og kun kort. Skal det væk for altid, så varsl det først under Niveauer.",
-    "one": "1 person har {levels}, og dette rum er en del af det. Luk det kun, hvis du er nødt til det, og kun kort. Skal det væk for altid, så varsl det først under Niveauer."
+    "one": "{n} person har {levels}, og dette rum er en del af det. Luk det kun, hvis du er nødt til det, og kun kort. Skal det væk for altid, så varsl det først under Niveauer.",
+    "other": "{n} personer har {levels}, og dette rum er en del af det. Luk det kun, hvis du er nødt til det, og kun kort. Skal det væk for altid, så varsl det først under Niveauer."
   },
   "rn.saveNamed": "Vil du gemme {name}?",
   "rn.gain": {
-    "other": "{n} personer, der ikke kunne før, vil kunne se det: {names}.",
-    "one": "1 person, der ikke kunne før, vil kunne se det: {names}."
+    "one": "{n} person, der ikke kunne før, vil kunne se det: {names}.",
+    "other": "{n} personer, der ikke kunne før, vil kunne se det: {names}."
   },
   "rn.lose": {
-    "other": "{n} personer vil ikke længere se det: {names}. Det, de har skrevet, bliver, hvor det er, for alle, der stadig kan.",
-    "one": "1 person vil ikke længere se det: {names}. Det, vedkommende har skrevet, bliver, hvor det er, for alle, der stadig kan."
+    "one": "{n} person vil ikke længere se det: {names}. Det, vedkommende har skrevet, bliver, hvor det er, for alle, der stadig kan.",
+    "other": "{n} personer vil ikke længere se det: {names}. Det, de har skrevet, bliver, hvor det er, for alle, der stadig kan."
   },
   "rn.namesMore": {
+    "one": "{names} og {n} mere",
     "other": "{names} og {n} mere"
   },
   "rn.nowFree": "Det var en del af {levels}. Fra nu af er det gratis for alle, der er med, også dem, der ikke betaler noget.",
   "rn.levelsOpen": "Fra nu af er det en del af {levels}, også på tilbudssiden.",
   "rn.manySpaces": {
-    "other": "{n} rum til {n} personer er mange."
+    "one": "Med {n} rum bliver snakken spredt tyndt ud.",
+    "other": "Med {n} rum bliver snakken spredt tyndt ud."
   },
   "rn.manySpacesSub": "Tre med liv i er bedre end tolv tomme.",
   "rn.aDay": "Pr. dag",
@@ -214,8 +218,8 @@
   "rn.levelNameHint": "Et ord, dine medlemmer kan lide, for eksempel Venner eller Atelier.",
   "rn.nobodyHas": "Ingen har det endnu.",
   "rn.haveIt": {
-    "other": "{n} personer har det.",
-    "one": "Én person har det."
+    "one": "Én person har det.",
+    "other": "{n} personer har det."
   },
   "rn.charged": "Opkræves",
   "rn.everyMany": "Periodens længde ({unit})",
@@ -236,8 +240,8 @@
   "rn.movesTermSub": "Pausens dage lægges til den tid, man skal blive.",
   "rn.nothingChanged": "Intet blev ændret.",
   "rn.savedGain": {
-    "other": "Gemt. Det gælder straks for de {n} personer, der har det.",
-    "one": "Gemt. Det gælder straks for den ene person, der har det."
+    "one": "Gemt. Det gælder straks for den ene person, der har det.",
+    "other": "Gemt. Det gælder straks for de {n} personer, der har det."
   },
   "rn.moreOn": "Mere om {name}",
   "rn.seeOffer": "Se tilbudssiden",
@@ -255,8 +259,8 @@
   "rn.allFree": "Alt er gratis nu.",
   "rn.allFreeSub": "Det er fint til at begynde med. Tilføj et niveau, når der er noget, folk vil betale for.",
   "rn.someOnOffer": {
-    "other": "{n} niveauer er på tilbudssiden.",
-    "one": "1 niveau er på tilbudssiden."
+    "one": "{n} niveau er på tilbudssiden.",
+    "other": "{n} niveauer er på tilbudssiden."
   },
   "rn.withTax": "Priserne er inklusive moms.",
   "rn.testService": "en testtjeneste",
@@ -293,20 +297,20 @@
   "rn.notNow": "Ikke nu",
   "rn.done": "Færdig",
   "rn.boughtOldText": {
-    "other": "{n} personer købte den gamle tekst. De beholder den. Den nye er til dem, der kommer med fra nu af.",
-    "one": "Én person købte den gamle tekst og beholder den. Den nye er til dem, der kommer med fra nu af."
+    "one": "Én person købte den gamle tekst og beholder den. Den nye er til dem, der kommer med fra nu af.",
+    "other": "{n} personer købte den gamle tekst. De beholder den. Den nye er til dem, der kommer med fra nu af."
   },
   "rn.boughtAsWas": {
-    "other": "{n} personer købte det, som det var. De beholder det.",
-    "one": "Én person købte det, som det var, og beholder det sådan."
+    "one": "Én person købte det, som det var, og beholder det sådan.",
+    "other": "{n} personer købte det, som det var. De beholder det."
   },
   "rn.loses": "Det ville ikke længere åbne {spaces}.",
   "rn.losesNow": "Fra nu af åbner det ikke længere {spaces}. Den, der ikke har anden adgang, kan ikke se det længere.",
   "rn.termsHarder": "Vilkårene bliver strengere: hvor længe man skal blive, eller hvornår en pause er mulig.",
   "rn.forkSays": "Til nye laver vi et andet niveau med dette navn. Det gamle {name} forsvinder fra tilbudssiden og forbliver, som det er, for alle, der har det.",
   "rn.wasAnnounced": {
-    "other": "Du har varslet denne ændring, og dagen er kommet. Den gælder straks for de {n} personer, der har niveauet.",
-    "one": "Du har varslet denne ændring, og dagen er kommet. Den gælder straks for den ene person, der har niveauet."
+    "one": "Du har varslet denne ændring, og dagen er kommet. Den gælder straks for den ene person, der har niveauet.",
+    "other": "Du har varslet denne ændring, og dagen er kommet. Den gælder straks for de {n} personer, der har niveauet."
   },
   "rn.priceTitle": "{name} til {price}?",
   "rn.raiseTo": "Sæt den op til {price}",
@@ -323,51 +327,51 @@
   "rn.whoHasNow": "Det betaler folk med {name}",
   "rn.nobodyToAsk": "Alle, der har det, betaler {price}, er allerede spurgt eller har en dag for det. Der er ingen tilbage at spørge.",
   "rn.askSays": {
-    "other": "{n} personer betaler stadig det, de købte. Vi kan spørge hver af dem på e-mail, om de siger ja til {price}. Den, der ikke svarer, beholder den gamle pris. Et ja gælder fra en fornyelse, der er mindst 30 dage væk.",
-    "one": "Én person betaler stadig det, vedkommende købte. Vi kan spørge på e-mail, om det er i orden med {price}. Kommer der intet svar, bliver den gamle pris. Et ja gælder fra en fornyelse, der er mindst 30 dage væk."
+    "one": "Én person betaler stadig det, vedkommende købte. Vi kan spørge på e-mail, om det er i orden med {price}. Kommer der intet svar, bliver den gamle pris. Et ja gælder fra en fornyelse, der er mindst 30 dage væk.",
+    "other": "{n} personer betaler stadig det, de købte. Vi kan spørge hver af dem på e-mail, om de siger ja til {price}. Den, der ikke svarer, beholder den gamle pris. Et ja gælder fra en fornyelse, der er mindst 30 dage væk."
   },
   "rn.moveSays": {
-    "other": "{n} personer betaler stadig det, de købte. De kan flyttes til {price}. Hver får en e-mail med dagen, det gælder fra, og hvordan man opsiger inden da. En højere pris begynder med den første fornyelse, der er mindst 30 dage væk. Om du må gøre det uden et ja, afhænger af den lov, der gælder for dem: spørg først.",
-    "one": "Én person betaler stadig det, vedkommende købte, og kan flyttes til {price}. Personen får en e-mail med dagen, det gælder fra, og hvordan man opsiger inden da. En højere pris begynder med den første fornyelse, der er mindst 30 dage væk. Om du må gøre det uden et ja, afhænger af den lov, der gælder for vedkommende: spørg først."
+    "one": "Én person betaler stadig det, vedkommende købte, og kan flyttes til {price}. Personen får en e-mail med dagen, det gælder fra, og hvordan man opsiger inden da. En højere pris begynder med den første fornyelse, der er mindst 30 dage væk. Om du må gøre det uden et ja, afhænger af den lov, der gælder for vedkommende: spørg først.",
+    "other": "{n} personer betaler stadig det, de købte. De kan flyttes til {price}. Hver får en e-mail med dagen, det gælder fra, og hvordan man opsiger inden da. En højere pris begynder med den første fornyelse, der er mindst 30 dage væk. Om du må gøre det uden et ja, afhænger af den lov, der gælder for dem: spørg først."
   },
   "rn.switchSays": "Dit fællesskab er i Tyskland, og Adminium ville flytte folk til {price} uden at spørge dem. Slå dér til, at en højere pris kræver medlemmets ja. Indtil da flyttes ingen.",
   "rn.askThem": {
-    "other": "Spørg {n} på e-mail",
-    "one": "Spørg på e-mail"
+    "one": "Spørg på e-mail",
+    "other": "Spørg {n} på e-mail"
   },
   "rn.moveThem": {
-    "other": "Flyt {n} til den nye pris",
-    "one": "Flyt til den nye pris"
+    "one": "Flyt til den nye pris",
+    "other": "Flyt {n} til den nye pris"
   },
   "rn.letThemKeep": "Lad dem beholde deres pris",
   "rn.askedOpen": {
-    "other": "{n} personer er blevet spurgt om {price} og har ikke svaret.",
-    "one": "Én person er blevet spurgt om {price} og har ikke svaret."
+    "one": "Én person er blevet spurgt om {price} og har ikke svaret.",
+    "other": "{n} personer er blevet spurgt om {price} og har ikke svaret."
   },
   "rn.agreed": {
-    "other": "{n} personer har sagt ja til {price}.",
-    "one": "Én person har sagt ja til {price}."
+    "one": "Én person har sagt ja til {price}.",
+    "other": "{n} personer har sagt ja til {price}."
   },
   "rn.wereAsked": {
-    "other": "{n} personer har fået en e-mail. De beholder deres pris, indtil de siger ja.",
-    "one": "Én person har fået en e-mail og beholder sin pris, indtil der siges ja."
+    "one": "Én person har fået en e-mail og beholder sin pris, indtil der siges ja.",
+    "other": "{n} personer har fået en e-mail. De beholder deres pris, indtil de siger ja."
   },
   "rn.wereMoved": {
-    "other": "{n} personer skifter til den nye pris. Hver har fået en e-mail med dagen.",
-    "one": "Én person skifter til den nye pris og har fået en e-mail med dagen."
+    "one": "Én person skifter til den nye pris og har fået en e-mail med dagen.",
+    "other": "{n} personer skifter til den nye pris. Hver har fået en e-mail med dagen."
   },
   "rn.paySame": {
-    "other": "{n} personer betaler den allerede.",
-    "one": "Én person betaler den allerede."
+    "one": "Én person betaler den allerede.",
+    "other": "{n} personer betaler den allerede."
   },
   "rn.notReached": {
-    "other": "{n} personer kunne ikke ændres nu. Prøv igen senere.",
-    "one": "Én person kunne ikke ændres nu. Prøv igen senere."
+    "one": "Én person kunne ikke ændres nu. Prøv igen senere.",
+    "other": "{n} personer kunne ikke ændres nu. Prøv igen senere."
   },
   "rn.whatTheyPay": "Det betaler de",
   "rn.tellThem": {
-    "other": "Giv de {n} personer med {name} besked",
-    "one": "Giv den ene person med {name} besked"
+    "one": "Giv den ene person med {name} besked",
+    "other": "Giv de {n} personer med {name} besked"
   },
   "rn.whatChanges": "Hvad ændres",
   "rn.noticeLoses": "{name} åbner ikke længere {spaces}.",
@@ -380,8 +384,8 @@
   "rn.unusedBack": "Den, der går på grund af det, får de ubrugte dage betalt tilbage. Du trykker på knappen for hver enkelt.",
   "rn.changeWaits": "Selve niveauet forbliver, som det er, indtil den dag. Så minder denne side og I dag dig om at ændre det.",
   "rn.sendMails": {
-    "other": "Send {n} e-mails",
-    "one": "Send 1 e-mail"
+    "one": "Send {n} e-mail",
+    "other": "Send {n} e-mails"
   },
   "rn.noticeSent": "Sendt. Intet ændrer sig før {day}.",
   "rn.byTheYear": "{name} pr. år",
@@ -396,8 +400,8 @@
   "rn.offNamed": "Vil du tage {name} af tilbudssiden?",
   "rn.endSub": "Ingen har det. Det forsvinder fra tilbudssiden og fra denne side. Du kan hente det tilbage.",
   "rn.offSub": {
-    "other": "Fra nu af kan ingen købe det. De {n} personer, der har det, beholder det med dets rum og til deres pris, og det fortsætter, til de opsiger.",
-    "one": "Fra nu af kan ingen købe det. Den ene person, der har det, beholder det med dets rum og til sin pris, og det fortsætter, til vedkommende opsiger."
+    "one": "Fra nu af kan ingen købe det. Den ene person, der har det, beholder det med dets rum og til sin pris, og det fortsætter, til vedkommende opsiger.",
+    "other": "Fra nu af kan ingen købe det. De {n} personer, der har det, beholder det med dets rum og til deres pris, og det fortsætter, til de opsiger."
   },
   "rn.endOthers": "Skal det også slutte for dem, så giv dem besked mindst 30 dage før, og afslut så hvert medlemskab på medlemmets egen side.",
   "rn.ended": "{name} er lagt væk.",
@@ -415,8 +419,8 @@
   "rn.goodDay": "Goddag.",
   "rn.goodDayName": "Goddag, {name}.",
   "rn.manyIn": {
-    "other": "{n} personer er med.",
-    "one": "Én person er med."
+    "one": "Én person er med.",
+    "other": "{n} personer er med."
   },
   "rn.oneMore": "Én ting mere.",
   "rn.oneMoreSub": "Alt er klar til den første.",
@@ -454,8 +458,8 @@
   "rn.linkOver": "Linket virkede indtil {day}. Ingen kan komme ind med det nu.",
   "rn.notUsed": "Ingen har brugt det endnu. En personlig besked virker bedre end et opslag et eller andet sted.",
   "rn.used": {
-    "other": "{n} personer kom ind med det.",
-    "one": "1 person kom ind med det."
+    "one": "{n} person kom ind med det.",
+    "other": "{n} personer kom ind med det."
   },
   "rn.linkSkips": "Den, der har dette link, kommer straks ind uden at vente på dit ja.",
   "rn.whoIsIn": "Hvem der er med",
@@ -518,12 +522,13 @@
   "rn.someMessages": "Flere har skrevet til teamet.",
   "rn.readThem": "Læs",
   "rn.noVisit": {
-    "other": "Intet besøg i {days} dage."
+    "one": "Intet besøg i {n} dag.",
+    "other": "Intet besøg i {n} dage."
   },
   "rn.seeWho": "Se hvem",
   "rn.startLeft": {
-    "other": "{n} ting fra startlisten er stadig åbne",
-    "one": "Én ting fra startlisten er stadig åben"
+    "one": "Én ting fra startlisten er stadig åben",
+    "other": "{n} ting fra startlisten er stadig åbne"
   },
   "rn.myCard": "Mit navnekort",
   "rn.myCardSub": "Medlemmerne ser det ved siden af det, du skriver.",
@@ -566,16 +571,20 @@
   "rn.firstPost": "{name}: første opslag, {when}. Ingen har svaret endnu.",
   "rn.readWhole": "Læs det hele",
   "rn.manyWait": {
+    "one": "{n} spørgsmål venter på svar",
     "other": "{n} spørgsmål venter på svar"
   },
   "rn.oldestFirst": "Begynd med det ældste.",
   "rn.showTen": {
+    "one": "Vis det ældste",
     "other": "Vis de {n} ældste"
   },
   "rn.theOldest": {
+    "one": "Det ældste",
     "other": "De {n} ældste"
   },
   "rn.nWaiting": {
+    "one": "{n} venter",
     "other": "{n} venter"
   },
   "rn.answered": "Dit svar er oppe.",
@@ -614,8 +623,8 @@
   "rn.miss.rules": "Ingen husregler endnu",
   "rn.miss.seller": "Det mangler, hvem der driver det",
   "rn.miss.texts": {
-    "other": "{n} tekster er stadig kladder",
-    "one": "1 tekst er stadig en kladde"
+    "one": "{n} tekst er stadig en kladde",
+    "other": "{n} tekster er stadig kladder"
   },
   "rn.miss.team": "Intet kort endnu",
   "rn.errRange": "Et helt tal fra {min} til {max}.",
@@ -733,33 +742,34 @@
   "rn.waySub.invitation": "Alle andre kan læse din side, men ikke være med.",
   "rn.joinFromNow": "Gælder for dem, der spørger fra nu af. Ingen, der er med, ryger ud.",
   "rn.stillWait": {
-    "other": "{n} personer venter stadig på dit ja: se dem under Medlemmer.",
-    "one": "1 person venter stadig på dit ja: se det under Medlemmer."
+    "one": "{n} person venter stadig på dit ja: se vedkommende under Medlemmer.",
+    "other": "{n} personer venter stadig på dit ja: se dem under Medlemmer."
   },
   "rn.freeJoining": "Man må være med gratis",
   "rn.freeJoiningSub": "Slået fra: den, der kommer med fra nu af, skal først have et niveau.",
   "rn.freeOffNoLevel": "Der er ikke noget niveau endnu. Uden et kunne slet ingen nye komme ind.",
   "rn.keeping": "Hvor længe ting gemmes",
   "rn.answersDays": "Svar på dine spørgsmål (dage)",
-  "rn.answersDaysHint": "Regnet fra dit ja eller nej. Så slettes de.",
+  "rn.answersDaysHint": "Regnet fra dit ja, for dem du lukker ind fra nu af. En anmodning, du har afvist, slettes helt efter 90 dage, også svarene.",
   "rn.keepIn": "Medlemmer forbliver logget ind i (dage)",
   "rn.keepInHint": "Derefter skal de bruge et nyt link på e-mail.",
   "rn.idle": "Logget ud efter ikke at være kommet i (dage)",
   "rn.idleHint": "På en delt computer er kortere mere sikkert.",
   "rn.freeOffTitle": "Disse rum er stadig åbne",
   "rn.freeOffSays": {
-    "other": "{n} rum er åbne for alle, der er med: {names}. {n} personer uden niveau kan stadig læse og skrive i dem.",
-    "one": "Ét rum er åbent for alle, der er med: {names}. {n} personer uden niveau kan stadig læse og skrive i det."
+    "one": "Ét rum er åbent for alle, der er med: {names}.",
+    "other": "{n} rum er åbne for alle, der er med: {names}."
   },
   "rn.whichMove": "Luk for dem uden niveau",
   "rn.onlyFor": "Kun åbent for dem med",
   "rn.moveSpaces": {
-    "other": "Flyt {n}"
+    "one": "Flyt {n} rum",
+    "other": "Flyt {n} rum"
   },
   "rn.leaveAllOpen": "Lad dem være åbne",
   "rn.thenShut": {
-    "other": "{n} personer uden niveau kan så ikke åbne dem længere. Det, de har skrevet, bliver.",
-    "one": "1 person uden niveau kan så ikke åbne dem længere. Det, vedkommende har skrevet, bliver."
+    "one": "{n} person uden niveau kan så ikke åbne dem længere. Det, vedkommende har skrevet, bliver.",
+    "other": "{n} personer uden niveau kan så ikke åbne dem længere. Det, de har skrevet, bliver."
   },
   "rn.questions": "Det spørger du om",
   "rn.questionsSub": "Folk svarer, før de kommer med. Kun teamet læser svarene.",
@@ -767,7 +777,8 @@
   "rn.mustAnswer": "skal besvares",
   "rn.mayAnswerQ": "må stå tom",
   "rn.fiveMost": {
-    "other": "{n} spørgsmål er det højeste. Færre er bedre."
+    "one": "Højst {n} spørgsmål. Færre er bedre.",
+    "other": "Højst {n} spørgsmål. Færre er bedre."
   },
   "rn.addQuestion": "Tilføj et spørgsmål",
   "rn.changeQuestion": "Ret spørgsmålet",
@@ -780,6 +791,7 @@
   "rn.linksSub": "Den, der har et link, der virker, kommer straks ind uden at vente på dit ja.",
   "rn.over": "Forbi",
   "rn.atMost": {
+    "one": "Højst {n}.",
     "other": "Højst {n}."
   },
   "rn.until": "Indtil {day}.",
@@ -811,8 +823,8 @@
   "rn.draftKept": "Din kladde er gemt. Ingen andre ser den.",
   "rn.rulesNobody": "Fra nu af siger alle, der kommer med, ja til dem.",
   "rn.rulesTold": {
-    "other": "{n} personer får en e-mail om, hvad der er ændret. Fra nu af siger alle, der kommer med, ja til de nye.",
-    "one": "1 person får en e-mail om, hvad der er ændret. Fra nu af siger alle, der kommer med, ja til de nye."
+    "one": "{n} person får en e-mail om, hvad der er ændret. Fra nu af siger alle, der kommer med, ja til de nye.",
+    "other": "{n} personer får en e-mail om, hvad der er ændret. Fra nu af siger alle, der kommer med, ja til de nye."
   },
   "rn.rulesStand": "Husreglerne gælder.",
   "rn.cards": "Hvem der skriver her",
@@ -844,8 +856,8 @@
   "rn.writeHere": "Skriv noget her",
   "rn.sixThings": "Seks ting, så kan folk komme ind. Priser, vilkår og betaling kan vente, til du sælger.",
   "rn.othersCannot": {
-    "other": "{n} andre kan ikke.",
-    "one": "1 anden person kan ikke."
+    "one": "{n} anden person kan ikke.",
+    "other": "{n} andre kan ikke."
   },
   "rn.reachTitle": "Kan folk finde ind til dig?",
   "rn.reachSub": "Det kræver tre ting fra Adminium: en side, der er åben, en adresse at komme til og den e-mail, man logger ind med.",
@@ -895,8 +907,8 @@
   "rn.outWithdrew": "{name} har fortrudt {level}, og det løber stadig",
   "rn.outWithdrewSub": "Meddelt {day}. Betalingstjenesten svarede ikke, så afslut det manuelt.",
   "rn.moreLate": {
-    "other": "{n} betalinger mere gik ikke igennem",
-    "one": "Én betaling mere gik ikke igennem"
+    "one": "{n} betaling mere gik ikke igennem",
+    "other": "{n} betalinger mere gik ikke igennem"
   },
   "rn.linksLater": "Links vises her, når folk kan finde ind til dig. Startlisten siger, hvad der mangler.",
   "rn.noTax": "Der er ingen moms i dine priser: satsen i indstillingerne er 0 %.",
@@ -919,15 +931,19 @@
   "rn.byHand": "{sum} af det blev ikke betalt gennem betalingstjenesten. Send selv pengene tilbage samme vej, som de kom.",
   "rn.stillOwed": "Det er slut. {sum} skal stadig betales tilbage: gør det i Adminium under Betalinger, eller send pengene selv.",
   "rn.gainPosts": {
-    "other": ""
+    "one": "Det opslag, der allerede er i det, kan også læses.",
+    "other": "De {n} opslag, der allerede er i det, kan også læses."
   },
   "rn.weekJoined": {
-    "other": ""
+    "one": "{n} kom med",
+    "other": "{n} kom med"
   },
   "rn.weekLeft": {
-    "other": ""
+    "one": "{n} gik",
+    "other": "{n} gik"
   },
   "rn.freeOffPeople": {
-    "other": ""
+    "one": "{n} person uden niveau kan stadig læse og skrive der.",
+    "other": "{n} personer uden niveau kan stadig læse og skrive der."
   }
 }

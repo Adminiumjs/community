@@ -126,7 +126,7 @@
   "jn.keptNothing": "Vi har ikke gemt noget af det, du skrev.",
   "jn.youngFailed": "Din adresse kunne ikke slettes lige nu. Prøv igen.",
   "jn.youreIn": "Du er med, {name}.",
-  "jn.inSub": "Sig hej med en linje om dig selv. Den må gerne være skæv.",
+  "jn.inSub": "Sig hej med en linje om dig selv. En klodset sætning gør ikke noget.",
   "jn.inPay": "Se nu på det niveau, du valgte. Der er ikke betalt noget endnu.",
   "jn.inPick": "Vælg nu et niveau. Det åbner rummene.",
   "jn.comeIn": "Kom indenfor",
@@ -306,7 +306,8 @@
   "jn.openPage": "En betalingsside for {level} er stadig åben",
   "jn.openPageSub": "Der er ikke betalt noget endnu. Hvis det ikke var meningen, så gør intet: den lukker af sig selv.",
   "jn.noticeWaits": {
-    "other": "{n} nyt om dit medlemskab"
+    "one": "{n} nyhed om dit medlemskab",
+    "other": "{n} nyheder om dit medlemskab"
   },
   "jn.readIt": "Læs det",
   "jn.withdrawFrom": "Fortryd {level}",
@@ -369,6 +370,7 @@
   "jn.notUndone": "Det kan ikke gøres med denne betalingsmåde.",
   "jn.yourCard": "Dit kort",
   "jn.nNew": {
+    "one": "{n} nyt",
     "other": "{n} nye"
   },
   "jn.noNotices": "Intet ændrer sig",
@@ -390,6 +392,7 @@
   "jn.closed": "Lukket",
   "jn.closedSub": "Den er lukket. Skriv en ny besked, hvis der er mere.",
   "jn.manyOpen": {
+    "one": "Én af dine beskeder venter stadig på svar. Skriv videre i den.",
     "other": "{n} af dine beskeder venter stadig på svar. Skriv videre i en af dem."
   },
   "jn.weAnswer": "Teamet læser det og svarer her. Du får en e-mail.",
@@ -518,6 +521,6 @@
   "jn.withdrawnPending": "En betaling er stadig undervejs. Den går tilbage, når den er kommet frem.",
   "jn.cancelFreeFee": "{level} slutter {day}, og der opkræves ikke mere. Indmeldelsesgebyret er ikke med i de gratis dage.",
   "jn.cancelBack": "Du får {sum} tilbage for tiden derefter.",
-  "jn.cancelNow": "{level} ophører med det samme.",
-  "jn.freeTitle": "Gratis til og med {day}"
+  "jn.cancelNow": "{level} slutter med det samme.",
+  "jn.freeTitle": "Gratis indtil {day}"
 }

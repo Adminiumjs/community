@@ -13,8 +13,10 @@
   "or.out.inside": "Jde o příspěvek nebo o člena? Pak je rychlejší „Nahlásit“ hned vedle.",
   "or.out.danger": "Pokud je někdo v nebezpečí, zavolejte nejdřív policii.",
   "or.out.promise": {
-    "other": "Rozhodneme do {n} dnů a napíšeme vám. Intimní snímek: do 48 hodin.",
-    "one": "Rozhodneme do {n} dne a napíšeme vám. Intimní snímek: do 48 hodin."
+    "one": "Rozhodneme do {n} dne a napíšeme vám. Intimní snímek: do 48 hodin.",
+    "few": "Rozhodneme do {n} dnů a napíšeme vám. Intimní snímek: do 48 hodin.",
+    "many": "Rozhodneme do {n} dne a napíšeme vám. Intimní snímek: do 48 hodin.",
+    "other": "Rozhodneme do {n} dnů a napíšeme vám. Intimní snímek: do 48 hodin."
   },
   "or.out.where": "Kde to je?",
   "or.out.whereHint": "Odkaz, nebo popište, kde jste to viděli.",
@@ -93,7 +95,7 @@
   "or.help.notYouSub": "Kdo to dělá, vybírá tým. Příspěvek nahlásit můžete i tak.",
   "or.help.notNow": "Tohle skrýt nemůžete. Rozhodne o tom tým.",
   "or.help.many": "Za krátkou dobu jste toho skryli hodně. Počkejte prosím chvíli. Tým nahlášené věci vidí dál.",
-  "or.help.wrongOne": "Skryli jste to omylem?",
+  "or.help.wrongOne": "Skryto omylem?",
   "or.help.wrongTitle": "Skryli jste to omylem?",
   "or.help.wrongSub": "Sami to vrátit nemůžete. Řekněte to týmu, ten to udělá jedním krokem.",
   "or.help.for": "Komu: {names}",
@@ -138,8 +140,10 @@
   "or.r.this": "Tohle bylo nahlášeno",
   "or.r.cover": "Stisknutím zobrazíte obrázek",
   "or.r.more": {
-    "other": "Další odpovědi před těmito nebo po nich: {n}.",
-    "one": "Před těmito nebo po nich je ještě {n} odpověď."
+    "one": "Před těmito nebo po nich je ještě {n} odpověď.",
+    "few": "Před těmito nebo po nich jsou ještě {n} odpovědi.",
+    "many": "Před těmito nebo po nich je ještě {n} odpovědi.",
+    "other": "Před těmito nebo po nich je ještě {n} odpovědí."
   },
   "or.r.noWordsLeft": "Nic z toho nezbylo.",
   "or.r.whatWrote": "Co bylo napsáno",
@@ -156,16 +160,20 @@
   "or.r.byLaw": "48 hodin u intimního snímku.",
   "or.r.whyWho": "Proč a od koho",
   "or.r.andMore": {
-    "other": "Další: {n}",
-    "one": "Další: {n}"
+    "one": "Ještě {n}",
+    "few": "Ještě {n}",
+    "many": "Ještě {n}",
+    "other": "Ještě {n}"
   },
   "or.r.onlyTeam": "Jména jsou jen pro tým.",
   "or.r.noAccount": "Někdo bez účtu",
   "or.r.before": "Předtím",
   "or.r.nothingBefore": "Za 12 měsíců nic.",
   "or.r.hidTimes": {
-    "other": "Této osobě už bylo něco skryto {n}×.",
-    "one": "Této osobě už bylo jednou něco skryto."
+    "one": "Této osobě už bylo jednou něco skryto.",
+    "few": "Této osobě už bylo něco skryto {n}×.",
+    "many": "Této osobě už bylo něco skryto {n}×.",
+    "other": "Této osobě už bylo něco skryto {n}×."
   },
   "or.r.withAccount": "Zmizelo s účtem.",
   "or.r.byTeam": "Tohle napsal tým.",
@@ -224,8 +232,10 @@
   "or.d.warned": "Napomenuto",
   "or.d.paused": "Přístup pozastaven",
   "or.d.pausedFor": {
-    "other": "Přístup pozastaven, dny: {n}",
-    "one": "Přístup pozastaven na {n} den"
+    "one": "Přístup pozastaven na {n} den",
+    "few": "Přístup pozastaven na {n} dny",
+    "many": "Přístup pozastaven na {n} dne",
+    "other": "Přístup pozastaven na {n} dnů"
   },
   "or.d.banned": "Vyloučení",
   "or.d.lifted": "Znovu přijato",
@@ -302,7 +312,7 @@
   "or.b.until": "{name} může do {day} číst, ale ne psát.",
   "or.b.byItself": "Pak to samo skončí.",
   "or.b.instead": "Teď platí pozastavení do {day} ({name}). Nové ho nahradí.",
-  "or.b.shorter": "Teď platí pozastavení do {day} ({name}). Nové skončí dřív a nahradí ho.",
+  "or.b.shorter": "Už platí pozastavení do {day} ({name}). Nové skončí dřív a nahradí ho.",
   "or.b.events": "Členství běží dál. {name} může dál chodit na akce.",
   "or.b.eventsFree": "{name} může dál chodit na akce.",
   "or.b.atOnce": "Co se stane hned",
@@ -315,8 +325,8 @@
   "or.b.noPanel": "Peníze teď nevidíme",
   "or.b.noPanelSub": "Vyloučení funguje i tak. Peníze zůstanou v části Dnes pod „K vyřízení“.",
   "or.b.money": "Peníze",
-  "or.b.paid": "Zaplaceno {sum}, {day}. Nevyužité dny: {left} z {days}.",
-  "or.b.counted": "Částka níže je spočítaná na minutu. Pokud {name} odstoupí, počítá se započatý den jako využitý, takže tamta částka může být o něco nižší.",
+  "or.b.paid": "Zaplaceno {sum}, {day}.",
+  "or.b.counted": "Vrácená částka je spočítaná na minutu. Pokud {name} odstoupí, počítá se započatý den jako využitý, takže tamta částka může být o něco nižší.",
   "or.b.endBack": "Ukončit teď a vrátit peníze za nevyužité dny: {sum}",
   "or.b.endNow": "Ukončit teď",
   "or.b.endNone": "Ukončit teď, nic nevracet",
@@ -425,6 +435,9 @@
   "or.k.askTax": "daně",
   "or.k.pick": "Co bychom udělali:",
   "or.b.unused": {
-    "other": ""
+    "one": "Nevyužitý zůstal {n} den z {of}.",
+    "few": "Nevyužité zůstaly {n} dny z {of}.",
+    "many": "Nevyužito zůstalo {n} dne z {of}.",
+    "other": "Nevyužito zůstalo {n} dnů z {of}."
   }
 }

@@ -31,6 +31,7 @@
   "nav.membership": "Dit medlemskab",
   "nav.messages": "Beskeder med teamet",
   "nav.newForYou": {
+    "one": "{n} nyt til dig",
     "other": "{n} nye til dig"
   },
   "nav.notices": "Ændringer i dit medlemskab",
@@ -47,8 +48,8 @@
   "person.former": "Tidligere medlem",
   "person.team": "Team",
   "post.answers": {
-    "other": "{n} svar",
-    "one": "1 svar"
+    "one": "{n} svar",
+    "other": "{n} svar"
   },
   "post.firstAnswer": "Skriv det første svar",
   "post.like": "Synes om",
@@ -71,6 +72,7 @@
   "signin.privacy": "Vi bruger din adresse til at logge dig ind.",
   "signin.send": "Send mig et link",
   "signin.sentSub": {
+    "one": "Hvis {email} kan bruges her, er et link og en kode på vej. De virker i {n} minut.",
     "other": "Hvis {email} kan bruges her, er et link og en kode på vej. De virker i {n} minutter."
   },
   "signin.sentTitle": "Kig i din e-mail",
@@ -126,6 +128,6 @@
   "state.loadPage": "Indlæs siden på ny",
   "state.tooFast": "Lidt for hurtigt",
   "state.tooFastSub": "Fællesskabet er her. Vent et øjeblik, og prøv så igen.",
-  "common.quote": "”{words}”",
+  "common.quote": "»{words}«",
   "common.sentence": "{words}."
 }

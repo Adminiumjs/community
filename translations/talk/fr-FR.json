@@ -17,8 +17,8 @@
   "tk.lateUntil": "{level} reste ouvert jusqu'au {day}.",
   "tk.asOf": "Vous êtes hors ligne. Ceci date de {time}.",
   "tk.fresh": {
-    "other": "{n} nouvelles publications",
-    "one": "1 nouvelle publication"
+    "one": "{n} nouvelle publication",
+    "other": "{n} nouvelles publications"
   },
   "tk.show": "Afficher",
   "tk.perYear": "{price} par an",
@@ -49,6 +49,7 @@
   "tk.answerTo": "Répondre à {name}",
   "tk.yourAnswer": "Votre réponse",
   "tk.lettersLeft": {
+    "one": "{n} caractère restant",
     "other": "{n} caractères restants"
   },
   "tk.clear": "Effacer",
@@ -64,6 +65,7 @@
   "wr.full": "Une publication contient au plus 10 000 caractères. Publiez celle-ci et continuez dans une autre.",
   "wr.names": "Personnes que vous pouvez mentionner",
   "wr.namesHint": {
+    "one": "Membres de la communauté. Jusqu'à {n} par texte.",
     "other": "Membres de la communauté. Jusqu'à {n} par texte."
   },
   "wr.pictureN": "Image {n} sur {of}",
@@ -75,7 +77,7 @@
   "wr.laterN": "Descendre l'image {n}",
   "wr.describe": "Décrivez cette image",
   "wr.describeFor": "Pour les personnes qui ne peuvent pas la voir",
-  "wr.removeN": "Retirer {n}",
+  "wr.removeN": "Retirer l'image {n}",
   "wr.stop": "Arrêter",
   "wr.remove": "Retirer",
   "wr.large": "Celui-ci pèse {mb} Mo.",
@@ -98,7 +100,7 @@
   "wr.kept": "Gardé sur cet appareil. Vous le retrouverez la prochaine fois.",
   "wr.found": "Vous aviez commencé ceci.",
   "wr.filesLost": "Les images et les fichiers ne sont pas gardés. Choisissez-les à nouveau : {n}.",
-  "wr.first": "Votre première ici. Une ligne bancale ne dérange personne.",
+  "wr.first": "Votre première ici. Une phrase maladroite ne dérange personne.",
   "wr.closed": "On ne peut plus écrire dans {space}.",
   "wr.closedSub": "Choisissez un autre endroit, ou gardez votre texte pour plus tard.",
   "wr.offlineSub": "Publiez-le quand vous serez de retour en ligne.",
@@ -114,6 +116,7 @@
   "pt.menuOf": "Plus d'options pour ce qu'a écrit {name}",
   "pt.edit": "Modifier",
   "pt.editSub": {
+    "one": "Pendant {n} heure après la publication.",
     "other": "Pendant {n} heures après la publication."
   },
   "pt.edited": "modifié {when}",
@@ -165,14 +168,15 @@
   "pt.first": "La vôtre serait la première réponse.",
   "pt.none": "Personne n'a encore répondu.",
   "pt.older": {
-    "other": "Afficher {n} plus anciennes"
+    "one": "Afficher {n} réponse plus ancienne",
+    "other": "Afficher {n} réponses plus anciennes"
   },
   "sp.noSpaces": "Aucun espace n'est encore ouvert.",
   "sp.noSpacesSub": "Dès que l'équipe en ouvre un, il s'affiche ici.",
   "sp.closed": "Cet espace est fermé.",
   "sp.closedSub": "Vos publications restent à vous. Vous les trouvez sous Vous.",
   "sp.forAll": "Ouvert à tous ici",
-  "sp.order": "Veille au bon ordre ici",
+  "sp.order": "Qui veille au bon ordre ici",
   "sp.helperIn": "Aide dans {space}",
   "sp.questions": "Questions · {levels}",
   "sp.invited": "Sur invitation de l'équipe",
@@ -183,10 +187,12 @@
   "sp.answered": "Avec réponse",
   "sp.search": "Rechercher dans {space}",
   "sp.hits": {
-    "other": "{n} avec « {words} », les plus récentes d'abord."
+    "one": "{n} publication avec « {words} », les plus récentes d'abord.",
+    "other": "{n} publications avec « {words} », les plus récentes d'abord."
   },
   "sp.searched": {
-    "other": "Recherche dans les {n} plus récentes. Affichez plus anciennes pour remonter plus loin."
+    "one": "Recherche dans la {n} plus récente. Affichez les plus anciennes pour remonter plus loin.",
+    "other": "Recherche dans les {n} plus récentes. Affichez les plus anciennes pour remonter plus loin."
   },
   "sp.noHit": "Rien pour « {words} » dans {space}.",
   "sp.everywhere": "Rechercher partout",
@@ -216,9 +222,11 @@
   "home.nothing": "Rien de nouveau depuis {day}.",
   "home.nothingTime": "Rien de nouveau depuis {time}.",
   "home.count": {
+    "one": "{n} nouvelle publication, dont questions : {q}.",
     "other": "{n} nouvelles publications, dont questions : {q}."
   },
   "home.countMore": {
+    "one": "Plus de {n} nouvelle publication.",
     "other": "Plus de {n} nouvelles publications."
   },
   "home.newestFirst": "Les plus récentes d'abord, 10 à la fois.",
@@ -231,6 +239,7 @@
   "home.newHere": "Nouveaux venus",
   "home.sayHelloTo": "Dire bonjour à {name}",
   "home.allForYou": {
+    "one": "Tout voir pour vous ({n})",
     "other": "Tout voir pour vous ({n})"
   },
   "home.partOf": "{space} fait partie de {level}.",
@@ -243,7 +252,8 @@
   "fm.somebody": "Quelqu'un",
   "fm.gone": "Quelqu'un vous a mentionné dans une publication qui n'est plus ici.",
   "fm.many": {
-    "other": "{n} personnes ont répondu"
+    "one": "{n} réponse pour vous",
+    "other": "{n} réponses pour vous"
   },
   "fm.each": "Afficher chacune",
   "fm.seen": "Tout marquer comme vu",
@@ -260,15 +270,18 @@
   "ev.atPlace": "Sur place",
   "ev.yourTime": "{when} (votre heure)",
   "ev.coming": {
-    "other": "Participants : {n}"
+    "one": "{n} participant",
+    "other": "{n} participants"
   },
   "ev.comingOf": {
-    "other": "Participants : {n} sur {of}"
+    "one": "{n} participant sur {of}",
+    "other": "{n} participants sur {of}"
   },
   "ev.imComing": "Je viens",
   "ev.youCome": "Vous venez.",
   "ev.notAnyMore": "Je ne viens plus",
   "ev.full": {
+    "one": "Il n'y avait que {n} place, elle est prise.",
     "other": "Les {n} places sont prises."
   },
   "ev.others": "D'autres personnes attendent une place.",
@@ -284,8 +297,8 @@
   "ev.afterThat": "Ensuite",
   "ev.past": "Passés",
   "ev.came": {
-    "other": "Présents : {n}",
-    "one": "1 présent"
+    "one": "{n} personne présente",
+    "other": "{n} personnes présentes"
   },
   "ev.recording": "Enregistrement",
   "ev.calendar": "Dans votre calendrier",
@@ -320,7 +333,7 @@
   "ev.host": "Anime cet événement",
   "ev.map": "Afficher le plan",
   "ev.sheetsFirst": "À préparer",
-  "ev.sheets": "De cette soirée",
+  "ev.sheets": "De cet événement",
   "li.film": "Film",
   "li.filmOn": "Film sur {service}",
   "li.sound": "Audio",
@@ -334,9 +347,11 @@
   "li.noHit": "Rien ici ne s'appelle « {words} ».",
   "li.askIn": "Demander dans {space}",
   "li.showAll": {
+    "one": "Tout afficher ({n})",
     "other": "Tout afficher ({n})"
   },
   "li.showAllOf": {
+    "one": "Tout afficher dans {shelf} ({n})",
     "other": "Tout afficher dans {shelf} ({n})"
   },
   "li.nothing": "Les étagères sont encore vides.",
@@ -376,8 +391,8 @@
   "mb.askMe": "Interrogez-moi sur : {what}",
   "mb.askAbout": "Interrogez-moi sur :",
   "mb.helped": {
-    "other": "{n} réponses marquées comme les plus utiles",
-    "one": "1 réponse marquée comme la plus utile"
+    "one": "{n} réponse marquée comme la plus utile",
+    "other": "{n} réponses marquées comme les plus utiles"
   },
   "mb.few": "Peu de personnes sont dans la liste pour l'instant. L'équipe est toujours là.",
   "mb.nobody": "Personne ne s'appelle « {name} » dans cette liste.",

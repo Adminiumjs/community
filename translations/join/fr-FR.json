@@ -126,7 +126,7 @@
   "jn.keptNothing": "Nous n'avons rien gardé de ce que vous avez saisi.",
   "jn.youngFailed": "Votre adresse n'a pas pu être supprimée pour le moment. Réessayez.",
   "jn.youreIn": "C'est fait, {name}, vous êtes des nôtres.",
-  "jn.inSub": "Dites bonjour avec une ligne sur vous. Même bancale, elle convient.",
+  "jn.inSub": "Dites bonjour avec une ligne sur vous. Une phrase maladroite ne dérange personne.",
   "jn.inPay": "Regardez maintenant le niveau que vous avez choisi. Rien n'est encore payé.",
   "jn.inPick": "Choisissez maintenant un niveau. C'est lui qui ouvre les espaces.",
   "jn.comeIn": "Entrer",
@@ -306,7 +306,8 @@
   "jn.openPage": "Une page de paiement pour {level} est encore ouverte",
   "jn.openPageSub": "Rien n'est encore payé. Si ce n'était pas voulu, ne faites rien : elle se ferme toute seule.",
   "jn.noticeWaits": {
-    "other": "Du nouveau sur votre abonnement : {n}"
+    "one": "{n} nouvelle sur votre abonnement",
+    "other": "{n} nouvelles sur votre abonnement"
   },
   "jn.readIt": "Lire",
   "jn.withdrawFrom": "Se rétracter de {level}",
@@ -369,7 +370,8 @@
   "jn.notUndone": "Ce n'est pas possible avec ce mode de paiement.",
   "jn.yourCard": "Votre carte",
   "jn.nNew": {
-    "other": "{n} non lus"
+    "one": "{n} nouveau",
+    "other": "{n} nouveaux"
   },
   "jn.noNotices": "Rien ne change",
   "jn.noNoticesSub": "Si quelque chose change dans votre abonnement, vous le lisez d'abord ici, et par e-mail.",
@@ -390,6 +392,7 @@
   "jn.closed": "Fermé",
   "jn.closedSub": "C'est fermé. Écrivez un nouveau message s'il y a autre chose.",
   "jn.manyOpen": {
+    "one": "{n} de vos messages attend encore une réponse. Continuez dans ce message.",
     "other": "{n} de vos messages attendent encore une réponse. Continuez dans l'un d'eux."
   },
   "jn.weAnswer": "L'équipe le lit et répond ici. Vous recevez un e-mail.",

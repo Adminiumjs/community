@@ -31,7 +31,8 @@
   "nav.membership": "Votre abonnement",
   "nav.messages": "Messages avec l'équipe",
   "nav.newForYou": {
-    "other": "Nouveautés pour vous : {n}"
+    "one": "{n} nouveauté pour vous",
+    "other": "{n} nouveautés pour vous"
   },
   "nav.notices": "Changements de votre abonnement",
   "nav.pay": "Vérifier et payer",
@@ -47,8 +48,8 @@
   "person.former": "Ancien membre",
   "person.team": "Équipe",
   "post.answers": {
-    "other": "{n} réponses",
-    "one": "1 réponse"
+    "one": "{n} réponse",
+    "other": "{n} réponses"
   },
   "post.firstAnswer": "Écrivez la première réponse",
   "post.like": "J'aime",
@@ -71,6 +72,7 @@
   "signin.privacy": "Votre adresse sert à vous connecter.",
   "signin.send": "Recevoir un lien",
   "signin.sentSub": {
+    "one": "Si {email} peut être utilisée ici, un lien et un code sont en route. Ils sont valables {n} minute.",
     "other": "Si {email} peut être utilisée ici, un lien et un code sont en route. Ils sont valables {n} minutes."
   },
   "signin.sentTitle": "Regardez vos e-mails",
