@@ -91,8 +91,8 @@ export function sampleRows(days = 0): Rows {
   const LEVELS = [...priced.map((l) => ({ ...l, key: l.id, period: "month", amount: l.price })), ...priced.filter((l) => l.year !== undefined).map((l) => ({ ...l, key: `${l.id}-year`, period: "year", amount: l.year! }))];
   LEVELS.forEach((l, i) => {
     const year = l.period === "year";
-    add("levels", { created_at: on("2026-11-21 10:00"), name: l.name, description: l.words, price: euros(l.amount), period: l.period, trial_days: !year && (l.trial ?? 0) > 0 ? l.trial : undefined, minimum_periods: year ? 1 : undefined, notice_months: year ? 1 : undefined, pause_on: !year, pauses_a_year: year ? undefined : 1, pause_min_periods: year ? undefined : 1, pause_max_periods: year ? undefined : 3, on_shop: !year, active: true, sort: i + 1 }, `level:${l.key}`);
-    add("offer_copies", { created_at: on("2026-11-21 10:00"), level_id: link(`level:${l.key}`), name: l.name, text: l.words, price: euros(l.amount), period: l.period, notice_months: year ? 1 : undefined, opens: l.spaces.map((s) => data.spaces.find((x) => x.id === s)!.name).join(", "), from_at: on("2026-11-21 10:00") }, `offer:${l.key}`);
+    add("levels", { created_at: on("2026-11-21 10:00"), name: l.name, description: l.words, price: euros(l.amount), currency: settings.currency, period: l.period, trial_days: !year && (l.trial ?? 0) > 0 ? l.trial : undefined, minimum_periods: year ? 1 : undefined, notice_months: year ? 1 : undefined, pause_on: !year, pauses_a_year: year ? undefined : 1, pause_min_periods: year ? undefined : 1, pause_max_periods: year ? undefined : 3, on_shop: !year, active: true, sort: i + 1 }, `level:${l.key}`);
+    add("offer_copies", { created_at: on("2026-11-21 10:00"), level_id: link(`level:${l.key}`), name: l.name, text: l.words, price: euros(l.amount), currency: settings.currency, period: l.period, notice_months: year ? 1 : undefined, opens: l.spaces.map((s) => data.spaces.find((x) => x.id === s)!.name).join(", "), from_at: on("2026-11-21 10:00") }, `offer:${l.key}`);
     for (const s of l.spaces.filter((id) => data.spaces.find((x) => x.id === id)!.access === "levels")) add("level_spaces", { level_id: link(`level:${l.key}`), space_id: space(s) });
   });
   for (const level of rows.get("levels")!) level["offer_id"] = link(level["@label"]!.replace("level:", "offer:"));
@@ -145,13 +145,13 @@ export function sampleRows(days = 0): Rows {
     const through = trial ? String(money["trialEnds"]) : late ? on("2027-01-10") : months(last!, step);
     add("memberships", {
       person_id: person(id), email: `${id}@example.com`, level_id: link(`level:${key}`), status, starts_at: began, paid_through: through, renews_at: status === "ending" ? undefined : `${through} 12:00`, trial_ends_at: trial ? `${through} 12:00` : undefined, way: "provider",
-      legal_version: "1", terms_accepted_at: began, early_start: true, joined_at: began, offer_id: link(`offer:${key}`), language: "en-US", ending_at: status === "ending" ? data.money.viktor.bannedAt : undefined, ends_at: status === "ending" ? `${through} 12:00` : undefined,
+      legal_version: "1", terms_accepted_at: began, agreed_price: euros(level.amount), agreed_at: began, currency: settings.currency, early_start: true, joined_at: began, offer_id: link(`offer:${key}`), language: "en-US", ending_at: status === "ending" ? data.money.viktor.bannedAt : undefined, ends_at: status === "ending" ? `${through} 12:00` : undefined,
     }, `membership:${id}`);
-    if (trial) add("membership_periods", { created_at: began, membership_id: link(`membership:${id}`), level_id: link(`level:${key}`), kind: "trial", starts_on: day(began), ends_on: through, amount: 0, due: 0, state: "paid" }, `period:${id}:0`);
+    if (trial) add("membership_periods", { created_at: began, membership_id: link(`membership:${id}`), level_id: link(`level:${key}`), kind: "trial", starts_on: day(began), ends_on: through, amount: 0, due: 0, currency: settings.currency, state: "paid" }, `period:${id}:0`);
     starts.slice(-2).forEach((on, i, shown) => {
       const due = late && i === shown.length - 1;
       const label = `period:${id}:${String(i + 1)}`;
-      add("membership_periods", { created_at: `${on} 12:00`, membership_id: link(`membership:${id}`), level_id: link(`level:${key}`), kind: "period", starts_on: on, ends_on: months(on, step), amount: euros(level.amount), due: euros(level.amount), state: due ? "due" : "paid" }, label);
+      add("membership_periods", { created_at: `${on} 12:00`, membership_id: link(`membership:${id}`), level_id: link(`level:${key}`), kind: "period", starts_on: on, ends_on: months(on, step), amount: euros(level.amount), due: euros(level.amount), currency: settings.currency, state: due ? "due" : "paid" }, label);
       if (!due) add("payments", { created_at: `${on} 12:00`, period_id: link(label), amount: euros(level.amount), currency: settings.currency, vat_rate: settings.vat, method: "online", paid_at: `${on} 12:00`, provider: "demo" });
     });
   }

@@ -14,8 +14,8 @@ interface Letter { subject: string; preheader: string; blocks: Block[]; footer?:
 type OwnKind = Exclude<MailKind, "withdrawal">;
 
 const moment = (name: string) => `{{${name}.date}}, {{${name}.time}}`;
-const LEVEL_OF = (link: string) => ({ "{LEVEL}": `{{${link}.level.name}}`, "{PRICE}": `{{${link}.level.price.money}}` });
-const MEMBERSHIP = { ...LEVEL_OF("membership"), "{TRIALDAY}": "{{membership.trial_ends_at.date}}", "{RENEWDAY}": "{{membership.renews_at.date}}", "{PAIDTO}": "{{membership.paid_through}}", "{PRICEDAY}": "{{membership.price_moves_at.date}}" };
+/** `{PRICE}` is what new people pay. What this person pays is on their membership: `{THEIRS}`. */
+const MEMBERSHIP = { "{LEVEL}": "{{membership.level.name}}", "{PRICE}": "{{membership.level.price.money}}", "{THEIRS}": "{{membership.next_price.money}}", "{AGREED}": "{{membership.agreed_price.money}}", "{NEXTLEVEL}": "{{membership.next_level.name}}", "{NEXTPRICE}": "{{membership.next_level.price.money}}", "{STARTDAY}": "{{membership.starts_at.date}}", "{BACK}": "{{membership.given_back.money}}", "{WITHDREW}": moment("membership.withdrew_at"), "{TRIALDAY}": "{{membership.trial_ends_at.date}}", "{RENEWDAY}": "{{membership.renews_at.date}}", "{PAIDTO}": "{{membership.paid_through}}", "{PRICEDAY}": "{{membership.price_moves_at.date}}" };
 const MARKS: Record<string, string> = {
   "{COMMUNITY}": "{{appName}}",
   "{REPORT}": "{{report.ref}}",
@@ -43,6 +43,7 @@ const TO: Partial<Record<OwnKind, string>> = {
   failed: page("membership"),
   lapsed: page("membership"),
   ending: page("membership"),
+  withdrawn: page("membership"),
   change: page("membership/notices"),
   reply: page("posts/{{comment.post_id}}"),
   mention: page("replies"),
@@ -54,6 +55,7 @@ const TO: Partial<Record<OwnKind, string>> = {
   recording: page("library/{{item.id}}"),
   hidden: page("account/decisions"),
   decided: page("account/decisions"),
+  restored: page("account/decisions"),
   settled: page("account/decisions"),
   objection_decided: page("account/decisions"),
   house_rules: page("house-rules"),
@@ -61,11 +63,12 @@ const TO: Partial<Record<OwnKind, string>> = {
   team_report: staff("reports/{{report.id}}"),
   team_order: staff("reports/{{report.id}}"),
   team_hidden: staff("reports/h-{{hide.id}}"),
+  team_objection: staff("reports"),
   team_joining: staff("approve"),
   owner_banned: staff("today"),
   team_message: staff("messages/{{message.thread_id}}"),
 };
-const TO_TEAM: OwnKind[] = ["team_report", "team_order", "team_hidden", "team_joining", "owner_banned", "team_message"];
+const TO_TEAM: OwnKind[] = ["team_report", "team_order", "team_hidden", "team_objection", "team_joining", "owner_banned", "team_message"];
 const TO_ADDRESS: OwnKind[] = ["invited", "report_received", "report_decided", "report_kept"];
 
 const IDENTITY = { name: "{{appName}}", address: "{{practice.address|}}", email: "{{practice.email|}}" };
@@ -79,20 +82,37 @@ function blocks(kind: OwnKind, tag: Tag): Block[] {
   const body: Block = { block: "email.text", id: "body", data: { paras: words.b.map(f) } };
   /** A line of its own, left out where the value is empty. */
   const line = (id: string, variable: string, label: string, value = `{{${variable}}}`): Block => ({ block: "email.text", id, data: { paras: [`${label}: ${value}`] }, showWhen: { var: variable } });
+  /** A sentence of its own, said only where the value is there. */
+  const only = (id: string, variable: string, text: string, otherwise?: string): Block => ({ block: "email.text", id, data: { paras: [f(text)] }, showWhen: { var: variable }, ...(otherwise === undefined ? {} : { otherwise: f(otherwise) }) });
+  /** What the next charge takes: their own price, a new one they agreed to, or that of the level they change to. */
+  const charge = (text: string): Block[] => [
+    only("theirs", "membership.next_price", text.replace("{SUM}", "{THEIRS}")),
+    only("moved", "membership.price_moves", text.replace("{SUM}", "{PRICE}")),
+    only("booked", "membership.next_level.name", n.booked),
+  ];
   const to = TO[kind];
   const button: Block[] = to === undefined || words.button === undefined ? [] : [{ block: "email.button", id: "button", data: { label: f(words.button), url: to } }];
   const extra: Partial<Record<OwnKind, Block[]>> = {
     refused: [line("note", "admission.refusal_note", n.answer)],
     welcome: [
-      line("price", "membership.level.price", n.price, `{{membership.level.price.money}} · {{membership.level.period.label}}`),
+      only("starts", "membership.starts_at", n.starts, n.startsNow),
+      only("free", "membership.trial_ends_at", n.free),
+      line("price", "membership.agreed_price", n.price, `{{membership.agreed_price.money}} · {{membership.level.period.label}}`),
+      line("fee", "membership.level.joining_fee", n.fee, "{{membership.level.joining_fee.money}}"),
       line("term", "membership.level.minimum_total", n.minimum, "{{membership.level.minimum_total.money}}"),
-      line("offer", "membership.offer.text", n.opens),
+      line("opens", "membership.offer.opens", n.opens),
+      line("offer", "membership.offer.text", n.gives),
     ],
+    trial_ends: charge(n.afterTrial),
+    renews: charge(n.renewal),
+    ending: [only("paid", "membership.paid_through", n.runsTo), only("free", "membership.free_mark", n.freeTo), only("unbegun", "membership.unbegun_mark", n.neverBegan)],
+    withdrawn: [only("back", "membership.given_mark", n.wentBack, n.goesBack)],
     change: [line("from", "notice.effective_on", n.from)],
     hidden: [line("reason", "hide.reason", n.reason), line("rule", "hide.rule", n.rule)],
-    decided: [line("what", "decision.state", n.answer, "{{decision.state.label}}"), line("reason", "decision.reason", n.reason), line("rule", "decision.rule", n.rule), line("until", "decision.until", n.until), { block: "email.text", id: "charged", data: { paras: [n.stopped] }, showWhen: { var: "decision.banned_again_at" } }],
+    decided: [line("what", "decision.state", n.decision, "{{decision.state.label}}"), line("reason", "decision.reason", n.reason), line("rule", "decision.rule", n.rule), line("until", "decision.until", n.until), { block: "email.text", id: "charged", data: { paras: [n.stopped] }, showWhen: { var: "decision.banned_again_at" } }],
+    restored: [line("what", "decision.state", n.decision, "{{decision.state.label}}"), line("reason", "decision.reason", n.reason)],
     settled: [line("back", "decision.settled_sum", n.back, "{{decision.settled_sum.money}}"), line("kept", "decision.settled_reason", n.kept)],
-    objection_decided: [line("what", "objection.state", n.answer, "{{objection.state.label}}"), line("answer", "objection.answer", n.answer)],
+    objection_decided: [line("what", "objection.state", n.decision, "{{objection.state.label}}"), line("answer", "objection.answer", n.answer)],
     house_rules: [line("what", "rules.what_changed", n.reason)],
     team_report: [line("why", "report.reason", n.reason, "{{report.reason.label}}"), line("due48", "report.due_intimate", n.decideBy, moment("report.due_intimate")), line("due", "report.due_other", n.decideBy, moment("report.due_other"))],
     team_order: [line("due", "report.due_police", n.decideBy, moment("report.due_police"))],
@@ -101,10 +121,11 @@ function blocks(kind: OwnKind, tag: Tag): Block[] {
     kind !== "welcome"
       ? []
       : [
-          { block: "email.text", id: "early", data: { paras: [n.early] }, showWhen: { var: "membership.early_mark" } },
+          only("early", "membership.early_mark", n.early),
+          only("early-free", "membership.early_free_mark", n.earlyFree),
           ...(legalEmailParts({ terms: "legal.terms", withdrawalInfo: "legal.withdrawal_info", euOn: "practice.eu_on" }, tag, { identity: IDENTITY }) as (EmailBlock & Block)[]),
         ];
-  return [heading, ...(kind === "decided" || kind === "hidden" || kind === "objection_decided" ? [...(extra[kind] ?? []), body] : [body, ...(extra[kind] ?? [])]), ...button, ...legal];
+  return [heading, ...(kind === "decided" || kind === "restored" || kind === "hidden" || kind === "objection_decided" ? [...(extra[kind] ?? []), body] : [body, ...(extra[kind] ?? [])]), ...button, ...legal];
 }
 
 function letter(kind: OwnKind, tag: Tag): Letter {

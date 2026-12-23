@@ -20,7 +20,7 @@ const grant = (table: string, ...actions: Action[]) => actions.map((action) => `
 const columnsOf = (table: string): Column[] => TABLES.find((t) => t.ref === table)!.columns;
 
 /** What the team reads and never writes. */
-const READS = ["settings", "house_rules", "levels", "level_spaces", "offer_copies", "memberships", "membership_periods", "membership_pauses", "serious_requests", "change_notices", "notice_levels", "join_answers", "likes", "mentions", "follows", "outbox"];
+const READS = ["settings", "house_rules", "levels", "level_spaces", "offer_copies", "memberships", "membership_periods", "membership_pauses", "serious_requests", "withdrawals", "change_notices", "notice_levels", "join_answers", "likes", "mentions", "follows", "outbox"];
 const WRITES: Record<string, Action[]> = {
   team: ["read", "update"],
   people: ["read"],

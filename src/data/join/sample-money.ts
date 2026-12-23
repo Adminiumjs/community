@@ -7,6 +7,9 @@ import type { PublicMembership, PublicMembershipAction, PublicMemberships, Publi
 import { num, str, yes, type Row as Open } from "../core/rows.ts";
 import { Refused } from "../core/port.ts";
 import type { World } from "../sample/memory.ts";
+import { link } from "../sample/worked.ts";
+import { periodOf } from "./membership.ts";
+import { giveBack } from "./withdraw.ts";
 
 const DAY = 86_400_000;
 type Loose = Record<string, unknown>;
@@ -42,6 +45,7 @@ export function sampleMemberships({ world, me, offline = false, stops = false, w
     const m = world.open("memberships", world.find("memberships", id)!);
     const row = world.insert("membership_periods", { membership_id: id, level_id: m["level_id"], kind, starts_on: days.from, ends_on: days.to, amount, due: 0, state: "paid" });
     world.patch("membership_periods", row, { person_id: m["person_id"], level_name: level(m["level_id"])["name"] });
+    if (amount > 0) world.insert("payments", { period_id: world.idOf(row["@label"]!), amount, method: "online", paid_at: new Date(world.now).toISOString(), provider: "demo" });
   };
   /** The payment service said yes. */
   const opens = (id: string) => {
@@ -153,9 +157,14 @@ export function sampleMemberships({ world, me, offline = false, stops = false, w
       return { amount: m["status"] === "trial" ? "0.00" : share(m, then - now).toFixed(2), currency: "EUR", until: m["status"] === "trial" ? null : noon(m["paid_through"]), then: then.toFixed(2) };
     },
     join: () => Promise.resolve(done),
-    withdraw: async (id) => act(id, "withdraw", () => {
+    withdraw: async (id) => act(id, "withdraw", (m) => {
+      const [mine, periods] = [line(m), world.list("membership_periods").filter((r) => String(world.open("membership_periods", r)["membership_id"]) === id && r["state"] === "paid")];
+      for (const payment of world.list("payments")) {
+        const period = periods.find((p) => link(p["@label"]!) === payment["period_id"]);
+        if (period !== undefined) world.patch("payments", payment, { refunded: giveBack(mine, [periodOf(world.open("membership_periods", period))], yes(m["early_start"]), world.now).back });
+      }
       patch(id, { status: "ended", ends_at: new Date(world.now).toISOString(), renews_at: null });
-      for (const p of world.list("membership_periods").filter((r) => String(world.open("membership_periods", r)["membership_id"]) === id && r["state"] === "paid")) world.patch("membership_periods", p, { state: "refunded" });
+      for (const p of periods) world.patch("membership_periods", p, { state: "refunded" });
     }),
     previewPause: async (id, periods = 1) => breakOf(id, periods),
     pause: async (id, input) => act(id, "pause", () => {

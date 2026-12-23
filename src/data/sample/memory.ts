@@ -16,7 +16,7 @@ import { addDays, dayIn, instantIn } from "../../i18n/format.ts";
 import { STATES } from "../../manifest/states.ts";
 import { TABLES } from "../../manifest/tables.ts";
 import { sampleMemberships, type SampleMoney } from "../join/sample-money.ts";
-import type { Condition, RowsQuery, TeamPort } from "../../staff/port.ts";
+import type { Answer, Condition, Question, Reach, RowsQuery, TeamPort } from "../../staff/port.ts";
 import MOST from "../core/door-pages.json" with { type: "json" };
 import { Refused, type Door, type KeptDevice, type MemberPort } from "../core/port.ts";
 import { num, yes, type Row as Open } from "../core/rows.ts";
@@ -25,7 +25,7 @@ import { Broken, judgeChange, judgeGone, judgeNew, workedOut, type Around } from
 import { LEGAL } from "./legal.ts";
 import { drawingOf } from "./pictures.ts";
 import { sampleTeamMoney } from "./team-money.ts";
-import { link, linked, workOut, type Cell, type Row, type Rows } from "./worked.ts";
+import { instantOf, link, linked, workOut, type Cell, type Row, type Rows } from "./worked.ts";
 
 type Loose = Record<string, unknown>;
 type Entry = (typeof PUBLIC_ACCESS)[number];
@@ -175,14 +175,14 @@ export class World implements Around {
     return out;
   }
   /** As Adminium stamps: one that follows other columns is set when the row is made, too. "Changed" is later than "made", or it was not changed. */
-  private stamp(table: string, row: Row, patch: Row): void {
+  private stamp(table: string, row: Row, patch: Row, was: Row = {}): void {
     for (const c of TABLES.find((t) => t.ref === table)!.columns) {
-      const stamp = c.rules?.["stamp"] as { set: string | Moment; on?: "create" | { column?: string; values?: unknown[]; columns?: string[] }; offset?: unknown } | undefined;
+      const stamp = c.rules?.["stamp"] as { set: string | Moment; on?: "create" | { column?: string; values?: unknown[]; filled?: true; columns?: string[] }; offset?: unknown } | undefined;
       if (stamp === undefined || stamp.offset !== undefined) continue;
       const value = stamp.set === "now" ? new Date(this.now).toISOString() : stamp.set === "today" ? this.today() : stamp.set === "user-id" || stamp.set === "user-name" ? this.hand : typeof stamp.set === "string" ? null : this.worked(stamp.set, row);
       if (value === null) continue;
       const { on } = stamp;
-      const hit = on === "create" ? patch === row : on === undefined ? row[c.ref] == null : on.columns !== undefined ? on.columns.some((x) => x in patch) : on.column !== undefined && on.column in patch && (on.values ?? []).includes(row[on.column]);
+      const hit = on === "create" ? patch === row : on === undefined ? row[c.ref] == null : on.columns !== undefined ? on.columns.some((x) => x in patch && (patch === row || patch[x] !== was[x])) : on.column !== undefined && on.column in patch && (on.filled === true ? row[on.column] != null && (patch === row || was[on.column] == null) : (on.values ?? []).includes(row[on.column]));
       if (hit) row[c.ref] = value;
     }
   }
@@ -230,8 +230,7 @@ export class World implements Around {
   }
   /** A moment as it stands in a cell: the clock on the wall, or an instant; a day begins at midnight. */
   instant(cell: Cell): number {
-    const text = String(cell);
-    return Date.parse(text.includes("T") ? text : text.length === 10 ? instantIn(text, "00:00", SAMPLE_ZONE) : toIso(text));
+    return instantOf(cell);
   }
   today(): string {
     return dayIn(new Date(this.now).toISOString(), SAMPLE_ZONE);
@@ -332,7 +331,7 @@ export class World implements Around {
         else delete row[c.ref];
       }
     }
-    this.stamp(table, row, patch);
+    this.stamp(table, row, patch, before);
     if (judged !== undefined)
       try {
         this.settle();
@@ -647,7 +646,7 @@ interface Limits {
   writableFrom?: Record<string, unknown[]>;
 }
 /** The team's side of the same world, as the owner or as a member of the team (`ben`). */
-export function sampleTeam({ world = new World(), as = "mara", offline = false, pictures = {} }: { world?: World; as?: string; offline?: boolean; pictures?: Record<string, string> } = {}): TeamPort & { world: World } {
+export function sampleTeam({ world = new World(), as = "mara", offline = false, pictures = {}, reach = { open: true, address: "https://pencil-harbour.example.com", mails: true } }: { world?: World; as?: string; offline?: boolean; pictures?: Record<string, string>; /** What a visitor meets. */ reach?: Reach } = {}): TeamPort & { world: World } {
   const person = samplePeople().find((p) => p.key === as);
   const role = person === undefined ? "owner" : "team";
   const may = new Set(ROLES.find((r) => r.key === "team")!.permissions);
@@ -701,8 +700,16 @@ export function sampleTeam({ world = new World(), as = "mara", offline = false, 
       case "ilike": return new RegExp(`^${String(value).split("%").map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[^]*")}$`, "iu").test(String(v));
     }
   };
+  /** A column one link away (`person_id.standing`) is read there. */
+  const beside = (table: string, row: Open, w: Condition): boolean => {
+    const [via, column] = w.column.split(".") as [string, string | undefined];
+    if (column === undefined) return fits(row, w);
+    const to = TABLES.find((t) => t.ref === table)!.columns.find((c) => c.ref === via)!.references!;
+    const other = world.find(to, row[via]);
+    return fits(other === undefined ? {} : show(to, other), { ...w, column });
+  };
   const chosen = (table: string, { where = [], any = [], order }: RowsQuery): Open[] => {
-    const rows = reached(table, "read").map((r) => show(table, r)).filter((r) => where.every((w) => fits(r, w)) && (any.length === 0 || any.some((w) => fits(r, w))));
+    const rows = reached(table, "read").map((r) => show(table, r)).filter((r) => where.every((w) => beside(table, r, w)) && (any.length === 0 || any.some((w) => beside(table, r, w))));
     const keys = (order ?? "").split(",").filter((k) => k !== "").map((k) => k.split("."));
     const by = (a: unknown, b: unknown): number => (typeof a === "number" && typeof b === "number" ? a - b : String(a ?? "") < String(b ?? "") ? -1 : String(a ?? "") > String(b ?? "") ? 1 : 0);
     return rows.sort((a, b) => keys.reduce((so, [column = "id", way]) => (so !== 0 ? so : by(a[column], b[column]) * (way === "desc" ? -1 : 1)), 0));
@@ -730,6 +737,21 @@ export function sampleTeam({ world = new World(), as = "mara", offline = false, 
       const rows = chosen(table, query);
       return { rows: rows.slice(offset, offset + Math.min(limit, 200)), total: rows.length };
     },
+    ask: async <K extends string>(questions: Record<K, Question>) => {
+      const answer = ({ table, count, by, most, ...query }: Question): Answer => {
+        try {
+          const rows = chosen(table, query);
+          const each = new Map<string, number>();
+          if (by !== undefined) for (const r of rows) each.set(String(r[by] ?? ""), (each.get(String(r[by] ?? "")) ?? 0) + 1);
+          return { ok: true, rows: count === true || by !== undefined ? [] : rows.slice(0, Math.min(most ?? 200, 200)), n: count === true ? rows.length : 0, by: each };
+        } catch (error) {
+          if (error instanceof Refused) return { ok: false };
+          throw error;
+        }
+      };
+      return Object.fromEntries(Object.entries<Question>(questions).map(([k, q]) => [k, answer(q)])) as Record<K, Answer>;
+    },
+    reach: async () => (role === "owner" ? reach : null),
     create: async (table, values) => {
       if (offline) throw new Error("offline");
       if (Object.keys(values).length === 0) return never("VALIDATION_FAILED", 422);

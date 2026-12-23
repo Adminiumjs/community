@@ -17,6 +17,7 @@ export const MAIL_KINDS = {
   failed: "Membership: payment failed",
   lapsed: "Membership: on hold",
   ending: "Membership: cancelled",
+  withdrawn: "Membership: withdrawn",
   withdrawal: "Withdrawal sent by form: receipt",
   change: "A change in the membership",
   // talk
@@ -35,6 +36,7 @@ export const MAIL_KINDS = {
   report_kept: "Report decided, and nothing was done",
   hidden: "Post hidden",
   decided: "Decision about you",
+  restored: "Decision in your favour",
   settled: "The money of a banned member",
   objection_received: "Objection received",
   objection_decided: "Objection decided",
@@ -43,6 +45,7 @@ export const MAIL_KINDS = {
   team_report: "Team: a report",
   team_order: "Team: an order by the police",
   team_hidden: "Team: a helper hid something",
+  team_objection: "Team: an objection",
   team_joining: "Team: somebody wants to join",
   owner_banned: "Owner: a banned member still has a membership",
   // both ways

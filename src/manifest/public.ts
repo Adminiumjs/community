@@ -131,8 +131,12 @@ export const PUBLIC_ACCESS: Entry[] = [
   { table: "profiles", name: "make_card", methods: ["POST"], select: ["id"], writable: ["admission_id", "name", "about", "place", "ask_me", "link", "listed"], requires: ["admission_id", "name"], ...mine() },
   // Writing a new card shows it again after the team emptied it.
   { table: "profiles", name: "change_card", methods: ["PATCH"], select: ["id", "state"], writable: ["name", "picture", "about", "place", "ask_me", "link", "listed", "state"], writableValues: { state: ["shown"] }, uploads: ["picture"], ...mine() },
-  { table: "memberships", methods: ["GET"], select: ["id", "level_id", "next_level_id", "status", "starts_at", "paid_through", "renews_at", "trial_ends_at", "pauses_at", "price_moves_at", "way", "early_start", "joined_at", "ending_at", "ends_at", "ended_at", "offer_id"], ...mine() },
-  { table: "membership_periods", methods: ["GET"], select: ["id", "ref", "membership_id", "level_name", "kind", "starts_on", "ends_on", "amount", "due", "state"], ...mine() },
+  { table: "memberships", methods: ["GET"], select: ["id", "level_id", "next_level_id", "status", "starts_at", "paid_through", "renews_at", "trial_ends_at", "pauses_at", "price_moves_at", "way", "early_start", "joined_at", "ending_at", "ends_at", "ended_at", "offer_id", "own_price", "next_price", "withdrew_at", "given_back"], ...mine() },
+  // "I withdraw", signed in: written first, then Adminium ends the membership and gives back what is due.
+  { table: "withdrawals", methods: ["GET", "POST"], select: ["id", "membership_id", "created_at"], writable: ["membership_id"], requires: ["membership_id"], ...mine() },
+  // Which e-mails went to them about their membership: a page says "we've mailed you" of no other.
+  { table: "outbox", name: "my_mails", methods: ["GET"], select: ["id", "kind", "membership_id", "status", "created_at"], filters: [{ column: "kind", op: "in", value: ["welcome", "ending", "withdrawn"] }], ...newest, ...mine() },
+  { table: "membership_periods", methods: ["GET"], select: ["id", "ref", "membership_id", "level_name", "kind", "starts_on", "ends_on", "amount", "due", "given_back", "state"], ...mine() },
   { table: "membership_pauses", methods: ["GET"], select: ["id", "membership_id", "from_on", "until_on", "state"], visibleWith: { table: "memberships", via: "membership_id" }, ...verified },
   { table: "serious_requests", methods: ["GET"], select: ["id", "membership_id", "state", "created_at"], ...mine() },
   // The offer as it was sold to this person.

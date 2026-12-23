@@ -126,6 +126,8 @@ export function table(ref: string, singular: string, plural: string, columns: Co
 
 /** A value copied from the row a link points at, when the row is written. */
 export const copied = (via: string, from: string) => ({ copy: { via, from } });
+/** The same, taken anew whenever the link names another row, whatever the write says. */
+export const taken = (via: string, from: string) => ({ copy: { via, from, mode: "always" } });
 /** The same, kept in step when that row changes. */
 export const followed = (via: string, from: string) => ({ copy: { via, from, mode: "always", follow: true } });
 /** Free text with no limit of its own. */
@@ -136,6 +138,10 @@ export function longText(ref: string, label: string, more: Partial<Column> = {})
 export function staffUser(ref: string, label: string, more: Partial<Column> = {}): Column {
   return { ref, type: "text", maxLength: 64, label: l(label), ...more, rules: { staff: true, ...more.rules } };
 }
+/** The currency a row's money is in: an e-mail names it, also where Adminium's connection has none. */
+export const currency = (): Column => text("currency", 3, "Currency", { ...opt, rules: { default: { from: setting("currency") } } });
+/** What a formula leaves empty. */
+export const NOTHING = { div: [1, 0] };
 /** 1 or 0, worked out. */
 export function flag(ref: string, label: string, condition: Record<string, unknown>): Column {
   return { ref, type: "int", default: 0, label: l(label), rules: { formula: { if: [condition, 1, 0] } } };

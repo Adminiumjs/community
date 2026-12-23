@@ -1430,6 +1430,29 @@
             }
           },
           {
+            "ref": "again",
+            "type": "int",
+            "label": {
+              "en-US": "Changed before",
+              "de-DE": "Schon einmal geändert"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "gt": [
+                      "version",
+                      1
+                    ]
+                  },
+                  1,
+                  0
+                ]
+              }
+            }
+          },
+          {
             "ref": "what_changed",
             "type": "text",
             "maxLength": 500,
@@ -3773,6 +3796,30 @@
             }
           },
           {
+            "ref": "currency",
+            "type": "text",
+            "maxLength": 3,
+            "label": {
+              "en-US": "Currency",
+              "de-DE": "Währung",
+              "fr-FR": "Devise",
+              "da-DK": "Valuta",
+              "cs-CZ": "Měna",
+              "ar-EG": "العملة",
+              "zh-CN": "货币",
+              "zh-TW": "幣別"
+            },
+            "nullable": true,
+            "rules": {
+              "default": {
+                "from": {
+                  "table": "settings",
+                  "column": "currency"
+                }
+              }
+            }
+          },
+          {
             "ref": "period",
             "type": "enum",
             "enum": [
@@ -4274,6 +4321,30 @@
               "ar-EG": "السعر",
               "zh-CN": "价格",
               "zh-TW": "價格"
+            }
+          },
+          {
+            "ref": "currency",
+            "type": "text",
+            "maxLength": 3,
+            "label": {
+              "en-US": "Currency",
+              "de-DE": "Währung",
+              "fr-FR": "Devise",
+              "da-DK": "Valuta",
+              "cs-CZ": "Měna",
+              "ar-EG": "العملة",
+              "zh-CN": "货币",
+              "zh-TW": "幣別"
+            },
+            "nullable": true,
+            "rules": {
+              "default": {
+                "from": {
+                  "table": "settings",
+                  "column": "currency"
+                }
+              }
             }
           },
           {
@@ -4785,6 +4856,253 @@
             }
           },
           {
+            "ref": "currency",
+            "type": "text",
+            "maxLength": 3,
+            "label": {
+              "en-US": "Currency",
+              "de-DE": "Währung",
+              "fr-FR": "Devise",
+              "da-DK": "Valuta",
+              "cs-CZ": "Měna",
+              "ar-EG": "العملة",
+              "zh-CN": "货币",
+              "zh-TW": "幣別"
+            },
+            "nullable": true,
+            "rules": {
+              "default": {
+                "from": {
+                  "table": "settings",
+                  "column": "currency"
+                }
+              }
+            }
+          },
+          {
+            "ref": "agreed_price",
+            "type": "money",
+            "label": {
+              "en-US": "Price as agreed",
+              "de-DE": "Vereinbarter Preis"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "level_id",
+                "from": "price",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "agreed_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Price agreed on",
+              "de-DE": "Preis vereinbart am"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "columns": [
+                    "level_id"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "ref": "last_price",
+            "type": "money",
+            "label": {
+              "en-US": "Last charged for a period",
+              "de-DE": "Zuletzt für einen Zeitraum abgebucht"
+            },
+            "nullable": true,
+            "rules": {
+              "rollup": {
+                "from": "membership_periods",
+                "via": "membership_id",
+                "where": {
+                  "column": "kind",
+                  "eq": "period"
+                },
+                "latest": {
+                  "of": "amount",
+                  "by": "created_at"
+                }
+              }
+            }
+          },
+          {
+            "ref": "last_price_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Last charged on",
+              "de-DE": "Zuletzt abgebucht am"
+            },
+            "nullable": true,
+            "rules": {
+              "rollup": {
+                "from": "membership_periods",
+                "via": "membership_id",
+                "where": {
+                  "column": "kind",
+                  "eq": "period"
+                },
+                "latest": {
+                  "of": "created_at",
+                  "by": "created_at"
+                }
+              }
+            }
+          },
+          {
+            "ref": "price_moved_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "A new price was agreed on",
+              "de-DE": "Neuer Preis vereinbart am"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "price_moves_at",
+                  "filled": true
+                }
+              }
+            }
+          },
+          {
+            "ref": "own_price",
+            "type": "money",
+            "label": {
+              "en-US": "Their price",
+              "de-DE": "Preis dieser Person"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "gt": [
+                      {
+                        "hoursBetween": [
+                          "agreed_at",
+                          "last_price_at"
+                        ]
+                      },
+                      0
+                    ]
+                  },
+                  "last_price",
+                  "agreed_price"
+                ]
+              }
+            }
+          },
+          {
+            "ref": "price_moves",
+            "type": "int",
+            "label": {
+              "en-US": "The new price is next",
+              "de-DE": "Der neue Preis kommt als Nächstes"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "next_level_id"
+                  },
+                  {
+                    "if": [
+                      {
+                        "or": [
+                          {
+                            "isNull": "price_moved_at"
+                          },
+                          {
+                            "gt": [
+                              {
+                                "hoursBetween": [
+                                  "price_moved_at",
+                                  "last_price_at"
+                                ]
+                              },
+                              0
+                            ]
+                          },
+                          {
+                            "gt": [
+                              {
+                                "hoursBetween": [
+                                  "renews_at",
+                                  "price_moves_at"
+                                ]
+                              },
+                              24
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "div": [
+                          1,
+                          0
+                        ]
+                      },
+                      1
+                    ]
+                  },
+                  {
+                    "div": [
+                      1,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "next_price",
+            "type": "money",
+            "label": {
+              "en-US": "Next charge",
+              "de-DE": "Nächste Abbuchung"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "isNull": "price_moves"
+                      },
+                      {
+                        "isNull": "next_level_id"
+                      }
+                    ]
+                  },
+                  "own_price",
+                  {
+                    "div": [
+                      1,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
             "ref": "early_mark",
             "type": "int",
             "label": {
@@ -4796,9 +5114,16 @@
               "formula": {
                 "if": [
                   {
-                    "eq": [
-                      "early_start",
-                      true
+                    "and": [
+                      {
+                        "eq": [
+                          "early_start",
+                          true
+                        ]
+                      },
+                      {
+                        "isNull": "trial_ends_at"
+                      }
                     ]
                   },
                   1,
@@ -4809,6 +5134,244 @@
                     ]
                   }
                 ]
+              }
+            }
+          },
+          {
+            "ref": "early_free_mark",
+            "type": "int",
+            "label": {
+              "en-US": "Asked to start early, with free days",
+              "de-DE": "Wollte sofort anfangen, mit kostenlosen Tagen"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "early_start",
+                      true
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "isNull": "trial_ends_at"
+                      },
+                      {
+                        "div": [
+                          1,
+                          0
+                        ]
+                      },
+                      1
+                    ]
+                  },
+                  {
+                    "div": [
+                      1,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "free_mark",
+            "type": "int",
+            "label": {
+              "en-US": "Only free days so far",
+              "de-DE": "Bisher nur kostenlose Tage"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "paid_through"
+                  },
+                  {
+                    "if": [
+                      {
+                        "isNull": "trial_ends_at"
+                      },
+                      {
+                        "div": [
+                          1,
+                          0
+                        ]
+                      },
+                      1
+                    ]
+                  },
+                  {
+                    "div": [
+                      1,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "unbegun_mark",
+            "type": "int",
+            "label": {
+              "en-US": "Has not begun",
+              "de-DE": "Hat noch nicht begonnen"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "isNull": "paid_through"
+                      },
+                      {
+                        "isNull": "trial_ends_at"
+                      }
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "isNull": "starts_at"
+                      },
+                      {
+                        "div": [
+                          1,
+                          0
+                        ]
+                      },
+                      1
+                    ]
+                  },
+                  {
+                    "div": [
+                      1,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "withdrew_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Withdrawn on",
+              "de-DE": "Widerrufen am"
+            },
+            "nullable": true,
+            "rules": {
+              "rollup": {
+                "from": "withdrawals",
+                "via": "membership_id",
+                "latest": {
+                  "of": "created_at",
+                  "by": "created_at"
+                }
+              }
+            }
+          },
+          {
+            "ref": "given_back",
+            "type": "money",
+            "label": {
+              "en-US": "Given back",
+              "de-DE": "Zurückgegeben",
+              "fr-FR": "Remboursé",
+              "da-DK": "Givet tilbage",
+              "cs-CZ": "Vráceno",
+              "ar-EG": "تم الإرجاع",
+              "zh-CN": "已退还",
+              "zh-TW": "已退還"
+            },
+            "default": 0,
+            "rules": {
+              "rollup": {
+                "from": "membership_periods",
+                "via": "membership_id",
+                "sum": "given_back"
+              }
+            }
+          },
+          {
+            "ref": "given_mark",
+            "type": "int",
+            "label": {
+              "en-US": "Money went back",
+              "de-DE": "Geld ging zurück"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "gt": [
+                      "given_back",
+                      0
+                    ]
+                  },
+                  1,
+                  {
+                    "div": [
+                      1,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "let_run",
+            "type": "text",
+            "maxLength": 16,
+            "label": {
+              "en-US": "Left as it is, while",
+              "de-DE": "So belassen, solange"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "let_run_reason",
+            "type": "text",
+            "maxLength": 500,
+            "label": {
+              "en-US": "Why it is left as it is",
+              "de-DE": "Warum es so bleibt"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
+            }
+          },
+          {
+            "ref": "let_run_at",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Left as it is since",
+              "de-DE": "So belassen seit"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "columns": [
+                    "let_run"
+                  ]
+                }
               }
             }
           },
@@ -5166,6 +5729,56 @@
               "zh-TW": "尚待支付"
             },
             "default": 0
+          },
+          {
+            "ref": "currency",
+            "type": "text",
+            "maxLength": 3,
+            "label": {
+              "en-US": "Currency",
+              "de-DE": "Währung",
+              "fr-FR": "Devise",
+              "da-DK": "Valuta",
+              "cs-CZ": "Měna",
+              "ar-EG": "العملة",
+              "zh-CN": "货币",
+              "zh-TW": "幣別"
+            },
+            "nullable": true,
+            "rules": {
+              "default": {
+                "from": {
+                  "table": "settings",
+                  "column": "currency"
+                }
+              }
+            }
+          },
+          {
+            "ref": "given_back",
+            "type": "money",
+            "label": {
+              "en-US": "Given back",
+              "de-DE": "Zurückgegeben",
+              "fr-FR": "Remboursé",
+              "da-DK": "Givet tilbage",
+              "cs-CZ": "Vráceno",
+              "ar-EG": "تم الإرجاع",
+              "zh-CN": "已退还",
+              "zh-TW": "已退還"
+            },
+            "default": 0,
+            "rules": {
+              "rollup": {
+                "from": "payments",
+                "via": "period_id",
+                "sum": "refunded",
+                "where": {
+                  "column": "voided",
+                  "eq": false
+                }
+              }
+            }
           },
           {
             "ref": "state",
@@ -6196,6 +6809,98 @@
           }
         ],
         "keyField": "ref"
+      },
+      {
+        "ref": "withdrawals",
+        "label": {
+          "en-US": "Withdrawal",
+          "de-DE": "Widerruf"
+        },
+        "labelPlural": {
+          "en-US": "Withdrawals",
+          "de-DE": "Widerrufe"
+        },
+        "columns": [
+          {
+            "ref": "id",
+            "type": "int",
+            "role": "pk"
+          },
+          {
+            "ref": "created_at",
+            "type": "timestamptz",
+            "role": "created_at",
+            "default": "now",
+            "label": {
+              "en-US": "Created",
+              "de-DE": "Erstellt",
+              "fr-FR": "Créé",
+              "da-DK": "Oprettet",
+              "cs-CZ": "Vytvořeno",
+              "ar-EG": "تاريخ الإنشاء",
+              "zh-CN": "创建时间",
+              "zh-TW": "建立時間"
+            }
+          },
+          {
+            "ref": "membership_id",
+            "type": "fk",
+            "references": "memberships",
+            "label": {
+              "en-US": "Membership",
+              "de-DE": "Mitgliedschaft",
+              "fr-FR": "Abonnement",
+              "da-DK": "Medlemskab",
+              "cs-CZ": "Členství",
+              "ar-EG": "العضوية",
+              "zh-CN": "会员",
+              "zh-TW": "會員方案"
+            },
+            "unique": true,
+            "rules": {
+              "linkable": {
+                "where": [
+                  {
+                    "column": "status",
+                    "in": [
+                      "scheduled",
+                      "trial",
+                      "active",
+                      "past_due",
+                      "lapsed",
+                      "paused",
+                      "ending"
+                    ]
+                  }
+                ],
+                "same": [
+                  {
+                    "column": "person_id",
+                    "as": "person_id"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Member",
+              "de-DE": "Mitglied",
+              "fr-FR": "Membre",
+              "da-DK": "Medlem",
+              "cs-CZ": "Člen",
+              "ar-EG": "العضو",
+              "zh-CN": "会员",
+              "zh-TW": "會員"
+            }
+          }
+        ],
+        "keep": {
+          "law": "contract"
+        }
       },
       {
         "ref": "withdrawal_notices",
@@ -12955,6 +13660,7 @@
               "failed",
               "lapsed",
               "ending",
+              "withdrawn",
               "withdrawal",
               "change",
               "reply",
@@ -12970,6 +13676,7 @@
               "report_kept",
               "hidden",
               "decided",
+              "restored",
               "settled",
               "objection_received",
               "objection_decided",
@@ -12977,6 +13684,7 @@
               "team_report",
               "team_order",
               "team_hidden",
+              "team_objection",
               "team_joining",
               "owner_banned",
               "message",
@@ -13061,6 +13769,10 @@
                     "en-US": "Membership: cancelled",
                     "de-DE": "Mitgliedschaft: gekündigt"
                   },
+                  "withdrawn": {
+                    "en-US": "Membership: withdrawn",
+                    "de-DE": "Mitgliedschaft: widerrufen"
+                  },
                   "withdrawal": {
                     "en-US": "Withdrawal sent by form: receipt",
                     "de-DE": "Widerruf per Formular: Eingangsbestätigung",
@@ -13127,6 +13839,10 @@
                     "en-US": "Decision about you",
                     "de-DE": "Entscheidung über dich"
                   },
+                  "restored": {
+                    "en-US": "Decision in your favour",
+                    "de-DE": "Entscheidung zu deinen Gunsten"
+                  },
                   "settled": {
                     "en-US": "The money of a banned member",
                     "de-DE": "Das Geld eines gesperrten Mitglieds"
@@ -13154,6 +13870,10 @@
                   "team_hidden": {
                     "en-US": "Team: a helper hid something",
                     "de-DE": "Team: ein Helfer hat etwas ausgeblendet"
+                  },
+                  "team_objection": {
+                    "en-US": "Team: an objection",
+                    "de-DE": "Team: ein Widerspruch"
                   },
                   "team_joining": {
                     "en-US": "Team: somebody wants to join",
@@ -15263,6 +15983,7 @@
         "table:@membership_periods:read",
         "table:@membership_pauses:read",
         "table:@serious_requests:read",
+        "table:@withdrawals:read",
         "table:@change_notices:read",
         "table:@notice_levels:read",
         "table:@join_answers:read",
@@ -16859,8 +17580,70 @@
         "ending_at",
         "ends_at",
         "ended_at",
-        "offer_id"
+        "offer_id",
+        "own_price",
+        "next_price",
+        "withdrew_at",
+        "given_back"
       ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "withdrawals",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "select": [
+        "id",
+        "membership_id",
+        "created_at"
+      ],
+      "writable": [
+        "membership_id"
+      ],
+      "requires": [
+        "membership_id"
+      ],
+      "claimedBy": {
+        "table": "people",
+        "column": "person_id"
+      },
+      "level": "verified"
+    },
+    {
+      "table": "outbox",
+      "name": "my_mails",
+      "methods": [
+        "GET"
+      ],
+      "select": [
+        "id",
+        "kind",
+        "membership_id",
+        "status",
+        "created_at"
+      ],
+      "filters": [
+        {
+          "column": "kind",
+          "op": "in",
+          "value": [
+            "welcome",
+            "ending",
+            "withdrawn"
+          ]
+        }
+      ],
+      "pagination": {
+        "defaultLimit": 20,
+        "maxLimit": 50,
+        "order": "created_at.desc"
+      },
       "claimedBy": {
         "table": "people",
         "column": "person_id"
@@ -16882,6 +17665,7 @@
         "ends_on",
         "amount",
         "due",
+        "given_back",
         "state"
       ],
       "claimedBy": {
@@ -21087,6 +21871,7 @@
       "failed": "community-failed",
       "lapsed": "community-lapsed",
       "ending": "community-ending",
+      "withdrawn": "community-withdrawn",
       "withdrawal": "community-withdrawal",
       "change": "community-change",
       "reply": "community-reply",
@@ -21102,6 +21887,7 @@
       "report_kept": "community-report-kept",
       "hidden": "community-hidden",
       "decided": "community-decided",
+      "restored": "community-restored",
       "settled": "community-settled",
       "objection_received": "community-objection-received",
       "objection_decided": "community-objection-decided",
@@ -21109,6 +21895,7 @@
       "team_report": "community-team-report",
       "team_order": "community-team-order",
       "team_hidden": "community-team-hidden",
+      "team_objection": "community-team-objection",
       "team_joining": "community-team-joining",
       "owner_banned": "community-owner-banned",
       "message": "community-message",
@@ -21127,6 +21914,7 @@
       "failed": "service",
       "lapsed": "service",
       "ending": "service",
+      "withdrawn": "service",
       "withdrawal": "service",
       "change": "service",
       "reply": "service",
@@ -21142,6 +21930,7 @@
       "report_kept": "service",
       "hidden": "service",
       "decided": "service",
+      "restored": "service",
       "settled": "service",
       "objection_received": "service",
       "objection_decided": "service",
@@ -21149,6 +21938,7 @@
       "team_report": "service",
       "team_order": "service",
       "team_hidden": "service",
+      "team_objection": "service",
       "team_joining": "service",
       "owner_banned": "service",
       "message": "service",
@@ -21217,6 +22007,7 @@
           "table": "memberships",
           "column": "status",
           "to": [
+            "scheduled",
             "trial",
             "active"
           ]
@@ -21342,6 +22133,24 @@
           "language": "language"
         },
         "repeat": true
+      },
+      {
+        "kind": "withdrawn",
+        "link": "membership_id",
+        "onChange": {
+          "table": "memberships",
+          "column": "status",
+          "to": "ended",
+          "where": {
+            "column": "withdrew_at",
+            "isNull": false
+          }
+        },
+        "recipient": {
+          "column": "email",
+          "language": "language"
+        },
+        "holdSeconds": 60
       },
       {
         "kind": "withdrawal",
@@ -22367,13 +23176,23 @@
           "table": "decisions",
           "column": "state",
           "to": [
-            "put_back",
             "removed",
             "warned",
             "paused",
             "banned",
-            "lifted",
             "card_emptied"
+          ]
+        }
+      },
+      {
+        "kind": "restored",
+        "link": "decision_id",
+        "onChange": {
+          "table": "decisions",
+          "column": "state",
+          "to": [
+            "put_back",
+            "lifted"
           ]
         }
       },
@@ -22418,7 +23237,11 @@
         "onChange": {
           "table": "house_rules",
           "column": "state",
-          "to": "current"
+          "to": "current",
+          "where": {
+            "column": "again",
+            "eq": 1
+          }
         },
         "each": {
           "from": "everybody",
@@ -22540,6 +23363,19 @@
         }
       },
       {
+        "kind": "team_objection",
+        "link": "objection_id",
+        "onCreate": {
+          "table": "objections"
+        },
+        "recipient": {
+          "setting": {
+            "table": "settings",
+            "column": "email"
+          }
+        }
+      },
+      {
         "kind": "team_joining",
         "link": "admission_id",
         "onCreate": {
@@ -22583,6 +23419,19 @@
             "eq": true
           }
         },
+        "holdSeconds": 60,
+        "dropWhen": [
+          {
+            "column": "settled",
+            "isNull": false,
+            "reason": "no-longer-needed"
+          },
+          {
+            "column": "membership_status",
+            "eq": "ended",
+            "reason": "no-longer-needed"
+          }
+        ],
         "recipient": {
           "setting": {
             "table": "settings",
@@ -22760,7 +23609,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
           "subject": "Deine Anfrage ist da",
@@ -22792,7 +23641,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
         }
       }
     },
@@ -22839,7 +23688,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
           "subject": "Du bist dabei",
@@ -22870,7 +23719,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
         }
       }
     },
@@ -22922,7 +23771,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
           "subject": "Dieses Mal nicht",
@@ -22958,7 +23807,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
         }
       }
     },
@@ -23003,8 +23852,33 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Your membership runs. Below is what you bought, with the terms it was made under. Keep this e-mail."
+                  "Below is what you bought, with the terms it was made under. Keep this e-mail."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "starts",
+              "data": {
+                "paras": [
+                  "It starts on {{membership.starts_at.date}}. Until then nothing is charged, and you can change your mind and pay nothing. {{membership.agreed_price.money}} is charged for the first time on that day."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.starts_at"
+              },
+              "otherwise": "It is open to you from today."
+            },
+            {
+              "block": "email.text",
+              "id": "free",
+              "data": {
+                "paras": [
+                  "It is free until {{membership.trial_ends_at.date}}. {{membership.agreed_price.money}} is charged for the first time then, unless you cancel before."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.trial_ends_at"
               }
             },
             {
@@ -23012,11 +23886,23 @@
               "id": "price",
               "data": {
                 "paras": [
-                  "Price: {{membership.level.price.money}} · {{membership.level.period.label}}"
+                  "Price: {{membership.agreed_price.money}} · {{membership.level.period.label}}"
                 ]
               },
               "showWhen": {
-                "var": "membership.level.price"
+                "var": "membership.agreed_price"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "fee",
+              "data": {
+                "paras": [
+                  "Joining fee, once: {{membership.level.joining_fee.money}}"
+                ]
+              },
+              "showWhen": {
+                "var": "membership.level.joining_fee"
               }
             },
             {
@@ -23033,10 +23919,22 @@
             },
             {
               "block": "email.text",
+              "id": "opens",
+              "data": {
+                "paras": [
+                  "Opens: {{membership.offer.opens}}"
+                ]
+              },
+              "showWhen": {
+                "var": "membership.offer.opens"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "offer",
               "data": {
                 "paras": [
-                  "Opens: {{membership.offer.text}}"
+                  "What it gives: {{membership.offer.text}}"
                 ]
               },
               "showWhen": {
@@ -23061,6 +23959,18 @@
               },
               "showWhen": {
                 "var": "membership.early_mark"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "early-free",
+              "data": {
+                "paras": [
+                  "You asked to start at once. If you withdraw within 14 days, the free days cost nothing. After them you pay for the days until then."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.early_free_mark"
               }
             },
             {
@@ -23129,7 +24039,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
           "subject": "Willkommen bei {{membership.level.name}}",
@@ -23147,8 +24057,33 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Deine Mitgliedschaft läuft. Unten steht, was du gekauft hast, mit den Bedingungen, die dafür gelten. Heb diese E-Mail auf."
+                  "Unten steht, was du gekauft hast, mit den Bedingungen, die dafür gelten. Heb diese E-Mail auf."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "starts",
+              "data": {
+                "paras": [
+                  "Sie beginnt am {{membership.starts_at.date}}. Bis dahin wird nichts abgebucht, und du kannst es dir anders überlegen und zahlst nichts. An diesem Tag werden zum ersten Mal {{membership.agreed_price.money}} abgebucht."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.starts_at"
+              },
+              "otherwise": "Sie steht dir ab heute offen."
+            },
+            {
+              "block": "email.text",
+              "id": "free",
+              "data": {
+                "paras": [
+                  "Sie ist bis zum {{membership.trial_ends_at.date}} kostenlos. Dann werden zum ersten Mal {{membership.agreed_price.money}} abgebucht, wenn du nicht vorher kündigst."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.trial_ends_at"
               }
             },
             {
@@ -23156,11 +24091,23 @@
               "id": "price",
               "data": {
                 "paras": [
-                  "Preis: {{membership.level.price.money}} · {{membership.level.period.label}}"
+                  "Preis: {{membership.agreed_price.money}} · {{membership.level.period.label}}"
                 ]
               },
               "showWhen": {
-                "var": "membership.level.price"
+                "var": "membership.agreed_price"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "fee",
+              "data": {
+                "paras": [
+                  "Aufnahmegebühr, einmalig: {{membership.level.joining_fee.money}}"
+                ]
+              },
+              "showWhen": {
+                "var": "membership.level.joining_fee"
               }
             },
             {
@@ -23177,10 +24124,22 @@
             },
             {
               "block": "email.text",
+              "id": "opens",
+              "data": {
+                "paras": [
+                  "Öffnet: {{membership.offer.opens}}"
+                ]
+              },
+              "showWhen": {
+                "var": "membership.offer.opens"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "offer",
               "data": {
                 "paras": [
-                  "Öffnet: {{membership.offer.text}}"
+                  "Was du bekommst: {{membership.offer.text}}"
                 ]
               },
               "showWhen": {
@@ -23205,6 +24164,18 @@
               },
               "showWhen": {
                 "var": "membership.early_mark"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "early-free",
+              "data": {
+                "paras": [
+                  "Du wolltest sofort anfangen. Widerrufst du innerhalb von 14 Tagen, kosten die kostenlosen Tage nichts. Danach zahlst du die Tage bis dahin."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.early_free_mark"
               }
             },
             {
@@ -23273,7 +24244,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
         }
       }
     },
@@ -23320,7 +24291,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
           "subject": "Zahlung erhalten: {{period.amount.money}}",
@@ -23351,7 +24322,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
         }
       }
     },
@@ -23371,7 +24342,7 @@
       "locales": {
         "en-US": {
           "subject": "Your free trial ends on {{membership.trial_ends_at.date}}",
-          "preheader": "Then it costs {{membership.level.price.money}}",
+          "preheader": "You can still stop before",
           "blocks": [
             {
               "block": "email.heading",
@@ -23385,8 +24356,44 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "After that {{membership.level.name}} costs {{membership.level.price.money}}. If you would rather stop, cancel before that day and you pay nothing."
+                  "If you would rather stop, cancel before that day and you pay nothing."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "theirs",
+              "data": {
+                "paras": [
+                  "After that {{membership.level.name}} costs {{membership.next_price.money}}."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.next_price"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "moved",
+              "data": {
+                "paras": [
+                  "After that {{membership.level.name}} costs {{membership.level.price.money}}."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.price_moves"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "booked",
+              "data": {
+                "paras": [
+                  "From that day you have {{membership.next_level.name}}, and {{membership.next_level.price.money}} is charged."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.next_level.name"
               }
             },
             {
@@ -23398,11 +24405,11 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
           "subject": "Deine Probezeit endet am {{membership.trial_ends_at.date}}",
-          "preheader": "Danach kostet es {{membership.level.price.money}}",
+          "preheader": "Du kannst vorher noch aufhören",
           "blocks": [
             {
               "block": "email.heading",
@@ -23416,8 +24423,44 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Danach kostet {{membership.level.name}} {{membership.level.price.money}}. Möchtest du lieber aufhören, kündige vor diesem Tag, dann zahlst du nichts."
+                  "Möchtest du lieber aufhören, kündige vor diesem Tag, dann zahlst du nichts."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "theirs",
+              "data": {
+                "paras": [
+                  "Danach kostet {{membership.level.name}} {{membership.next_price.money}}."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.next_price"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "moved",
+              "data": {
+                "paras": [
+                  "Danach kostet {{membership.level.name}} {{membership.level.price.money}}."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.price_moves"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "booked",
+              "data": {
+                "paras": [
+                  "Ab diesem Tag hast du {{membership.next_level.name}}, und es werden {{membership.next_level.price.money}} abgebucht."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.next_level.name"
               }
             },
             {
@@ -23429,7 +24472,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
         }
       }
     },
@@ -23449,7 +24492,7 @@
       "locales": {
         "en-US": {
           "subject": "Your membership renews on {{membership.renews_at.date}}",
-          "preheader": "{{membership.level.name}}, {{membership.level.price.money}}",
+          "preheader": "What is charged, and how to stop",
           "blocks": [
             {
               "block": "email.heading",
@@ -23463,8 +24506,44 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{membership.level.name}} goes on, and {{membership.level.price.money}} is charged on that day. If you would rather stop, cancel before then."
+                  "If you would rather stop, cancel before then."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "theirs",
+              "data": {
+                "paras": [
+                  "{{membership.level.name}} goes on, and {{membership.next_price.money}} is charged on that day."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.next_price"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "moved",
+              "data": {
+                "paras": [
+                  "{{membership.level.name}} goes on, and {{membership.level.price.money}} is charged on that day."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.price_moves"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "booked",
+              "data": {
+                "paras": [
+                  "From that day you have {{membership.next_level.name}}, and {{membership.next_level.price.money}} is charged."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.next_level.name"
               }
             },
             {
@@ -23476,11 +24555,11 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
           "subject": "Deine Mitgliedschaft verlängert sich am {{membership.renews_at.date}}",
-          "preheader": "{{membership.level.name}}, {{membership.level.price.money}}",
+          "preheader": "Was abgebucht wird, und wie du aufhörst",
           "blocks": [
             {
               "block": "email.heading",
@@ -23494,8 +24573,44 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{membership.level.name}} läuft weiter, und an diesem Tag werden {{membership.level.price.money}} abgebucht. Möchtest du lieber aufhören, kündige vorher."
+                  "Möchtest du lieber aufhören, kündige vorher."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "theirs",
+              "data": {
+                "paras": [
+                  "{{membership.level.name}} läuft weiter, und an diesem Tag werden {{membership.next_price.money}} abgebucht."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.next_price"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "moved",
+              "data": {
+                "paras": [
+                  "{{membership.level.name}} läuft weiter, und an diesem Tag werden {{membership.level.price.money}} abgebucht."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.price_moves"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "booked",
+              "data": {
+                "paras": [
+                  "Ab diesem Tag hast du {{membership.next_level.name}}, und es werden {{membership.next_level.price.money}} abgebucht."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.next_level.name"
               }
             },
             {
@@ -23507,7 +24622,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
         }
       }
     },
@@ -23555,7 +24670,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
           "subject": "{{membership.level.name}} kostet ab dem {{membership.price_moves_at.date}} {{membership.level.price.money}}",
@@ -23587,7 +24702,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
         }
       }
     },
@@ -23641,7 +24756,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
           "subject": "Die Zahlung hat nicht geklappt",
@@ -23673,7 +24788,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
         }
       }
     },
@@ -23727,7 +24842,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
           "subject": "{{membership.level.name}} ruht",
@@ -23759,7 +24874,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
         }
       }
     },
@@ -23779,7 +24894,7 @@
       "locales": {
         "en-US": {
           "subject": "Your membership is cancelled",
-          "preheader": "Open until {{membership.paid_through}}",
+          "preheader": "Nothing more is charged",
           "blocks": [
             {
               "block": "email.heading",
@@ -23793,8 +24908,44 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{membership.level.name}} stays open until {{membership.paid_through}}. After that nothing more is charged."
+                  "We have your cancellation of {{membership.level.name}}. Nothing more is charged."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "paid",
+              "data": {
+                "paras": [
+                  "{{membership.level.name}} runs until {{membership.paid_through}} and ends then."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.paid_through"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "free",
+              "data": {
+                "paras": [
+                  "Your free days run until {{membership.trial_ends_at.date}}. Then it ends, and you pay nothing."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.free_mark"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "unbegun",
+              "data": {
+                "paras": [
+                  "It had not begun, so it does not start, and you pay nothing."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.unbegun_mark"
               }
             },
             {
@@ -23806,11 +24957,11 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
           "subject": "Deine Mitgliedschaft ist gekündigt",
-          "preheader": "Offen bis {{membership.paid_through}}",
+          "preheader": "Es wird nichts mehr abgebucht",
           "blocks": [
             {
               "block": "email.heading",
@@ -23824,8 +24975,44 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{membership.level.name}} bleibt bis zum {{membership.paid_through}} offen. Danach wird nichts mehr abgebucht."
+                  "Deine Kündigung von {{membership.level.name}} ist da. Es wird nichts mehr abgebucht."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "paid",
+              "data": {
+                "paras": [
+                  "{{membership.level.name}} läuft bis zum {{membership.paid_through}} und endet dann."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.paid_through"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "free",
+              "data": {
+                "paras": [
+                  "Deine kostenlosen Tage laufen bis zum {{membership.trial_ends_at.date}}. Dann endet die Mitgliedschaft, und du zahlst nichts."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.free_mark"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "unbegun",
+              "data": {
+                "paras": [
+                  "Sie hatte noch nicht begonnen. Darum fängt sie nicht an, und du zahlst nichts."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.unbegun_mark"
               }
             },
             {
@@ -23837,7 +25024,111 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
+        }
+      }
+    },
+    {
+      "key": "community-withdrawn",
+      "name": {
+        "en-US": "Membership: withdrawn",
+        "de-DE": "Mitgliedschaft: widerrufen"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#6a2c5f",
+        "fromName": "",
+        "fromEmail": ""
+      },
+      "locales": {
+        "en-US": {
+          "subject": "You withdrew from {{membership.level.name}}",
+          "preheader": "Your contract has ended",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "You withdrew from your contract"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "We have your withdrawal: {{membership.level.name}}, declared on {{membership.withdrew_at.date}}, {{membership.withdrew_at.time}}. The contract has ended, and nothing more is charged. Keep this e-mail."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "back",
+              "data": {
+                "paras": [
+                  "{{membership.given_back.money}} goes back the way it came."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.given_mark"
+              },
+              "otherwise": "If you paid something, what is due to you goes back the way it came, within 14 days."
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "My membership",
+                "url": "{{booking_url}}membership"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
+        },
+        "de-DE": {
+          "subject": "Du hast {{membership.level.name}} widerrufen",
+          "preheader": "Dein Vertrag ist beendet",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Du hast deinen Vertrag widerrufen"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Dein Widerruf ist da: {{membership.level.name}}, erklärt am {{membership.withdrew_at.date}}, {{membership.withdrew_at.time}}. Der Vertrag ist beendet, und es wird nichts mehr abgebucht. Heb diese E-Mail auf."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "back",
+              "data": {
+                "paras": [
+                  "{{membership.given_back.money}} gehen auf demselben Weg an dich zurück."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.given_mark"
+              },
+              "otherwise": "Hast du etwas gezahlt, geht das, was dir zusteht, innerhalb von 14 Tagen auf demselben Weg an dich zurück."
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Meine Mitgliedschaft",
+                "url": "{{booking_url}}membership"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
         }
       }
     },
@@ -23896,7 +25187,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
           "subject": "An deiner Mitgliedschaft ändert sich etwas",
@@ -23939,7 +25230,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
         }
       }
     },
@@ -23986,7 +25277,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
           "subject": "Jemand hat dir geantwortet",
@@ -24017,7 +25308,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
         }
       }
     },
@@ -24064,7 +25355,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
           "subject": "Jemand hat dich erwähnt",
@@ -24095,7 +25386,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
         }
       }
     },
@@ -24142,7 +25433,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
           "subject": "Neues von {{appName}}",
@@ -24173,7 +25464,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
         }
       }
     },
@@ -24220,7 +25511,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
           "subject": "Bald geht es los",
@@ -24251,7 +25542,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
         }
       }
     },
@@ -24298,7 +25589,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
           "subject": "Ein Termin wurde verschoben",
@@ -24329,7 +25620,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
         }
       }
     },
@@ -24376,7 +25667,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
           "subject": "Ein Termin findet nicht statt",
@@ -24407,7 +25698,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
         }
       }
     },
@@ -24454,7 +25745,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
           "subject": "Es gibt einen Platz für dich",
@@ -24485,7 +25776,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
         }
       }
     },
@@ -24532,7 +25823,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
           "subject": "Die Aufzeichnung ist da",
@@ -24563,7 +25854,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
         }
       }
     },
@@ -24825,7 +26116,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
           "subject": "Etwas von dir wurde ausgeblendet",
@@ -24881,7 +26172,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
         }
       }
     },
@@ -24915,7 +26206,7 @@
               "id": "what",
               "data": {
                 "paras": [
-                  "Answer: {{decision.state.label}}"
+                  "Decision: {{decision.state.label}}"
                 ]
               },
               "showWhen": {
@@ -24988,7 +26279,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
           "subject": "Eine Entscheidung über dich",
@@ -25006,7 +26297,7 @@
               "id": "what",
               "data": {
                 "paras": [
-                  "Antwort: {{decision.state.label}}"
+                  "Entscheidung: {{decision.state.label}}"
                 ]
               },
               "showWhen": {
@@ -25079,7 +26370,133 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
+        }
+      }
+    },
+    {
+      "key": "community-restored",
+      "name": {
+        "en-US": "Decision in your favour",
+        "de-DE": "Entscheidung zu deinen Gunsten"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#6a2c5f",
+        "fromName": "",
+        "fromEmail": ""
+      },
+      "locales": {
+        "en-US": {
+          "subject": "A decision in your favour",
+          "preheader": "It was looked at again",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "A decision in your favour"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "what",
+              "data": {
+                "paras": [
+                  "Decision: {{decision.state.label}}"
+                ]
+              },
+              "showWhen": {
+                "var": "decision.state"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "reason",
+              "data": {
+                "paras": [
+                  "Reason: {{decision.reason}}"
+                ]
+              },
+              "showWhen": {
+                "var": "decision.reason"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "A person decided this. There is nothing you have to do."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Read it",
+                "url": "{{booking_url}}account/decisions"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
+        },
+        "de-DE": {
+          "subject": "Eine Entscheidung zu deinen Gunsten",
+          "preheader": "Es wurde noch einmal angesehen",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Eine Entscheidung zu deinen Gunsten"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "what",
+              "data": {
+                "paras": [
+                  "Entscheidung: {{decision.state.label}}"
+                ]
+              },
+              "showWhen": {
+                "var": "decision.state"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "reason",
+              "data": {
+                "paras": [
+                  "Grund: {{decision.reason}}"
+                ]
+              },
+              "showWhen": {
+                "var": "decision.reason"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Das hat ein Mensch entschieden. Du musst nichts tun."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Lesen",
+                "url": "{{booking_url}}account/decisions"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
         }
       }
     },
@@ -25150,7 +26567,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
           "subject": "Dein Geld ist geklärt",
@@ -25205,7 +26622,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
         }
       }
     },
@@ -25244,7 +26661,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
           "subject": "Dein Widerspruch ist da",
@@ -25267,7 +26684,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
         }
       }
     },
@@ -25301,7 +26718,7 @@
               "id": "what",
               "data": {
                 "paras": [
-                  "Answer: {{objection.state.label}}"
+                  "Decision: {{objection.state.label}}"
                 ]
               },
               "showWhen": {
@@ -25338,7 +26755,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
           "subject": "Über deinen Widerspruch ist entschieden",
@@ -25356,7 +26773,7 @@
               "id": "what",
               "data": {
                 "paras": [
-                  "Antwort: {{objection.state.label}}"
+                  "Entscheidung: {{objection.state.label}}"
                 ]
               },
               "showWhen": {
@@ -25393,7 +26810,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
         }
       }
     },
@@ -25452,7 +26869,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
           "subject": "Die Hausregeln haben sich geändert",
@@ -25495,7 +26912,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
         }
       }
     },
@@ -25830,6 +27247,84 @@
       }
     },
     {
+      "key": "community-team-objection",
+      "name": {
+        "en-US": "Team: an objection",
+        "de-DE": "Team: ein Widerspruch"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#6a2c5f",
+        "fromName": "",
+        "fromEmail": ""
+      },
+      "locales": {
+        "en-US": {
+          "subject": "Somebody objects to a decision",
+          "preheader": "Look at it again",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Somebody objects to a decision"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Read what they write, and answer it. If you made the decision yourself, somebody else of the team should answer, where there is somebody else."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Open it",
+                "url": "{{staff_url}}reports"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because this is the address of {{appName}}."
+        },
+        "de-DE": {
+          "subject": "Jemand widerspricht einer Entscheidung",
+          "preheader": "Sieh noch einmal hin",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Jemand widerspricht einer Entscheidung"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Lies, was die Person schreibt, und antworte. Hast du selbst entschieden, sollte jemand anderes aus dem Team antworten, wenn es noch jemanden gibt."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Öffnen",
+                "url": "{{staff_url}}reports"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil das die Adresse von {{appName}} ist."
+        }
+      }
+    },
+    {
       "key": "community-team-joining",
       "name": {
         "en-US": "Team: somebody wants to join",
@@ -26028,7 +27523,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
           "subject": "Das Team hat dir geschrieben",
@@ -26059,7 +27554,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Dein Konto“."
         }
       }
     },
