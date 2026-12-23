@@ -1,5 +1,5 @@
 /** The community's own page: what it is, who runs it, what it costs. A visitor sees what the team wrote for visitors, and no more. */
-import { useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 import { hrefOf } from "../../../app/address.ts";
 import type { MemberScreenProps } from "../../../app/screens.ts";
@@ -161,17 +161,20 @@ function Levels({ port, community, shop, team, door, held, page = false }: { por
       <Title className="of-h">{shop.levels.length === 0 ? t("jn.onlyFree") : community.freeJoining ? t("jn.pick") : t("jn.pickOnly")}</Title>
       {away || shop.levels.length === 0 ? null : <p className="mu jn-lead" style={{ marginTop: 10, maxWidth: 720 }}>{t("jn.withTax")}{door === "ask" ? ` ${t("jn.readsAll", { names: names.or })}` : ""}</p>}
       {away ? <div className="yellow" role="status" style={{ marginTop: 18 }}><p className="b jn-lead">{community.freeJoining && door !== "in" ? t("jn.awayFree") : t("jn.awayLater")}</p><p>{t("jn.awaySub")}</p></div> : null}
-      <div className="of-levels">
+      <LevelTitle.Provider value={page ? "h2" : "h3"}><div className="of-levels">
         {community.freeJoining ? <FreeColumn free={shop.free} door={door} held={held !== null} /> : null}
         {columnsOf(shop.levels).map((c, i) => <LevelColumn key={c.key} month={c.month} year={c.year} other={c.other} {...{ port, door, held, away }} main={i === 0 && door !== "in"} />)}
-      </div>
+      </div></LevelTitle.Provider>
     </section>
   );
 }
+/** Below the page's own headline a level is one step down, wherever the list stands. */
+const LevelTitle = createContext<"h2" | "h3">("h3");
 function Column({ name, about, price, money, act }: { name: ReactNode; about: ReactNode; price: ReactNode; money: ReactNode; act: ReactNode }) {
+  const Name = useContext(LevelTitle);
   return (
     <article className="of-level">
-      <h3 dir="auto">{name}</h3>
+      <Name dir="auto">{name}</Name>
       <div className="jn-lead" dir="auto">{about}</div>
       <div>{price}</div>
       <div className="col" style={{ gap: 6 }}>{money}</div>

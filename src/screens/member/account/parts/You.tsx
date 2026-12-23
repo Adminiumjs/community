@@ -22,7 +22,7 @@ const itemsFor = (me: Me | null): Item[] => {
   ];
   return all.filter((i) => (isIn(me) || !i.inside) && (i.view !== "card" || i.rest !== ""));
 };
-export function You({ me, on, children, aside }: { me: Me | null; on: MemberView; children: ReactNode; aside?: ReactNode }) {
+export function You({ me, on, inside = false, children, aside }: { me: Me | null; on: MemberView; /** A page below one of the menu's: it brings its own way back. */ inside?: boolean; children: ReactNode; aside?: ReactNode }) {
   const { t } = useI18n();
   return (
     <div className="you">
@@ -30,7 +30,7 @@ export function You({ me, on, children, aside }: { me: Me | null; on: MemberView
         {itemsFor(me).map((i) => <Go key={i.view} href={hrefOf(i.view, i.rest)} onGo={() => go(i.view, i.rest)} className="plain" aria-current={i.view === on ? "page" : undefined}>{t(i.label)}</Go>)}
       </nav>
       <div className="m-main">
-        {on === "account" ? null : <div className="only-phone"><Back href={hrefOf("account")} onGo={() => go("account")}>{t("nav.you")}</Back></div>}
+        {on === "account" || inside ? null : <div className="only-phone"><Back href={hrefOf("account")} onGo={() => go("account")}>{t("nav.you")}</Back></div>}
         {children}
       </div>
       {aside === undefined ? null : <aside className="m-main">{aside}</aside>}

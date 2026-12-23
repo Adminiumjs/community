@@ -34,6 +34,8 @@ export function JoinForm({ port, community, me }: { port: MemberPort; community:
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [weekly, setWeekly] = useState<boolean | null>(null);
   const [code, setCode] = useState(kept.code ?? "");
+  /** The code Adminium did not take. */
+  const [badCode, setBadCode] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -72,7 +74,7 @@ export function JoinForm({ port, community, me }: { port: MemberPort; community:
     );
   }
   if (done === "waiting") return <><YellowTitle title={t("jn.willLook", { names: names.or })}><p className="jn-lead">{t("jn.willWrite")}</p></YellowTitle><p className="mu">{t("jn.mayClose")}</p></>;
-  if (done === "code") return <CodeUsed names={names.or} />;
+  if (done === "held") return <CodeUsed names={names.or} />;
   if (done === "slow") return <Slow />;
   if (read.status === "error") return <><h1 className="h1">{t("jn.comeInTitle")}</h1><Offline onRetry={read.reload} /></>;
   if (read.status === "loading") return <><h1 className="vh">{t("jn.comeInTitle")}</h1><Loading /></>;
@@ -81,18 +83,23 @@ export function JoinForm({ port, community, me }: { port: MemberPort; community:
   const wrong = nameProblem(name);
   const open = questions.filter((q) => q.required && (answers[q.id] ?? "").trim() === "");
   const noCode = community.joining === "invitation" && codeOf(code) === null;
+  const focusWrong = () => void setTimeout(() => form.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-missing] input')?.focus(), 0);
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setTried(true);
     if (wrong !== null || !adult || (rules !== null && !keeps) || open.length > 0 || noCode) {
-      setTimeout(() => form.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-missing] input')?.focus(), 0);
+      focusWrong();
       return;
     }
     if (busy) return;
     setBusy(true);
     setError(null);
     try {
-      setDone(await join(port, me.id, { name, answers, rulesVersion: rules?.version ?? 0, code: codeOf(code), levelId: kept.levelId, weekly }, community.joining));
+      const got = await join(port, me.id, { name, answers, rulesVersion: rules?.version ?? 0, code: codeOf(code), levelId: kept.levelId, weekly }, community.joining);
+      if (got === "code") {
+        setBadCode(codeOf(code));
+        focusWrong();
+      } else setDone(got);
     } catch (cause) {
       setError(words(troubleOf(cause, port.now())));
     }
@@ -120,7 +127,7 @@ export function JoinForm({ port, community, me }: { port: MemberPort; community:
         <h1 className="h1">{asks ? t("jn.aboutYou") : t("jn.comeInTitle")}</h1>
         {invited ? <p className="jn-lead">{t("jn.withInvite")}</p> : null}
       </div>
-      {community.joining === "invitation" ? <TextField label={t("jn.code")} dir="ltr" value={code} maxLength={24} autoComplete="off" onChange={(e) => setCode(e.target.value)} hint={kept.code !== null ? t("jn.codeFromLink") : t("jn.codeHint")} error={tried && noCode ? t("jn.codeMissing") : undefined} /> : null}
+      {community.joining === "invitation" ? <TextField label={t("jn.code")} dir="ltr" value={code} maxLength={24} autoComplete="off" onChange={(e) => setCode(e.target.value)} hint={kept.code !== null ? t("jn.codeFromLink") : t("jn.codeHint")} error={tried && noCode ? t("jn.codeMissing") : badCode !== null && badCode === codeOf(code) ? t("jn.codeWrong") : undefined} /> : null}
       <TextField label={t("jn.name")} value={name} maxLength={60} autoComplete="name" dir="auto" onChange={(e) => setName(e.target.value)} hint={t("jn.nameHint")} error={tried && wrong !== null ? t(wrong === "missing" ? "jn.nameMissing" : "jn.nameDigits") : undefined} />
       <div {...missing(!adult)}>
         <Check checked={adult} onChange={setAdult} label={t("jn.adult")} />

@@ -97,7 +97,7 @@ export function Back({ port, community, spaces, going, left, held, current, onLo
       <h1 className="h1 jn-mid">{t("jn.nothingPaid")}</h1>
       <p className="jn-lead" role="status">{t("jn.nothingPaidSub")} {current !== undefined ? t("jn.stillOn", { level: current.name }) : community.freeJoining ? t("jn.stillFree") : ""}</p>
       <div className="row wrap">
-        {again === undefined ? null : <Btn kind="primary" onClick={() => { onDone(); go("pay", again); }}>{t("common.tryAgain")}</Btn>}
+        {again === undefined ? <Btn onClick={() => { onDone(); go("levels"); }}>{t("jn.seeLevels")}</Btn> : <Btn kind="primary" onClick={() => { onDone(); go("pay", again); }}>{t("common.tryAgain")}</Btn>}
         <Btn kind="quiet" onClick={on}>{t("jn.notNowBtn")}</Btn>
       </div>
     </>

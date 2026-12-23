@@ -12,12 +12,14 @@ import { useI18n } from "../../../../i18n/index.tsx";
 import { useFormat } from "../../../../i18n/useFormat.tsx";
 import { go } from "../../../../state/app.ts";
 import { useAct } from "./useAct.ts";
+import { useStep } from "./useStep.ts";
 
 export function WithdrawHere({ port, community, held, free, onDone }: { port: MemberPort; community: Community; held: Held; free: SpaceLine[]; onDone: () => void }) {
   const { t, locale } = useI18n();
   const f = useFormat();
   const { act, busy, error } = useAct(port);
   const [gone, setGone] = useState<number | null>(null);
+  useStep(gone === null ? "asks" : "done");
   const { mine, name } = held;
   const sum = giveBack(mine, held.periods, held.earlyStart, port.now());
   const paidOn = held.periods.find((p) => p.amount > 0 && p.state === "paid")?.from;

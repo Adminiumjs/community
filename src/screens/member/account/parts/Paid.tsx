@@ -24,7 +24,7 @@ export function HowPaid({ port, community, held }: { port: MemberPort; community
   return (
     <Part title={t("jn.howPaid")}>
       <p>{mine.way === "provider" ? t("jn.keptAt", { service, name: community.name }) : mine.way === "trial" ? t("jn.nothingKept") : t("jn.byLink")}</p>
-      {mine.actions.includes("manage") ? <Btn icon="external-link" className="start" busy={busy} onClick={() => void act(() => port.memberships.manage(mine.id, { locale: locale.replace("-", "_") }))}>{t("jn.changeAt", { service })}</Btn> : null}
+      {mine.actions.includes("manage") ? <Btn icon="external-link" className="start" busy={busy} onClick={() => void act(() => port.memberships.manage(mine.id, { locale }))}>{t("jn.changeAt", { service })}</Btn> : null}
       {mine.actions.includes("pay") ? <Btn kind="primary" className="start" busy={busy} onClick={() => void act(() => port.memberships.pay(mine.id))}>{t("jn.payDue")}</Btn> : null}
       {error === null ? null : <Note tone="danger" icon="circle-alert" alert>{error}</Note>}
     </Part>

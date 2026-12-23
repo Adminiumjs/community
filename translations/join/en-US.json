@@ -91,6 +91,7 @@
   "jn.codeFromLink": "Filled in from your link.",
   "jn.codeHint": "It is in your invitation.",
   "jn.codeMissing": "Type the code from your invitation.",
+  "jn.codeWrong": "This code doesn't work. It may have been used or have run out. Ask whoever sent it for a new one.",
   "jn.sendLink": "Send me the link",
   "jn.mailUse": "We use your address to sign you in and to write to you.",
   "jn.sent": "Look in your mail and open the link there.",

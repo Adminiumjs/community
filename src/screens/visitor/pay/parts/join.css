@@ -24,7 +24,7 @@
 .com .of-levels { margin: 44px -36px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); row-gap: 48px; }
 .com .of-level { display: grid; grid-template-rows: subgrid; grid-row: span 5; align-content: start; gap: 14px; padding: 6px 36px 4px; border-inline-start: 1px solid var(--border-strong); }
 .com .of-level:first-child { border-inline-start-color: transparent; }
-.com .of-level h3 { font-size: clamp(30px, 2.4vw, 34px); letter-spacing: -.025em; }
+.com .of-level :is(h2, h3) { font-size: clamp(30px, 2.4vw, 34px); letter-spacing: -.025em; }
 .com .of-price { font: 700 clamp(44px, 3.7vw, 52px)/1 var(--font-heading); letter-spacing: -.035em; }
 .com .of-know { margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 0 72px; }
 .com .of-know > div { border-top: 1px solid var(--border-strong); padding: 18px 0 22px; }

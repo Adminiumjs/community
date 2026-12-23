@@ -58,7 +58,7 @@ async function place(port: MemberPort, { level, startNow, legalVersion, locale, 
   // Without terms there is nothing to agree to, so nothing is sold.
   if (way === null || legalVersion === null) return { to: "away" };
   try {
-    const started = await port.memberships.start({ plan: level.id, way, locale: locale.replace("-", "_"), legal: { version: legalVersion, earlyStart: startNow } });
+    const started = await port.memberships.start({ plan: level.id, way, locale, legal: { version: legalVersion, earlyStart: startNow } });
     remember({ id: started.id, levelId: level.id, at: port.now() });
     return started.url === null ? { to: "membership" } : { to: "page", url: started.url };
   } catch (error) {

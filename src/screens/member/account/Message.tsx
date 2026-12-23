@@ -28,10 +28,10 @@ export default function Message({ port, me, rest }: MemberScreenProps) {
   const [error, setError] = useState<string | null>(null);
   if (me === null) return null;
   const back = <Back href={hrefOf("messages")} onGo={() => go("messages")}>{t("nav.messages")}</Back>;
-  if (read.status === "error") return <You me={me} on="messages">{back}<Offline onRetry={read.reload} /></You>;
-  if (read.status === "loading") return <You me={me} on="messages">{back}<h1 className="vh">{t("nav.messages")}</h1><Loading /></You>;
+  if (read.status === "error") return <You me={me} on="messages" inside>{back}<Offline onRetry={read.reload} /></You>;
+  if (read.status === "loading") return <You me={me} on="messages" inside>{back}<h1 className="vh">{t("nav.messages")}</h1><Loading /></You>;
   const { found, cards } = read.value;
-  if (found === null) return <You me={me} on="messages">{back}<Nothing title={t("state.notFound")}>{t("state.notFoundSub")}</Nothing></You>;
+  if (found === null) return <You me={me} on="messages" inside>{back}<Nothing title={t("state.notFound")}>{t("state.notFoundSub")}</Nothing></You>;
   const { thread, messages } = found;
   const send = async (e: FormEvent) => {
     e.preventDefault();
@@ -48,7 +48,7 @@ export default function Message({ port, me, rest }: MemberScreenProps) {
     setBusy(false);
   };
   return (
-    <You me={me} on="messages">
+    <You me={me} on="messages" inside>
       {back}
       <h1 className="h1 jn-mid" dir="auto">{thread.subject}</h1>
       <ol className="col" style={{ gap: 14 }}>

@@ -27,6 +27,7 @@ import { HowPaid, OpensList, Receipts, SoldAs } from "./parts/Paid.tsx";
 import { Back as BackFrom } from "./parts/Return.tsx";
 import { Status } from "./parts/Status.tsx";
 import { WithdrawHere } from "./parts/WithdrawHere.tsx";
+import { useStep } from "./parts/useStep.ts";
 import { You } from "./parts/You.tsx";
 
 /** `?left=1`: they left the payment service without paying. Read once and taken out of the address. */
@@ -60,6 +61,7 @@ export default function Membership({ port, community, me, spaces }: MemberScreen
     setCancelling(false);
     read.reload();
   };
+  useStep(read.status === "ready" ? [returning, doing?.what, ...read.value.held.map((h) => `${h.mine.id} ${h.mine.status} ${h.mine.pause?.state ?? ""}`)].join() : null);
   if (me === null) return null;
   if (read.status === "error") return <You me={me} on="membership"><h1 className="h1">{t("nav.membership")}</h1><Offline onRetry={read.reload} /></You>;
   if (read.status === "loading") return <You me={me} on="membership"><h1 className="vh">{t("nav.membership")}</h1><Loading /></You>;

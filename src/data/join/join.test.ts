@@ -79,7 +79,20 @@ describe("joining", () => {
   });
   it("says so when a code lets nobody in", async () => {
     const { port, id } = await newcomer("invitation");
+    // Adminium takes no request with a code that is none; the sample takes it and lets nobody in.
+    const make = port.make;
+    port.make = async (door, values, children) => {
+      if (door === "ask" && values["invitation_code"] !== undefined) throw new Refused(400, "PUBLIC_WRITE_REFUSED", "no", { column: "invitation_code", reason: "unknown" });
+      return make(door, values, children);
+    };
     expect(await join(port, id, { ...FORM, code: "NOPE" }, "invitation", 0)).toBe("code");
+    expect(await readRequest(port)).toBeNull();
+    // Where the team decides, the request goes without it.
+    expect(await join(port, id, { ...FORM, code: "NOPE" }, "approval", 0)).toBe("waiting");
+  });
+  it("says so when somebody else used the invitation up first", async () => {
+    const { port, id } = await newcomer("invitation");
+    expect(await join(port, id, { ...FORM, code: "LATE" }, "invitation", 0)).toBe("held");
   });
   it("lets go of a level that went off the shop meanwhile", async () => {
     const { port, id } = await newcomer("open");
@@ -133,7 +146,7 @@ describe("ordering", () => {
     expect(a).toEqual({ to: "page", url: "sample:left" });
     expect(b).toBe(a);
     expect(start).toHaveBeenCalledOnce();
-    expect(start.mock.calls[0]![0]).toMatchObject({ way: "provider", locale: "de_DE", legal: { version: "1", earlyStart: true } });
+    expect(start.mock.calls[0]![0]).toMatchObject({ way: "provider", locale: "de-DE", legal: { version: "1", earlyStart: true } });
     await order(port, what);
     expect(rows()).toHaveLength(1);
     expect(readGoing(port.now())).toMatchObject({ levelId: what.level.id });
@@ -301,7 +314,7 @@ describe("the forms without a sign-in", () => {
     const port = withMoney();
     const sent = vi.spyOn(port.memberships, "cancelForm");
     expect(await sendCancel(port, { ...who, kind: "ordinary", reason: "left over", plan: null, endsOn: null }, "de-DE")).toMatchObject({ to: "j…@example.com" });
-    expect(sent.mock.calls[0]![0]).toEqual({ kind: "ordinary", name: "Jonas", email: "jonas@example.com", locale: "de_DE" });
+    expect(sent.mock.calls[0]![0]).toEqual({ kind: "ordinary", name: "Jonas", email: "jonas@example.com", locale: "de-DE" });
     await sendCancel(port, { ...who, kind: "extraordinary", reason: "Moved", plan: "3", endsOn: "2027-02-01" }, "de-DE");
     expect(sent.mock.calls[1]![0]).toMatchObject({ reason: "Moved", plan: "3", endsOn: "2027-02-01" });
     await expect(sendCancel(withMoney({ offline: true }), { ...who, kind: "ordinary", reason: "", plan: null, endsOn: null }, "en-US")).rejects.toThrow();

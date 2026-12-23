@@ -17,10 +17,11 @@ export interface JoinForm {
   weekly: boolean | null;
 }
 /**
- * `in`: let in. `waiting`: somebody reads it first. `code`: the invitation let nobody in, because it is used, over or not one.
+ * `in`: let in. `waiting`: somebody reads it first. `code`: the invitation is used, over or not one, and nothing was sent.
+ * `held`: the request is there and the invitation let nobody in, because somebody else was faster.
  * `slow`: anybody may join, and Adminium has not written it down yet.
  */
-export type Joined = "in" | "waiting" | "code" | "slow";
+export type Joined = "in" | "waiting" | "code" | "held" | "slow";
 
 const TRIES = { open: 15, code: 6 };
 const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
@@ -36,6 +37,10 @@ export async function join(port: MemberPort, personId: string, form: JoinForm, j
     try {
       await port.make("ask", asked, answers.length === 0 ? undefined : { join_answers: answers });
     } catch (error) {
+      if (form.code !== null && error instanceof Refused && error.details["column"] === "invitation_code" && (await myAdmission(port)) === undefined) {
+        // Where one gets in without it, a code that has run out stops nobody.
+        return joining === "invitation" ? "code" : join(port, personId, { ...form, code: null }, joining, every);
+      }
       // The level went off the shop while they typed: the request is worth more than the wish.
       if (form.levelId !== null && error instanceof Refused && error.status === 400 && (await myAdmission(port)) === undefined) return join(port, personId, { ...form, levelId: null }, joining, every);
       // It may have been there already: a second tab, or an answer that got lost.
@@ -51,7 +56,7 @@ export async function join(port: MemberPort, personId: string, form: JoinForm, j
   const state = str(admission?.["state"]);
   await makeCard(port, idOf(admission?.["id"]), name);
   if (state === "active") return "in";
-  if (form.code !== null && joining !== "open") return "code";
+  if (form.code !== null && joining !== "open") return "held";
   return joining === "open" ? "slow" : "waiting";
 }
 /** Their name card, once. Members see its name, never the account's. */

@@ -26,6 +26,7 @@ import { useTrouble } from "../post/parts/trouble-words.ts";
 import { useNames } from "../../visitor/pay/parts/useNames.ts";
 import { Delete } from "./parts/Delete.tsx";
 import { DownloadData } from "./parts/DownloadData.tsx";
+import { useStep } from "./parts/useStep.ts";
 import { Hub, Part, You } from "./parts/You.tsx";
 
 export default function Account({ port, community, me }: MemberScreenProps) {
@@ -35,6 +36,7 @@ export default function Account({ port, community, me }: MemberScreenProps) {
     const [mine, card, held, team] = await Promise.all([readAccount(port), readMyCard(port).catch(() => null), readHeld(port).catch(() => []), readTeam(port).catch(() => [])]);
     return { mine, card, level: held.find((h) => stands(h.mine))?.name ?? null, team };
   }, [port, me?.id, me?.card?.name]);
+  useStep(leaving ? "leaving" : "account");
   const names = useNames(read.status === "ready" ? read.value.team : []);
   if (me === null) return null;
   if (leaving) return <You me={me} on="account"><Delete port={port} me={me} onKeep={() => setLeaving(false)} /></You>;

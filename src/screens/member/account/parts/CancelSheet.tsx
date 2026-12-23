@@ -18,7 +18,7 @@ export function CancelSheet({ port, community, held, onClose, onDone }: { port: 
   const day = mine.cancelTakesAt === null ? null : f.day(lastDay(mine.cancelTakesAt, port.zone));
   const nothingYet = mine.status === "trialing" || mine.status === "scheduled";
   const cancel = async () => {
-    if (!(await act(() => port.memberships.cancel(mine.id, { locale: locale.replace("-", "_") })))) return;
+    if (!(await act(() => port.memberships.cancel(mine.id, { locale })))) return;
     if (community === null) say(t("jn.cancelledSay", { level: name }));
     onDone();
   };

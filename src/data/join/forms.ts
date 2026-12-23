@@ -7,7 +7,7 @@ export interface Sent { at: string; /** Where the confirmation went, as Adminium
 export interface CancelForm { kind: "ordinary" | "extraordinary"; reason: string; name: string; email: string; plan: string | null; /** A day, or null: as soon as it can. */ endsOn: string | null }
 export async function sendCancel(port: MemberPort, form: CancelForm, locale: string): Promise<Sent> {
   try {
-    const got = await port.memberships.cancelForm({ kind: form.kind, name: form.name.trim(), email: form.email.trim(), locale: locale.replace("-", "_"), ...(form.kind === "extraordinary" ? { reason: form.reason.trim() } : {}), ...(form.plan === null ? {} : { plan: form.plan }), ...(form.endsOn === null ? {} : { endsOn: form.endsOn }) });
+    const got = await port.memberships.cancelForm({ kind: form.kind, name: form.name.trim(), email: form.email.trim(), locale, ...(form.kind === "extraordinary" ? { reason: form.reason.trim() } : {}), ...(form.plan === null ? {} : { plan: form.plan }), ...(form.endsOn === null ? {} : { endsOn: form.endsOn }) });
     return { at: got.receivedAt, to: got.sentTo };
   } catch (error) {
     throw refusedOf(error);
