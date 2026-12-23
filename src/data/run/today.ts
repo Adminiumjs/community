@@ -3,7 +3,6 @@
  * counts, and reads the few rows that are shown; the second names whoever stands in them. Each part answers for itself, so one
  * that cannot be read takes no other with it.
  */
-import { ANSWERS } from "../../app/features.ts";
 import type { Answer, MoneyPanel, Question, TeamPort, SampleNow } from "../../staff/port.ts";
 import { dayIn, instantIn, mondayOf } from "../../i18n/format.ts";
 import { eq, oneOf } from "../people/ask.ts";
@@ -84,7 +83,7 @@ const AT_THE_DOOR = 4;
 const NOT_IN = ["applied", "refused", "banned", "left"];
 const DAY = 86_400_000;
 
-const questionsOf = (port: TeamPort, answers: boolean): Record<string, Question> => {
+const questionsOf = (port: TeamPort): Record<string, Question> => {
   const now = new Date(port.now()).toISOString();
   const today = dayIn(now, port.zone());
   const monday = instantIn(mondayOf(today), "00:00", port.zone());
@@ -103,7 +102,8 @@ const questionsOf = (port: TeamPort, answers: boolean): Record<string, Question>
     ...(port.me().can("withdrawal_notices", "update") ? { withdrawals: { table: "withdrawal_notices", where: [eq("checked", false)], most: SHOWN } } : {}),
     ...(port.me().can("levels", "update") ? DUE(today) : {}),
     levelNames: { table: "levels" },
-    ...(answers ? { waiting: { table: "posts", where: waits, order: "created_at.asc,id.asc", most: 200 }, waitingAll: { table: "posts", where: waits, count: true } } : {}),
+    waiting: { table: "posts", where: waits, order: "created_at.asc,id.asc", most: 200 },
+    waitingAll: { table: "posts", where: waits, count: true },
     asking: { table: "admissions", where: [eq("state", "applied")], order: "created_at.asc,id.asc", most: AT_THE_DOOR },
     askingAll: { table: "admissions", where: [eq("state", "applied")], count: true },
     messages: { table: "threads", where: [eq("state", "open")], count: true },
@@ -118,9 +118,8 @@ const questionsOf = (port: TeamPort, answers: boolean): Record<string, Question>
 };
 const NONE: Answer = { ok: true, rows: [], n: 0, by: new Map() };
 
-/** `answers`: whether the team can answer a post from here; without it a list of what waits for an answer could only grow. */
-export async function readToday(port: TeamPort, { answers = ANSWERS }: { answers?: boolean } = {}): Promise<TodayNow> {
-  const a = await port.ask(questionsOf(port, answers));
+export async function readToday(port: TeamPort): Promise<TodayNow> {
+  const a = await port.ask(questionsOf(port));
   const of = (key: string): Answer => a[key] ?? NONE;
   const some = (key: string): Row[] => { const x = of(key); return x.ok ? x.rows : []; };
   const days = num(some("settings")[0]?.["quiet_after_days"]) ?? 30;

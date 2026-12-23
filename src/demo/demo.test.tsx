@@ -37,7 +37,7 @@ const page = () => document.querySelector<HTMLElement>(".demo")!;
 const inMain = () => document.querySelector<HTMLElement>("#main")!;
 const main = () => textOf(inMain());
 const bar = () => textOf(document.querySelector(".dm-bar"));
-const wordOf = (s: (typeof STORIES)[number], part: string) => `demo.${s.words ?? s.id}.${part}` as DemoWord;
+const wordOf = (s: (typeof STORIES)[number], part: string) => `demo.${s.id}.${part}` as DemoWord;
 /** From the start to one side of a story: the button "Stories", then whose eyes. Two presses. */
 async function open(id: string, n: 0 | 1): Promise<void> {
   const story = STORIES.find((s) => s.id === id)!;
@@ -49,7 +49,7 @@ async function open(id: string, n: 0 | 1): Promise<void> {
 /** What stands on the page of each side. */
 const SEEN: Record<string, [RegExp, RegExp]> = {
   join: [/Pick a level.*Harbour.*€19\.00/, /Members.*Elif Kaya/],
-  talk: [/The Pier.*Write something/, /Earlier|Since/],
+  talk: [/Noor Haddad.*answers?/i, /Noor Haddad.*answers?/i],
   event: [/Drawing water, live.*21 of 40 coming.*I'm coming/, /Drawing water, live/],
   letin: [/Still being read/, /Want to join.*Malte Jensen.*Let in/],
   write: [/Write to members/, /Since|Nothing new/],
@@ -175,11 +175,10 @@ describe("what one does, the others see", () => {
     await open("write", 1);
     expect(main()).toContain("Bring tea on Friday.");
   });
-  it("Jonas writes, and Noor reads it", async () => {
+  it("Jonas answers, and Noor reads it", async () => {
     await open("talk", 0);
-    await press(control(inMain(), "Write something"));
-    await type(box(inMain()), "A teapot, again.");
-    await press(control(inMain(), "Post"));
+    await type(inMain().querySelector(".tk-foot textarea"), "A teapot, again.");
+    await press(control(inMain().querySelector(".tk-foot")!, "Answer"));
     await open("talk", 1);
     expect(main()).toContain("A teapot, again.");
   });
@@ -250,8 +249,7 @@ describe("the bar", () => {
   it("a new start brings the first community back and keeps nothing that was typed", async () => {
     const before = JSON.stringify([...theWorld().rows].map(([ref, rows]) => [ref, rows.length]));
     await open("talk", 0);
-    await press(control(inMain(), "Write something"));
-    await type(box(inMain()), "Half a thought");
+    await type(inMain().querySelector(".tk-foot textarea"), "Half a thought");
     await settle();
     await open("letin", 1);
     await press(control(inMain(), "Let in"));

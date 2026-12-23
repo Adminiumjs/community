@@ -1,5 +1,4 @@
 // @vitest-environment happy-dom
-/** The same pages with what a later Adminium brings. */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { MemberApp } from "../../../app/MemberApp.tsx";
@@ -9,7 +8,6 @@ import { app, EMPTY, refresh } from "../../../state/app.ts";
 import type { MemberView } from "../../../surface-nav.ts";
 import { clean, control, draw, press, textOf, type } from "../../../testing/render.tsx";
 
-vi.mock("../../../app/features.ts", async (real) => ({ ...(await real<object>()), LEAVING_CHOICE: true, WEEKLY_MAIL: true }));
 const main = () => document.querySelector("main")!;
 async function open(view: MemberView, as: string, w = new World()) {
   const port = withMoney({ world: w, as });
@@ -20,7 +18,7 @@ async function open(view: MemberView, as: string, w = new World()) {
 }
 afterEach(clean);
 
-describe("with the next Adminium", () => {
+describe("leaving, and the weekly mail", () => {
   it("whoever leaves says what happens to their posts, and nothing is picked for them", async () => {
     const port = await open("account", "lucia");
     const forget = vi.spyOn(port, "forget");
@@ -37,16 +35,16 @@ describe("with the next Adminium", () => {
     await press(control(sheet, "Delete my account"));
     expect(forget).toHaveBeenCalledOnce();
   });
-  it("the Monday mail is asked for and can be switched", async () => {
+  it("the weekly mail is asked for and can be switched", async () => {
     const w = new World();
     w.patch("settings", w.list("settings")[0]!, { weekly_on: true, joining: "open" });
     await open("account", "jonas", w);
-    expect(textOf(main())).toContain("The Monday mail");
+    expect(textOf(main())).toContain("The weekly mail");
     const port = await open("join", "nobody", w);
     await port.enter({ email: "wanda@example.com", code: "123456" }, false);
     await refresh();
     await draw(<MemberApp />);
-    expect(textOf(main())).toContain("A mail on Monday with the week's best?");
+    expect(textOf(main())).toContain("A mail once a week with what was new?");
     expect([control(main(), "Yes"), control(main(), "No")].map((b) => b.getAttribute("aria-pressed"))).toEqual(["false", "false"]);
   });
 });

@@ -31,6 +31,7 @@ describe.skipIf(why !== null)(`what somebody might try${why === null ? "" : `, s
       };
 
       beforeAll(async () => {
+        await at.memberList();
         open = await at.space("Open");
         listed = await at.space("Crew", { access: "invited" });
         const team_id = (await at.make("team", { name: "Mara" }))["id"];
@@ -66,7 +67,7 @@ describe.skipIf(why !== null)(`what somebody might try${why === null ? "" : `, s
         expect(pictureWords((await port.one("one_post", String(post["id"])))!["picture_words"])).toEqual({ 1: "A heron" });
         await port.change("take_back_post", String(post["id"]), { state: "taken_back", title: null, body: null, picture_words: null });
         expect((await port.all("feed")).length).toBeGreaterThanOrEqual(3);
-        await expect(port.page("comments", { where: { post_id: String(teamPost!["id"]) } })).rejects.toMatchObject({ code: "PUBLIC_REF_NOT_FOUND" });
+        expect((await port.page("comments", { where: { post_id: String(bosPost!["id"]) } })).rows.map((c) => c["body"])).toEqual(["Which paper"]);
         await expect(port.film("1", "film")).rejects.toThrow();
       });
       it("a stranger reads and writes nothing that asks for a sign-in", async () => {

@@ -4,7 +4,7 @@ import { createSessionTransport, type StaffConfig } from "@adminiumjs/app-kit/st
 import { hurried } from "../data/core/pace.ts";
 import type { LegalKind } from "../data/core/port.ts";
 import { APP_KEY } from "../surface-nav.ts";
-import type { Answer, Colleague, Condition, MoneyPanel, PanelPeriod, Question, Row, RowsQuery, TableAction, TeamMe, TeamPort } from "./port.ts";
+import type { Answer, Colleague, Condition, MoneyPanel, PanelPeriod, Question, Row, RowsQuery, TableAction, TeamMe, TeamPort, WeeklyLack } from "./port.ts";
 
 /** Adminium's data route answers at most this many rows at once. */
 const PAGE = 200;
@@ -194,6 +194,28 @@ export function liveTeam(config: StaffConfig, refreshToken: () => Promise<string
         if ((error as { status?: number }).status === 403) return null;
         throw error;
       }
+    },
+    weekly: async () => {
+      try {
+        const { data } = await transport.get<{ data: { postalAddress: string | null; senders: { address: string }[] } }>("/api/v1/email/marketing");
+        const from = data.senders[0]?.address ?? null;
+        // It looks the domain up each time, so many times a minute: past them, only what is known here counts.
+        const refused = from === null ? [] : await send<{ data: { refusals: string[] } }>("/api/v1/email/marketing/check", "POST", { address: from }).then(
+          (said) => said.data.refusals,
+          (error: unknown) => {
+            if ((error as { status?: number }).status !== 429) throw error;
+            return data.postalAddress === null ? ["no-postal-address"] : [];
+          },
+        );
+        const lacks = refused.map((why): WeeklyLack => (why === "no-postal-address" ? "postal" : why === "free-mail-from" ? "free" : why === "no-public-address" ? "address" : "domain"));
+        return { postal: data.postalAddress, from, lacks: from === null ? ["sender"] : [...new Set(lacks)] };
+      } catch (error) {
+        if ((error as { status?: number }).status === 403) return null;
+        throw error;
+      }
+    },
+    setPostal: async (address) => {
+      await send("/api/v1/privacy/postal-address", "PUT", { postalAddress: address.trim() === "" ? null : address.trim() });
     },
     sample: async () => {
       const said = await transport.get<{ loaded?: boolean; total?: number }>(sampleAt);

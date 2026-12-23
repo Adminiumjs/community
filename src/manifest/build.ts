@@ -6,7 +6,7 @@ import { SAMPLE_FILE } from "../data/sample/bundle.ts";
 import { samplePeople } from "../data/sample/harbour.ts";
 import { ADD_ONS } from "./add-ons.ts";
 import { AUTOMATIONS } from "./automations.ts";
-import { doorNames, doorPages } from "./doors.ts";
+import { doorNames, doorPages, doorPictures } from "./doors.ts";
 import { emailTemplates } from "./emails.ts";
 import { untranslated } from "./labels.ts";
 import { MEMBERSHIPS, PAYMENTS } from "./memberships.ts";
@@ -21,7 +21,7 @@ import { TABLES } from "./tables.ts";
 export const KEY = "community";
 export const VERSION = "0.1.0";
 /** The Adminium release that first reads everything below; the validator's pin moves with it. */
-export const MIN_ADMINIUM = "0.4.10";
+export const MIN_ADMINIUM = "0.4.14";
 
 const LEGAL = {
   kinds: ["legal_notice", "privacy", "terms", "withdrawal_info", "accessibility"],
@@ -87,3 +87,5 @@ export const draftText = (): string => `${JSON.stringify(buildManifest(), null, 
 export const doorsText = (): string => `${JSON.stringify(doorNames(KEY), null, 2)}\n`;
 /** And how many rows each gives at most. */
 export const doorPagesText = (): string => `${JSON.stringify(doorPages(), null, 2)}\n`;
+/** And which pictures those behind a sign-in show by an address. */
+export const doorPicturesText = (): string => `${JSON.stringify(doorPictures(KEY), null, 2)}\n`;

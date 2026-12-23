@@ -73,7 +73,7 @@ describe("a page asks little, however many people are in", () => {
     const { port, sent, reset } = counting(sampleTeam({ world }));
     const cost: Record<string, number> = {};
     const of = async (page: string, work: () => Promise<unknown>) => { reset(); await work(); cost[page] = sent(); };
-    await of("today", () => readToday(port, { answers: true }));
+    await of("today", () => readToday(port));
     await of("owners", () => readOwners(port));
     await of("start", () => readStart(port));
     await of("spaces", () => readSpaces(port));
@@ -227,7 +227,7 @@ describe("from nothing", () => {
 
 describe("today", () => {
   it("shows the owner what waits, and the team no money and no police", async () => {
-    const [mara, ben] = [await readToday(sampleTeam(), { answers: true }), await readToday(sampleTeam({ as: "ben" }), { answers: true })];
+    const [mara, ben] = [await readToday(sampleTeam()), await readToday(sampleTeam({ as: "ben" }))];
     for (const now of [mara, ben]) expect([now.decide, now.settle, now.waiting, now.asking, now.messages, now.quiet, now.week].every((p) => p.ok)).toBe(true);
     expect(nothingWaits(mara)).toBe(false);
     expect(mara.waiting.ok && mara.waiting.value.list.some((w) => w.first)).toBe(true);
@@ -288,13 +288,11 @@ describe("today", () => {
   });
   it("an answer stands under the card of whoever gave it", async () => {
     const port = sampleTeam();
-    // Not before the team can answer from here.
-    expect((await readToday(port)).waiting).toEqual({ ok: true, value: { n: 0, list: [] } });
-    const now = await readToday(port, { answers: true });
+    const now = await readToday(port);
     const [post] = now.waiting.ok ? now.waiting.value.list : [];
     await answer(port, post!, " Welcome! ", port.world.idOf("team:mara"));
     expect((await readPost(port, post!.id))!.answers.at(-1)).toMatchObject({ team: true, by: "Mara Lindqvist", body: "Welcome!" });
-    const after = await readToday(port, { answers: true });
+    const after = await readToday(port);
     expect(after.waiting.ok && after.waiting.value.list.some((w) => w.id === post!.id)).toBe(false);
   });
 });

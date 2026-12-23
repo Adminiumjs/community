@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
-/** The same pages once other people's answers can be read: taking the line out of `waits.ts` is all it needs. */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { MemberApp } from "../../../app/MemberApp.tsx";
 import { sampleMember, World } from "../../../data/sample/memory.ts";
@@ -9,7 +8,6 @@ import { app, EMPTY, refresh } from "../../../state/app.ts";
 import type { MemberView } from "../../../surface-nav.ts";
 import { clean, control, draw, has, press, textOf, type } from "../../../testing/render.tsx";
 
-vi.mock("../../../app/features.ts", async (real) => ({ ...(await real<object>()), ANSWERS: true, WEEKLY_MAIL: true }));
 const main = () => document.querySelector("main")!;
 const open = async (view: MemberView, w: World, as: string, rest: string | null = null) => {
   const port = sampleMember({ world: w, as });
@@ -59,7 +57,7 @@ describe("answers", () => {
     expect(textOf(main())).toContain("An answer by someone you hid");
     expect(textOf(main())).not.toContain(String(one["body"]).slice(0, 40));
   });
-  it("bring back what needs them: the filters, asking, following, and what is new by name", async () => {
+  it("bring what needs them: the filters, asking, following, and what is new by name", async () => {
     const w = new World();
     await open("space", w, "jonas", w.idOf("space:feedback"));
     expect(has(main(), "Ask")).toBe(true);

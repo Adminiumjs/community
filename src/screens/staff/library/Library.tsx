@@ -2,7 +2,6 @@
 import { useState, type ReactNode } from "react";
 
 import { teamHref } from "../../../app/address.ts";
-import { OWN_FILMS } from "../../../app/features.ts";
 import type { TeamScreenProps } from "../../../app/screens.ts";
 import type { IconName } from "../../../components/icons.ts";
 import { Nothing, Note } from "../../../components/States.tsx";
@@ -23,9 +22,9 @@ import { ItemSheet } from "./parts/ItemSheet.tsx";
 import { ShelfSheet } from "./parts/ShelfSheet.tsx";
 
 export const KINDS: { kind: ItemKind; icon: IconName; label: MessageKey; sub?: MessageKey }[] = [
-  ...(OWN_FILMS ? [{ kind: "film" as const, icon: "file-video" as const, label: "pe.k.film" as const, sub: "pe.k.filmSub" as const }] : []),
+  { kind: "film", icon: "file-video", label: "pe.k.film", sub: "pe.k.filmSub" },
   { kind: "film_link", icon: "play", label: "pe.k.film_link" },
-  ...(OWN_FILMS ? [{ kind: "sound" as const, icon: "mic" as const, label: "pe.k.sound" as const }] : []),
+  { kind: "sound", icon: "mic", label: "pe.k.sound" },
   { kind: "file", icon: "file-text", label: "pe.k.file", sub: "pe.k.fileSub" },
   { kind: "link", icon: "link", label: "pe.k.link" },
   { kind: "post", icon: "message-square", label: "pe.k.post" },
@@ -114,7 +113,7 @@ function Shelves({ port, now, rest }: { port: TeamPort; now: LibraryNow; rest: s
         <section className="col pe-add" style={{ gap: 12 }}>
           <h2 style={{ fontSize: 24 }}>{t("pe.add")}</h2>
           <div className="pe-acts">{KINDS.map((k) => <Btn key={k.kind} icon={k.icon} onClick={() => setOpen({ is: "item", item: null, kind: k.kind })}>{t(k.label)}{k.sub === undefined ? null : <span className="mu" style={{ fontWeight: 400 }}> {t(k.sub)}</span>}</Btn>)}</div>
-          <p className="s mu">{t(OWN_FILMS ? "pe.fastLine" : "pe.filmsLater")}</p>
+          <p className="s mu">{t("pe.fastLine")}</p>
         </section>
       ) : null}
       {sheets}

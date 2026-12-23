@@ -6,7 +6,6 @@ import { Sheet } from "../../../../components/Sheet.tsx";
 import { Note } from "../../../../components/States.tsx";
 import { Btn, Check, Go, Radio, SelectField, Switch, Tag, TextField } from "../../../../components/ui.tsx";
 import { str } from "../../../../data/core/rows.ts";
-import { mayApproveByHand } from "../../../../data/core/selling.ts";
 import { MOST_QUESTIONS, moveToLevels, readJoining, saveQuestionRow, type JoiningNow, type Question } from "../../../../data/run/settings.ts";
 import { endInvitation, inviteAddress, makeInvitation, reachable, type Invitation } from "../../../../data/run/start.ts";
 import { readCrowd, without } from "../../../../data/run/crowd.ts";
@@ -26,14 +25,13 @@ function Joining({ now, links, without, ...props }: PartProps & { now: JoiningNo
   const people = usePeople();
   const form = useForm(props, ["joining", "free_joining", "answers_days", "keep_signed_in_days", "idle_days"]);
   const [close, setClose] = useState(false);
-  const byHand = mayApproveByHand(now.levels);
   const freeOff = form.patch["free_joining"] === false;
   return (
     <div className="rn-two">
       <div className="rn-form">
         <fieldset className="rn-set">
           <legend>{t("rn.whoMayJoin")}</legend>
-          {WAYS.map((w) => <Radio key={w} name="joining" checked={form.draft["joining"] === w} disabled={w === "approval" && !byHand && form.draft["joining"] !== "approval"} onChange={() => form.put("joining", w)} label={t(`rn.way.${w}`)} sub={w === "approval" && !byHand ? t("rn.byHandLater") : t(`rn.waySub.${w}`)} />)}
+          {WAYS.map((w) => <Radio key={w} name="joining" checked={form.draft["joining"] === w} onChange={() => form.put("joining", w)} label={t(`rn.way.${w}`)} sub={t(`rn.waySub.${w}`)} />)}
         </fieldset>
         {form.patch["joining"] !== undefined ? <Note>{t("rn.joinFromNow")}{now.waiting > 0 && form.draft["joining"] !== "approval" ? ` ${t(now.waiting === 1 ? "rn.stillOneWaits" : "rn.stillWait", { people: people(now.waiting) })}` : null}</Note> : null}
         <Yes form={form} column="free_joining" label={t("rn.freeJoining")} sub={t("rn.freeJoiningSub")} />

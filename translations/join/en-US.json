@@ -118,7 +118,7 @@
   "jn.optional": "if you like",
   "jn.whoReads": "{names} read this.",
   "jn.answerMissing": "Answer this one, please.",
-  "jn.weekly": "A mail on Monday with the week's best?",
+  "jn.weekly": "A mail once a week with what was new?",
   "jn.yes": "Yes",
   "jn.no": "No",
   "jn.moment": "One moment, we're letting you in.",
@@ -399,7 +399,7 @@
   "jn.mEventsSub": "The day before, if you're coming.",
   "jn.mFilms": "Recordings",
   "jn.mFilmsSub": "When a new one is up.",
-  "jn.mWeek": "The Monday mail",
+  "jn.mWeek": "The weekly mail",
   "jn.mWeekSub": "The week's best, once a week.",
   "jn.mailsAlways": "Mails about your contract or a decision always come.",
   "jn.languageTime": "Language and time",
@@ -424,7 +424,6 @@
   "jn.leavePostsSub": "They stay under \"Former member\".",
   "jn.pickOne": "Pick one of the two.",
   "jn.picturesGo": "Your pictures go either way. What you wrote about yourself in a post stays readable.",
-  "jn.postsGo": "Your texts and pictures go with you. Answers by others stay.",
   "jn.invoicesKept": "Invoices are kept as long as tax law asks.",
   "jn.loadFirst": "Load my data first",
   "jn.sendCode": "Send me the code by mail",
@@ -511,5 +510,6 @@
   "jn.declaredLate": "We have your withdrawal of {day}",
   "jn.declaredLateSub": "It came after the 14 days in which you can withdraw. The team looks at it and writes to you.",
   "jn.withdrawnPending": "A payment is still on its way. It goes back once it has arrived.",
-  "jn.cancelFreeFee": "{level} ends on {day}, and nothing more is charged. The joining fee is not part of the free days."
+  "jn.cancelFreeFee": "{level} ends on {day}, and nothing more is charged. The joining fee is not part of the free days.",
+  "jn.cancelBack": "You get {sum} back for the time after that."
 }

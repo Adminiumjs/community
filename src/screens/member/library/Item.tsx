@@ -1,6 +1,5 @@
 /** One thing of the library: a film to watch, a sheet to load, a link, and what belongs to it. */
 import { hrefOf } from "../../../app/address.ts";
-import { ANSWERS, OWN_FILMS } from "../../../app/features.ts";
 import type { MemberScreenProps } from "../../../app/screens.ts";
 import { useFile } from "../../../components/Pictures.tsx";
 import { Loading, Nothing, Offline } from "../../../components/States.tsx";
@@ -59,7 +58,7 @@ export default function Item({ port, me, spaces, rest }: MemberScreenProps) {
   const link = kind === "link" ? safeLink(str(item["link"]) ?? "") : kind === "film_link" && film === null ? safeLink(str(item["film_link"]) ?? "") : null;
   const eventId = idOf(item["event_id"]);
   const postId = idOf(item["post_id"]);
-  const talk = ANSWERS ? spaces.find((s) => s.kind === "questions" && s.mayPost) : undefined;
+  const talk = spaces.find((s) => s.kind === "questions" && s.mayPost);
   const about = str(item["about"]);
   // "58:20", "2.1 MB": a word about it, not a text.
   const short = about !== null && about.length < 40;
@@ -71,7 +70,7 @@ export default function Item({ port, me, spaces, rest }: MemberScreenProps) {
     <div className="m-main tk-wide">
       {back}
       {film !== null ? <div className="tk-edge"><Player film={film} title={title} poster={<ItemPoster port={port} item={item} />} /></div> : null}
-      {isOwn && OWN_FILMS ? <OwnFilm port={port} me={me.id} item={item} poster={poster} /> : null}
+      {isOwn ? <OwnFilm port={port} me={me.id} item={item} poster={poster} /> : null}
       {!isOwn && film === null && poster !== null ? <div className="tk-whole tk-edge"><img src={poster} alt="" /></div> : null}
       <div className={belongs ? "tk-item" : "m-main"}>
       <div className="m-main">
@@ -81,7 +80,7 @@ export default function Item({ port, me, spaces, rest }: MemberScreenProps) {
         {until !== null ? <p className="b">{t("li.until", { day: f.day(until) })}</p> : null}
       </header>
       {about !== null && !short ? <Words text={about} /> : null}
-      {isOwn && OWN_FILMS ? <p className="s mu">{t("li.place")}</p> : null}
+      {isOwn ? <p className="s mu">{t("li.place")}</p> : null}
       {kind === "file" ? <Btn kind="primary" className="start" icon="download" busy={busy} onClick={() => load({ door: "library_items", rowId: id, column: "file" }, title)}>{t("li.load")}</Btn> : null}
       {link !== null ? <p><WebLink href={link.href} className="btn btn-p"><Icon name="external-link" size={18} /><span>{t("li.open", { host: link.host })}</span></WebLink></p> : null}
       </div>

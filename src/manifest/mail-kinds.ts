@@ -22,6 +22,7 @@ export const MAIL_KINDS = {
   change: "A change in the membership",
   // talk
   reply: "Reply",
+  follow: "New answer to a post they follow",
   mention: "Named by somebody",
   news: "News from the team",
   // events and the library
@@ -30,6 +31,7 @@ export const MAIL_KINDS = {
   event_cancelled: "Event: cancelled",
   event_place: "Event: a place for you",
   recording: "Recording is there",
+  weekly: "The week",
   // keeping order
   report_received: "Report received",
   report_decided: "Report decided, and something was done",

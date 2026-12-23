@@ -9,7 +9,7 @@ import { Btn } from "../../../../components/ui.tsx";
 import type { Me } from "../../../../data/core/community.ts";
 import type { MemberPort } from "../../../../data/core/port.ts";
 import { lastDay, type Held } from "../../../../data/join/membership.ts";
-import { giveBack, withdrawUntil } from "../../../../data/join/withdraw.ts";
+import { giveBack, mayWithdraw } from "../../../../data/join/withdraw.ts";
 import { readMine } from "../../../../data/order/mine.ts";
 import { useI18n } from "../../../../i18n/index.tsx";
 import { useFormat } from "../../../../i18n/useFormat.tsx";
@@ -27,7 +27,7 @@ export function Shut({ port, me, held, open, onWithdraw, onDone }: { port: Membe
   const mine = held?.mine;
   const day = mine?.endsAt == null ? null : f.day(lastDay(mine.endsAt, port.zone));
   const waits = held !== undefined && held.declared !== null && !held.declared.late;
-  const until = mine === undefined || waits ? null : withdrawUntil(mine);
+  const until = held === undefined ? null : mayWithdraw(held);
   const back = held === undefined || until === null ? null : giveBack(held.mine, held.periods, held.earlyStart, port.now());
   const decision = read.status === "ready" ? read.value : null;
   const { money } = decision ?? { money: null };

@@ -2,7 +2,6 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { hrefOf } from "../../../app/address.ts";
-import { ANSWERS } from "../../../app/features.ts";
 import type { MemberScreenProps } from "../../../app/screens.ts";
 import { WithAside } from "../../../components/Shell.tsx";
 import { Loading, Nothing, Offline } from "../../../components/States.tsx";
@@ -34,7 +33,7 @@ export default function Replies({ port, me, spaces }: MemberScreenProps) {
   const read = useAsync(async () => {
     if (hidden === undefined || me === null) return null;
     const known = keptFeed(port)?.rows ?? (await port.page("feed", { limit: 49 })).rows;
-    return (await readForMe(port, { known, hidden, answers: ANSWERS, me: me.id })).list;
+    return (await readForMe(port, { known, hidden, me: me.id })).list;
   }, [port, hidden, me?.id]);
   useMinute(async () => read.reload());
   const since = me?.seenBefore ?? null;
@@ -64,8 +63,8 @@ export default function Replies({ port, me, spaces }: MemberScreenProps) {
     <WithAside aside={<section className="col"><h2 className="lab">{t("fm.mail")}</h2><p>{t("fm.byMail")}</p><p><Go href={hrefOf("account")} onGo={() => go("account")}>{t("fm.which")}</Go></p></section>}>
       {title}
       {list.length === 0 ? (
-        <Nothing title={t(ANSWERS ? "fm.nothing" : "fm.nothingNamed")} action={ask === undefined ? undefined : <Btn kind="primary" onClick={() => go("write", ask.id)}>{t(ANSWERS && ask.kind === "questions" ? "fm.ask" : "nav.write")}</Btn>}>
-          {ANSWERS && ask !== undefined ? t("fm.nothingSub", { space: ask.name }) : t("fm.nothingNamedSub")}
+        <Nothing title={t("fm.nothing")} action={ask === undefined ? undefined : <Btn kind="primary" onClick={() => go("write", ask.id)}>{t(ask.kind === "questions" ? "fm.ask" : "nav.write")}</Btn>}>
+          {ask !== undefined ? t("fm.nothingSub", { space: ask.name }) : t("fm.nothingNamedSub")}
         </Nothing>
       ) : null}
       {fresh.length > 0 ? (

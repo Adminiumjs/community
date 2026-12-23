@@ -3,7 +3,6 @@ import { useState } from "react";
 
 import type { TeamScreenProps } from "../../../app/screens.ts";
 import { teamHref } from "../../../app/address.ts";
-import { YEARLY } from "../../../app/features.ts";
 import { Note } from "../../../components/States.tsx";
 import { Btn, Go, Tag } from "../../../components/ui.tsx";
 import { whyNotForSale, type NotForSale } from "../../../data/core/selling.ts";
@@ -21,7 +20,7 @@ import { About, Opens, PER, Prices, Switches, useLength, type FieldsProps, useMa
 import { SaveLevel, type ToSave } from "./parts/SaveLevels.tsx";
 import { Announced, Missing, OnSale, ReadOnce } from "./parts/Selling.tsx";
 
-const WHY: Record<NotForSale, MessageKey> = { yearly: "sell.yearly", approval: "sell.approval", "no-price": "sell.noPrice", "no-name": "sell.noName", "opens-nothing": "sell.opensNothing", "no-seller": "sell.noSeller", "no-texts": "sell.noTexts" };
+const WHY: Record<NotForSale, MessageKey> = { "no-price": "sell.noPrice", "no-name": "sell.noName", "opens-nothing": "sell.opensNothing", "no-seller": "sell.noSeller", "no-texts": "sell.noTexts" };
 /** The texts nobody sells without. */
 const SELLS_BY = ["terms", "withdrawal_info"] as const;
 export const useWhyNot = (now: LevelsNow, ready: Readiness | null) => {
@@ -70,7 +69,7 @@ function Edit({ port, now, ready }: { port: TeamPort; now: LevelsNow; ready: Rea
       const draft = draftFor(line);
       if (changeOf(line, draft).any) items.push({ line, draft });
       const typed = yearFor(line, year);
-      if (YEARLY && years[line.id] !== undefined && sumOf(typed) !== null && (year === null || sumOf(typed) !== year.price)) items.push({ line: year, draft: yearDraft(draft, typed) });
+      if (years[line.id] !== undefined && sumOf(typed) !== null && (year === null || sumOf(typed) !== year.price)) items.push({ line: year, draft: yearDraft(draft, typed) });
     }
     if (items.length === 0) return tell(t("rn.nothingChanged"));
     void next(items);

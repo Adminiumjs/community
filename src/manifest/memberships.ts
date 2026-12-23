@@ -3,6 +3,7 @@
  * money for. All of it arrives switched off: whoever manages payments in Adminium switches it on.
  */
 import { setting } from "./columns.ts";
+import { LET_IN } from "./gate.ts";
 import { TEAM_ROLE } from "./role-keys.ts";
 import { MEMBER_STATUSES } from "./tables/selling.ts";
 
@@ -16,6 +17,9 @@ const CURRENCY = { setting: setting("currency") };
 export const MEMBERSHIPS = [
   {
     members: "memberships",
+    // Nobody pays before the team has let them in, and nobody goes on paying anew once they are out. A pause stops somebody from
+    // writing, as they were told, and nothing else: what they pay for is there to read, and they may keep it.
+    startRequires: { table: "admissions", by: "person_id", where: [LET_IN, { column: "state", in: ["active", "paused"] }] },
     // No level is ever marked as recorded content: that would end the right to withdraw at the first look.
     plans: {
       table: "levels",
@@ -30,6 +34,7 @@ export const MEMBERSHIPS = [
       joiningFee: "joining_fee",
       maxPeriods: "max_periods",
       minimumPeriods: "minimum_periods",
+      noticeMonths: "notice_months",
       memberPause: { allowed: "pause_on", longest: "pause_max_periods", shortest: "pause_min_periods", aYear: "pauses_a_year", notice: "pause_notice_days", movesTerm: "pause_moves_term" },
     },
     member: {
@@ -43,6 +48,7 @@ export const MEMBERSHIPS = [
       startsAt: "starts_at",
       trialEndsAt: "trial_ends_at",
       pausesAt: "pauses_at",
+      endsAt: "ends_at",
       priceMovesAt: "price_moves_at",
       way: "way",
       legal: { version: "legal_version", acceptedAt: "terms_accepted_at", earlyStart: "early_start" },

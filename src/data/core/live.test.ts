@@ -61,11 +61,6 @@ describe("the live port", () => {
     await p.page("feed");
     expect(Object.keys(asked[1]!).sort()).toEqual(["limit", "offset"]);
   });
-  it("asks nothing of a door that waits", async () => {
-    const { port: p, asked } = port(rows(1));
-    await expect(p.page("comments")).rejects.toMatchObject({ status: 404 });
-    expect(asked).toEqual([]);
-  });
   it("hands out the calendar's link, and a film's address once there is one", async () => {
     const fetch = vi.fn(async (_url: string, _init: RequestInit) => new Response(JSON.stringify({ data: { link: "https://a.example/me.ics" } })));
     const { port: p } = port(rows(0), fetch);

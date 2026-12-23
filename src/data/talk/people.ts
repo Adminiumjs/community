@@ -8,11 +8,11 @@ export type { Named };
 export interface People extends Cards {
   /** Everybody with a name on their card who has come in so far, by name. */
   named: Named[];
-  /** The rest of them, for whoever types a name. */
-  everybody: () => Promise<void>;
+  /** Looks for more of them, by the name somebody types. */
+  find: (words: string) => Promise<void>;
 }
 /** As it stands now: a new one each time somebody's card comes in, so that a page draws it. */
-const seen = (book: CardBook): People => ({ of: (row) => book.of(row), byCard: (id) => book.byCard(id), named: book.named, everybody: () => book.everybody() });
+const seen = (book: CardBook): People => ({ of: (row) => book.of(row), byCard: (id) => book.byCard(id), named: book.named, find: (words) => book.find(words) });
 /** `told` answers false once its page is gone. */
 export async function readPeople(port: MemberPort, told?: (people: People) => boolean | void): Promise<People> {
   const book = CardBook.of(port);

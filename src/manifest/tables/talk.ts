@@ -107,6 +107,9 @@ export const POSTS: Table = table(
     fk("helpful_id", "comments", "Most helpful answer", true, { rules: { linkable: { where: [{ column: "state", eq: "shown" }], same: [{ column: "post_id", as: "id" }] } } }),
     fk("helped_by_id", "people", "Helped by", true, { rules: { copy: { via: "helpful_id", from: "person_id", mode: "always" } } }),
     fk("helped_profile_id", "profiles", "Helper's card", true, { rules: { linkBy: { table: "profiles", on: [{ column: "person_id", equals: "helped_by_id" }] } } }),
+    // Its writer left and took the words along. While others' answers stand under it, it stays, empty; without any it is gone.
+    bool("emptied", "Words taken along", false),
+    int("gone", "Gone with its writer", { default: 0, rules: { formula: { if: [{ and: [{ eq: ["emptied", true] }, { lte: ["comments", 0] }] }, 1, 0] } } }),
     bool("tell_all", "Tell everybody by e-mail", false),
     // Copied once, for the mail of that moment.
     choice("space_access", "Space was open to", { all: "Everybody", levels: "Levels", invited: "Its list" }, { ...opt, rules: copied("space_id", "access") }),
@@ -255,8 +258,8 @@ export const LIBRARY_ITEMS: Table = table(
     choice("kind", "Kind", { film: "Film", film_link: "Film at YouTube or Vimeo", sound: "Sound", file: "File", link: "Link", post: "A post" }),
     // On the shelf, for a film above all; behind the gate with its item.
     picture("picture", "Picture"),
-    // Not on any page yet: a link to a film would outlive the gate, and more than 100 MB is not taken (`waits.ts`).
-    oneFile("film", "Film", ["mp4", "webm"], 100),
+    // 1 GB is about an hour of good film: a longer one stands better at YouTube or Vimeo.
+    oneFile("film", "Film", ["mp4", "webm"], 1024),
     oneFile("captions", "Captions", ["vtt"], 5),
     oneFile("sound", "Sound", ["mp3", "m4a", "wav"], 100),
     text("film_link", 300, "Film (YouTube or Vimeo)", { ...opt, rules: { ...OPEN_WORDS, validation: { format: "url" } } }),

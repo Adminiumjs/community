@@ -52,7 +52,7 @@ export const LEVELS: Table = table(
     int("trial_notice_hours", "Say that the trial ends (hours before)", { default: 72, rules: { validation: { min: 24, max: 336 } } }),
     money("joining_fee", "Joining fee", { ...opt, rules: { validation: { min: 0.01 } } }),
     int("minimum_periods", "Minimum term (periods)", { ...opt, rules: { validation: { min: 1, max: 60 } } }),
-    // How long after a cancel a renewed year still runs. The money of it waits for Adminium (`waits.ts`).
+    // How long after a cancel a renewed year still runs. The unused part of what was paid goes back that day.
     int("notice_months", "Notice after the first term (months)", { ...opt, rules: { validation: { min: 1, max: 3 } } }),
     int("max_periods", "Ends after (periods)", { ...opt, rules: { validation: { min: 1, max: 120 } } }),
     // What the whole minimum term comes to, said beside the price.
@@ -130,12 +130,14 @@ export const MEMBERSHIPS_TABLE: Table = table(
     money("paid_more", "Upgrades paid", { default: 0, rules: { rollup: { ...PERIODS, where: { column: "kind", eq: "difference" }, sum: "paid_part" } } }),
     // Fourteen days from the order, and until a later start: a withdrawal after that is a wish.
     int("late_mark", "Withdrew too late", { ...opt, rules: { formula: { if: [{ and: [{ gt: [{ hoursBetween: ["joined_at", "withdrew_at"] }, 14 * 24] }, { or: [{ isNull: "starts_at" }, { gt: [{ hoursBetween: ["starts_at", "withdrew_at"] }, 0] }] }] }, 1, NOTHING] } } }),
-    // Days that are left whole of the period that ran then: one that began is used up.
-    int("days_left", "Days left when they withdrew", { ...opt, rules: { formula: { max: [0, { sub: [{ daysBetween: ["last_from", "last_to"] }, { ceil: { div: [{ hoursBetween: ["last_price_at", "withdrew_at"] }, 24] } }] }] } } }),
+    // Days that are left whole of the period that ran then: one that began is used up. The first after free days began as those
+    // ended; its charge is written down a little later, and is not what the days are counted from.
+    int("days_left", "Days left when they withdrew", { ...opt, rules: { formula: { max: [0, { sub: [{ daysBetween: ["last_from", "last_to"] }, { ceil: { div: [{ if: [{ or: [{ isNull: "trial_ends_at" }, after("trial_ends_at", "last_price_at"), after("last_price_at", "trial_ends_at", 24)] }, { hoursBetween: ["last_price_at", "withdrew_at"] }, { hoursBetween: ["trial_ends_at", "withdrew_at"] }] }, 24] } }] }] } } }),
     // What a withdrawal gives back, fixed by the moment it was declared, however late it is settled: the page, the team's sheet
     // and the e-mail all read this one. The fee goes back whole; the time too, unless they asked to start early. Empty: declared
-    // too late, or not to be said in one sum (an upgrade in between, a new period since).
-    money("owed_back", "Goes back after the withdrawal", { ...opt, rules: { formula: { if: [{ or: [{ isNull: "withdrew_at" }, { eq: ["late_mark", 1] }] }, NOTHING, { if: [{ or: [{ eq: ["early_start", false] }, { isNull: "last_price" }] }, { add: ["paid_time", "paid_fee", "paid_more"] }, { if: [{ gt: ["paid_more", 0] }, NOTHING, { add: [UNUSED, "paid_fee"] }] }] }] } } }),
+    // too late, or not to be said in one sum (an upgrade in between, a new period since, or it had ended before: then Adminium
+    // counts to that day, and takes off what was given back since).
+    money("owed_back", "Goes back after the withdrawal", { ...opt, rules: { formula: { if: [{ or: [{ isNull: "withdrew_at" }, { eq: ["late_mark", 1] }, after("withdrew_at", "ends_at")] }, NOTHING, { if: [{ or: [{ eq: ["early_start", false] }, { isNull: "last_price" }] }, { add: ["paid_time", "paid_fee", "paid_more"] }, { if: [{ gt: ["paid_more", 0] }, NOTHING, { add: [UNUSED, "paid_fee"] }] }] }] } } }),
     int("owed_mark", "Money goes back", { ...opt, rules: { formula: { if: [{ gt: ["owed_back", 0] }, 1, NOTHING] } } }),
     money("given_back", "Given back", { default: 0, rules: { rollup: { from: "membership_periods", via: "membership_id", sum: "given_back" } } }),
     int("given_mark", "Money went back", { ...opt, rules: { formula: { if: [{ gt: ["given_back", 0] }, 1, NOTHING] } } }),
@@ -145,7 +147,7 @@ export const MEMBERSHIPS_TABLE: Table = table(
     at("let_run_at", "Left as it is since", { ...opt, rules: { stamp: { set: "now", on: { columns: ["let_run"] } } } }),
     { ...createdAt, ref: "joined_at", label: l("Joined") },
     at("ending_at", "Cancelled on", { ...opt, rules: stampNow("status", ["ending"]) }),
-    // The day it ends, once Adminium works out a notice (`waits.ts`); empty: with the paid period.
+    // The day it ends, as Adminium works it out from the notice; empty: with the paid period.
     at("ends_at", "Ends", opt),
     at("ended_at", "Ended", { ...opt, rules: stampNow("status", ["ended", "lapsed"]) }),
     // The offer as it was sold: copied when the membership starts, never again.
@@ -264,7 +266,7 @@ export const WITHDRAWALS: Table = table(
   "withdrawals",
   "Withdrawal",
   "Withdrawals",
-  [id, createdAt, fk("membership_id", "memberships", "Membership", false, { unique: true, rules: { linkable: { where: [{ column: "status", in: ["scheduled", "trial", "active", "past_due", "lapsed", "paused", "ending"] }], same: [{ column: "person_id", as: "person_id" }] } } }), fk("person_id", "people", "Member"),
+  [id, createdAt, fk("membership_id", "memberships", "Membership", false, { unique: true, rules: { linkable: { where: [{ column: "status", in: ["scheduled", "trial", "active", "past_due", "lapsed", "paused", "ending", "ended"] }], same: [{ column: "person_id", as: "person_id" }] } } }), fk("person_id", "people", "Member"),
     fk("level_id", "levels", "Level", true, { rules: copied("membership_id", "level_id") })],
   { keep: KEPT_FOR_CONTRACT },
 );

@@ -8,7 +8,6 @@ import type { TeamScreenProps } from "../../../app/screens.ts";
 import { Caught } from "../../../app/Caught.tsx";
 import { piece } from "../../../lib/pieces.tsx";
 import { teamHref } from "../../../app/address.ts";
-import { ANSWERS } from "../../../app/features.ts";
 import { Loading, Offline } from "../../../components/States.tsx";
 import { Btn, Go, Icon } from "../../../components/ui.tsx";
 import type { Card } from "../../../data/run/start.ts";
@@ -234,8 +233,8 @@ function Hello({ port, post, card, onOpen }: { port: TeamPort; post: Waiting; ca
         </div>
         {post.title === "" ? null : <p className="b" dir="auto">{post.title}</p>}
         {post.body === "" ? null : <p dir="auto" className="clamp" style={{ WebkitLineClamp: 5 }}>“{post.body}”</p>}
-        {ANSWERS && card !== null ? <AnswerForm port={port} post={post} card={card} name={name} ink /> : null}
-        <div className="row wrap"><Btn kind={ANSWERS ? "line" : "ink"} onClick={onOpen}>{t("rn.readWhole")}</Btn>{ANSWERS || post.personId === null ? null : <Btn kind="line" onClick={() => goTeam("member", post.personId)}>{t("rn.writeTo", { name })}</Btn>}</div>
+        {card !== null ? <AnswerForm port={port} post={post} card={card} name={name} ink /> : null}
+        <div className="row wrap"><Btn kind="line" onClick={onOpen}>{t("rn.readWhole")}</Btn></div>
       </div>
     </section>
   );

@@ -2,8 +2,7 @@ import { withdrawalPeopleCopies } from "@adminiumjs/legal-kit/manifest";
 
 /**
  * The community's people, as Adminium is told of them: one table, and every copy of a name, an address or their words kept
- * elsewhere. Deleting an account empties them all. What they wrote goes with them: that they may choose waits for Adminium
- * (`waits.ts`), and between keeping somebody's words and emptying them, emptying is the safe one.
+ * elsewhere. Deleting an account empties them all.
  */
 const words = (table: string, columns: string[], via = "person_id") => columns.map((column) => ({ table, column, holds: "name", via }));
 const details = (table: string, columns: string[], via = "person_id") => columns.map((column) => ({ table, column, holds: "details", via }));
@@ -35,9 +34,9 @@ export const PEOPLE = [
       ...details("objections", ["text"]),
       ...words("profiles", ["name", "about", "place", "ask_me", "link"]),
       ...details("profiles", ["picture"]),
-      ...words("posts", ["title", "body", "picture_words", "film_link"]),
-      ...details("posts", ["pictures", "files"]),
-      ...words("comments", ["body", "picture_words"]),
+      // What they wrote is asked of them as they leave (`public.ts`: forget.choices). Pictures and files go either way.
+      ...details("posts", ["pictures", "picture_words", "files"]),
+      ...details("comments", ["picture_words"]),
       ...details("comments", ["picture"]),
       // Found by the address they hold: a withdrawal sent with no sign-in names nobody's account.
       ...withdrawalPeopleCopies("withdrawal_notices"),

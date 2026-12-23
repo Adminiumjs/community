@@ -48,6 +48,7 @@
   "Germany": "Allemagne",
   "Given back": "Remboursé",
   "Goes back after the withdrawal": "Remboursé après la rétractation",
+  "Gone with its writer": "Parti avec son auteur",
   "Held": "En suspens",
   "Is the joining fee": "Frais d'adhésion",
   "Joined": "Inscrit le",
@@ -84,6 +85,7 @@
   "Money goes back": "Un remboursement est dû",
   "Monthly": "Mensuel",
   "Name": "Nom",
+  "New answer to a post they follow": "Nouvelle réponse à une publication suivie",
   "New price from": "Nouveau prix à partir du",
   "Not sent": "Non envoyé",
   "On sale": "En vente",
@@ -149,6 +151,7 @@
   "The app": "L'application",
   "The member": "Le membre",
   "The payment service": "Le service de paiement",
+  "The week": "La semaine",
   "Thursday": "Jeudi",
   "To": "À",
   "Total for the minimum term": "Total pour la durée minimale",
@@ -175,5 +178,6 @@
   "Withdrawals sent by form": "Rétractations par formulaire",
   "Withdrew too late": "Rétractation tardive",
   "Words sent": "Texte envoyé",
+  "Words taken along": "Textes emportés",
   "Yearly": "Annuel"
 }

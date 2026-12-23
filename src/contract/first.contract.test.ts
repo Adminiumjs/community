@@ -128,7 +128,7 @@ describe.skipIf(why !== null)(`the first weeks${why === null ? "" : `, skipped: 
         expect(asked.status, JSON.stringify(asked.body)).toBe(201);
         const post = { id: String((asked.body.data as Row)["id"]), spaceId: talk };
         // Questions stand on Today once the team can answer there.
-        expect(nothingWaits(await readToday(team(), { answers: true }))).toBe(false);
+        expect(nothingWaits(await readToday(team()))).toBe(false);
         await answer(team(), post, "I have them.", (await readStart(team())).card!.id);
 
         const evening = await saveDraft(team(), null, { ...newEvent(team(), await readPlaces(team()), null), title: "Open rehearsal", kind: "place", place: "The old mill", spaceId: talk }, false);

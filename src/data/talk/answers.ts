@@ -1,6 +1,5 @@
 /**
- * The answers under a post. Reading other people's waits for Adminium (`manifest/later.ts`): until then the door says no on a
- * live community, and no page asks (`app/features.ts`). One's own are there today.
+ * The answers under a post.
  */
 import type { Door, MemberPort } from "../core/port.ts";
 import { idOf, type Row } from "../core/rows.ts";

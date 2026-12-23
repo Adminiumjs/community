@@ -1,6 +1,6 @@
 /**
- * A film or a sound kept by the community itself. It waits for Adminium to ask at the gate for every piece of it
- * (`manifest/waits.ts`); until then no such item is handed out and none is drawn. Where somebody stopped stays on this device.
+ * A film or a sound kept by the community itself. Adminium asks at the gate for every piece of it, so
+ * a link somebody passed on stops with their access. Where somebody stopped stays on this device.
  */
 import { useEffect, useRef, useState } from "react";
 

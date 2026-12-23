@@ -65,6 +65,16 @@ export interface Reach {
   mails: boolean;
 }
 
+/** What Adminium asks for before a mail to many people may go, the weekly one: kept in Adminium's own settings, not in the community's. */
+export type WeeklyLack = "postal" | "sender" | "free" | "domain" | "address";
+export interface WeeklyMail {
+  /** The postal address it prints at the foot. */
+  postal: string | null;
+  /** The address it is sent from. */
+  from: string | null;
+  lacks: WeeklyLack[];
+}
+
 /** A payment of a membership as Adminium keeps it, to the minute. */
 export interface PanelPeriod { id: string; kind: "period" | "difference" | "fee" | "trial"; state: string; amount: number; startsAt: string; endsAt: string; /** The payment it came by, for giving it back; null where it was paid by hand. */ attemptId: string | null }
 /** A membership as Adminium itself knows it, never as the community's copy says. */
@@ -144,6 +154,9 @@ export interface TeamPort {
   readiness(): Promise<Readiness | null>;
   /** Whether people can reach the community; null for whoever may not know. */
   reach(): Promise<Reach | null>;
+  /** What the weekly mail still needs of Adminium; null for whoever may not know. */
+  weekly(): Promise<WeeklyMail | null>;
+  setPostal(address: string): Promise<void>;
   /** The sample people and posts: there or not, and putting them in or taking them out. */
   sample(): Promise<SampleNow>;
   setSample(on: boolean): Promise<void>;

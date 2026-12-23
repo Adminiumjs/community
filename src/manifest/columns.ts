@@ -108,7 +108,7 @@ export function hhmm(ref: string, label: string, nullable = false): Column {
   return { ref, type: "text", maxLength: 5, label: l(label), ...(nullable ? opt : {}), rules: { validation: { minLength: 5, maxLength: 5 } } };
 }
 
-export const WEEKDAYS = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" };
+export const WEEKDAYS = { monday: "Monday", tuesday: "Tuesday", wednesday: "Wednesday", thursday: "Thursday", friday: "Friday", saturday: "Saturday", sunday: "Sunday" };
 
 /** Stamped with the moment `column` becomes one of `values`. */
 export const stampNow = (column: string, values: (string | number | boolean)[], more: Record<string, unknown> = {}) => ({ stamp: { set: "now", on: { column, values }, ...more } });

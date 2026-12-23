@@ -15,13 +15,13 @@ const main = () => document.querySelector("main")!;
 beforeEach(() => localStorage.clear());
 afterEach(clean);
 
-it("shows the letter under its own heading, and asks for a first word", async () => {
+it("shows the letter, with the question everybody starts with and a box to answer it", async () => {
   const w = first();
   w.rows.set("posts", w.list("posts").filter((p) => p["person_id"] !== "→person:lucia"));
   const letter = w.list("posts").find((p) => p["pinned_at"] != null && p["by_team"] === true && String(p["space_id"]).endsWith("announcements"))!;
   await openMember("home", { as: "lucia", world: w });
   expect([...main().querySelectorAll(".card h2")].map(textOf)).toContain(String(letter["title"]));
-  expect(textOf(main())).toContain("Say hello, if you like.");
+  expect(main().querySelector("textarea")).not.toBeNull();
 });
 it("does not ask somebody to say hello who has", async () => {
   const w = first();

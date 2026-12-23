@@ -10,7 +10,7 @@ import type { MemberPort } from "../../../data/core/port.ts";
 import type { Me } from "../../../data/core/community.ts";
 import { str } from "../../../data/core/rows.ts";
 import { keep, readKept } from "../../../data/talk/drafts.ts";
-import { askedKey, called, FEW, MOST_PAGES, nextMembers, NOBODY_YET, readKeepers, readMyCard, type Listed, type Tile } from "../../../data/talk/members.ts";
+import { askedKey, called, FEW, nextMembers, NOBODY_YET, readKeepers, readMyCard, type Listed, type Tile } from "../../../data/talk/members.ts";
 import { readHelpers, team } from "../../../data/talk/people.ts";
 import { troubleOf } from "../../../data/talk/trouble.ts";
 import { useI18n } from "../../../i18n/index.tsx";
@@ -63,14 +63,14 @@ export default function Members({ port, me }: MemberScreenProps) {
     const helping = new Set([...helpers.values()].flat());
     return { first, crew, helping, keepers: await readKeepers(port, [...helping]) };
   }, [port]);
-  // The list a page at a time. Whoever looks for a name, or for who is new, has it read on as far as that needs.
+  // The list a page at a time. Whoever looks for who is new has it read on as far as that needs.
   const [on, setOn] = useState<{ of: Listed; now: Listed } | null>(null);
   const first = read.status === "ready" ? read.value.first : NOBODY_YET;
   const listed = on !== null && on.of === first ? on.now : first;
   const [reading, setReading] = useState<"no" | "yes" | "failed">("no");
   const month = f.dayOf(new Date(port.now()).toISOString()).slice(0, 7);
   const oldest = listed.tiles.at(-1)?.since ?? null;
-  const goOn = read.status === "ready" && listed.more && listed.read < MOST_PAGES * 99 && (typed.trim() !== "" || (filter === "new" && oldest !== null && f.dayOf(oldest).startsWith(month)));
+  const goOn = read.status === "ready" && listed.more && filter === "new" && oldest !== null && f.dayOf(oldest).startsWith(month);
   const next = async () => {
     setReading("yes");
     try {
@@ -85,10 +85,21 @@ export default function Members({ port, me }: MemberScreenProps) {
   });
   // By name once everybody is there; until then whoever came last stands first.
   const members = useMemo(() => (listed.more ? listed.tiles : [...listed.tiles].sort((a, b) => a.name.localeCompare(b.name))), [listed]);
+  // Adminium looks through a list that is not all here, once whoever types has stopped for a moment.
+  const words = typed.trim();
+  const [still, setStill] = useState("");
+  useEffect(() => {
+    const wait = setTimeout(() => setStill(words), 300);
+    return () => clearTimeout(wait);
+  }, [words]);
+  const search = listed.more ? still : "";
+  const found = useAsync(async () => (search === "" ? null : { search, tiles: (await nextMembers(port, NOBODY_YET, search)).tiles }), [port, search]);
+  const looks = listed.more && words !== "" && filter === "all";
+  const there = found.status === "ready" && found.value?.search === words ? found.value.tiles : null;
   const keepers = read.status === "ready" ? read.value.keepers : NONE;
   const crew = read.status === "ready" ? read.value.crew : [];
   const helping = read.status === "ready" ? read.value.helping : NOBODY;
-  const hits = useMemo(() => (filter === "helpers" ? keepers : members).filter((m) => filter !== "team" && (filter !== "new" || (m.since !== null && f.dayOf(m.since).startsWith(month))) && (typed.trim() === "" || called(m.name, typed))), [members, keepers, filter, typed, month, f]);
+  const hits = useMemo(() => looks ? (there ?? NONE) : (filter === "helpers" ? keepers : members).filter((m) => filter !== "team" && (filter !== "new" || (m.since !== null && f.dayOf(m.since).startsWith(month))) && (typed.trim() === "" || called(m.name, typed))), [looks, there, members, keepers, filter, typed, month, f]);
   const team_ = crew.filter((c) => filter !== "new" && filter !== "helpers" && (typed.trim() === "" || called(str(c["name"]) ?? "", typed)));
   const few = !listed.more && members.length < FEW;
   const about = (m: Tile) => (
@@ -110,7 +121,7 @@ export default function Members({ port, me }: MemberScreenProps) {
               <Chips label={t("sp.filter")} value={filter} onPick={(v) => { setFilter(v); setShown(AT_ONCE); }} options={[{ value: "all", label: t("mb.everybody") }, { value: "team", label: t("person.team") }, ...(keepers.length > 0 ? [{ value: "helpers" as const, label: t("mb.helpers") }] : []), { value: "new", label: t("mb.new") }]} />
             </div>
           )}
-          {hits.length + team_.length === 0 && goOn && reading !== "failed" ? <Loading /> : hits.length + team_.length === 0 ? (
+          {hits.length + team_.length === 0 && looks && found.status === "error" ? <Offline onRetry={found.reload} /> : hits.length + team_.length === 0 && ((goOn && reading !== "failed") || (looks && there === null)) ? <Loading /> : hits.length + team_.length === 0 ? (
             typed.trim() !== "" ? <Nothing title={t("mb.nobody", { name: typed.trim() })} action={<Btn onClick={() => setTyped("")}>{t("tk.clear")}</Btn>}>{t("mb.nobodySub")}</Nothing> : <Nothing title={t("mb.noneNew")} />
           ) : (
             <div className="tk-people" role="region" aria-label={t("nav.members")}>

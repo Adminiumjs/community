@@ -6,6 +6,7 @@
  */
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { reasonOf } from "../data/join/paying.ts";
 import DOORS from "../data/core/doors.json" with { type: "json" };
 import { ENGINES } from "../testing/contract-harness.ts";
 import { communityOn, DAY, HOUR, MINUTE, why, type Person, type Row } from "../testing/community.ts";
@@ -54,7 +55,10 @@ describe.skipIf(why !== null)(`who sees what${why === null ? "" : `, skipped: ${
         }
         await at.set("admissions", (await at.admissionOf(who.refused))["id"], { state: "refused" });
         who.notin = await at.account("notin", true);
-        await at.buys(who.notin, levels.level);
+        await at.asks(who.notin);
+        // Adminium starts no contract for somebody the team has not let in, whatever a page asks for.
+        expect((await who.notin.port.memberships.available()).admitted).toBe(false);
+        expect(reasonOf(await at.buys(who.notin, levels.level).catch((error: unknown) => error))).toBe("not-admitted");
         // ── what stands in each space ──
         const now = at.now();
         const team_id = (await at.make("team", { name: "Mara" }))["id"];
@@ -75,9 +79,17 @@ describe.skipIf(why !== null)(`who sees what${why === null ? "" : `, skipped: ${
         await at.owner.port.act(money!.id, { action: "cancel-now", refund: null });
       }, 900_000);
 
-      it("the ones who pay, pay: also whoever is banned, paused or was never let in", async () => {
+      it("whoever is paused may keep what they pay for, and whoever is banned may not begin it again", async () => {
+        const admitted = async (who: Person) => (await who.port.memberships.available()).admitted;
+        expect([await admitted(who.paused), await admitted(who.banned)]).toEqual([true, false]);
+        const id = (await who.paused.port.memberships.mine()).memberships[0]!.id;
+        await who.paused.port.memberships.cancel(id, { locale: "en-US" });
+        await who.paused.port.memberships.undoCancel(id);
+        expect((await who.paused.port.memberships.mine()).memberships[0]).toMatchObject({ status: "active", endsAt: null });
+      });
+      it("the ones who pay, pay: also whoever is banned or paused, and nobody who was never let in", async () => {
         const status = async (key: PersonKey) => (await at.rows("memberships")).find((m) => String(m["person_id"]) === who[key].id)?.["status"];
-        expect({ paying: await status("paying"), trial: await status("trial"), scheduled: await status("scheduled"), notin: await status("notin"), paused: await status("paused"), ended: await status("ended") }).toEqual({ paying: "active", trial: "trial", scheduled: "scheduled", notin: "active", paused: "active", ended: "ended" });
+        expect({ paying: await status("paying"), trial: await status("trial"), scheduled: await status("scheduled"), notin: await status("notin"), paused: await status("paused"), ended: await status("ended") }).toEqual({ paying: "active", trial: "trial", scheduled: "scheduled", notin: undefined, paused: "active", ended: "ended" });
         // Nothing is charged before the first day.
         const [paid, waiting] = [who.paying, who.scheduled].map((p) => p.id);
         const periods = await at.rows("membership_periods");
@@ -111,6 +123,11 @@ describe.skipIf(why !== null)(`who sees what${why === null ? "" : `, skipped: ${
                 const list = typeof held === "string" && held.startsWith("[") ? (JSON.parse(held) as unknown[]) : held;
                 const first = Array.isArray(list) ? (list[0] as string | { id: string }) : null;
                 const file = first === null ? "" : `?file=${typeof first === "string" ? first : first.id}`;
+                const shown = await at.shot(who[person], door, things[space][of], column);
+                if (shown !== null) {
+                  got[space] = shown;
+                  continue;
+                }
                 const reply = await at.ask(who[person], "GET", `files/${DOORS[door]}/${things[space][of]}/${column}${file}`);
                 got[space] = reply.status === 200 && reply.bytes.length > 0;
               }

@@ -78,6 +78,7 @@ export function Status({ port, held, onWithdraw, onDone }: { port: MemberPort; h
         <Panel>
           <h2 style={{ fontSize: 24 }}>{t("jn.cancelled", { level: name, day: ends })}</h2>
           <p>{may("undo-cancel") ? null : service === null ? t("jn.noUndo", { level: name }) : t("jn.noUndoAt", { service, level: name })} <Mailed port={port} held={held} kind="ending" since={held.endingAt} says="jn.mailedThis" /></p>
+          {mine.givesBack == null ? null : <p>{t("jn.cancelBack", { sum: f.money(Number(mine.givesBack.amount)) })}</p>}
           {may("undo-cancel") ? <div className="row" style={{ marginTop: 8 }}><Btn kind="line" icon="undo-2" busy={busy} onClick={() => void did(() => port.memberships.undoCancel(mine.id))}>{t("jn.undo")}</Btn></div> : null}
         </Panel>
         <Missing port={port} level={name} />

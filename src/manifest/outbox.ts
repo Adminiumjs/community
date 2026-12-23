@@ -2,8 +2,8 @@
  * What queues each of the community's e-mails, and who gets it.
  *
  * Everything about talk, events and the library ends at the person's admission, so nobody who is out hears of what happens
- * inside. An e-mail does not know which spaces its reader still has: until Adminium reads the row as its reader may
- * (`waits.ts`), such an e-mail says that something happened and where to look, and carries no word from inside a space.
+ * inside. And it is read as its reader may (`readsAs`, a door of `public.ts`), at the moment it goes: whoever lost the space
+ * meanwhile gets nothing, and the e-mail carries only what their page would show.
  */
 import { receiptProducer } from "@adminiumjs/legal-kit/manifest";
 
@@ -15,6 +15,8 @@ import { RUNNING } from "./tables/selling.ts";
 
 type Producer = Record<string, unknown> & { kind: MailKind; link: string };
 type Event = Record<string, unknown>;
+/** Not to whoever wrote it, nor to whoever hid the writer. */
+const NOT_THE_WRITER = [{ is: "person_id" }, { table: "hidden_people", person: "person_id", other: "hidden_id", is: "person_id" }];
 
 const link = (name: string) => MAIL_LINKS[name]![0];
 const NIGHT = { from: setting("quiet_from"), to: setting("quiet_to") };
@@ -32,9 +34,9 @@ const becomes = (table: string, to: string | string[], more: Event = {}): Event 
 const memberTo = (status: string | string[]): Event => ({ onChange: { table: "memberships", column: "status", to: status }, recipient: { column: "email", language: "language" } });
 const gone = (...states: string[]) => [{ column: "state", in: states, reason: "no-longer-needed" }];
 
-const NEWS: Event = { quiet: NIGHT, holdSeconds: 60, dropWhen: gone("hidden", "removed", "taken_back") };
+const NEWS: Event = { readsAs: "feed", quiet: NIGHT, holdSeconds: 60, dropWhen: gone("hidden", "removed", "taken_back") };
 const news = (access: string[], ...through: unknown[]): Producer => ({ kind: "news", link: link("post"), onCreate: { table: "posts", where: [{ column: "tell_all", eq: true }, { column: "by_team", eq: true }, { column: "space_access", in: access }] }, each: { from: "space_id", through }, ...NEWS });
-const recording = (event: Event): Producer => ({ kind: "recording", link: link("item"), ...event, each: { from: "event_id", through: [COMING, IN_NOW, wants("recording_mails")] }, quiet: NIGHT });
+const recording = (event: Event): Producer => ({ kind: "recording", link: link("item"), ...event, each: { from: "event_id", through: [COMING, IN_NOW, wants("recording_mails")] }, readsAs: "library_items", quiet: NIGHT });
 const HAS_RECORDING = [{ column: "event_id", isNull: false }, { column: "published_at", isNull: false }];
 
 export const PRODUCERS: Producer[] = [
@@ -58,20 +60,24 @@ export const PRODUCERS: Producer[] = [
   { kind: "withdrawn", link: link("declared"), onCreate: { table: "withdrawals" } },
   { ...receiptProducer({ kind: "withdrawal", table: "withdrawal_notices" }), kind: "withdrawal", link: link("withdrawal") },
   { kind: "change", link: link("notice"), ...becomes("change_notices", "sent"), each: { from: "id", through: [{ table: "notice_levels", from: "notice_id", to: "level_id" }, { table: "memberships", from: "level_id", to: "person_id", where: [{ column: "status", in: [...RUNNING, "paused"] }] }] } },
-  // ── talk ── Not to whoever wrote it. Those who follow a post wait: Adminium cannot leave the writer out yet.
-  { kind: "reply", link: link("comment"), onCreate: { table: "comments", where: { column: "own", eq: 0 } }, each: { from: "post_author_id", through: [IN_NOW, wants("reply_mails")] }, batchMinutes: 15, quiet: NIGHT, dropWhen: gone("hidden", "removed", "taken_back") },
-  { kind: "mention", link: link("mention"), onCreate: { table: "mentions" }, each: { from: "person_id", through: [IN_NOW, wants("mention_mails")] }, quiet: NIGHT, holdSeconds: 60 },
+  // ── talk ──
+  { kind: "reply", link: link("comment"), onCreate: { table: "comments", where: { column: "own", eq: 0 } }, each: { from: "post_author_id", through: [IN_NOW, wants("reply_mails")] }, readsAs: "comments", except: NOT_THE_WRITER, batchMinutes: 15, quiet: NIGHT, dropWhen: gone("hidden", "removed", "taken_back") },
+  // Whoever follows the post hears of it as well; its author has the one above.
+  { kind: "follow", link: link("comment"), onCreate: { table: "comments" }, each: { from: "post_id", through: [{ table: "follows", from: "post_id", to: "person_id", where: [{ column: "on", in: [true] }] }, IN_NOW, wants("reply_mails")] }, readsAs: "comments", except: [...NOT_THE_WRITER, { is: "post_author_id" }], batchMinutes: 15, quiet: NIGHT, dropWhen: gone("hidden", "removed", "taken_back") },
+  { kind: "mention", link: link("mention"), onCreate: { table: "mentions" }, each: { from: "person_id", through: [IN_NOW, wants("mention_mails")] }, readsAs: "mentions", quiet: NIGHT, holdSeconds: 60 },
   // "Tell everybody", by the three ways a space opens.
   news(["all"], { table: "spaces", from: "id", to: "access", where: [{ column: "door", in: ["in"] }] }, { ...HEARS_NEWS, from: "opens" }),
   news(["levels"], { table: "level_spaces", from: "space_id", to: "level_id" }, { table: "memberships", from: "level_id", to: "person_id", where: [{ column: "status", in: RUNNING }] }, HEARS_NEWS),
   news(["levels", "invited"], { table: "space_people", from: "space_id", to: "person_id", where: [{ column: "left_at", empty: true }] }, HEARS_NEWS),
   // ── events and the library ── Never the link to the call: that is behind the gate, on the event's page.
-  { kind: "event_soon", link: link("event"), before: { table: "events", at: "starts_at", lead: { via: "space_id", table: "spaces", column: "reminder_hours", fallback: setting("event_reminder_hours"), max: 72 }, where: { column: "state", eq: "published" } }, each: { from: "id", through: [COMING, IN_NOW, wants("event_mails")] } },
-  { kind: "event_moved", link: link("event"), onChange: { table: "events", columns: ["starts_at", "place"], changed: true, where: { column: "state", eq: "published" } }, repeat: true, holdSeconds: 60, was: ["starts_at"], each: { from: "id", through: [COMING, IN_NOW] } },
-  { kind: "event_cancelled", link: link("event"), ...becomes("events", "cancelled"), each: { from: "id", through: [COMING, IN_NOW] } },
-  { kind: "event_place", link: link("event"), onChange: { table: "event_replies", via: "event_id", columns: ["said_by", "state"], changed: true, where: [{ column: "said_by", eq: "team" }, { column: "state", eq: "coming" }] }, repeat: true, ...person("person_id", IN_NOW) },
+  { kind: "event_soon", link: link("event"), before: { table: "events", at: "starts_at", lead: { via: "space_id", table: "spaces", column: "reminder_hours", fallback: setting("event_reminder_hours"), max: 72 }, where: { column: "state", eq: "published" } }, each: { from: "id", through: [COMING, IN_NOW, wants("event_mails")] }, readsAs: "events" },
+  { kind: "event_moved", link: link("event"), onChange: { table: "events", columns: ["starts_at", "place"], changed: true, where: { column: "state", eq: "published" } }, repeat: true, holdSeconds: 60, each: { from: "id", through: [COMING, IN_NOW] }, readsAs: "events" },
+  { kind: "event_cancelled", link: link("event"), ...becomes("events", "cancelled"), each: { from: "id", through: [COMING, IN_NOW] }, readsAs: "events" },
+  { kind: "event_place", link: link("event"), onChange: { table: "event_replies", via: "event_id", columns: ["said_by", "state"], changed: true, where: [{ column: "said_by", eq: "team" }, { column: "state", eq: "coming" }] }, repeat: true, ...person("person_id", IN_NOW), readsAs: "events" },
   recording({ onCreate: { table: "library_items", where: HAS_RECORDING } }),
   recording({ onChange: { table: "library_items", columns: ["published_at"], changed: true, where: HAS_RECORDING } }),
+  // ── once a week ── For whoever asked for it, on the day and at the hour the community says, and only where something is new.
+  { kind: "weekly", link: "person_id", gate: { setting: setting("weekly_on") }, every: { table: "people", day: { setting: setting("weekly_day") }, at: { setting: setting("weekly_at") }, where: { column: "weekly_ok", eq: true } }, onlyWithRows: true },
   // ── keeping order ──
   { kind: "report_received", link: link("report"), onCreate: { table: "reports", where: { column: "source", eq: "member" } }, ...person("reporter_id") },
   { kind: "report_received", link: link("report"), onCreate: { table: "reports", where: [{ column: "source", eq: "outside" }, { column: "reporter_email", isNull: false }] }, recipient: { column: "reporter_email", language: "language" } },
@@ -111,11 +117,11 @@ const kinds = Object.keys(MAIL_KINDS) as MailKind[];
 export const OUTBOX_WORD = {
   table: "outbox",
   columns: { kind: "kind", status: "status", to: "to_address", language: "language", due: "due_at", sentAt: "sent_at", error: "error", skipReason: "skip_reason", subjectOverride: "subject_override", bodyOverride: "body_override", repeatKey: "repeat_key", was: "was" },
-  links: Object.fromEntries(Object.entries(MAIL_LINKS).map(([name, [column]]) => [name, column])),
+  links: { ...Object.fromEntries(Object.entries(MAIL_LINKS).map(([name, [column]]) => [name, column])), who: "person_id" },
   recipient: { via: "person_id", table: "people", email: "email", name: "name", language: "language" },
   settings: { table: "settings", enabled: "mails_on", name: "name", replyTo: "email", phone: "phone" },
   pages: { booking: "/", manage: "/account" },
   kinds: Object.fromEntries(kinds.map((kind) => [kind, templateKey(kind)])),
-  classes: Object.fromEntries(kinds.map((kind) => [kind, "service"])),
+  classes: Object.fromEntries(kinds.map((kind) => [kind, kind === "weekly" ? "marketing" : "service"])),
   producers: PRODUCERS,
 };

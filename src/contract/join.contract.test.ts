@@ -8,14 +8,14 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { readNotices, readThread, readThreads, writeToTeam } from "../data/join/account.ts";
 import { sendCancel, sendWithdrawal } from "../data/join/forms.ts";
 import { join, readRequest, type JoinForm } from "../data/join/joining.ts";
-import { leave } from "../data/join/leaving.ts";
+import { leaveForGood } from "../data/core/leave.ts";
 import { feeApart, firstCharge, hadTrial, mailed, readContractMails, readHeld, stands, type ContractMail } from "../data/join/membership.ts";
 import { noOrder, readNextOpen, readShop, readTeam } from "../data/join/offer.ts";
 import { order, type Order } from "../data/join/paying.ts";
 import { declare, giveBack } from "../data/join/withdraw.ts";
 import { KEY } from "../manifest/build.ts";
 import { ENGINES, ok, until } from "../testing/contract-harness.ts";
-import { communityOn, DAY, refusal, why, type Person, type Row } from "../testing/community.ts";
+import { communityOn, DAY, why, type Person, type Row } from "../testing/community.ts";
 
 const FORM: JoinForm = { name: "", answers: {}, rulesVersion: 1, code: null, levelId: null, weekly: null };
 
@@ -128,8 +128,7 @@ describe.skipIf(why !== null)(`joining, paying and leaving${why === null ? "" : 
       });
 
       it("nobody deletes an account that pays, and Adminium is not even asked", async () => {
-        expect(await leave(buyer.port, null)).toMatchObject({ may: false, why: "runs" });
-        await expect(leave(buyer.port, "leave")).rejects.toThrow();
+        expect(await leaveForGood(buyer.port, "take")).toMatchObject({ may: false, why: "runs" });
         expect((await at.row("people", buyer.id))["email"]).toBe(buyer.email);
       });
 
@@ -161,8 +160,11 @@ describe.skipIf(why !== null)(`joining, paying and leaving${why === null ? "" : 
         expect([after!.mine.status, after!.withdrewAt !== null, after!.periods.map((x) => x.back)]).toEqual(["ended", true, [0]]);
         // The mail hangs on what they declared, not on the contract, and goes to them either way.
         expect(mailed(await readContractMails(buyer.port), "withdrawn", after!.rowId)).not.toBeNull();
-        // Then nothing keeps them.
-        expect(await refusal(buyer.port.memberships.withdraw(mine.mine.id))).not.toBe("nothing refused");
+        // Pressed once more, the same answer or none, and never the money twice.
+        await buyer.port.memberships.withdraw(mine.mine.id).catch(() => undefined);
+        await at.later(at.now() + 61_000);
+        const all = ok(await at.owner.caller.get<{ data: { rows: Line[] } }>("/api/v1/payments/activity")).data.rows;
+        expect(all.filter((r) => r.kind === "refund").map((r) => Number(r.amount))).toEqual([sum.back]);
       });
 
       it("a dearer level costs what the page said, once, and a cheaper one waits for the next payment", async () => {
@@ -191,7 +193,7 @@ describe.skipIf(why !== null)(`joining, paying and leaving${why === null ? "" : 
         expect(ending.status).toBe("cancelling");
         expect(ending.endsAt!.slice(0, 10)).toBe(mine.renewsAt!.slice(0, 10));
         expect(ending.actions).toContain("undo-cancel");
-        expect(await leave(climber.port, null)).toMatchObject({ may: false, why: "ends-later" });
+        expect(await leaveForGood(climber.port, "take")).toMatchObject({ may: false, why: "ends-later" });
         await climber.port.memberships.undoCancel(mine.id);
         expect((await held(climber)).mine).toMatchObject({ status: "active", renewsAt: mine.renewsAt });
       });
@@ -247,7 +249,7 @@ describe.skipIf(why !== null)(`joining, paying and leaving${why === null ? "" : 
         expect(read.note).toBe("We are full.");
         expect(Date.parse(read.keptUntil!)).toBeGreaterThan(at.now() + 80 * DAY);
         // Taking it back deletes the account, there and then.
-        expect(await leave(asks.port, null)).toEqual({ may: true });
+        expect(await leaveForGood(asks.port, "take")).toEqual({ may: true });
         expect((await at.row("people", asks.id))["email"]).toBeNull();
       });
 
@@ -265,7 +267,7 @@ describe.skipIf(why !== null)(`joining, paying and leaving${why === null ? "" : 
 
       it("somebody under 18 is not kept", async () => {
         const young = await at.account("young");
-        await young.port.forget();
+        await young.port.forget("take");
         expect((await at.row("people", young.id))["email"]).toBeNull();
       });
 

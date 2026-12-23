@@ -7,7 +7,6 @@ import { useState, type ReactNode } from "react";
 
 import type { TeamScreenProps } from "../../../app/screens.ts";
 import { teamHref } from "../../../app/address.ts";
-import { ANSWERS } from "../../../app/features.ts";
 import { Loading, Note, Offline } from "../../../components/States.tsx";
 import { Avatar, Btn, Go, Icon, Radio } from "../../../components/ui.tsx";
 import { str } from "../../../data/core/rows.ts";
@@ -254,7 +253,7 @@ function Ten({ port, now }: { port: TeamPort; now: StartNow }) {
         ))}
       </ul>
       {now.members > 10 ? <Go href={teamHref("members")} onGo={() => goTeam("members")} className="start">{t("rn.allMembers")}</Go> : null}
-      {ANSWERS ? <p className="mu">{t("rn.firstAnswer")} <Go href={teamHref("today")} onGo={() => goTeam("today")}>{t("rn.toToday")}</Go></p> : null}
+      <p className="mu">{t("rn.firstAnswer")} <Go href={teamHref("today")} onGo={() => goTeam("today")}>{t("rn.toToday")}</Go></p>
     </section>
   );
 }

@@ -1,25 +1,32 @@
 /**
- * Pictures from inside. Adminium hands each one out to the signed-in person as a file of its row, so the page fetches it when
- * it comes into view and gives it back when it is gone. A picture that is no longer theirs to see is simply not drawn.
+ * Pictures from inside. The page asks for the address of each when it comes into view. Adminium asks at the gate every time a
+ * browser loads one, so a picture that is no longer theirs to see is simply not drawn.
  */
 import { useEffect, useRef, useState } from "react";
 
 import type { Door, MemberPort } from "../data/core/port.ts";
 import { useI18n } from "../i18n/index.tsx";
 
-export interface FileOfRow { door: Door; rowId: string; column: string; fileId?: string }
+/** `n` and `fileId`: which of several, by its place and by its number. `small`: enough for a list. */
+export interface FileOfRow { door: Door; rowId: string; column: string; fileId?: string; n?: number; small?: boolean }
 
 export function useFile(port: MemberPort, file: FileOfRow | null, wanted = true): string | null {
+  return usePicture(port, file, wanted).url;
+}
+/** The address, and what to do when the browser refuses it: an address lasts a quarter of an hour, so it is asked for once more. */
+function usePicture(port: MemberPort, file: FileOfRow | null, wanted: boolean): { url: string | null; onError: () => void } {
   const [url, setUrl] = useState<string | null>(null);
-  const { door, rowId, column, fileId } = file ?? {};
+  const [turn, setTurn] = useState(0);
+  const { door, rowId, column, fileId, n, small } = file ?? {};
   useEffect(() => {
     setUrl(null);
     if (door === undefined || rowId === undefined || column === undefined || !wanted) return;
     let live = true;
     let made: string | null = null;
     const drop = (address: string) => address.startsWith("blob:") && URL.revokeObjectURL(address);
-    port.file(door, rowId, column, fileId).then(
+    port.shot(door, rowId, column, { ...(fileId === undefined ? {} : { file: fileId }), ...(n === undefined ? {} : { n }), small: small === true, anew: turn > 0 }).then(
       (address) => {
+        if (address === null) return;
         if (live) setUrl((made = address));
         else drop(address);
       },
@@ -29,8 +36,8 @@ export function useFile(port: MemberPort, file: FileOfRow | null, wanted = true)
       live = false;
       if (made !== null) drop(made);
     };
-  }, [port, door, rowId, column, fileId, wanted]);
-  return url;
+  }, [port, door, rowId, column, fileId, n, small, wanted, turn]);
+  return { url, onError: () => (turn === 0 ? setTurn(1) : setUrl(null)) };
 }
 
 export function RowPicture({ port, file, alt }: { port: MemberPort; file: FileOfRow; alt: string }) {
@@ -42,8 +49,8 @@ export function RowPicture({ port, file, alt }: { port: MemberPort; file: FileOf
     seen.observe(hole.current);
     return () => seen.disconnect();
   }, [near]);
-  const url = useFile(port, file, near);
-  return url === null ? <span className="hole" ref={hole} /> : <img src={url} alt={alt} />;
+  const { url, onError } = usePicture(port, file, near);
+  return url === null ? <span className="hole" ref={hole} /> : <img src={url} alt={alt} onError={onError} />;
 }
 
 /** The pictures of a post, before anybody's name: one large, or the first large and the others under it. `small`: one row. */
@@ -53,7 +60,7 @@ export function PictureGrid({ port, door, rowId, files, by, words = {}, small = 
   return (
     <div className="pics" data-n={Math.min(files.length, 4)} {...(small ? { "data-small": "" } : {})}>
       {files.slice(0, 4).map((f, i) => (
-        <RowPicture key={f.id} port={port} file={{ door, rowId, column: "pictures", fileId: f.id }} alt={words[i] ?? t("post.pictureBy", { n: i + 1, of: files.length, name: by })} />
+        <RowPicture key={f.id} port={port} file={{ door, rowId, column: "pictures", fileId: f.id, n: i, small: files.length > 1 || small }} alt={words[i] ?? t("post.pictureBy", { n: i + 1, of: files.length, name: by })} />
       ))}
     </div>
   );

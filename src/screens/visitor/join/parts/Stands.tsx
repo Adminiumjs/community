@@ -94,7 +94,7 @@ function TakeBack({ port, email, onClose }: { port: MemberPort; email: string; o
   const [asks, setAsks] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const gone = async () => {
-    const left = await leaveForGood(port);
+    const left = await leaveForGood(port, "take");
     if (!left.may) {
       setAsks(false);
       setError(t("jn.firstEnd"));

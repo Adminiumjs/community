@@ -27,7 +27,7 @@ export function kindOf(t: T, item: Row): string {
   }
 }
 /** The picture the team gave it: decoration beside its title. */
-export const ItemPoster = ({ port, item }: { port: MemberPort; item: Row }) => (str(item["picture"]) === null ? null : <RowPicture port={port} file={{ door: "library_items", rowId: String(item["id"]), column: "picture" }} alt="" />);
+export const ItemPoster = ({ port, item }: { port: MemberPort; item: Row }) => (str(item["picture"]) === null ? null : <RowPicture port={port} file={{ door: "library_items", rowId: String(item["id"]), column: "picture", small: true }} alt="" />);
 
 /** What it is, and how big, when the team wrote that in a word or two. */
 function Sub({ item }: { item: Row }) {

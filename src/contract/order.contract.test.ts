@@ -5,7 +5,6 @@
  */
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { SEARCH } from "../app/features.ts";
 import { readMe, readSpaces, type Me, type Space } from "../data/core/community.ts";
 import { Refused, type MemberPort } from "../data/core/port.ts";
 import { ban, pause, readStanding, settle, type Along } from "../data/order/ban.ts";
@@ -51,10 +50,10 @@ describe.skipIf(why !== null)(`keeping order${why === null ? "" : `, skipped: ${
         const has = (rows: Row[]) => rows.some((r) => String(r["id"]) === id);
         // Somebody passing by has no feed at all.
         const feed = async (more: { search?: string } = {}) => has((await port.page("feed", { limit: 50, ...more }).catch((e: unknown) => (e instanceof Refused && e.status === 404 ? { rows: [] } : Promise.reject(e)))).rows);
-        return { feed: await feed(), itself: (await port.one("one_post", id).catch(() => null)) !== null, ...(SEARCH ? { search: await feed({ search: word }) } : {}) };
+        return { feed: await feed(), itself: (await port.one("one_post", id).catch(() => null)) !== null, search: await feed({ search: word }) };
       };
-      const NOWHERE = { feed: false, itself: false, ...(SEARCH ? { search: false } : {}) };
-      const EVERYWHERE = { feed: true, itself: true, ...(SEARCH ? { search: true } : {}) };
+      const NOWHERE = { feed: false, itself: false, search: false };
+      const EVERYWHERE = { feed: true, itself: true, search: true };
       const reported = async (who: Person, post: string, reason: "rude" | "spam" = "rude") => {
         await sendFromInside(who.port, { target: "post", id: post, spaceId: open }, reason, "");
         return String((await at.rows("reports")).filter((r) => String(r["post_id"]) === post).at(-1)!["id"]);

@@ -131,6 +131,8 @@ describe("one's membership", () => {
   it("changes to a dearer level at once, for the sum Adminium says", async () => {
     await open("membership", "jonas");
     await press(control(main(), "Change level"));
+    await press(field(main(), /^Studio, €49/));
+    await press(control(main(), "Go on"));
     says("Change to Studio");
     says("Today€14.51");
     says("Then €49.00 on Thu 28 Jan, and each month until you cancel.");
@@ -141,6 +143,8 @@ describe("one's membership", () => {
   it("changes to a cheaper one with the next payment, and back again", async () => {
     await open("membership", "noor");
     await press(control(main(), "Change level"));
+    await press(field(main(), /^Harbour, €19/));
+    await press(control(main(), "Go on"));
     says("From Sat 6 Feb€19.00");
     await press(control(main(), "Change to Harbour"));
     says("From Sat 6 Feb you are on Harbour, €19.00 a month.");
@@ -251,6 +255,18 @@ describe("one's membership", () => {
     says("Harbour ended on Tue 5 Jan.");
     await press(control(main(), "Take Harbour again"));
     expect(app.get().view).toBe("pay");
+  });
+  it("still lets somebody withdraw within the fourteen days from what ended meanwhile, in the community or shut out of it", async () => {
+    const mine = { status: "ended", endsAt: "2027-01-10T11:00:00Z", startedAt: "2027-01-06T11:00:00Z", renewsAt: null, actions: ["withdraw"] } as const;
+    for (const state of ["active", "banned"]) {
+      const w = new World();
+      w.list("admissions").find((a) => a["@label"] === "admission:jonas")!["state"] = state;
+      await open("membership", "jonas", { w, mine: { ...mine, actions: [...mine.actions] } });
+      await press(control(main(), "Withdraw"));
+      says("You get back");
+      expect(has(main(), "Withdraw now")).toBe(true);
+      expect(has(main(), "Keep Harbour")).toBe(false);
+    }
   });
 });
 
@@ -372,7 +388,7 @@ describe("deleting the account", () => {
     const { port, w } = await open("account", "lucia");
     const sent = vi.spyOn(port, "sendLink");
     await press(control(main(), "Delete my account"));
-    says("Your texts and pictures go with you. Answers by others stay.");
+    await press(field(main(), /^Take my/));
     await press(control(main(), "Send me the code by mail"));
     expect(sent).toHaveBeenCalledOnce();
     expect(textOf(dialog())).toContain("After this your account is gone, and we can't bring it back.");
@@ -388,6 +404,7 @@ describe("deleting the account", () => {
     const { port } = await open("account", "lucia");
     port.forget = () => Promise.reject(new Refused(409, "PUBLIC_MEMBERSHIP_RUNNING", "x", { reason: "starting" }));
     await press(control(main(), "Delete my account"));
+    await press(field(main(), /^Leave my/));
     await press(control(main(), "Send me the code by mail"));
     await type(field(dialog(), /six digits/), "123456");
     await press(control(dialog(), "Delete my account"));

@@ -7,8 +7,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { ban } from "../data/order/ban.ts";
 import { mailed, readContractMails, readHeld } from "../data/join/membership.ts";
 import { readShop } from "../data/join/offer.ts";
-import { order } from "../data/join/paying.ts";
-import { declare, giveBack } from "../data/join/withdraw.ts";
+import { order, reasonOf } from "../data/join/paying.ts";
+import { declare, giveBack, mayWithdraw, withdrawNow } from "../data/join/withdraw.ts";
 import { endWithdrawn, readOwed } from "../data/run/withdrew.ts";
 import { readOut, readToday, settleOut } from "../data/run/today.ts";
 import { KEY } from "../manifest/build.ts";
@@ -84,7 +84,7 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
         const other = await at.account("oda");
         expect((await at.write(other, "withdrawals", { membership_id: row["id"] })).status).toBeGreaterThanOrEqual(400);
         const told = giveBack((await mine(who)), (await readHeld(who.port))[0]!.periods, true, at.now()).back;
-        const mail = await letter(who, "withdrawn", /We have your withdrawal/, async () => {
+        const mail = await letter(who, "withdrawn", /You withdrew from Harbour/, async () => {
           await who.port.make("withdrawals", { membership_id: String(row["id"]) });
           expect(await refusal(who.port.make("withdrawals", { membership_id: String(row["id"]) }))).not.toBe("nothing refused");
         });
@@ -101,13 +101,21 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
         expect(mailed(await readContractMails(who.port), "withdrawn", String(row["id"]))).toBe("sent");
       });
       it("a withdrawal the payment service could not end: days later the team gives back what they were told, the joining fee with it", async () => {
-        const dear = await at.level("Dear", { joining_fee: "10.00" });
+        // The fee at the order, the first month once the free days are over: two payments, and both within the fourteen days.
+        const dear = await at.level("Dear", { joining_fee: "10.00", trial_days: 7 });
         const who = await at.member("wait", dear);
+        const on = async (ms: number) => {
+          await at.later(at.now() + ms);
+          await at.owner.caller.put("/api/v1/payments/rehearsal", { on: true });
+          await at.again(who);
+        };
+        await on(7 * DAY + HOUR);
+        await until(async () => ((await at.rows("membership_periods")).filter((p) => String(p["person_id"]) === who.id && p["state"] === "paid" && Number(p["amount"]) > 0).length === 2 ? true : undefined), "the first month to be charged", 60_000, 1000);
+        await on(DAY);
         const held = await until(async () => { const h = (await readHeld(who.port))[0]; return h !== undefined && h.periods.filter((p) => p.state === "paid").length === 2 ? h : undefined; }, "both payments", 60_000, 3_000);
         const told = giveBack(held.mine, held.periods, held.earlyStart, at.now()).back;
         await declare(who.port, held);
-        await at.later(at.now() + 4 * 24 * HOUR);
-        await at.owner.caller.put("/api/v1/payments/rehearsal", { on: true });
+        await on(4 * DAY);
         const today = await readToday(at.owner.port);
         expect(today.settle.ok && today.settle.value.withdrew.filter((w) => w.membershipId === held.rowId).map((w) => w.late)).toEqual([false]);
         const owed = (await readOwed(at.owner.port, held.rowId!))!;
@@ -137,6 +145,27 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
         await at.later(at.now() + 5 * MINUTE);
         await new Promise((r) => setTimeout(r, 3000));
         expect(await queued(who, "withdrawn")).toEqual([]);
+      });
+      it("whoever's contract the team ended may still withdraw within the fourteen days, and gets what the page names", async () => {
+        const who = await at.member("ike", harbour);
+        const on = async (days: number) => {
+          await at.later(at.now() + days * DAY);
+          await at.owner.caller.put("/api/v1/payments/rehearsal", { on: true });
+        };
+        await on(3);
+        await at.owner.port.act((await at.owner.port.money(String((await contract(who))["id"])))!.id, { action: "cancel-now", refund: null });
+        await until(async () => ((await contract(who))["status"] === "ended" ? true : undefined), "the end", 30_000, 300);
+        await on(2);
+        await at.again(who);
+        const held = (await readHeld(who.port))[0]!;
+        expect([held.mine.status, mayWithdraw(held) !== null]).toEqual(["ended", true]);
+        const told = giveBack(held.mine, held.periods, held.earlyStart, at.now()).back;
+        expect(told).toBeGreaterThan(10);
+        await declare(who.port, held);
+        expect(await withdrawNow(who.port, held.mine.id, -1)).toMatchObject({ back: told });
+        const now = (await readHeld(who.port))[0]!;
+        // Its sum is Adminium's alone: ours names none, and nothing is offered twice.
+        expect([now.declared?.sum, mayWithdraw(now)]).toEqual([null, null]);
       });
       it("a level that gets dearer does so for new people: the mail before the free days end names the price agreed", async () => {
         const level = await at.level("Short", { trial_days: 3, trial_notice_hours: 60 });
@@ -181,7 +210,7 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
         await ban(at.owner.port, { id: who.id, admissionId: String((await at.admissionOf(who))["id"]) }, { one: null, reportId: null, removeWords: false }, { law: false, rule: "No advertising.", version: 1, reason: "For this test." }, null, null, "");
         await until(async () => (Number((await at.row("events", event["id"]))["coming"]) === 0 ? true : undefined), "the place to be free", 20_000, 500);
       });
-      it("a renewal that a ban stopped, and that somebody banned starts again, is on the owner's list", async () => {
+      it("a renewal that a ban stopped, and that the team starts again, is on the owner's list", async () => {
         const who = await at.member("gus", harbour);
         const row = await contract(who);
         await ban(at.owner.port, { id: who.id, admissionId: String((await at.admissionOf(who))["id"]) }, { one: null, reportId: null, removeWords: false }, { law: false, rule: "No advertising.", version: 1, reason: "For this test." }, null, null, "");
@@ -190,7 +219,9 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
         await settleOut(at.owner.port, one, await readOut(at.owner.port, one.membershipId), "stop", "");
         await settleOut(at.owner.port, one, null, "leave", "It runs out.");
         expect(await listed()).toBeUndefined();
-        await who.port.memberships.undoCancel((await mine(who)).id);
+        // They cannot take it back themselves; somebody of the team can.
+        expect(reasonOf(await who.port.memberships.undoCancel((await mine(who)).id).catch((error: unknown) => error))).toBe("not-admitted");
+        await at.owner.port.act((await at.owner.port.money(one.membershipId))!.id, { action: "undo-cancel" });
         const again = await until(async () => { const o = await listed(); return o?.renews === true ? o : undefined; }, "them to be listed again", 60_000, 500);
         expect(again).toMatchObject({ by: "banned", membershipId: String(row["id"]) });
       });

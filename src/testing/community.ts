@@ -11,9 +11,10 @@ import { afterAll, beforeAll, expect, vi } from "vitest";
 import { parseStaffConfig } from "@adminiumjs/app-kit/staff";
 import { createPublicClient, type PublicClient } from "@adminiumjs/public-client";
 
+import PICTURES from "../data/core/door-pictures.json" with { type: "json" };
 import DOORS from "../data/core/doors.json" with { type: "json" };
 import { livePort } from "../data/core/live.ts";
-import { Refused, type Door, type MemberPort, type OpenDoor } from "../data/core/port.ts";
+import { Refused, type Door, type MemberPort } from "../data/core/port.ts";
 import { rawCalls } from "../data/core/raw.ts";
 import { staysIn } from "../data/core/stays-in.ts";
 import { KEY } from "../manifest/build.ts";
@@ -26,7 +27,7 @@ export const why = missing();
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the contract must run here, and cannot: ${why}`);
 /** Each file takes four ports an engine from its own place after `CONTRACT_PORT_BASE` (5681). */
 const PORT_BASE = Number(process.env["CONTRACT_PORT_BASE"] ?? 5681);
-const FILES = ["install", "spaces", "own", "ban", "team", "leaving", "join", "talk", "run", "people", "order", "sample", "mails", "sweep", "review", "first"] as const;
+const FILES = ["install", "spaces", "own", "ban", "team", "leaving", "join", "talk", "run", "people", "order", "sample", "mails", "sweep", "review", "first", "more"] as const;
 export type FileName = (typeof FILES)[number];
 const SUFFIX = process.env["CONTRACT_DB_SUFFIX"] ?? "";
 const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", password: process.env["E2E_ADMIN_PASSWORD"] ?? "adminium-e2e-password" };
@@ -47,6 +48,8 @@ export interface Person {
   client: PublicClient;
   /** Any request with this browser's key and sign-in. */
   ask<T = unknown>(method: string, path: string, body?: unknown, more?: Record<string, string>): Promise<{ status: number; code: string | undefined; body: T; bytes: Buffer }>;
+  /** What their browser gets for the address of a picture or a film, in the same tab: no key goes along, only the tab's cookies. */
+  loads: (address: string, headers?: Record<string, string>) => Promise<{ status: number; bytes: Buffer }>;
 }
 export interface Staff { caller: Caller; id: string; port: TeamPort }
 
@@ -171,6 +174,10 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}, 
         }
         return { status: res.status, code: (parsed as { error?: { code?: string } } | null)?.error?.code, body: parsed as never, bytes };
       },
+      loads: async (address, headers = {}) => {
+        const res = await go(new URL(address, base).href, { headers });
+        return { status: res.status, bytes: Buffer.from(await res.arrayBuffer()) };
+      },
     };
     return person;
   };
@@ -229,12 +236,27 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}, 
       await later(now() + 61_000);
     }
   };
-  const door = (name: Door, id?: unknown) => `records/${DOORS[name as OpenDoor]}${id === undefined ? "" : `/${String(id)}`}`;
+  const door = (name: Door, id?: unknown) => `records/${DOORS[name as Door]}${id === undefined ? "" : `/${String(id)}`}`;
   const write = (person: Person, name: Door, values: Row, children?: Record<string, Row[]>) => ask(person, "POST", door(name), { values, ...(children === undefined ? {} : { children: Object.fromEntries(Object.entries(children).map(([k, list]) => [k, list.map((v) => ({ values: v }))])) }) });
   const edit = (person: Person, name: Door, id: unknown, values: Row) => ask(person, "PATCH", door(name, id), { values });
   const list = async (person: Person, name: Door): Promise<Row[]> => {
     const reply = await ask<Row[]>(person, "GET", `${door(name)}?limit=50`);
     return reply.status === 200 ? reply.body.data : [];
+  };
+  /** Whether they get to see a member picture, by the address Adminium gives them; null where the column is a file. */
+  const shot = async (person: Person, name: Door, id: string, column: string): Promise<boolean | null> => {
+    if (!((PICTURES as Record<string, string[]>)[DOORS[name]] ?? []).includes(column)) return null;
+    for (let n = 0; ; n += 1)
+      try {
+        const [link] = await person.client.pictureLinks(DOORS[name], column, [id]);
+        if (link === undefined) return false;
+        const got = await person.loads(link.small);
+        return got.status === 200 && got.bytes.length > 0;
+      } catch (error) {
+        if ((error as { status?: number }).status !== 429) return false;
+        if (n > 3) throw error;
+        await later(now() + 61_000);
+      }
   };
   /** A decision about somebody, made as the team's screen makes it: written, then given. */
   const decide = async (about: Person, state: string, more: Row = {}, caller = owner.caller): Promise<Row> => {
@@ -247,6 +269,11 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}, 
     const made = await make("spaces", { name, kind: "talk", access: level === undefined ? "all" : "levels", door: "in", ...more });
     if (level !== undefined) await make("level_spaces", { level_id: level["id"], space_id: made["id"] });
     return String(made["id"]);
+  };
+  /** The space with the member list, as the owner's first visit makes it: without it no card is shown to anybody. */
+  const memberList = async (): Promise<void> => {
+    const [settings] = await rows("settings");
+    await set("settings", settings!["id"], { members_space_id: await space("Members", { kind: "members", post_door: "shut" }) });
   };
   /** On sale, with the copy of its offer that whoever buys it keeps. */
   const level = async (name: string, more: Row = {}): Promise<Row> => {
@@ -311,6 +338,6 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}, 
     await booted?.stop();
   });
 
-  return { base, owner, now, later, again, iso, url, rows, row, make, set, upload, mails, told, letters, lateMail, visitor, account, asks, admissionOf, member, buys, ask, door, write, edit, list, decide, space, level, hire, portOf, log: () => up().log() };
+  return { base, owner, now, later, again, iso, url, rows, row, make, set, upload, mails, told, letters, lateMail, visitor, account, asks, admissionOf, member, buys, ask, door, write, edit, list, shot, decide, space, memberList, level, hire, portOf, log: () => up().log() };
 }
 export type Community = ReturnType<typeof communityOn>;

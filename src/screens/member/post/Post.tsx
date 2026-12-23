@@ -2,7 +2,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { hrefOf } from "../../../app/address.ts";
-import { ANSWERS, WEEKLY_MAIL } from "../../../app/features.ts";
 import type { MemberScreenProps } from "../../../app/screens.ts";
 import { LikeButton, Where } from "../../../components/posts.tsx";
 import { Byline } from "../../../components/people.tsx";
@@ -40,8 +39,6 @@ import { WriteForm } from "./parts/WriteForm.tsx";
 import "./parts/talk.css";
 
 /** A mail when somebody answers: only once such a mail is sent, and answers can be read. */
-export const FOLLOW = ANSWERS && WEEKLY_MAIL;
-
 interface Read { post: Row | null; /** One's own, in whatever state. */ mine: Row | null; hide: Row | null }
 
 /** Something else by them, beside the post: its picture, or its first words. */
@@ -52,7 +49,7 @@ function MoreOf({ port, row, space, by }: { port: MemberPort; row: Row; space: s
   const words = str(row["title"]) ?? firstWords(row, 60);
   return (
     <div className="col" style={{ gap: 6 }}>
-      {picture !== undefined ? <div className="tk-small"><RowPicture port={port} file={{ door: "feed", rowId: id, column: "pictures", fileId: picture.id }} alt={pictureWords(row["picture_words"])[0] ?? t("post.pictureBy", { n: 1, of: filesOf(row["pictures"]).length, name: by })} /></div> : null}
+      {picture !== undefined ? <div className="tk-small"><RowPicture port={port} file={{ door: "feed", rowId: id, column: "pictures", fileId: picture.id, small: true }} alt={pictureWords(row["picture_words"])[0] ?? t("post.pictureBy", { n: 1, of: filesOf(row["pictures"]).length, name: by })} /></div> : null}
       <Go href={hrefOf("post", id)} onGo={() => go("post", id)}><bdi>{words === "" ? t("tk.aPost") : words}</bdi></Go>
       <p className="s mu"><bdi>{space}</bdi> · <Where port={port} at={String(row["created_at"])} /></p>
     </div>
@@ -81,7 +78,6 @@ export default function Post({ port, community, me, spaces, rest }: MemberScreen
   const number = num(post?.["comments"]) ?? 0;
 
   const newest = useCallback(async () => {
-    if (!ANSWERS) return;
     try {
       // From the newest again; what was opened further back stays.
       const next = await readAnswers(port, id);
@@ -98,7 +94,7 @@ export default function Post({ port, community, me, spaces, rest }: MemberScreen
     void newest();
   }, [newest]);
   useEffect(() => {
-    if (FOLLOW) readFollows(port).then(setFollows, () => undefined);
+    readFollows(port).then(setFollows, () => undefined);
   }, [port]);
   useMinute(async () => {
     if (post === null) return;
@@ -169,7 +165,7 @@ export default function Post({ port, community, me, spaces, rest }: MemberScreen
   const best = answers.rows.find((r) => String(r["id"]) === helpfulId);
   const helpful = best === undefined ? "" : firstWords(best, 400);
   const threads = threadsOf(answers.rows);
-  const mayAnswer = ANSWERS && spaceRow?.mayAnswer === true;
+  const mayAnswer = spaceRow?.mayAnswer === true;
   const name = by.name ?? t(by.team ? "person.team" : "person.former");
   const first = firstOf(by.name) ?? name;
   const following = follows.get(likeKey("post", id))?.on === true;
@@ -213,7 +209,7 @@ export default function Post({ port, community, me, spaces, rest }: MemberScreen
               {...(own && me.standing === "active" && mayEdit(mine!, community.editHours, port.now()) ? { onEdit: () => setEditing(true) } : {})}
               {...(own && me.standing === "active" && mayTakeBack(mine!) ? { onTakeBack: async () => { await takeBackPost(port, id).then(() => { say(t("pt.isBack")); refresh(); }, (error: unknown) => say(words(troubleOf(error, port.now())))); } } : {})}
               {...(!own && !by.team && by.cardId !== null && by.name !== null ? { onHide: async () => { await talk.hide(by.cardId!); say(t("pt.hidden", { name })); go("space", spaceId); } } : {})}
-              {...(FOLLOW ? { follow: { on: following, set: follow } } : {})}
+              follow={{ on: following, set: follow }}
             />
           }
         />
@@ -221,32 +217,28 @@ export default function Post({ port, community, me, spaces, rest }: MemberScreen
         <PostText port={port} post={post} door="one_post" by={name} named={talk.people.named} />
         <div className="post-acts">
           <LikeButton count={talk.likesOf("post", post)} on={talk.liked("post", id)} shown={community.showLikes} {...(talk.like === undefined ? {} : { onPress: () => talk.like!("post", post) })} />
-          {FOLLOW ? <Btn kind="quiet" icon="bell" aria-pressed={following} onClick={() => follow(!following)}>{t(following ? "pt.following" : "pt.follow")}</Btn> : null}
+          <Btn kind="quiet" icon="bell" aria-pressed={following} onClick={() => follow(!following)}>{t(following ? "pt.following" : "pt.follow")}</Btn>
         </div>
       </article>
-      {!ANSWERS ? null : (
-        <>
-          {best !== undefined && !byHidden(talk.hidden, best) ? (
-            <section className="yellow col">
-              <h2 className="b" style={{ font: "600 17px/1.4 var(--font-text)", letterSpacing: 0 }}>{t("pt.helpedSays", { name: first })}</h2>
-              {helpful.length <= 140 ? <p className="h2" style={{ fontFamily: "var(--font-heading)", fontWeight: 700 }} dir="auto">{helpful}</p> : <p className="p" dir="auto">{helpful}</p>}
-              <Byline port={port} person={talk.people.of(best)} size={40} sub={<a href={`#a-${helpfulId!}`} onClick={(e) => { e.preventDefault(); document.getElementById(`a-${helpfulId!}`)?.scrollIntoView({ block: "center" }); }}><Where port={port} at={String(best["created_at"])} /></a>} />
-            </section>
-          ) : null}
-          {number > 0 ? <h2 className="h3">{number === 1 ? t("post.oneAnswer") : t("post.answers", { n: number })}</h2> : <h2 className="h3">{mayAnswer ? t("pt.first") : t("pt.none")}</h2>}
-          {answersOut ? <Offline onRetry={() => void newest()} /> : null}
-          {answers.more && number > answers.rows.length && answers.rows.length > 0 ? <Btn className="start" onClick={() => { readAnswers(port, id, answers).then(setAnswers, () => setAnswersOut(true)); }}>{t("pt.older", { n: number - answers.rows.length })}</Btn> : null}
-          <div className="col" style={{ gap: 32 }}>
-            {threads.map((x) => (
-              <div key={String(x.top["id"])} className="col" style={{ gap: 18 }}>
-                {answer(x.top)}
-                {x.under.map((u) => <div key={String(u["id"])} className="tk-under">{answer(u)}</div>)}
-              </div>
-            ))}
+      {best !== undefined && !byHidden(talk.hidden, best) ? (
+        <section className="yellow col">
+          <h2 className="b" style={{ font: "600 17px/1.4 var(--font-text)", letterSpacing: 0 }}>{t("pt.helpedSays", { name: first })}</h2>
+          {helpful.length <= 140 ? <p className="h2" style={{ fontFamily: "var(--font-heading)", fontWeight: 700 }} dir="auto">{helpful}</p> : <p className="p" dir="auto">{helpful}</p>}
+          <Byline port={port} person={talk.people.of(best)} size={40} sub={<a href={`#a-${helpfulId!}`} onClick={(e) => { e.preventDefault(); document.getElementById(`a-${helpfulId!}`)?.scrollIntoView({ block: "center" }); }}><Where port={port} at={String(best["created_at"])} /></a>} />
+        </section>
+      ) : null}
+      {number > 0 ? <h2 className="h3">{number === 1 ? t("post.oneAnswer") : t("post.answers", { n: number })}</h2> : <h2 className="h3">{mayAnswer ? t("pt.first") : t("pt.none")}</h2>}
+      {answersOut ? <Offline onRetry={() => void newest()} /> : null}
+      {answers.more && number > answers.rows.length && answers.rows.length > 0 ? <Btn className="start" onClick={() => { readAnswers(port, id, answers).then(setAnswers, () => setAnswersOut(true)); }}>{t("pt.older", { n: number - answers.rows.length })}</Btn> : null}
+      <div className="col" style={{ gap: 32 }}>
+        {threads.map((x) => (
+          <div key={String(x.top["id"])} className="col" style={{ gap: 18 }}>
+            {answer(x.top)}
+            {x.under.map((u) => <div key={String(u["id"])} className="tk-under">{answer(u)}</div>)}
           </div>
-          {mayAnswer ? <div className="tk-foot"><AnswerBox {...box} label={t("tk.answerTo", { name: first })} placeholder={t("tk.yourAnswer")} onSent={refresh} /></div> : null}
-        </>
-      )}
+        ))}
+      </div>
+      {mayAnswer ? <div className="tk-foot"><AnswerBox {...box} label={t("tk.answerTo", { name: first })} placeholder={t("tk.yourAnswer")} onSent={refresh} /></div> : null}
       {editing && own ? (
         <Sheet title={t("pt.edit")} onClose={() => setEditing(false)}>
           <WriteForm port={port} community={community} me={me} spaces={spaces} people={talk.people} spaceId={spaceId} post={mine!} onLater={() => setEditing(false)} onDone={() => { setEditing(false); refresh(); }} />

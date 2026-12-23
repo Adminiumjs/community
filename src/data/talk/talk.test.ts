@@ -263,14 +263,11 @@ describe("answers, once they can be read", () => {
   it("say who answered and who named me", async () => {
     const port = as("jonas");
     const ask = { known: (await port.page("feed", { limit: 49 })).rows, hidden: new Map<string, { row: string; cardId: string | null }>(), me: personId(port, "jonas") };
-    const without = await readForMe(port, { ...ask, answers: false });
-    expect(without.list.every((x) => x.kind === "mention" && x.row !== null)).toBe(true);
-    expect(without.list.length).toBeGreaterThan(0);
-    const withThem = await readForMe(port, { ...ask, answers: true });
+    const withThem = await readForMe(port, ask);
     expect(new Set(withThem.list.map((x) => x.kind)).size).toBeGreaterThan(1);
     expect(withThem.list.some((x) => x.row?.["person_id"] === ask.me)).toBe(false);
     expect(newOnes(withThem.list, new Date(port.now()).toISOString())).toEqual([]);
-    const nobody = await readForMe(port, { ...ask, answers: true, hidden: new Map(withThem.list.flatMap((x) => (x.row === null ? [] : [[String(x.row["person_id"]), { row: "1", cardId: null }] as const]))) });
+    const nobody = await readForMe(port, { ...ask, hidden: new Map(withThem.list.flatMap((x) => (x.row === null ? [] : [[String(x.row["person_id"]), { row: "1", cardId: null }] as const]))) });
     expect(nobody.list.filter((x) => x.row !== null && x.row["by_team"] !== true)).toEqual([]);
   });
   it("folds many to one post", () => {

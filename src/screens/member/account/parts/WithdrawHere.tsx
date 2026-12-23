@@ -25,6 +25,7 @@ export function WithdrawHere({ port, community, me, held, free, onDone }: { port
   const [waits, setWaits] = useState<Held | null>(null);
   useStep(gone !== null ? "done" : waits !== null ? "waits" : "asks");
   const { mine, name } = held;
+  const over = mine.status === "ended";
   const sum = giveBack(mine, held.periods, held.earlyStart, port.now());
   const paidOn = held.periods.find((p) => p.amount > 0 && p.state === "paid")?.from;
   const list = (names: string[]) => new Intl.ListFormat(locale, { type: "conjunction" }).format(names);
@@ -49,6 +50,8 @@ export function WithdrawHere({ port, community, me, held, free, onDone }: { port
     // It may have ended meanwhile, in another tab or by the team: then nothing failed. Else their word waits on record.
     const now = (await readHeld(port).catch(() => [])).find((h) => h.mine.id === mine.id);
     if (now === undefined || now.declared === null) return;
+    // One that was over before says nothing by being over: the reason stands there, and they press once more.
+    if (over) return;
     if (now.mine.status === "ended") setGone({ back: now.declared.sum ?? sum.back, pending: false });
     else setWaits(now);
   };
@@ -68,11 +71,11 @@ export function WithdrawHere({ port, community, me, held, free, onDone }: { port
         <p className="jn-big num">{f.money(sum.back)}</p>
         <p>{sum.paid === 0 ? t("jn.paidNothing") : sum.used === null ? t("jn.paidAll", { price: f.money(sum.paid), day: paidOn === undefined ? "" : f.day(paidOn) }) : t("jn.paidUsed", { price: f.money(sum.paid), day: paidOn === undefined ? "" : f.day(paidOn), used: sum.used.days, of: f.count(sum.used.of, "day") })}</p>
       </section>
-      <p className="jn-lead">{opens.length === 0 || mine.status === "scheduled" || !isIn(me) ? t("jn.closesPlain", { level: name }) : t("jn.closesNow", { level: name, spaces: list(opens) })} {community.freeJoining && isIn(me) ? t("jn.staysFree", { spaces: free.length === 0 ? community.name : list(free.map((s) => s.name)) }) : ""}</p>
+      {over ? null : <p className="jn-lead">{opens.length === 0 || mine.status === "scheduled" || !isIn(me) ? t("jn.closesPlain", { level: name }) : t("jn.closesNow", { level: name, spaces: list(opens) })} {community.freeJoining && isIn(me) ? t("jn.staysFree", { spaces: free.length === 0 ? community.name : list(free.map((s) => s.name)) }) : ""}</p>}
       {error === null ? null : <Note tone="danger" icon="circle-alert" alert>{error}</Note>}
       <div className="col" style={{ gap: 10 }}>
         <Btn kind="primary" large wide busy={busy} onClick={() => void withdraw()}>{t("jn.withdrawNow")}</Btn>
-        <Btn large wide onClick={onDone}>{t("jn.keep", { level: name })}</Btn>
+        <Btn large wide onClick={onDone}>{over ? t("nav.membership") : t("jn.keep", { level: name })}</Btn>
       </div>
       {sum.paid === 0 ? null : <p className="s mu">{t("jn.sameWay")}</p>}
     </>

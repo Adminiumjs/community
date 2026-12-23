@@ -6,7 +6,6 @@ export * from "./account.ts";
 export * from "./forms.ts";
 export * from "./handover.ts";
 export * from "./joining.ts";
-export * from "./leaving.ts";
 export * from "./membership.ts";
 export * from "./offer.ts";
 export * from "./paying.ts";

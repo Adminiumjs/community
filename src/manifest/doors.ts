@@ -10,6 +10,15 @@ const LONGEST = 100;
 /** How many rows each door gives at most, so that a page asks for no more, and for a whole list in as few steps as it can. */
 export const doorPages = (): Record<string, number> => Object.fromEntries(PUBLIC_ACCESS.filter((e) => e.methods.includes("GET")).map((e) => [e.name ?? e.table, (e["pagination"] as { maxLimit?: number } | undefined)?.maxLimit ?? LONGEST]));
 
+/**
+ * The pictures a door behind a sign-in shows by an address (`client.pictureLinks`), by the door's name on the wire. Adminium's
+ * own list of doors is for strangers, and leaves out every door behind the gate, so the pages carry this one.
+ */
+export const doorPictures = (key: string): Record<string, string[]> => {
+  const names = doorNames(key);
+  return Object.fromEntries(PUBLIC_ACCESS.filter((e) => e["level"] === "verified" && e["pictures"] !== undefined).map((e) => [names[e.name ?? e.table]!, e["pictures"] as string[]]));
+};
+
 export function doorNames(key: string): Record<string, string> {
   const taken = new Set<string>();
   const out: Record<string, string> = {};

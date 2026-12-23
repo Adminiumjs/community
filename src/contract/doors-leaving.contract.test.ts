@@ -7,14 +7,14 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { firstDays } from "../data/core/first-days.ts";
 import { leaveForGood, mayLeave } from "../data/core/leave.ts";
 import { ENGINES, until } from "../testing/contract-harness.ts";
-import { aPicture, communityOn, DAY, MINUTE, why, type Person, type Row } from "../testing/community.ts";
+import { aPicture, communityOn, DAY, MINUTE, refusal, why, type Person, type Row } from "../testing/community.ts";
 
 describe.skipIf(why !== null)(`starting and leaving${why === null ? "" : `, skipped: ${why}`}`, () => {
   for (const [engine, available] of ENGINES)
     describe.skipIf(!available)(`on ${engine}`, () => {
       const at = communityOn(engine, "leaving");
-      let [later, pays, free]: Person[] = [];
-      let [level, post]: Row[] = [];
+      let [later, pays, free, stays]: Person[] = [];
+      let [level, post, hello]: Row[] = [];
       let open = "";
       const has = async (who: Person) => (await at.list(who, "inside")).map((s) => s["name"]).sort();
       /** The app's port, but what it asks Adminium to delete is only counted. */
@@ -29,9 +29,11 @@ describe.skipIf(why !== null)(`starting and leaving${why === null ? "" : `, skip
         const paid = await at.space("Paid", {}, level);
         const team_id = (await at.make("team", { name: "Mara" }))["id"];
         post = await at.make("posts", { space_id: paid, by_team: true, team_id, title: "Paid", body: "Paid words" });
+        hello = await at.make("posts", { space_id: open, by_team: true, team_id, title: "Hello", body: "Say hello" });
         later = await at.member("later", level, false);
         pays = await at.member("pays", level);
         free = await at.member("free");
+        stays = await at.member("stays");
       }, 900_000);
 
       it("without \"start now\", a paid level waits its fourteen days: nothing of it is open, and nothing is charged", async () => {
@@ -57,34 +59,58 @@ describe.skipIf(why !== null)(`starting and leaving${why === null ? "" : `, skip
       });
       it("somebody who pays cannot delete their account, and the app does not even ask", async () => {
         const { sent, port } = watched(pays!);
-        expect(await leaveForGood(port)).toMatchObject({ may: false, why: "runs" });
+        expect(await leaveForGood(port, "take")).toMatchObject({ may: false, why: "runs" });
         const row = (await at.rows("memberships")).find((m) => String(m["person_id"]) === pays!.id)!;
         const money = (await at.owner.port.money(String(row["id"])))!;
         await at.owner.port.act(money.id, { action: "cancel" });
         // Cancelled, and paid until the end of the month.
-        expect(await leaveForGood(port)).toMatchObject({ may: false, why: "ends-later" });
+        expect(await leaveForGood(port, "take")).toMatchObject({ may: false, why: "ends-later" });
         expect(sent).toEqual([]);
         expect((await at.row("people", pays!.id))["name"]).toBe("pays Legal-Name");
       });
-      it("whoever leaves takes their name, their words and their pictures along, and is out", async () => {
-        const picture = await free!.port.upload("write_post", "pictures", aPicture(), "a.png");
-        const drawn = await free!.port.make("write_post", { space_id: open, kind: "post", title: "Drawn", body: "With a picture", pictures: [picture] as never });
-        const said = await free!.port.make("write_post", { space_id: open, kind: "post", title: "Said", body: "Only words" });
-        const talked = await free!.port.make("write_post", { space_id: open, kind: "question", title: "Asked", body: "Why?" });
+      /** One's own answer to "What happens to your posts?", with a picture and an answer by the team; what is left of it all. */
+      const leaves = async (person: Person, posts: "take" | "leave") => {
+        // Deleting asks for a mailbox proved a moment ago.
+        await at.again(person);
+        const write = (door: "write_post" | "write_answer", values: Row) => person.port.make(door, { space_id: open, ...values } as never);
+        const picture = await person.port.upload("write_post", "pictures", aPicture(), "a.png");
+        const drawn = await write("write_post", { kind: "post", title: "Drawn", body: "With a picture", pictures: [picture] });
+        const talked = await write("write_post", { kind: "question", title: "Asked", body: "Why?" });
+        const answered = await write("write_answer", { post_id: hello!["id"], body: "My answer" });
         await at.make("comments", { space_id: open, post_id: talked["id"], by_team: true, team_id: post!["team_id"], body: "Because." });
-        expect(await leaveForGood(free!.port)).toEqual({ may: true });
-        // What was answered stays, without a word of theirs.
-        expect(await at.row("posts", talked["id"])).toMatchObject({ state: "shown", title: null, body: null });
-        for (const id of [drawn["id"], said["id"]]) {
-          const left = await at.row("posts", id);
-          expect(left["state"]).toBe("taken_back");
-          expect([left["title"], left["body"], left["pictures"]].filter((v) => v !== null && v !== "" && v !== "[]")).toEqual([]);
-        }
-        expect(await at.row("people", free!.id)).toMatchObject({ name: null, email: null });
+        const held = JSON.stringify((await at.row("posts", drawn["id"]))["pictures"]);
+        const files = held.match(/[0-9A-Za-z_-]{16,}/g) ?? [];
+        expect(files.length).toBeGreaterThan(0);
+        expect(await at.shot(later!, "feed", String(drawn["id"]), "pictures")).toBe(true);
+        // Nobody is asked half: without a word on their posts, nothing goes.
+        expect(await refusal(person.client.forgetMe())).toBe("PUBLIC_FORGET_CHOICE");
+        expect(await leaveForGood(person.port, posts)).toEqual({ may: true });
+        expect(await at.row("people", person.id)).toMatchObject({ name: null, email: null });
         await at.later(at.now() + 2 * MINUTE);
-        await until(async () => ((await at.admissionOf(free!))["state"] === "left" ? true : undefined), "the admission to be left", 90_000, 1000);
-        expect(await at.list(free!, "feed")).toEqual([]);
-        expect(await at.list(later!, "cards")).not.toContainEqual(expect.objectContaining({ name: "free Card" }));
+        await until(async () => ((await at.admissionOf(person))["state"] === "left" ? true : undefined), "the admission to be left", 90_000, 1000);
+        expect(await at.list(person, "feed")).toEqual([]);
+        expect(await at.list(later!, "cards")).not.toContainEqual(expect.objectContaining({ name: `${person.key} Card` }));
+        // Their pictures go either way, off the page and off the disk.
+        expect(await at.shot(later!, "feed", String(drawn["id"]), "pictures")).toBe(false);
+        // Adminium deletes them a few minutes after, by a job.
+        await at.later(at.now() + 6 * MINUTE);
+        await until(async () => ((await Promise.all(files.map(async (id) => (await at.owner.caller.get(`/api/v1/files/${id}`)).status))).every((status) => status === 404) ? true : undefined), `the files to go: ${files.join(", ")}`, 60_000, 2000);
+        const feed = (await at.list(later!, "feed")).map((r) => String(r["id"]));
+        return { drawn: await at.row("posts", drawn["id"]), talked: await at.row("posts", talked["id"]), answer: await at.row("comments", answered["id"]), feed: [drawn, talked].map((r) => feed.includes(String(r["id"]))) };
+      };
+      it("whoever leaves takes their words and their pictures along, if they say so", async () => {
+        const left = await leaves(free!, "take");
+        // What was answered stays for the answer's sake, without a word of theirs; the other is gone from every page.
+        for (const one of [left.drawn, left.talked]) expect([one["title"], one["body"]]).toEqual([null, null]);
+        expect(left.answer).toMatchObject({ state: "taken_back", body: null });
+        expect(left.feed).toEqual([false, true]);
+      });
+      it("or leaves the words there, and nobody's name is on them", async () => {
+        const left = await leaves(stays!, "leave");
+        expect(left.drawn).toMatchObject({ state: "shown", title: "Drawn", body: "With a picture" });
+        expect(left.talked).toMatchObject({ title: "Asked", body: "Why?" });
+        expect(left.answer).toMatchObject({ state: "shown", body: "My answer" });
+        expect(left.feed).toEqual([true, true]);
       });
       it("the paid level opens by itself once the fourteen days are over, and is charged then", async () => {
         // Its page with the payment service is a rehearsal, and a rehearsal lasts four hours.

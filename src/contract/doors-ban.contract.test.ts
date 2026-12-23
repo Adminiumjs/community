@@ -22,11 +22,7 @@ describe.skipIf(why !== null)(`a ban while a membership runs${why === null ? "" 
       let harbour = "";
       let ben: Staff;
       let feedLink = "";
-      const picture = async (who: Person) => {
-        const held = (await at.row("posts", post!["id"]))["pictures"];
-        const files = (typeof held === "string" ? JSON.parse(held) : held) as (string | { id: string })[];
-        return (await at.ask(who, "GET", `files/${at.door("feed", post!["id"]).replace("records/", "")}/pictures?file=${typeof files[0] === "string" ? files[0] : files[0]!.id}`)).status;
-      };
+      const picture = (who: Person) => at.shot(who, "feed", String(post!["id"]), "pictures");
       /** What the community has for them on its list, sent or not. */
       const written = async () => (await at.rows("outbox")).filter((m) => String(m["person_id"]) === vik!.id).map((m) => `${String(m["kind"])} ${String(m["id"])}`);
       const calendar = async () => {
@@ -68,8 +64,8 @@ describe.skipIf(why !== null)(`a ban while a membership runs${why === null ? "" 
 
       it("before it, everything they pay for is there", async () => {
         expect(await inside(vik!)).toEqual(Object.fromEntries(INSIDE.map((door) => [door, true])));
-        expect(await picture(vik!)).toBe(200);
-        expect(await picture(other!)).not.toBe(200);
+        expect(await picture(vik!)).toBe(true);
+        expect(await picture(other!)).toBe(false);
         expect(await calendar()).toEqual(["Evening for all"]);
       });
       it("a member of the team bans, and stops the renewal; the money is not theirs", async () => {
@@ -84,7 +80,7 @@ describe.skipIf(why !== null)(`a ban while a membership runs${why === null ? "" 
       it("after it, nothing inside is there: in no list, by no number, in no picture, no calendar, no write", async () => {
         expect(await inside(vik!)).toEqual(Object.fromEntries(INSIDE.map((door) => [door, false])));
         for (const [door, id] of [["feed", post!["id"]], ["one_post", post!["id"]], ["events", event!["id"]], ["call", event!["id"]], ["inside", harbour]] as [Door, unknown][]) expect((await at.ask(vik!, "GET", at.door(door, id))).status, door).toBeGreaterThanOrEqual(400);
-        expect(await picture(vik!)).not.toBe(200);
+        expect(await picture(vik!)).toBe(false);
         expect(await calendar()).toEqual([]);
         for (const [door, values] of [["write_post", { space_id: harbour, body: "x" }], ["write_answer", { space_id: harbour, post_id: post!["id"], body: "x" }], ["report", { space_id: harbour, target: "post", post_id: post!["id"], reason: "spam" }]] as [Door, Row][]) expect((await at.write(vik!, door, values)).status, door).toBeGreaterThanOrEqual(400);
         expect((await at.edit(vik!, "change_post", mine!["id"], { body: "Changed" })).status).toBeGreaterThanOrEqual(400);

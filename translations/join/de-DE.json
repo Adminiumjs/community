@@ -118,7 +118,7 @@
   "jn.optional": "wenn du magst",
   "jn.whoReads": "Nur für {names}.",
   "jn.answerMissing": "Bitte beantworte diese Frage.",
-  "jn.weekly": "Montags eine E-Mail mit dem Besten der Woche?",
+  "jn.weekly": "Einmal in der Woche eine E-Mail mit allem, was neu war?",
   "jn.yes": "Ja",
   "jn.no": "Nein",
   "jn.moment": "Einen Moment, wir lassen dich rein.",
@@ -399,7 +399,7 @@
   "jn.mEventsSub": "Am Tag davor, wenn du kommst.",
   "jn.mFilms": "Aufnahmen",
   "jn.mFilmsSub": "Wenn eine neue da ist.",
-  "jn.mWeek": "Die Montagsmail",
+  "jn.mWeek": "Die Wochenmail",
   "jn.mWeekSub": "Das Beste der Woche, einmal die Woche.",
   "jn.mailsAlways": "E-Mails zu deinem Vertrag oder zu einer Entscheidung kommen immer.",
   "jn.languageTime": "Sprache und Uhrzeit",
@@ -424,7 +424,6 @@
   "jn.leavePostsSub": "Sie bleiben unter „Ehemaliges Mitglied“.",
   "jn.pickOne": "Wähl eins von beiden.",
   "jn.picturesGo": "Deine Bilder verschwinden in jedem Fall. Was du in einem Beitrag über dich geschrieben hast, bleibt lesbar.",
-  "jn.postsGo": "Deine Texte und Bilder verschwinden mit dir. Antworten von anderen bleiben.",
   "jn.invoicesKept": "Rechnungen bleiben so lange, wie das Steuerrecht es verlangt.",
   "jn.loadFirst": "Zuerst meine Daten herunterladen",
   "jn.sendCode": "Code per E-Mail schicken",
@@ -511,5 +510,6 @@
   "jn.declaredLate": "Dein Widerruf vom {day} ist da",
   "jn.declaredLateSub": "Er kam nach den 14 Tagen, in denen du widerrufen kannst. Das Team sieht ihn sich an und schreibt dir.",
   "jn.withdrawnPending": "Eine Zahlung ist noch unterwegs. Sie geht zurück, sobald sie angekommen ist.",
-  "jn.cancelFreeFee": "{level} endet am {day}, und es wird nichts mehr abgebucht. Die Aufnahmegebühr gehört nicht zu den freien Tagen."
+  "jn.cancelFreeFee": "{level} endet am {day}, und es wird nichts mehr abgebucht. Die Aufnahmegebühr gehört nicht zu den freien Tagen.",
+  "jn.cancelBack": "Für die Zeit danach bekommst du {sum} zurück."
 }

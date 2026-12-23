@@ -6,16 +6,13 @@
  */
 import type { KeptDevice, PublicMemberships, PublicPayments, PublicTexts } from "@adminiumjs/public-client";
 
-import type { LaterDoor } from "../../manifest/later.ts";
 import type DOORS from "./doors.json";
 import type { Row } from "./rows.ts";
 
 export type { KeptDevice };
 
 /** A door as `public.ts` names it. */
-export type OpenDoor = keyof typeof DOORS;
-/** Or one that waits (`later.ts`): Adminium says no to that one until it is in the manifest. */
-export type Door = OpenDoor | LaterDoor;
+export type Door = keyof typeof DOORS;
 export type { Row };
 
 export interface Page {
@@ -27,11 +24,12 @@ export interface Asked {
   offset?: number;
   /** At most what the door gives, less one: the port asks for one more, to know whether there is more. */
   limit?: number;
-  /** Only rows with these values. For a door that waits, or once members may filter (`waits.ts`, memberLists). */
-  where?: Record<string, string>;
-  /** Words to look for; the same wait. */
+  /** Only rows with this value, or one of these. For the columns `public.ts` lists as filterable. */
+  where?: Record<string, string | readonly string[]>;
+  /** Words to look for, in the columns it lists as searchable. */
   search?: string;
 }
+export interface Which { n?: number; file?: string; small?: boolean; anew?: boolean }
 /** The link a person's own calendar reads. Null: there is none. */
 export interface CalendarLink {
   /** Theirs, made the first time it is asked for. */
@@ -59,6 +57,11 @@ export interface MemberPort {
   one(door: Door, id: string): Promise<Row | null>;
   make(door: Door, values: Row, children?: Record<string, Row[]>): Promise<Row>;
   change(door: Door, id: string, values: Row): Promise<Row>;
+  /**
+   * A picture of a row for an `<img>`, or null where it is not theirs to see. `n`: which of several; `file`: the same, by its
+   * number, for one's own rows; `small`: at most 640 pixels a side; `anew`: the address they had is over.
+   */
+  shot(door: Door, id: string, column: string, which?: Which): Promise<string | null>;
   /** A file of a row, as an address this page can show until it is closed; `file` names one of a list. */
   file(door: Door, id: string, column: string, file?: string): Promise<string>;
   /**
@@ -84,8 +87,8 @@ export interface MemberPort {
   endDevice(id: string): Promise<void>;
   /** What Adminium keeps under their address, as a zip; empty in the sample. Go through `everything` (`data/join/archive.ts`). */
   download(): Promise<Blob>;
-  /** Asks Adminium to delete the account. Go through `leave.ts`, which looks first whether a membership runs. */
-  forget(): Promise<void>;
+  /** Asks Adminium to delete the account, with their word on what they wrote. Go through `leave.ts`, which looks first whether a membership runs. */
+  forget(posts: Posts): Promise<void>;
 
   readonly calendar: CalendarLink;
   readonly memberships: PublicMemberships;
@@ -93,6 +96,9 @@ export interface MemberPort {
   readonly texts: PublicTexts;
   legal(): Promise<LegalShelf>;
 }
+
+/** `take`: their words go with them. `leave`: the words stay, under "Former member". */
+export type Posts = "take" | "leave";
 
 /** What Adminium refused, by its own code. */
 export class Refused extends Error {

@@ -8,6 +8,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { firstRun } from "../data/core/first-run.ts";
 import { join } from "../data/join/joining.ts";
 import { readShop } from "../data/join/offer.ts";
+import { reasonOf } from "../data/join/paying.ts";
 import { changeOf, firstNoticeDay, forkLevel, levelDraftOf, makeLevel, mayDoNow, movePrices, NEW_LEVEL, priceStep, readLevels, saveLevel, sendNotice, takeOff } from "../data/run/levels.ts";
 import { markRead, moveToLevels, publishRules, readJoining, readRules, saveQuestionRow, saveSettings } from "../data/run/settings.ts";
 import { draftOf, makeSpace, NEW_SPACE, putOnList, readSpaces, saveSpace, setOpen, takeOffList, type SpaceDraft } from "../data/run/spaces.ts";
@@ -182,19 +183,21 @@ describe.skipIf(why !== null)(`running the community${why === null ? "" : `, ski
           const find = async (p: Person) => (await settling()).out.find((o) => o.personId === p.id);
           expect(await find(who.banned)).toMatchObject({ by: "banned", renews: true, level: "Friends", next: 5.5 });
           expect((await settling()).out.some((o) => o.personId === who.paying.id || o.personId === who.paused.id)).toBe(false);
-          // Bought without ever asking to come in: Adminium sells to whoever signs in.
-          const early = await at.account("early", true);
-          await at.buys(early, { id: (await levelNow("Friends")).id });
+          // Whoever never asked to come in is sold nothing. Somebody who pays, and is banned then, is the case.
+          const never = await at.account("never", true);
+          expect(reasonOf(await at.buys(never, { id: (await levelNow("Friends")).id }).catch((error: unknown) => error))).toBe("not-admitted");
+          const early = await at.member("early", { id: (await levelNow("Friends")).id });
+          await at.decide(early, "banned", { money: "keep" });
           const one = await until(() => find(early), "them to be listed", 60_000, 500);
           expect(one).toMatchObject({ renews: true, level: "Friends" });
-          expect(["waiting", "young"]).toContain(one.by);
+          expect(one.by).toBe("banned");
           await settleOut(port, one, await readOut(port, one.membershipId), "stop", "");
           await until(async () => ((await find(early))?.renews === false ? true : undefined), "the renewal to stop", 60_000, 500);
           await settleOut(port, one, null, "leave", "Agreed on the phone.");
           expect(await find(early)).toBeUndefined();
           expect((await at.rows("memberships")).find((m) => String(m["id"]) === one.membershipId)).toMatchObject({ let_run: "ending", let_run_reason: "Agreed on the phone.", let_run_at: expect.anything() });
-          // They start it again: then it is a matter for the owner again.
-          await early.port.memberships.undoCancel((await early.port.memberships.mine()).memberships[0]!.id);
+          // Somebody of the team starts it again: then it is a matter for the owner again.
+          await port.act((await port.money(one.membershipId))!.id, { action: "undo-cancel" });
           await until(async () => ((await find(early))?.renews === true ? true : undefined), "them to be listed again", 60_000, 500);
           await settleOut(port, one, await readOut(port, one.membershipId), "refund", "");
           await until(async () => ((await find(early)) === undefined ? true : undefined), "the end", 60_000, 500);
@@ -332,7 +335,7 @@ describe.skipIf(why !== null)(`running the community${why === null ? "" : `, ski
           const wrote = await at.write(who.free, "write_post", { space_id: (await spaceNow("Talk")).id, kind: "question", title: "Who has the notes?", body: "For Tuesday." });
           expect(wrote.status, JSON.stringify(wrote.body)).toBe(201);
           const id = String((wrote.body.data as Record<string, unknown>)["id"]);
-          const waiting = async () => { const t = await readToday(port, { answers: true }); if (!t.waiting.ok) throw new Error("not read"); return t.waiting.value.list; };
+          const waiting = async () => { const t = await readToday(port); if (!t.waiting.ok) throw new Error("not read"); return t.waiting.value.list; };
           const post = (await waiting()).find((w) => w.id === id)!;
           expect(post).toMatchObject({ title: "Who has the notes?", space: "Talk" });
           await answer(port, post, "I have them.", (await readStart(port)).card!.id);
@@ -351,7 +354,7 @@ describe.skipIf(why !== null)(`running the community${why === null ? "" : `, ski
           await putOnList(ben.port, id, who.free.id, "helper");
           expect((await at.list(who.free, "inside")).some((s) => s["name"] === "Ben's corner")).toBe(true);
           await endInvitation(ben.port, String((await makeInvitation(ben.port, { label: "By Ben", levelId: null, most: "3", endsOn: "" }))["id"]));
-          const [today, levels, spaces] = [await readToday(ben.port, { answers: true }), await readLevels(ben.port), await readSpaces(ben.port)];
+          const [today, levels, spaces] = [await readToday(ben.port), await readLevels(ben.port), await readSpaces(ben.port)];
           expect((["decide", "settle", "waiting", "asking", "messages", "quiet", "week"] as const).map((k) => [k, today[k]] as const).filter(([, p]) => !p.ok).map(([k]) => k)).toEqual([]);
           expect(levels.levels.length).toBeGreaterThan(1);
           expect(await ben.port.reach()).toBeNull();

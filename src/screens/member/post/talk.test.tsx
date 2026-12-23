@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-/** The members' pages as they are today, on the sample: nobody sees past the gate, no word is lost, and nothing is offered that waits. */
+/** The members' pages as they are today, on the sample: nobody sees past the gate, and no word is lost. */
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -34,13 +34,12 @@ afterEach(async () => {
 const PAGES: [MemberView, string | null][] = [["home", null], ["spaces", null], ["space", "space:hello"], ["space", "space:feedback"], ["space", "space:announcements"], ["space", "space:recordings"], ["post", "post:P4"], ["write", null], ["replies", null], ["events", null], ["event", "event:water"], ["event", "event:paper"], ["event", "event:hands"], ["event", "event:altona"], ["library", null], ["item", "item:1"], ["item", "item:4"], ["members", null], ["card", "card:samuel"], ["card", "card:jonas"], ["search", null]];
 describe("every page", () => {
   for (const [view, label] of PAGES)
-    it(`${view} ${label ?? ""}: one heading, in three languages, and nothing that waits`, async () => {
+    it(`${view} ${label ?? ""}: one heading, in three languages`, async () => {
       for (const locale of ["en-US", "de-DE", "ar-EG"]) {
         const { page } = await openMember(view, { as: "jonas", rest: label === null ? null : id(label), locale });
         expect(page.querySelectorAll("h1"), `${locale}: ${textOf(page)}`).toHaveLength(1);
         expect(textOf(page), locale).not.toMatch(/\b(?:tk|wr|pt|sp|home|fm|ev|li|mb|se)\.[a-zA-Z]+\b/);
         expect([...page.querySelectorAll("button, a")].filter((el) => textOf(el) === "" && el.getAttribute("aria-label") === null)).toEqual([]);
-        if (locale === "en-US") for (const waits of [/^Answer( |$)/, /^Follow/, /^Search$/, /^Ask$/]) expect(has(main(), waits), `${String(waits)} on ${view}`).toBe(false);
       }
     });
 });

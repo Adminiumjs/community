@@ -1,6 +1,5 @@
 /** Posts in a list, as every page of the members draws them. */
 import { hrefOf } from "../../../../app/address.ts";
-import { ANSWERS } from "../../../../app/features.ts";
 import { Where, type PostProps } from "../../../../components/posts.tsx";
 import { PostCard, PostRow } from "../../../../components/posts.tsx";
 import { RowPicture } from "../../../../components/Pictures.tsx";
@@ -26,7 +25,7 @@ export function Posts({ port, talk, spaces, community, rows, named = true, large
         const id = String(row["id"]);
         const space = spaceOf(row);
         const props: PostProps = {
-          port, post: { ...row, likes: talk.likesOf("post", row) }, by: talk.people.of(row), liked: talk.liked("post", id), showLikes: community.showLikes, answers: ANSWERS, author,
+          port, post: { ...row, likes: talk.likesOf("post", row) }, by: talk.people.of(row), liked: talk.liked("post", id), showLikes: community.showLikes, author,
           ...(named && name.has(space) ? { space: { id: space, name: name.get(space)! } } : {}), ...(talk.like === undefined ? {} : { onLike: () => talk.like!("post", row) }),
         };
         return i === first && i < 2 ? <PostCard key={id} {...props} /> : <PostRow key={id} {...props} />;
@@ -37,7 +36,6 @@ export function Posts({ port, talk, spaces, community, rows, named = true, large
 /** "7 answers · Most helpful: Ines"; nobody yet: an invitation, and the one that stands first is marked. */
 export function AnswersLine({ row, talk, marked = false }: { row: Row; talk: Talk; marked?: boolean }) {
   const { t } = useI18n();
-  if (!ANSWERS) return null;
   const n = num(row["comments"]) ?? 0;
   const helper = talk.people.byCard(idOf(row["helped_profile_id"]) ?? "")?.name ?? null;
   const id = String(row["id"]);
@@ -67,7 +65,7 @@ export function QuestionRow({ port, row, talk, marked = false }: { port: MemberP
       </div>
       {pictures.length === 0 ? null : (
         <div className="tk-beside" data-n={Math.min(pictures.length, 2)}>
-          {pictures.slice(0, 2).map((x, i) => <RowPicture key={x.id} port={port} file={{ door: "feed", rowId: id, column: "pictures", fileId: x.id }} alt={said[i] ?? t("post.pictureBy", { n: i + 1, of: pictures.length, name: by.name ?? t("person.former") })} />)}
+          {pictures.slice(0, 2).map((x, i) => <RowPicture key={x.id} port={port} file={{ door: "feed", rowId: id, column: "pictures", fileId: x.id, n: i, small: true }} alt={said[i] ?? t("post.pictureBy", { n: i + 1, of: pictures.length, name: by.name ?? t("person.former") })} />)}
         </div>
       )}
     </article>
