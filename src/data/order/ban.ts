@@ -6,7 +6,7 @@ import type { MoneyPanel, TeamPort } from "../../staff/port.ts";
 import { num, str, type Row } from "../core/rows.ts";
 import { BOUND } from "../run/who.ts";
 import { readLines, readNamer, readSomeone, standsInTeam, type Case, type Someone, type Thing } from "./cases.ts";
-import { claim, draftOf, groundOf, linksOf, pronounce, removeToo, stillOpen, type Ground } from "./decide.ts";
+import { Already, claim, draftOf, groundOf, linksOf, pronounce, removeToo, stillOpen, type Ground } from "./decide.ts";
 
 export const DAYS = [1, 3, 7, 14, 30] as const;
 
@@ -71,9 +71,18 @@ export interface Who { id: string; admissionId: string }
 export interface Along { one: Case | null; reportId: string | null; removeWords: boolean }
 const wordsOf = (along: Along): Thing | null => along.one?.thing ?? null;
 
+/** A sheet can stay open while somebody else bans the same person: they are told, and nobody is banned twice. */
+async function notYetOut(port: TeamPort, who: Who): Promise<void> {
+  const [now] = await port.rows("admissions", { where: [{ column: "id", op: "eq", value: who.admissionId }], most: 1 });
+  if (now?.["state"] !== "banned") return;
+  const [[last], named] = await Promise.all([port.rows("decisions", { where: [{ column: "person_id", op: "eq", value: who.id }, { column: "state", op: "eq", value: "banned" }], order: "given_at.desc", most: 1 }), readNamer(port)]);
+  throw new Already(named(last?.["by_user"]));
+}
+
 async function shut(port: TeamPort, who: Who, along: Along, ground: Ground, state: "paused" | "banned", more: Row): Promise<string> {
   const thing = wordsOf(along);
   if (along.one !== null) await stillOpen(port, along.one);
+  if (state === "banned") await notYetOut(port, who);
   const id = await draftOf(port, along.one?.draft ?? null, { ...groundOf(ground), ...linksOf(thing), report_id: along.reportId, person_id: who.id, admission_id: who.admissionId, ...more });
   if (along.one !== null) await claim(port, along.one, true);
   if (along.removeWords && thing !== null) await removeToo(port, thing, ground, along.reportId);

@@ -209,7 +209,7 @@
   "or.w.warned": "{name} bekommt eine Mail. Nichts wird gesperrt.",
   "or.w.paused": "{name} kann lesen, aber nicht schreiben, bis zu {days} lang.",
   "or.w.banned": "{name} ist draußen, und es wird nichts mehr berechnet.",
-  "or.w.card_emptied": "Bild und Text verschwinden. {name} kann neue schreiben.",
+  "or.w.card_emptied": "Niemand sieht die Karte mehr, bis {name} eine neue schreibt.",
   "or.d.nothing": "Nichts ist passiert",
   "or.d.hidden": "Bleibt ausgeblendet",
   "or.d.back": "Zurückgeholt",

@@ -209,7 +209,7 @@
   "or.w.warned": "{name} gets a mail. Nothing is shut.",
   "or.w.paused": "{name} can read and not write, for up to {days}.",
   "or.w.banned": "{name} is out, and nothing more is charged.",
-  "or.w.card_emptied": "The picture and the words go. {name} can write new ones.",
+  "or.w.card_emptied": "Nobody sees the card any more, until {name} writes a new one.",
   "or.d.nothing": "Nothing followed",
   "or.d.hidden": "Stays hidden",
   "or.d.back": "Put back",

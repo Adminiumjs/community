@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { SEARCH } from "../app/features.ts";
 import { readMe, readSpaces, type Me, type Space } from "../data/core/community.ts";
-import type { MemberPort } from "../data/core/port.ts";
+import { Refused, type MemberPort } from "../data/core/port.ts";
 import { ban, pause, readStanding, settle, type Along } from "../data/order/ban.ts";
 import { beganWith, findThings, readCase, readDesk, readThing } from "../data/order/cases.ts";
 import { Already, answerObjection, decide, Moved, notYou, pick, stepsFor, typeInOrder, undoOf, type Verdict } from "../data/order/decide.ts";
@@ -49,13 +49,21 @@ describe.skipIf(why !== null)(`keeping order${why === null ? "" : `, skipped: ${
       /** Where somebody can come across a post: the feed, its own address, and the search once Adminium lets a member search. */
       const seen = async (port: MemberPort, id: string, word: string) => {
         const has = (rows: Row[]) => rows.some((r) => String(r["id"]) === id);
-        return { feed: has((await port.page("feed", { limit: 50 })).rows), itself: (await port.one("one_post", id).catch(() => null)) !== null, ...(SEARCH ? { search: has((await port.page("feed", { limit: 20, search: word })).rows) } : {}) };
+        // Somebody passing by has no feed at all.
+        const feed = async (more: { search?: string } = {}) => has((await port.page("feed", { limit: 50, ...more }).catch((e: unknown) => (e instanceof Refused && e.status === 404 ? { rows: [] } : Promise.reject(e)))).rows);
+        return { feed: await feed(), itself: (await port.one("one_post", id).catch(() => null)) !== null, ...(SEARCH ? { search: await feed({ search: word }) } : {}) };
       };
       const NOWHERE = { feed: false, itself: false, ...(SEARCH ? { search: false } : {}) };
       const EVERYWHERE = { feed: true, itself: true, ...(SEARCH ? { search: true } : {}) };
       const reported = async (who: Person, post: string, reason: "rude" | "spam" = "rude") => {
         await sendFromInside(who.port, { target: "post", id: post, spaceId: open }, reason, "");
         return String((await at.rows("reports")).filter((r) => String(r["post_id"]) === post).at(-1)!["id"]);
+      };
+
+      const membershipOf = async (person: Person) => (await at.rows("memberships")).find((m) => String(m["person_id"]) === person.id)!;
+      const refunds = async (person: Person) => {
+        const id = String((await membershipOf(person))["id"]);
+        return (await at.rows("membership_periods")).filter((p) => String(p["membership_id"]) === id).map((p) => p["state"]);
       };
 
       describe("where nothing was ever written", () => {
@@ -132,7 +140,9 @@ describe.skipIf(why !== null)(`keeping order${why === null ? "" : `, skipped: ${
           expect((await deciders(reader!.port)).sort()).toEqual(["Ben", "Cleo"]);
           await sendFromInside(reader!.port, { target: "post", id: words["rude"]!, spaceId: open }, "rude", "The second time today");
           await sendFromInside(payer!.port, { target: "post", id: words["rude"]!, spaceId: open }, "spam", "");
-          for (const door of ["feed", "one_post", "my_posts", "my_answers", "decisions", "my_hidden_posts"] as const) expect(JSON.stringify(await at.list(writer!, door)), door).not.toMatch(/report|The second time today/);
+          // That it waits for a decision they may know, since they can't change it meanwhile: never who, how often or why.
+          for (const door of ["feed", "one_post", "my_posts", "my_answers", "decisions", "my_hidden_posts"] as const) expect(JSON.stringify((await at.list(writer!, door)).map(({ reported: _, ...row }) => row)), door).not.toMatch(/report|The second time today/);
+          expect((await at.list(writer!, "my_posts")).find((p) => String(p["id"]) === words["rude"])!["reported"]).toBe(1);
           expect((await at.ask(writer!, "GET", at.door("report"))).status).toBeGreaterThanOrEqual(400);
           await at.later(at.now() + 2 * MINUTE);
           expect((await at.rows("outbox")).filter((m) => String(m["person_id"]) === writer!.id && /report|hidden|decid/.test(String(m["kind"])))).toEqual([]);
@@ -202,11 +212,15 @@ describe.skipIf(why !== null)(`keeping order${why === null ? "" : `, skipped: ${
         it("a step on words that moved on is refused, and no decision stays behind it", async () => {
           const id = await write(writer!, "Short lived");
           const one = await caseOf(ben!, await reported(reader!, id));
-          expect((await at.edit(writer!, "change_post", id, { state: "taken_back" })).status).toBeLessThan(300);
+          // Whoever wrote it can't take the proof away; somebody who keeps order can hide it meanwhile.
+          expect((await at.edit(writer!, "take_back_post", id, { state: "taken_back", title: null, body: null })).status).toBeGreaterThanOrEqual(400);
+          const { me, spaces } = await meOf(keeper!);
+          expect(await hide(keeper!.port, (await readFlagged(keeper!.port, me, await readMySpaces(keeper!.port, me, spaces))).find((x) => x.id === id)!, "Off topic")).toBe("done");
           expect(await failed(decide(ben!.port, one, verdict("removed")))).toBe("moved");
           expect((await at.rows("decisions")).filter((d) => String(d["post_id"]) === id && d["state"] !== "draft")).toEqual([]);
           expect((await at.rows("reports")).find((r) => String(r["post_id"]) === id)!["state"]).toBe("open");
-          await decide(ben!.port, await caseOf(ben!, one.reports[0]!.id), verdict("no_action"));
+          await decide(ben!.port, await caseOf(ben!, one.reports[0]!.id), verdict("put_back"));
+          expect(await seen(reader!.port, id, "Short lived")).toEqual(EVERYWHERE);
         });
         it("nothing done: whoever reported hears that somebody looked, whoever wrote it nothing", async () => {
           const id = await write(writer!, "Harmless");
@@ -217,12 +231,14 @@ describe.skipIf(why !== null)(`keeping order${why === null ? "" : `, skipped: ${
         });
         it("a name card is emptied and can be written anew", async () => {
           const card = (await at.list(writer!, "my_card"))[0]!;
-          await at.edit(writer!, "change_card", card["id"], { about: "Buy my markers" });
+          await at.edit(writer!, "change_card", card["id"], { about: "Buy my markers", listed: true });
           await sendFromInside(reader!.port, { target: "card", id: String(card["id"]), spaceId: (await at.rows("settings"))[0]!["members_space_id"] as string }, "spam", "");
           const report = (await at.rows("reports")).find((r) => String(r["profile_id"]) === String(card["id"]))!;
           await decide(ben!.port, await caseOf(ben!, String(report["id"])), verdict("card_emptied"));
-          expect((await at.row("profiles", card["id"]))["about"] ?? null).toBeNull();
-          expect((await at.edit(writer!, "change_card", card["id"], { about: "I draw boats" })).status).toBeLessThan(300);
+          const shown = async () => JSON.stringify([await at.list(reader!, "cards"), await at.list(reader!, "member_list")]);
+          expect(await shown()).not.toContain("Buy my markers");
+          expect((await at.edit(writer!, "change_card", card["id"], { about: "I draw boats", state: "shown" })).status).toBeLessThan(300);
+          expect(await shown()).toContain("I draw boats");
           expect((await readMine(writer!.port))[0]).toMatchObject({ state: "card_emptied" });
         });
         it("from outside: whoever looks picks the post, and the decision reaches it", async () => {
@@ -295,11 +311,6 @@ describe.skipIf(why !== null)(`keeping order${why === null ? "" : `, skipped: ${
       });
 
       describe("a ban and the money", () => {
-        const membershipOf = async (person: Person) => (await at.rows("memberships")).find((m) => String(m["person_id"]) === person.id)!;
-        const refunds = async (person: Person) => {
-          const id = String((await membershipOf(person))["id"]);
-          return (await at.rows("membership_periods")).filter((p) => String(p["membership_id"]) === id).map((p) => p["state"]);
-        };
         it("somebody who pays nothing is out, and there is no money to speak of", async () => {
           const standing = (await readStanding(ben!.port, reader!.id, today()))!;
           expect(standing).toMatchObject({ money: null, inTeam: null, banned: null });
@@ -307,27 +318,6 @@ describe.skipIf(why !== null)(`keeping order${why === null ? "" : `, skipped: ${
           expect((await at.list(reader!, "feed"))).toEqual([]);
           expect((await readStanding(cleo!.port, reader!.id, today()))!.banned).toMatchObject({ by: "Ben" });
           expect((await readMine(reader!.port))[0]).toMatchObject({ state: "banned", money: null });
-        });
-        it("the owner ends it and gives the unused days back: the sum on the sheet, once", async () => {
-          await at.later(at.now() + 10 * DAY);
-          const standing = (await readStanding(at.owner.port, payer!.id, today()))!;
-          const back = standing.money!.panel!.unused!;
-          expect(standing.money).toMatchObject({ level: "Harbour", disputed: false, paid: { amount: 19 } });
-          expect(back).toBeGreaterThan(5);
-          expect(back).toBeLessThan(19);
-          const person = { id: payer!.id, admissionId: standing.person.admission!.id };
-          const { decisionId, open: left } = await ban(at.owner.port, person, NO_WORDS, RULE, standing.money, "end_refund", "");
-          expect(left).toBeNull();
-          expect(await membershipOf(payer!)).toMatchObject({ status: "ended" });
-          expect(await at.row("decisions", decisionId)).toMatchObject({ state: "banned", settled: "refunded" });
-          expect(Number((await at.row("decisions", decisionId))["settled_sum"])).toBeCloseTo(back, 2);
-          // Pressed again, from a sheet that was open all the time: nothing goes back twice.
-          await settle(at.owner.port, decisionId, standing.money!, "end_refund", "");
-          expect(Number((await at.row("decisions", decisionId))["settled_sum"])).toBeCloseTo(back, 2);
-          expect((await at.owner.port.money(standing.money!.id))!.actions).not.toContain("cancel-now");
-          expect(await refunds(payer!)).toHaveLength(1);
-          await at.again(payer!);
-          expect((await readMine(payer!.port))[0]!.money).toMatchObject({ settled: "refunded" });
         });
         it("the team bans and stops the renewal; the owner still finds the rest to settle", async () => {
           const standing = (await readStanding(ben!.port, second!.id, today()))!;
@@ -354,10 +344,6 @@ describe.skipIf(why !== null)(`keeping order${why === null ? "" : `, skipped: ${
           expect(await at.admissionOf(third!)).toMatchObject({ state: "banned" });
           expect(await at.row("decisions", decisionId)).toMatchObject({ settled: "kept", settled_reason: "Adverts, after two warnings." });
           expect(await membershipOf(third!)).toMatchObject({ status: "ended" });
-          // The end of the pause opens nothing.
-          await at.later(at.now() + 15 * DAY);
-          await new Promise((r) => setTimeout(r, 3000));
-          expect(await at.admissionOf(third!)).toMatchObject({ state: "banned" });
         });
       });
 
@@ -367,6 +353,7 @@ describe.skipIf(why !== null)(`keeping order${why === null ? "" : `, skipped: ${
           const card = (await at.rows("team")).find((c) => c["name"] === "Ben")!;
           await at.set("team", card["id"], { person_id: Number(own.id) });
           const id = await write(own, "Out of hours");
+          await at.again(keeper!);
           const report = await reported(keeper!, id);
           const one = await caseOf(ben!, report);
           expect(one.author).toBe("me");
@@ -394,6 +381,44 @@ describe.skipIf(why !== null)(`keeping order${why === null ? "" : `, skipped: ${
           await decide(at.owner.port, await caseOf(at.owner, order), { ...verdict("removed"), law: true, rule: "an order by the police, 12 Js 34/27", version: null, reason: "Removed at once." });
           expect(await at.row("reports", order)).toMatchObject({ state: "decided", acted: true });
           expect((await at.row("reports", order))["decided_at"]).toBeTruthy();
+        });
+      });
+
+      describe("days later", () => {
+        it("the owner ends it and gives the unused days back: the sum on the sheet, once", async () => {
+          await sendFromOutside((await at.visitor("waiting")).port, { ...OUTSIDE, link: "a page nobody looks at" });
+          await at.later(at.now() + 10 * DAY);
+          // Their sign-in of ten days ago is over.
+          at.owner.port = await at.portOf(at.owner.caller);
+          const standing = (await readStanding(at.owner.port, payer!.id, today()))!;
+          const back = standing.money!.panel!.unused!;
+          expect(standing.money).toMatchObject({ level: "Harbour", disputed: false, paid: { amount: 19 } });
+          expect(back).toBeGreaterThan(5);
+          expect(back).toBeLessThan(19);
+          const person = { id: payer!.id, admissionId: standing.person.admission!.id };
+          const { decisionId, open: left } = await ban(at.owner.port, person, NO_WORDS, RULE, standing.money, "end_refund", "");
+          expect(left).toBeNull();
+          expect(await membershipOf(payer!)).toMatchObject({ status: "ended" });
+          expect(await at.row("decisions", decisionId)).toMatchObject({ state: "banned", settled: "refunded" });
+          expect(Number((await at.row("decisions", decisionId))["settled_sum"])).toBeCloseTo(back, 2);
+          // Pressed again, from a sheet that was open all the time: nothing goes back twice.
+          await settle(at.owner.port, decisionId, standing.money!, "end_refund", "");
+          expect(Number((await at.row("decisions", decisionId))["settled_sum"])).toBeCloseTo(back, 2);
+          expect((await at.owner.port.money(standing.money!.id))!.actions).not.toContain("cancel-now");
+          expect(await refunds(payer!)).toHaveLength(1);
+          await at.again(payer!);
+          expect((await readMine(payer!.port))[0]!.money).toMatchObject({ settled: "refunded" });
+        });
+        it("the clock reminds: a report nobody decided, and a ban whose membership still runs", async () => {
+          const told = async (table: string) => (await at.rows(table)).filter((r) => r["reminded"] === true || r["reminded"] === 1).map((r) => String(r["person_id"] ?? r["link"]));
+          await until(async () => ((await told("reports")).includes("a page nobody looks at") ? true : undefined), "the reminder about the report", 90_000, 1000);
+          await until(async () => ((await told("decisions")).includes(second!.id) ? true : undefined), "the reminder about the ban", 90_000, 1000);
+          expect(await told("decisions")).not.toContain(third!.id);
+        });
+        it("the end of a pause opens nothing for whoever was banned meanwhile", async () => {
+          await at.later(at.now() + 6 * DAY);
+          await new Promise((r) => setTimeout(r, 3000));
+          expect(await at.admissionOf(third!)).toMatchObject({ state: "banned" });
         });
       });
     });
