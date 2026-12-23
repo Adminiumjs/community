@@ -23,7 +23,8 @@ export async function readMySpaces(port: MemberPort, me: Me, spaces: readonly Sp
 /** The oldest first: whoever waits longest. What somebody reported of the helper's own is not said to them. */
 export async function readFlagged(port: MemberPort, me: Me, mine: readonly Space[]): Promise<Flagged[]> {
   if (mine.length === 0) return [];
-  const [posts, answers, cards] = await Promise.all([port.all("reported_posts"), port.all("reported_answers"), readCards(port)]);
+  const [posts, answers] = await Promise.all([port.all("reported_posts"), port.all("reported_answers")]);
+  const cards = await readCards(port, [...posts, ...answers].map((r) => idOf(r["card_id"])));
   const of = (target: "post" | "comment") => (row: Row): Flagged[] => {
     const space = mine.find((s) => s.id === spaceOf(row));
     if (space === undefined || idOf(row["person_id"]) === me.id) return [];

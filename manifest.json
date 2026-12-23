@@ -8073,6 +8073,27 @@
             "nullable": true
           },
           {
+            "ref": "card_id",
+            "type": "fk",
+            "references": "profiles",
+            "label": {
+              "en-US": "Writer's card",
+              "de-DE": "Karte der Person"
+            },
+            "nullable": true,
+            "rules": {
+              "linkBy": {
+                "table": "profiles",
+                "on": [
+                  {
+                    "column": "person_id",
+                    "equals": "person_id"
+                  }
+                ]
+              }
+            }
+          },
+          {
             "ref": "by_team",
             "type": "bool",
             "default": false,
@@ -8929,6 +8950,27 @@
               "de-DE": "Geschrieben von"
             },
             "nullable": true
+          },
+          {
+            "ref": "card_id",
+            "type": "fk",
+            "references": "profiles",
+            "label": {
+              "en-US": "Writer's card",
+              "de-DE": "Karte der Person"
+            },
+            "nullable": true,
+            "rules": {
+              "linkBy": {
+                "table": "profiles",
+                "on": [
+                  {
+                    "column": "person_id",
+                    "equals": "person_id"
+                  }
+                ]
+              }
+            }
           },
           {
             "ref": "by_team",
@@ -16137,6 +16179,7 @@
             "created_at",
             "space_id",
             "person_id",
+            "card_id",
             "by_team",
             "team_id",
             "kind",
@@ -16214,6 +16257,7 @@
             "post_id",
             "answers_id",
             "person_id",
+            "card_id",
             "by_team",
             "team_id",
             "body",
@@ -16520,6 +16564,36 @@
           "via": "person_id"
         },
         {
+          "table": "reports",
+          "column": "reporter_email",
+          "holds": "email",
+          "via": "reporter_id"
+        },
+        {
+          "table": "reports",
+          "column": "reporter_name",
+          "holds": "name",
+          "via": "reporter_id"
+        },
+        {
+          "table": "reports",
+          "column": "note",
+          "holds": "details",
+          "via": "reporter_id"
+        },
+        {
+          "table": "reports",
+          "column": "link",
+          "holds": "details",
+          "via": "reporter_id"
+        },
+        {
+          "table": "objections",
+          "column": "text",
+          "holds": "details",
+          "via": "person_id"
+        },
+        {
           "table": "profiles",
           "column": "name",
           "holds": "name",
@@ -16550,6 +16624,12 @@
           "via": "person_id"
         },
         {
+          "table": "profiles",
+          "column": "picture",
+          "holds": "details",
+          "via": "person_id"
+        },
+        {
           "table": "posts",
           "column": "title",
           "holds": "name",
@@ -16574,6 +16654,18 @@
           "via": "person_id"
         },
         {
+          "table": "posts",
+          "column": "pictures",
+          "holds": "details",
+          "via": "person_id"
+        },
+        {
+          "table": "posts",
+          "column": "files",
+          "holds": "details",
+          "via": "person_id"
+        },
+        {
           "table": "comments",
           "column": "body",
           "holds": "name",
@@ -16583,6 +16675,12 @@
           "table": "comments",
           "column": "picture_words",
           "holds": "name",
+          "via": "person_id"
+        },
+        {
+          "table": "comments",
+          "column": "picture",
+          "holds": "details",
           "via": "person_id"
         },
         {
@@ -17133,6 +17231,18 @@
         "email",
         "language"
       ],
+      "writableValues": {
+        "language": [
+          "en-US",
+          "de-DE",
+          "fr-FR",
+          "da-DK",
+          "cs-CZ",
+          "ar-EG",
+          "zh-CN",
+          "zh-TW"
+        ]
+      },
       "requires": [
         "email"
       ],
@@ -17188,6 +17298,16 @@
       "writableValues": {
         "good_faith": [
           true
+        ],
+        "language": [
+          "en-US",
+          "de-DE",
+          "fr-FR",
+          "da-DK",
+          "cs-CZ",
+          "ar-EG",
+          "zh-CN",
+          "zh-TW"
         ]
       },
       "defaults": {
@@ -17382,6 +17502,16 @@
       "writableValues": {
         "adult": [
           true
+        ],
+        "language": [
+          "en-US",
+          "de-DE",
+          "fr-FR",
+          "da-DK",
+          "cs-CZ",
+          "ar-EG",
+          "zh-CN",
+          "zh-TW"
         ]
       },
       "claimedBy": {
@@ -18273,6 +18403,7 @@
         "id",
         "space_id",
         "person_id",
+        "card_id",
         "by_team",
         "team_id",
         "kind",
@@ -18402,6 +18533,7 @@
         "id",
         "space_id",
         "person_id",
+        "card_id",
         "by_team",
         "team_id",
         "kind",
@@ -18526,6 +18658,7 @@
         "id",
         "space_id",
         "person_id",
+        "card_id",
         "by_team",
         "team_id",
         "kind",
@@ -18771,6 +18904,7 @@
         "id",
         "space_id",
         "person_id",
+        "card_id",
         "by_team",
         "team_id",
         "kind",
@@ -19332,6 +19466,7 @@
         "post_id",
         "answers_id",
         "person_id",
+        "card_id",
         "by_team",
         "team_id",
         "body",
@@ -21001,7 +21136,7 @@
       "pagination": {
         "defaultLimit": 20,
         "maxLimit": 100,
-        "order": "id.asc"
+        "order": "id.desc"
       },
       "level": "verified",
       "holds": {
@@ -21129,7 +21264,7 @@
       ],
       "pagination": {
         "defaultLimit": 20,
-        "maxLimit": 50,
+        "maxLimit": 100,
         "order": "created_at.desc"
       },
       "level": "verified",

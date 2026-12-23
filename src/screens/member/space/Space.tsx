@@ -13,7 +13,7 @@ import type { Person } from "../../../data/core/cards.ts";
 import type { MemberPort, Page } from "../../../data/core/port.ts";
 import { idOf, num, str, type Row } from "../../../data/core/rows.ts";
 import { shelvesOf } from "../../../data/talk/events.ts";
-import { byHidden } from "../../../data/talk/hidden.ts";
+import { byHidden, type Hidden } from "../../../data/talk/hidden.ts";
 import { isWaiting, readPinned, saysAll, spaceOf } from "../../../data/talk/feed.ts";
 import { readHelpers } from "../../../data/talk/people.ts";
 import { useI18n } from "../../../i18n/index.tsx";
@@ -33,6 +33,7 @@ import { useFeed } from "../post/parts/useFeed.ts";
 import { useTalk, type Talk } from "../post/parts/useTalk.ts";
 import "../post/parts/talk.css";
 
+const NOT_HIDDEN: Hidden = new Map();
 /** One's own posts here that somebody hid: why, and what to do about it. */
 function HiddenOnes({ port, me, spaceId, talk }: { port: MemberPort; me: Me; spaceId: string; talk: Talk }) {
   const { t } = useI18n();
@@ -90,7 +91,7 @@ function Talking({ port, community, me, spaces, space, head }: { head: ReactNode
   const words = typed.trim();
   const questions = space.kind === "questions";
   const keep = useCallback((r: Row) => (filter === "all" || (filter === "waiting" ? isWaiting(r) : r["kind"] === "question" && !isWaiting(r))) && (words === "" || saysAll(r, words)), [filter, words]);
-  const feed = useFeed(port, spaces, useMemo(() => talk?.hidden ?? new Map<string, string>(), [talk?.hidden]), { spaceId: space.id, keep });
+  const feed = useFeed(port, spaces, useMemo(() => talk?.hidden ?? NOT_HIDDEN, [talk?.hidden]), { spaceId: space.id, keep });
   const events = useEvents(port);
   const coming = useReply(port, me, events.reload);
   const next = shelvesOf((events.rows ?? []).filter((e) => spaces.some((s) => s.id === idOf(e["space_id"]) && s.lacks === null)), port.now()).next;

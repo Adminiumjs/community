@@ -194,8 +194,9 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}) 
     const [rules] = await rows("house_rules");
     return person.port.make("ask", { rules_version: rules?.["version"] ?? 1, ...values } as never);
   };
-  const member = async (key: string, level?: Row, startNow = true): Promise<Person> => {
-    const person = await account(key, level !== undefined);
+  /** `tab`: in the owner's rehearsing tab, so they may buy; with a level they have bought it. */
+  const member = async (key: string, level?: Row, startNow = true, tab = level !== undefined): Promise<Person> => {
+    const person = await account(key, tab);
     await asks(person);
     const admission = await until(async () => { const a = await admissionOf(person); return a["let_in_at"] === null ? undefined : a; }, `${key} to be let in`, 30_000, 200);
     await person.port.make("make_card", { admission_id: String(admission["id"]), name: `${key} Card` });
@@ -248,7 +249,7 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}) 
   // ── the team's side ──
   const portOf = async (caller: Caller): Promise<TeamPort> => {
     const doc = ok(await caller.get<Record<string, unknown>>(`/apps/${KEY}/staff/surface-config.json`));
-    return liveTeam(parseStaffConfig(doc as never, { base: `/apps/${KEY}/staff/` })!, async () => String(doc["csrfToken"]), caller.fetcher());
+    return liveTeam(parseStaffConfig(doc as never, { base: `/apps/${KEY}/staff/` })!, async () => caller.sessionHeaders("POST")["x-adminium-csrf"] ?? "", caller.fetcher());
   };
   /** A person of the team, with one role of the app, set up as the staff side sends them to. */
   const hire = async (key: string, role = "Team"): Promise<Staff> => {

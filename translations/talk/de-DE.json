@@ -386,5 +386,7 @@
   "se.notYet": "Eine Suche über alles gibt es noch nicht.",
   "se.notYetSub": "Jeder Raum hat ein Feld, um dort Geschriebenes zu durchsuchen.",
   "wr.pictureRule": "Bis 5 MB, als JPG oder PNG.",
-  "wr.fileRule": "Bis 25 MB: PDF, Word, Excel, PowerPoint, ZIP oder Ton."
+  "wr.fileRule": "Bis 25 MB: PDF, Word, Excel, PowerPoint, ZIP oder Ton.",
+  "pt.wordsGone": "Wer das geschrieben hat, ist gegangen und hat die Worte mitgenommen.",
+  "ev.linkSeats": "Den Link bekommt, wer einen Platz hat."
 }

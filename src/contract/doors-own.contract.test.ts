@@ -2,29 +2,15 @@
  * WHAT SOMEBODY MIGHT TRY at the doors about themselves and at those they write through, asked by hand: another's rows by their
  * number, a word the page never sends, a post of a space beside the one they name, a second time what may be done once.
  */
-import { resolveObjectURL } from "node:buffer";
-import { inflateRawSync } from "node:zlib";
-
 import { beforeAll, describe, expect, it } from "vitest";
 
 import type { Door } from "../data/core/port.ts";
+import { everything } from "../data/join/archive.ts";
 import { pictureWords, pictureWordsOf } from "../data/core/rows.ts";
 import { startVisit } from "../data/core/visit.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
+import { textOfZip } from "../testing/unzip.ts";
 import { communityOn, HOUR, MINUTE, why, type Person, type Row } from "../testing/community.ts";
-
-/** Every file of a zip as one text, by its list at the end. */
-function unpacked(zip: Buffer): string {
-  let [out, at] = ["", zip.readUInt32LE(zip.lastIndexOf(Buffer.from([0x50, 0x4b, 5, 6])) + 16)];
-  while (zip.readUInt32LE(at) === 0x02014b50) {
-    const [method, size, local] = [zip.readUInt16LE(at + 10), zip.readUInt32LE(at + 20), zip.readUInt32LE(at + 42)];
-    const from = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28);
-    const bytes = zip.subarray(from, from + size);
-    out += `${(method === 0 ? bytes : inflateRawSync(bytes)).toString("utf8")}\n`;
-    at += 46 + zip.readUInt16LE(at + 28) + zip.readUInt16LE(at + 30) + zip.readUInt16LE(at + 32);
-  }
-  return out;
-}
 
 describe.skipIf(why !== null)(`what somebody might try${why === null ? "" : `, skipped: ${why}`}`, () => {
   for (const [engine, available] of ENGINES)
@@ -102,9 +88,16 @@ describe.skipIf(why !== null)(`what somebody might try${why === null ? "" : `, s
         expect(mine).toMatchObject({ state: "active" });
         expect(mine).not.toHaveProperty("staff_note");
         for (const how of ["filter[staff_note]=x", "sort=staff_note", "order=staff_note.asc", "search=refund"]) expect(JSON.stringify((await at.ask(ana!, "GET", `${at.door("my_admission")}?${how}`)).body)).not.toContain(note);
-        const copy = async (who: Person) => unpacked(Buffer.from(await (resolveObjectURL(await who.port.download()) as unknown as Blob).arrayBuffer()));
+        const copy = async (who: Person) => textOfZip(await who.port.download());
         expect(await copy(ana!)).toContain(note);
         expect(await copy(bo!)).not.toContain(note);
+        // What they reported is in it, and who was reported learns nothing of it.
+        const about = await at.make("reports", { source: "member", target: "post", space_id: open!, post_id: bosPost!["id"], reason: "rude", note: "Read it out loud", reporter_id: ana!.id, good_faith: true });
+        expect(about["id"]).toBeTruthy();
+        expect(await copy(ana!)).toContain("Read it out loud");
+        const everythingOfBo = await textOfZip((await everything(bo!.port)).file);
+        expect(everythingOfBo).toContain("Thick");
+        expect(everythingOfBo).not.toContain("Read it out loud");
       });
       it("nobody lets themselves in, takes back being 18, or asks twice", async () => {
         const eve = await at.account("eve");

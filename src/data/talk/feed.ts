@@ -3,7 +3,7 @@
  * page leafs on until it has enough of its own, and stops after a few reads whether it has or not.
  */
 import type { MemberPort } from "../core/port.ts";
-import { idOf, str, yes, type Row } from "../core/rows.ts";
+import { filesOf, idOf, num, str, yes, type Row } from "../core/rows.ts";
 
 /** One less than the door gives at most: the port asks for one more to know whether there is any. */
 export const PAGE = 49;
@@ -60,6 +60,9 @@ export async function lookAgain(port: MemberPort, feed: Feed, limit = PAGE): Pro
   };
 }
 
+/** Its writer left and took everything along. With answers it stays for their sake; without any there is nothing to show. */
+export const isEmptied = (row: Row): boolean => !yes(row["by_team"]) && str(row["title"]) === null && str(row["body"]) === null && str(row["film_link"]) === null && filesOf(row["pictures"]).length + filesOf(row["files"]).length === 0;
+export const isLeftOver = (row: Row): boolean => isEmptied(row) && (num(row["comments"]) ?? 0) === 0;
 export const spaceOf = (row: Row): string => idOf(row["space_id"]) ?? "";
 export const isNew = (row: Row, since: string | null): boolean => since !== null && Date.parse(String(row["created_at"])) > Date.parse(since);
 export const isPinned = (row: Row): boolean => str(row["pinned_at"]) !== null;

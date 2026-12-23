@@ -99,7 +99,7 @@ describe.skipIf(why !== null)(`a ban while a membership runs${why === null ? "" 
         expect(decision).toMatchObject({ state: "banned", reason: "For this test.", rule: "No advertising." });
         expect((await vik!.port.memberships.mine()).memberships[0]!.status).toBe("cancelling");
         expect((await at.write(vik!, "object", { target: "decision", decision_id: decision!["id"], text: "It was a joke" })).status).toBeLessThan(300);
-        expect(await vik!.port.download()).toMatch(/^blob:/);
+        expect((await vik!.port.download()).size).toBeGreaterThan(100);
       });
       it("no e-mail from inside reaches them; the one about the decision does", async () => {
         const letter = await until(async () => (await at.letters(/decision about you/i))[0], "the decision by e-mail", 60_000, 500);

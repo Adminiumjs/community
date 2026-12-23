@@ -70,9 +70,14 @@ describe.skipIf(why !== null)(`starting and leaving${why === null ? "" : `, skip
         const picture = await free!.port.upload("write_post", "pictures", aPicture(), "a.png");
         const drawn = await free!.port.make("write_post", { space_id: open, kind: "post", title: "Drawn", body: "With a picture", pictures: [picture] as never });
         const said = await free!.port.make("write_post", { space_id: open, kind: "post", title: "Said", body: "Only words" });
+        const talked = await free!.port.make("write_post", { space_id: open, kind: "question", title: "Asked", body: "Why?" });
+        await at.make("comments", { space_id: open, post_id: talked["id"], by_team: true, team_id: post!["team_id"], body: "Because." });
         expect(await leaveForGood(free!.port)).toEqual({ may: true });
+        // What was answered stays, without a word of theirs.
+        expect(await at.row("posts", talked["id"])).toMatchObject({ state: "shown", title: null, body: null });
         for (const id of [drawn["id"], said["id"]]) {
           const left = await at.row("posts", id);
+          expect(left["state"]).toBe("taken_back");
           expect([left["title"], left["body"], left["pictures"]].filter((v) => v !== null && v !== "" && v !== "[]")).toEqual([]);
         }
         expect(await at.row("people", free!.id)).toMatchObject({ name: null, email: null });
