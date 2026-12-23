@@ -275,6 +275,19 @@ describe("check and pay", () => {
     await open("pay", { as: "jonas", rest: harbour(w) });
     says("You have Harbour already");
   });
+  it("orders from a closed space, in a sheet, and leads back there", async () => {
+    const w = new World();
+    const feedback = w.list("spaces").find((x) => x["name"] === "Feedback")!;
+    await open("space", { as: "lucia", w, rest: w.idOf(feedback["@label"]!) });
+    await press(control(main(), "Look at Harbour"));
+    expect(textOf(dialog())).toContain("Then €19.00 on Tue 19 Jan 2027");
+    expect(dialog().querySelector<HTMLInputElement>("input[type=checkbox]")!.checked).toBe(false);
+    await press(control(dialog(), "Order and pay"));
+    expect(app.get().view).toBe("membership");
+    says("Harbour is open.");
+    await press(control(main(), "Go to Feedback"));
+    expect([app.get().view, app.get().rest]).toEqual(["space", w.idOf(feedback["@label"]!)]);
+  });
   it("opens the terms where they are, and says when a text is missing", async () => {
     const w = new World();
     await open("pay", { as: "lucia", w, rest: studio(w) });
