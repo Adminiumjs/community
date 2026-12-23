@@ -43,7 +43,7 @@ function Cards({ port, cards, accounts }: { port: TeamPort; cards: readonly Card
         {hide === null ? save.failed : null}
       </section>
       <div className="rn-stack">
-        <Note icon="users" title={t("rn.whoMayWhat")} action={<a className="btn" href="/studio/users" target="_top">{t("rn.toUsers")}</a>}>{t("rn.whoMayWhatSub")}</Note>
+        <Note icon="users" title={t("rn.whoMayWhat")} action={<a className="btn" href="/settings/team" target="_top">{t("rn.toUsers")}</a>}>{t("rn.whoMayWhatSub")}</Note>
       </div>
       {open === "other" ? <OtherCard port={port} free={free} onClose={() => setOpen(null)} /> : open !== null ? <CardSheet port={port} card={open === "mine" ? null : open} title={t(open === "mine" ? "rn.makeMine" : "rn.changeCard")} onClose={() => setOpen(null)} /> : null}
       {hide === null ? null : <Ask title={t("rn.hideTitle", { name: hide.name })} label={t("rn.hide")} busy={save.busy} failed={save.failed} onClose={() => setHide(null)} onDo={() => void save.run(() => showCard(port, hide.id, false), () => setHide(null))}><p>{t("rn.hideSays")}</p></Ask>}

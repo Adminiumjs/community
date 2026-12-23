@@ -12,7 +12,7 @@ import { Avatar, Btn, Go, Icon } from "../../../components/ui.tsx";
 import { myCard, readStart, tonightLeft, type Card } from "../../../data/run/start.ts";
 import { allFailed, nothingWaits, readToday, type Asking, type Decide, type Part, type Settle, type TodayNow, type Waiting, type Week } from "../../../data/run/today.ts";
 import { firstName } from "../../../data/run/who.ts";
-import { dateText, weekdayText } from "../../../i18n/format.ts";
+import { weekdayText } from "../../../i18n/format.ts";
 import type { MessageKey } from "../../../i18n/en.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
@@ -43,7 +43,9 @@ export default function Today({ port, rest }: TeamScreenProps) {
   const version = useTeam((s) => s.version);
   const held = useAsync(() => Promise.all([readToday(port), readOwners(port).catch(() => null), myCard(port).catch(() => null)]), [version]);
   const today = f.dayOf(new Date(port.now()).toISOString());
-  const title = locale.startsWith("en") ? `${weekdayText(locale, today, "long")}, ${dateText(locale, today).slice(0, -5)}` : new Intl.DateTimeFormat(`${locale}-u-nu-latn`, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${today}T12:00:00Z`));
+  const noon = new Date(`${today}T12:00:00Z`);
+  // English as everywhere here: the day before the month, whatever kind of English.
+  const title = locale.startsWith("en") ? `${weekdayText(locale, today, "long")}, ${new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }).format(noon)}` : new Intl.DateTimeFormat(`${locale}-u-nu-latn`, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(noon);
   if (held.status !== "ready") return <Page title={title}>{held.status === "error" ? <Offline onRetry={held.reload} /> : <Loading />}</Page>;
   const [now, owners, card] = held.value;
   if (allFailed(now)) return <Page title={title}><Offline onRetry={held.reload} /></Page>;
