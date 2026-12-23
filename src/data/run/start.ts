@@ -111,5 +111,6 @@ export interface InvitationDraft { label: string; levelId: string | null; most: 
 export const makeInvitation = async (port: TeamPort, d: InvitationDraft): Promise<Row> =>
   port.create("invitations", { label: d.label.trim(), level_id: d.levelId, uses_most: d.most.trim() === "" ? null : Number(d.most), ends_on: d.endsOn === "" ? null : d.endsOn });
 export const endInvitation = async (port: TeamPort, id: string, over = true): Promise<void> => void (await port.update("invitations", id, { state: over ? "over" : "active" }));
-/** The address somebody is sent: on the members' side of the same server, whatever page of the team's side is on show. */
-export const inviteAddress = (code: string, teamToday: string, origin: string): string => new URL(teamToday.replace(/(staff\/)?today$/, (_, staff: string | undefined) => `${staff === undefined ? "" : "customer/"}join/${code}`), origin).href;
+/** A page of the members' side, on the same server, whatever page of the team's side is on show. */
+export const memberAddress = (path: string, teamToday: string, origin: string): string => new URL(teamToday.replace(/(staff\/)?today$/, (_, staff: string | undefined) => `${staff === undefined ? "" : "customer/"}${path}`), origin).href;
+export const inviteAddress = (code: string, teamToday: string, origin: string): string => memberAddress(`join/${code}`, teamToday, origin);

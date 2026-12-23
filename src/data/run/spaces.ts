@@ -145,3 +145,9 @@ export async function putOnList(port: TeamPort, spaceId: string, personId: strin
   else await port.update("space_people", idOf(row["id"])!, { role, left_at: null });
 }
 export const takeOffList = async (port: TeamPort, rowId: string): Promise<void> => void (await port.update("space_people", rowId, { left_at: new Date(port.now()).toISOString() }));
+/** Whether a draft would change nothing. */
+export const sameSpace = (s: SpaceLine, d: SpaceDraft): boolean => {
+  const [a, b] = [valuesOf(draftOf(s)), valuesOf(d)];
+  const { add, drop } = levelMoves(s.rules.levels, d);
+  return d.picture === undefined && add.length === 0 && drop.length === 0 && Object.keys(a).every((k) => a[k] === b[k]);
+};

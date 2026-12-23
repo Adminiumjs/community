@@ -145,6 +145,8 @@ const none = (n: number | null): number | null => (n === 0 ? null : n);
 export const levelValues = (d: LevelDraft): Row => ({
   name: d.name.trim(), description: d.about.trim() === "" ? null : d.about.trim(), price: (sumOf(d.price) ?? 0).toFixed(2), period: d.period, period_count: Number(d.every),
   trial_days: none(whole(d.freeDays)), joining_fee: none(sumOf(d.joiningFee))?.toFixed(2) ?? null, minimum_periods: none(whole(d.minimum)), max_periods: none(whole(d.endsAfter)),
+  // A year that was renewed can be left with a month's notice.
+  notice_months: d.period === "year" ? 1 : null,
   pause_on: d.breaks.on, pauses_a_year: d.breaks.on ? Number(d.breaks.aYear) : null, pause_min_periods: d.breaks.on ? none(whole(d.breaks.shortest)) : null, pause_max_periods: d.breaks.on ? Number(d.breaks.longest) : null,
   pause_notice_days: d.breaks.on ? whole(d.breaks.notice) : null, pause_moves_term: d.breaks.on && d.breaks.movesTerm,
 });
@@ -209,6 +211,15 @@ export async function forkLevel(port: TeamPort, now: LevelsNow, l: LevelLine, d:
 }
 /** Off the shop: nobody can buy it, whoever has it keeps it. `end`: nobody has it, so it goes out of the team's sight as well. */
 export const takeOff = async (port: TeamPort, id: string, end = false): Promise<void> => void (await port.update("levels", id, { on_shop: false, ...(end ? { active: false } : {}) }));
+/** By the month and by the year it is one level to look at, and two rows: the same name, the same spaces, another price. */
+export const yearOf = (levels: readonly LevelLine[], l: LevelLine): LevelLine | null => (l.period === "month" ? (levels.find((x) => x.period === "year" && x.name === l.name && x.active) ?? null) : null);
+/** The columns of the page: a year stands in the column of its month. */
+export const columnsOf = (levels: readonly LevelLine[]): { line: LevelLine; year: LevelLine | null }[] => {
+  const live = levels.filter((l) => l.active && (l.onShop || l.members.length > 0 || !levels.some((x) => x !== l && x.active && x.onShop && x.name === l.name)));
+  const years = new Set(live.map((l) => yearOf(live, l)?.id));
+  return live.filter((l) => !years.has(l.id)).map((line) => ({ line, year: yearOf(live, line) }));
+};
+export const yearDraft = (month: LevelDraft, price: string): LevelDraft => ({ ...month, period: "year", every: "1", price, freeDays: "", minimum: "1", joiningFee: "", endsAfter: "", breaks: { ...month.breaks, on: false } });
 export const bringBack = async (port: TeamPort, id: string): Promise<void> => void (await port.update("levels", id, { active: true }));
 
 /** Days between a notice and its change. */
