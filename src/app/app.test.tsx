@@ -97,6 +97,7 @@ describe("the link in the mail", () => {
     await press(both[0]!);
     expect(enter).toHaveBeenCalledWith({ token: "a-token" }, true);
     expect(app.get().view).toBe("home");
+    await clean();
     const once = await arrive(() => Promise.resolve(true));
     await press(control(once.page, "Only this time"));
     expect(once.enter).toHaveBeenCalledWith({ token: "a-token" }, false);

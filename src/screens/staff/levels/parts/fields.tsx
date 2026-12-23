@@ -29,7 +29,7 @@ export function About({ draft, put }: FieldsProps) {
   const { t } = useI18n();
   return <TextBox label={t("rn.whatItIs")} rows={3} maxLength={500} value={draft.about} onChange={(e) => put({ about: e.target.value })} />;
 }
-export function Prices({ draft, wrong, put, year, onYear }: FieldsProps & { /** The year's price beside the month's, where a level can have both. */ year?: string; onYear?: (price: string) => void }) {
+export function Prices({ draft, wrong, put, year, onYear, trials = true }: FieldsProps & { /** Whether Adminium gives free days at all. */ trials?: boolean; /** The year's price beside the month's, where a level can have both. */ year?: string; onYear?: (price: string) => void }) {
   const { t } = useI18n();
   const problem = useProblem();
   const length = useLength();
@@ -41,7 +41,7 @@ export function Prices({ draft, wrong, put, year, onYear }: FieldsProps & { /** 
         {year === undefined ? null : <TextField label={t("rn.aYear")} inputMode="decimal" value={year} placeholder={t("rn.notOffered")} readOnly={!YEARLY} hint={YEARLY ? undefined : t("rn.yearLater")} onChange={(e) => onYear?.(e.target.value)} />}
       </div>
       <div className="rn-pair">
-        <TextField label={t("rn.freeDays")} inputMode="numeric" value={draft.freeDays} placeholder="0" error={problem(wrong, "freeDays")} onChange={(e) => put({ freeDays: e.target.value })} />
+        <TextField label={t("rn.freeDays")} inputMode="numeric" value={draft.freeDays} placeholder="0" error={problem(wrong, "freeDays")} hint={trials || !(Number(draft.freeDays) > 0) ? undefined : t("rn.trialsOff")} onChange={(e) => put({ freeDays: e.target.value })} />
         <TextField label={t("rn.atLeast", { unit: t(`rn.unit.${draft.period}`) })} inputMode="numeric" value={draft.minimum} placeholder="1" error={problem(wrong, "minimum")} onChange={(e) => put({ minimum: e.target.value })} />
       </div>
     </>

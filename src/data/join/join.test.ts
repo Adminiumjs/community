@@ -9,7 +9,7 @@ import { sendCancel, sendWithdrawal } from "./forms.ts";
 import { hand, take } from "./handover.ts";
 import { join, nameProblem, readRequest } from "./joining.ts";
 import { leave } from "./leaving.ts";
-import { hadTrial, inOrder, lastDay, readHeld, receiptsOf, stands, type PaidPeriod } from "./membership.ts";
+import { hadTrial, inOrder, lastDay, mailed, readHeld, receiptsOf, stands, type MailLine, type PaidPeriod } from "./membership.ts";
 import { withMoney } from "./money-testing.ts";
 import { columnsOf, levelOf, noOrder, readNextOpen, readQuestions, readRules, readShop, readTeam, wayOf } from "./offer.ts";
 import { comingFrom, forgetGoing, order, readGoing, reasonOf, refusedOf, remember, type Order } from "./paying.ts";
@@ -357,5 +357,18 @@ describe("the forms without a sign-in", () => {
     const port = withMoney();
     await sendWithdrawal(port, { ...who, contract: "Harbour" }, "en-US", "key-1");
     expect(port.world.list("withdrawal_notices").at(-1)).toMatchObject({ name: "Jonas", order_ref: "Harbour", scope: "all", client_key: "key-1" });
+  });
+});
+
+describe("an e-mail a page may speak of", () => {
+  const line = (status: string, more: Partial<MailLine> = {}): MailLine => ({ kind: "ending", membershipId: "7", status, at: "2027-01-10T10:00:00Z", ...more });
+  it("is one about this membership that was written, and not one that never went", () => {
+    expect(mailed([line("sent")], "ending", "7")).toBe("sent");
+    expect(mailed([line("queued")], "ending", "7")).toBe("coming");
+    expect([mailed([line("skipped"), line("failed")], "ending", "7"), mailed([line("sent")], "ending", "8"), mailed([line("sent")], "withdrawn", "7"), mailed([line("sent", { membershipId: null })], "ending", null)]).toEqual([null, null, null, null]);
+  });
+  it("is not the one about the first time, when it was cancelled twice", () => {
+    expect(mailed([line("sent")], "ending", "7", "2027-01-12T09:00:00Z")).toBeNull();
+    expect(mailed([line("sent"), line("sent", { at: "2027-01-12T09:00:02Z" })], "ending", "7", "2027-01-12T09:00:00Z")).toBe("sent");
   });
 });

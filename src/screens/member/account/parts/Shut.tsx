@@ -34,7 +34,7 @@ export function Shut({ port, me, held, open, onWithdraw, onDone }: { port: Membe
     <>
       <div className="col" style={{ gap: 6 }}>
         <h1 className="h1" dir="auto">{held?.name ?? t("jn.noneRuns")}</h1>
-        <p className="jn-lead">{t("jn.shutNothing")}</p>
+        {held === undefined ? null : <p className="jn-lead">{t("jn.shutNothing")}</p>}
       </div>
       {held === undefined || mine === undefined ? null : (
         <section className="yellow col" style={{ gap: 8 }}>

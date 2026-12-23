@@ -748,5 +748,6 @@
   "rn.nobody": "Nobody",
   "rn.noAccount": "belongs to nobody",
   "rn.nobodyJoined": "It is open to everybody who joins.",
-  "rn.writeHere": "Write something here"
+  "rn.writeHere": "Write something here",
+  "rn.trialsOff": "Free days do nothing yet: \"New free trials\" is off in Adminium's payments. Turn it on there first."
 }

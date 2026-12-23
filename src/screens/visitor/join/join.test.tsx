@@ -279,6 +279,9 @@ describe("check and pay", () => {
     expect(app.get().view).toBe("membership");
     says("Harbour is open.");
     says("Free until Tue 19 Jan.");
+    says("Then €19.00 on Tue 19 Jan 2027, and each month until you cancel.");
+    // The sample sends no e-mail, so none is spoken of.
+    expect(textOf(main())).not.toMatch(/mail/i);
     await press(control(main(), "Go to Feedback"));
     expect(app.get().view).toBe("space");
     expect(readGoing(port.now())).toBeNull();

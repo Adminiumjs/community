@@ -17,14 +17,14 @@ export interface Beside {
 export function whyNotForSale(level: Row, settings: Row, { opens, texts }: Beside = {}, stillWaits: (what: Waiting) => boolean = waits): NotForSale | null {
   if (str(level["name"]) === null) return "no-name";
   if ((num(level["price"]) ?? 0) <= 0) return "no-price";
-  // Nobody pays for nothing.
-  if (opens === 0) return "opens-nothing";
   // A year's term needs a month's notice after it, and the unused part back: Adminium cannot do that yet.
   if (level["period"] === "year" && stillWaits("yearly")) return "yearly";
   // Somebody could pay before the team has said yes.
   if (settings["joining"] === "approval" && stillWaits("approvalFirst")) return "approval";
   // Nobody sells without saying who they are.
   if (str(settings["legal_name"]) === null || str(settings["address"]) === null || str(settings["email"]) === null) return "no-seller";
+  // Nobody pays for nothing.
+  if (opens === 0) return "opens-nothing";
   // And nobody buys without having been able to read what they agree to, and how to change their mind.
   if (texts === false) return "no-texts";
   return null;

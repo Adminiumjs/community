@@ -78,7 +78,7 @@ function Form({ port, now, ready, line }: { port: TeamPort; now: LevelsNow; read
           <SelectField label={t("rn.charged")} value={draft.period} disabled={n > 0} onPick={(v) => put({ period: v as Period })} options={periods.map((p) => ({ value: p, label: t(`rn.by.${p}`) }))} hint={n > 0 ? t("rn.periodFixed") : YEARLY ? undefined : t("rn.yearLater")} />
           {num(t("rn.everyMany", { unit: units }), "every", draft.every, (every) => put({ every }))}
         </div>
-        <Prices {...fields} />
+        <Prices trials={ready?.trials !== false} {...fields} />
         <div className="rn-pair">
           <TextField label={t("rn.joiningFee")} aside={t("rn.optional")} inputMode="decimal" value={draft.joiningFee} error={problem(wrong, "joiningFee")} hint={t("rn.joiningFeeHint")} onChange={(e) => put({ joiningFee: e.target.value })} />
           {num(t("rn.endsAfter", { unit: units }), "endsAfter", draft.endsAfter, (endsAfter) => put({ endsAfter }), t("rn.endsAfterHint"))}

@@ -71,6 +71,32 @@ describe("one's membership", () => {
     await press(control(main(), "Withdraw now"));
     says("You have withdrawn from Studio");
     expect((await port.memberships.mine()).memberships[0]!.status).toBe("ended");
+    // Declared first, and no e-mail told of that was not written.
+    expect((await port.all("withdrawals")).length).toBe(1);
+    expect(textOf(main())).not.toMatch(/mail/i);
+    await press(control(main().querySelector(".row.wrap")!, "Your membership"));
+    says("You withdrew from Studio on Tue 12 Jan.");
+    says("€37.93 went back the way it came.");
+    says("€37.93 given back");
+  });
+  it("keeps a withdrawal on record when the payment service is away, and asks to press again", async () => {
+    const { port } = await open("membership", "noor");
+    const real = port.memberships.withdraw;
+    port.memberships.withdraw = () => Promise.reject(new Refused(409, "PUBLIC_MEMBERSHIP_REFUSED", "x", { reason: "service-away" }));
+    await press(control(main(), "Withdraw"));
+    await press(control(main(), "Withdraw now"));
+    says("Your withdrawal is on record");
+    says("your membership has not ended yet and no money is on its way");
+    // It is still said when they come back, and the second press declares nothing twice.
+    await press(control(main(), /^Keep/));
+    await refresh();
+    await draw(<MemberApp />);
+    says("Your withdrawal is on record");
+    port.memberships.withdraw = real;
+    await press(control(main(), "Try again"));
+    await press(control(main(), "Withdraw now"));
+    says("You have withdrawn from Studio");
+    expect((await port.all("withdrawals")).length).toBe(1);
   });
   it("changes to a dearer level at once, for the sum Adminium says", async () => {
     await open("membership", "jonas");

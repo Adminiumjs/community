@@ -9,10 +9,10 @@ import { readNotices, readThread, readThreads, writeToTeam } from "../data/join/
 import { sendCancel, sendWithdrawal } from "../data/join/forms.ts";
 import { join, readRequest, type JoinForm } from "../data/join/joining.ts";
 import { leave } from "../data/join/leaving.ts";
-import { hadTrial, readHeld, stands } from "../data/join/membership.ts";
-import { readNextOpen, readShop, readTeam } from "../data/join/offer.ts";
+import { firstCharge, hadTrial, mailed, readContractMails, readHeld, stands, type ContractMail } from "../data/join/membership.ts";
+import { noOrder, readNextOpen, readShop, readTeam } from "../data/join/offer.ts";
 import { order, type Order } from "../data/join/paying.ts";
-import { giveBack } from "../data/join/withdraw.ts";
+import { declare, giveBack } from "../data/join/withdraw.ts";
 import { KEY } from "../manifest/build.ts";
 import { ENGINES, ok, until } from "../testing/contract-harness.ts";
 import { communityOn, DAY, refusal, why, type Person, type Row } from "../testing/community.ts";
@@ -39,17 +39,28 @@ describe.skipIf(why !== null)(`joining, paying and leaving${why === null ? "" : 
         for (const p of people) await at.again(p);
       };
       const shop = (p: Person) => readShop(p.port);
-      const wants = async (p: Person, level: Row, startNow = true): Promise<Order> => ({ level: (await shop(p)).levels.find((l) => l.id === String(level["id"]))!, startNow, legalVersion: "1", locale: "en-US" });
+      const wants = async (p: Person, level: Row, startNow = true): Promise<Order> => ({ level: (await shop(p)).levels.find((l) => l.id === String(level["id"]))!, startNow, legalVersion: (await p.port.legal()).version, locale: "en-US" });
       const contracts = async (p: Person) => (await at.rows("memberships")).filter((m) => String(m["person_id"]) === p.id);
       const periods = async (p: Person) => { const own = (await contracts(p)).map((m) => String(m["id"])); return (await at.rows("membership_periods")).filter((x) => own.includes(String(x["membership_id"]))); };
       const payments = async (p: Person) => { const own = (await periods(p)).map((x) => String(x["id"])); return (await at.rows("payments")).filter((x) => own.includes(String(x["period_id"]))); };
       /** What somebody does on the payment service's page. */
       const onThePage = async (url: string, action: string) => ok(await at.owner.caller.post(`/pay/api/demo/membership/${new URL(url, at.base).pathname.split("/").filter((x) => x !== "").at(-1)!}`, { action }));
       const held = async (p: Person) => (await readHeld(p.port)).find((h) => stands(h.mine))!;
+      /** An e-mail about their membership, once a page may say that it went. */
+      const written = (p: Person, kind: ContractMail) => until(async () => {
+        await at.later(at.now() + 61_000);
+        const [row] = (await contracts(p)).slice(-1);
+        return mailed(await readContractMails(p.port), kind, String(row!["id"])) === "sent" ? true : undefined;
+      }, `the e-mail "${kind}" to be sent`, 60_000, 1000);
+      const publish = async (texts: Record<string, string>) => {
+        for (const [kind, body] of Object.entries(texts)) ok(await at.owner.caller.put(`/api/v1/legal/apps/${KEY}/drafts/${kind}`, { body }));
+        ok(await at.owner.caller.post(`/api/v1/legal/apps/${KEY}/publish`, {}));
+      };
       const joins = async (p: Person, form: Partial<JoinForm>, how: "open" | "approval" | "invitation") => join(p.port, p.id, { ...FORM, name: `${p.key} Fisk`, ...form }, how, 1000);
 
       beforeAll(async () => {
         settingsId = (await at.rows("settings"))[0]!["id"];
+        await publish({ privacy: "What we keep.", terms: "What you buy.", withdrawal_info: "Fourteen days." });
         // A dearer level at once is the owner's switch in Adminium.
         const { tables } = ok(await at.owner.caller.get<{ data: { tables: { settings: { id: string; version: number; appKey: string } }[] } }>("/api/v1/payments/memberships")).data;
         const { id, version } = tables.find((x) => x.settings.appKey === KEY)!.settings;
@@ -129,8 +140,12 @@ describe.skipIf(why !== null)(`joining, paying and leaving${why === null ? "" : 
         const sum = giveBack(mine.mine, mine.periods, mine.earlyStart, at.now());
         expect(sum.used!.days).toBeGreaterThan(5);
         expect(sum.back).toBeLessThan(49);
+        // Their word first, once, however often they press.
+        await declare(buyer.port, mine);
+        await declare(buyer.port, mine);
+        expect(await buyer.port.all("withdrawals")).toHaveLength(1);
+        expect((await held(buyer)).withdrewAt).not.toBeNull();
         await buyer.port.memberships.withdraw(mine.mine.id);
-        // What the demo service gives back stands in Adminium's own list only, never in the community's tables.
         await at.later(at.now() + 61_000);
         interface Line { kind: string; amount: string; group: string; state: string; flag: { code: string } | null }
         let seen: Line[] = [];
@@ -141,6 +156,10 @@ describe.skipIf(why !== null)(`joining, paying and leaving${why === null ? "" : 
         }, "the money to go back", 60_000, 2000).catch((cause: unknown) => { throw new Error(`${String(cause)}: ${JSON.stringify(seen)}`); });
         expect(back.map((r) => Number(r.amount))).toEqual([sum.back]);
         expect((await buyer.port.memberships.mine()).memberships.filter(stands)).toEqual([]);
+        // The page says what went back, and speaks of the e-mail once there is one.
+        const after = await until(async () => { const h = (await readHeld(buyer.port))[0]!; return h.periods.some((x) => x.back > 0) ? h : undefined; }, "the sum on their page", 60_000, 1000);
+        expect(after.periods.reduce((n, x) => n + x.back, 0)).toBeCloseTo(sum.back, 2);
+        await written(buyer, "withdrawn");
         // Then nothing keeps them.
         expect(await refusal(buyer.port.memberships.withdraw(mine.mine.id))).not.toBe("nothing refused");
       });
@@ -250,12 +269,54 @@ describe.skipIf(why !== null)(`joining, paying and leaving${why === null ? "" : 
       });
 
       it("free days are free once", async () => {
-        const tried = await at.level("Tried", { trial_days: 7 });
+        const tried = await at.level("Tried", { trial_days: 7, joining_fee: "10.00" });
         const tries = await at.member("tries", tried);
         expect((await held(tries)).mine.status).toBe("trialing");
         expect(await payments(tries)).toEqual([]);
+        await written(tries, "welcome");
+        // The first charge, as the page names it: the price and the joining fee, on the day the free ones end.
+        const shown = await held(tries);
+        expect([shown.nextPrice, firstCharge(shown)]).toEqual([19, 29]);
+        await daysOn(7.1, tries);
+        const paid = await until(async () => { const all = await payments(tries); return all.length > 0 ? all : undefined; }, "the first charge", 60_000, 1000);
+        expect(paid.reduce((n, x) => n + Number(x["amount"]), 0)).toBe(29);
+        expect(firstCharge(await held(tries))).toBeNull();
         expect(await hadTrial(tries.port)).toBe(true);
         expect(await hadTrial(climber.port)).toBe(false);
+      });
+
+      it("one that begins in fourteen days is confirmed by e-mail at once, and its first charge is named", async () => {
+        const later = await at.member("later", harbour, false);
+        await written(later, "welcome");
+        const shown = await held(later);
+        expect([shown.mine.status, firstCharge(shown)]).toEqual(["scheduled", 19]);
+      });
+
+      it("nobody is sold what stays shut to them: not somebody banned, nor somebody who never said they are of age", async () => {
+        const out = await at.account("out", true);
+        await joins(out, {}, "open");
+        const what = await wants(out, harbour!);
+        await at.decide(out, "banned");
+        expect((await order(out.port, what)).to).toBe("out");
+        const nobody = await at.account("nobody", true);
+        expect((await order(nobody.port, what)).to).toBe("out");
+        expect([await contracts(out), await contracts(nobody)]).toEqual([[], []]);
+      });
+
+      it("a level that opens nothing, or without the text on withdrawing, is shown and not sold", async () => {
+        const who = await at.account("texts", true);
+        await joins(who, {}, "open");
+        await at.level("Hollow");
+        const hollow = (await shop(who)).levels.find((l) => l.name === "Hollow")!;
+        expect(noOrder(await shop(who), hollow)).toBe("empty");
+        const what = await wants(who, harbour!);
+        expect((await order(who.port, { ...what, level: hollow })).to).toBe("empty");
+        // The terms alone are not enough.
+        await publish({ withdrawal_info: "" });
+        const now = await shop(who);
+        expect([now.levels.map((l) => l.name).includes("Harbour"), noOrder(now, what.level)]).toEqual([true, "texts"]);
+        expect((await order(who.port, what)).to).toBe("texts");
+        expect(await contracts(who)).toEqual([]);
       });
     });
 });

@@ -116,6 +116,7 @@ describe("pausing and banning", () => {
     const { world } = await open("mara", "Ban");
     expect(textOf(dialog())).toContain("Oskar is out now.");
     expect(textOf(dialog())).toMatch(/End now and pay back the unused days: €\d/);
+    expect(textOf(dialog())).toContain("a day that has begun counts as used");
     const ban = control(dialog(), /^Ban and pay back/) as HTMLButtonElement;
     expect(ban.disabled).toBe(true);
     await press(field(dialog(), "Remove it"));
