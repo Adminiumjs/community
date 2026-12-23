@@ -54,7 +54,7 @@ export const SURFACE_NAV = [
   { id: "t-events", path: "events", view: "events", side: "staff", icon: "calendar-days", labelKey: "team.events", requires: "table:@events:read" },
   { id: "t-library", path: "library", view: "library", side: "staff", icon: "library", labelKey: "team.library", requires: "table:@library_items:read" },
   { id: "reports", path: "reports", view: "reports", side: "staff", icon: "flag", labelKey: "team.reports", requires: "table:@reports:read" },
-  { id: "t-levels", path: "levels", view: "levels", side: "staff", icon: "layers", labelKey: "team.levels", requires: "table:@levels:update" },
+  { id: "t-levels", path: "levels", view: "levels", side: "staff", icon: "layers", labelKey: "team.levels", requires: "table:@levels:read" },
   { id: "settings", path: "settings", view: "settings", side: "staff", icon: "settings", labelKey: "team.settings", requires: "table:@settings:update" },
   { id: "approve", path: "approve", view: "approve", side: "staff", icon: "door-open", labelKey: "team.approve", requires: "table:@admissions:update" },
   { id: "t-messages", path: "messages", view: "messages", side: "staff", icon: "inbox", labelKey: "team.messages", requires: "table:@threads:read" },
