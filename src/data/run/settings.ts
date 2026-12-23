@@ -59,14 +59,14 @@ export interface Question { id: string; question: string; required: boolean; act
 export interface JoiningNow { questions: Question[]; invitations: Invitation[]; levels: Row[]; spacesForAll: { id: string; name: string }[]; opened: { levelId: string; spaceId: string }[]; waiting: number }
 export async function readJoining(port: TeamPort): Promise<JoiningNow> {
   const today = dayIn(new Date(port.now()).toISOString(), port.zone());
-  const [questions, invitations, levels, spaces, opens, applied] = await Promise.all([port.rows("join_questions"), port.rows("invitations"), port.rows("levels"), port.rows("spaces"), port.rows("level_spaces"), port.rows("admissions", { where: [{ column: "state", op: "eq", value: "applied" }] })]);
+  const [questions, invitations, levels, spaces, opens, applied] = await Promise.all([port.rows("join_questions"), port.rows("invitations"), port.rows("levels"), port.rows("spaces"), port.rows("level_spaces"), port.page("admissions", { where: [{ column: "state", op: "eq", value: "applied" }], limit: 1 })]);
   return {
     questions: questions.map((q) => ({ id: String(q["id"]), question: str(q["question"]) ?? "", required: yes(q["required"]), active: yes(q["active"]), position: num(q["position"]) ?? 0 })).sort((a, b) => a.position - b.position || Number(a.id) - Number(b.id)),
     invitations: invitations.map((r) => invitationOf(r, today)).sort((a, b) => Number(b.works) - Number(a.works) || Number(b.id) - Number(a.id)),
     levels: levels.filter((l) => yes(l["active"])),
     spacesForAll: spaces.filter((s) => s["access"] === "all" && s["door"] === "in" && s["kind"] !== "members").map((s) => ({ id: String(s["id"]), name: str(s["name"]) ?? "" })),
     opened: opens.map((o) => ({ levelId: String(o["level_id"]), spaceId: String(o["space_id"]) })),
-    waiting: applied.length,
+    waiting: applied.total,
   };
 }
 /** So many questions a member is asked at most. */
@@ -86,13 +86,13 @@ export async function moveToLevels(port: TeamPort, now: JoiningNow, spaceIds: re
 
 export interface RulesNow { current: { id: string; version: number; body: string; from: string | null } | null; draft: { id: string; body: string; what: string } | null; members: number }
 export async function readRules(port: TeamPort): Promise<RulesNow> {
-  const [rows, admissions] = await Promise.all([port.rows("house_rules"), port.rows("admissions", { where: [{ column: "state", op: "in", value: ["active", "paused"] }] })]);
+  const [rows, admissions] = await Promise.all([port.rows("house_rules"), port.page("admissions", { where: [{ column: "state", op: "in", value: ["active", "paused"] }, { column: "let_in_at", op: "not_null" }], limit: 1 })]);
   const newest = (state: string) => rows.filter((r) => r["state"] === state).sort((a, b) => (num(b["version"]) ?? 0) - (num(a["version"]) ?? 0))[0];
   const [now, next] = [newest("current"), newest("draft")];
   return {
     current: now === undefined ? null : { id: String(now["id"]), version: num(now["version"]) ?? 1, body: str(now["body"]) ?? "", from: str(now["from_on"])?.slice(0, 10) ?? null },
     draft: next === undefined ? null : { id: String(next["id"]), body: str(next["body"]) ?? "", what: str(next["what_changed"]) ?? "" },
-    members: admissions.filter((a) => str(a["let_in_at"]) !== null).length,
+    members: admissions.total,
   };
 }
 export async function saveRulesDraft(port: TeamPort, now: RulesNow, body: string, what: string): Promise<string> {

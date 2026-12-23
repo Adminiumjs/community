@@ -10,13 +10,13 @@ import { useI18n } from "../../../../i18n/index.tsx";
 import { useFormat } from "../../../../i18n/useFormat.tsx";
 import type { TeamPort } from "../../../../staff/port.ts";
 import { tell } from "../../../../staff/state.ts";
-import { Ask, Read, usePeople, useSave } from "./shared.tsx";
+import { Ask, Read, useCounted, useSave } from "./shared.tsx";
 
 export const RulesPart = ({ port }: { port: TeamPort }) => <Read read={() => readRules(port)}>{(now) => <Rules key={now.current?.id ?? "none"} port={port} now={now} />}</Read>;
 function Rules({ port, now }: { port: TeamPort; now: RulesNow }) {
   const { t } = useI18n();
   const f = useFormat();
-  const people = usePeople();
+  const counted = useCounted();
   const save = useSave();
   const [body, setBody] = useState(now.draft?.body ?? now.current?.body ?? "");
   const [what, setWhat] = useState(now.draft?.what ?? "");
@@ -40,7 +40,7 @@ function Rules({ port, now }: { port: TeamPort; now: RulesNow }) {
         <Btn kind="primary" large disabled={same} busy={save.busy} onClick={press}>{t("rn.putInForce")}</Btn>
         <Btn large disabled={body.trim() === "" || same || save.busy} onClick={() => void save.run(() => saveRulesDraft(port, now, body, what), () => tell(t("rn.draftKept")))}>{t("rn.keepDraft")}</Btn>
       </div>
-      {sure ? <Ask title={t("rn.putInForceTitle")} label={t("rn.putInForce")} busy={save.busy} failed={save.failed} onClose={() => setSure(false)} onDo={() => void save.run(() => publishRules(port, now, body, what), () => { setSure(false); tell(t("rn.rulesStand")); })}><p>{now.members === 0 ? t("rn.rulesNobody") : t("rn.rulesTold", { people: people(now.members) })}</p></Ask> : null}
+      {sure ? <Ask title={t("rn.putInForceTitle")} label={t("rn.putInForce")} busy={save.busy} failed={save.failed} onClose={() => setSure(false)} onDo={() => void save.run(() => publishRules(port, now, body, what), () => { setSure(false); tell(t("rn.rulesStand")); })}><p>{now.members === 0 ? t("rn.rulesNobody") : counted(now.members, "rn.rulesTold")}</p></Ask> : null}
     </div>
   );
 }

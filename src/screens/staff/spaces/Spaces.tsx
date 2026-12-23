@@ -5,9 +5,9 @@
 import type { TeamScreenProps } from "../../../app/screens.ts";
 import { teamHref } from "../../../app/address.ts";
 import { Back, Btn, Go, Tag } from "../../../components/ui.tsx";
-import { readLevels } from "../../../data/run/levels.ts";
 import { readSpaces, type SpaceLine, type SpacesNow } from "../../../data/run/spaces.ts";
-import { firstName, whoSees } from "../../../data/run/who.ts";
+import { whoSees } from "../../../data/run/crowd.ts";
+import { firstName } from "../../../data/run/who.ts";
 import { Nothing } from "../../../components/States.tsx";
 import { useI18n } from "../../../i18n/index.tsx";
 import { Face } from "../../../staff/Face.tsx";
@@ -24,7 +24,7 @@ export function useSeen(now: SpacesNow): (s: SpaceLine) => string {
   const names = useNames();
   return (s) => {
     if (!s.rules.open) return t("rn.onlyTeam");
-    const n = whoSees(now.people, s.rules).see.length;
+    const n = whoSees(now.crowd, s.rules).see;
     if (s.rules.access === "all") return t("rn.seenAll", { people: people(n) });
     const levels = now.levels.filter((l) => s.rules.levels.includes(l.id)).map((l) => l.name);
     if (s.rules.access === "levels") return levels.length === 0 ? t("rn.seenNobody") : t("rn.seenLevels", { levels: names([...new Set(levels)]), people: people(n) });
@@ -78,11 +78,11 @@ export default function Spaces({ port, rest }: TeamScreenProps) {
   const add = port.me().can("spaces", "create") ? <Btn icon="plus" onClick={() => goTeam("space", "new")}>{t("rn.newSpace")}</Btn> : undefined;
   return (
     <Page title={t("team.spaces")} actions={add}>
-      <Read read={() => Promise.all([readSpaces(port), readLevels(port)])}>
-        {([now, levels]) => {
+      <Read read={() => readSpaces(port)}>
+        {(now) => {
           // Nothing chosen: on a wide screen the first one stands open beside the list.
           const line = isNew ? null : (now.spaces.find((s) => s.id === rest) ?? (rest === null ? now.spaces[0] : undefined));
-          const editor = line === undefined ? <Nothing title={t("state.notFound")}>{t("state.notFoundSub")}</Nothing> : <SpaceEditor key={line?.id ?? "new"} port={port} now={now} levels={levels} line={line} />;
+          const editor = line === undefined ? <Nothing title={t("state.notFound")}>{t("state.notFoundSub")}</Nothing> : <SpaceEditor key={line?.id ?? "new"} port={port} now={now} line={line} />;
           return (
             <div className="rn-two">
               <div className={rest === null ? undefined : "not-phone"}><List port={port} now={now} openId={line?.id ?? null} /></div>

@@ -6,9 +6,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Sheet } from "../../../../components/Sheet.tsx";
 import { Loading, Note, Offline } from "../../../../components/States.tsx";
 import { Btn, Find, Icon } from "../../../../components/ui.tsx";
-import type { Someone } from "../../../../data/run/who.ts";
+import { findPeople } from "../../../../data/run/crowd.ts";
 import { smaller } from "../../../../data/talk/smaller.ts";
 import { PICTURE_BYTES, pictureProblem, PICTURE_TYPES } from "../../../../data/talk/upload.ts";
+import type { MessageKey } from "../../../../i18n/en.ts";
 import { useI18n } from "../../../../i18n/index.tsx";
 import { Face } from "../../../../staff/Face.tsx";
 import type { TeamPort } from "../../../../staff/port.ts";
@@ -97,21 +98,32 @@ export function PictureField({ port, table, column, label, hint, value, square =
   );
 }
 
-/** Somebody by name: typed, then chosen from who fits. */
-export function PickPerson({ port, people, onPick }: { port: TeamPort; people: readonly Someone[]; onPick: (p: Someone) => void }) {
+/** Somebody by name: typed, then chosen from who fits. The server looks, so it holds with some thousand people. */
+export function PickPerson({ port, skip, onPick }: { port: TeamPort; /** Who is not offered. */ skip: (id: string) => boolean; onPick: (p: { id: string; name: string | null }) => void }) {
   const { t } = useI18n();
   const [asked, setAsked] = useState("");
-  const fits = people.filter((p) => (p.name ?? "").toLowerCase().includes(asked.trim().toLowerCase()));
+  const [typed, setTyped] = useState("");
+  // One question for a word, not one for each letter.
+  useEffect(() => {
+    const wait = setTimeout(() => setTyped(asked), 250);
+    return () => clearTimeout(wait);
+  }, [asked]);
+  const held = useAsync(() => findPeople(port, typed), [typed]);
+  const fits = held.status === "ready" ? held.value.people.filter((p) => !skip(p.id)) : [];
   return (
     <div className="col">
       <Find label={t("rn.findPerson")} value={asked} onChange={setAsked} />
-      <ul className="rn-people">
-        {fits.slice(0, 50).map((p) => (
-          <li key={p.id}><Btn kind="quiet" onClick={() => onPick(p)}><span className="row"><Face port={port} name={p.name} personId={p.id} size={32} />{p.name ?? t("rn.noName")}</span></Btn></li>
-        ))}
-      </ul>
-      {fits.length === 0 ? <p className="mu">{t("rn.nobodyFits")}</p> : null}
-      {fits.length > 50 ? <p className="mu s">{t("rn.moreFit")}</p> : null}
+      {held.status === "loading" ? <Loading /> : held.status === "error" ? <Offline onRetry={held.reload} /> : (
+        <>
+          <ul className="rn-people">
+            {fits.map((p) => (
+              <li key={p.id}><Btn kind="quiet" onClick={() => onPick(p)}><span className="row"><Face port={port} name={p.name} personId={p.id} size={32} />{p.name ?? t("rn.noName")}</span></Btn></li>
+            ))}
+          </ul>
+          {fits.length === 0 ? <p className="mu">{t("rn.nobodyFits")}</p> : null}
+          {held.value.more ? <p className="mu s">{t("rn.moreFit")}</p> : null}
+        </>
+      )}
     </div>
   );
 }
@@ -126,6 +138,14 @@ export const useNames = () => {
 export const usePeople = () => {
   const { t } = useI18n();
   return (n: number): string => t(n === 1 ? "rn.onePerson" : "rn.people", { n });
+};
+
+/** Words that say how many people: each has a second form, with "1" at the end of its key, for one person alone. */
+type Counted = { [K in MessageKey]: `${K}1` extends MessageKey ? K : never }[MessageKey];
+export const useCounted = () => {
+  const { t } = useI18n();
+  const people = usePeople();
+  return (n: number, key: Counted, more: Record<string, string | number> = {}): string => t(n === 1 ? `${key}1` : key, { people: people(n), ...more });
 };
 
 /** A step that wants a second look: what it does, the button that does it, and the way back. */
