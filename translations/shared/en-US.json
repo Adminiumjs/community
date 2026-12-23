@@ -61,8 +61,6 @@
   "signin.errCode": "Type the six digits from the e-mail.",
   "signin.errEmail": "Type your whole address, like name@example.com.",
   "signin.expired": "That link or code does not work any more. Ask for a new one.",
-  "signin.keep": "Keep me signed in on this device",
-  "signin.keepSub": "Only on a device of your own.",
   "signin.locked": "Too many tries. Wait a quarter of an hour, then ask for a new code.",
   "signin.noMail": "The community cannot send e-mails right now. Try again later.",
   "signin.other": "Use another address",
@@ -106,5 +104,11 @@
   "team.spaces": "Spaces",
   "team.start": "Getting started",
   "team.today": "Today",
-  "team.write": "Write to members"
+  "team.write": "Write to members",
+  "signin.stayAsk": "How long should this sign-in last?",
+  "signin.stay": "Stay signed in on this device",
+  "signin.once": "Only this time",
+  "signin.staySub": "Stay signed in only on a device of your own.",
+  "signin.linkTitle": "Your link is here",
+  "signin.linkSub": "One press and you're in. Do you want to stay signed in?"
 }
