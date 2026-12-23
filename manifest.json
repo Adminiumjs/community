@@ -3020,6 +3020,40 @@
             }
           },
           {
+            "ref": "said_mark",
+            "type": "int",
+            "label": {
+              "en-US": "What was decided (1 no, 2 yes)",
+              "de-DE": "Wie entschieden wurde (1 Nein, 2 Ja)",
+              "fr-FR": "Ce qui a été décidé (1 non, 2 oui)",
+              "da-DK": "Hvad der blev besluttet (1 nej, 2 ja)",
+              "cs-CZ": "Jak bylo rozhodnuto (1 ne, 2 ano)",
+              "ar-EG": "القرار (1 لا، 2 نعم)",
+              "zh-CN": "作出的决定（1 拒绝，2 同意）",
+              "zh-TW": "作出的決定（1 拒絕，2 同意）"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "refused_at"
+                  },
+                  {
+                    "if": [
+                      {
+                        "isNull": "let_in_at"
+                      },
+                      0,
+                      2
+                    ]
+                  },
+                  1
+                ]
+              }
+            }
+          },
+          {
             "ref": "answers_until",
             "type": "timestamptz",
             "label": {
@@ -3056,16 +3090,13 @@
                     ]
                   }
                 },
-                "on": [
-                  {
-                    "column": "let_in_at",
-                    "filled": true
-                  },
-                  {
-                    "column": "refused_at",
-                    "filled": true
-                  }
-                ],
+                "on": {
+                  "column": "said_mark",
+                  "values": [
+                    1,
+                    2
+                  ]
+                },
                 "strict": true
               }
             }

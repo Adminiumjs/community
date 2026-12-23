@@ -64,6 +64,14 @@ describe.skipIf(why !== null)(`what is kept, and for how long${why === null ? ""
         await until(async () => ((await at.rows("outbox")).filter((m) => ["invited", "refused"].includes(String(m["kind"])) && m["status"] === "sent").length >= 3 ? true : undefined), "the e-mails", 60_000, 1000);
       }, 900_000);
 
+      it("the yes or the no says the day the answers go", async () => {
+        const days = async (key: string) => {
+          const a = await at.row("admissions", row[key]!["id"]);
+          const from = String(a["refused_at"] ?? a["let_in_at"]);
+          return Math.round((Date.parse(String(a["answers_until"])) - Date.parse(from)) / DAY);
+        };
+        for (const [key, about] of [["no", 90], ["after", 30], ["short", 30], ["long", 200]] as const) expect(Math.abs((await days(key)) - about), key).toBeLessThanOrEqual(1);
+      });
       it("ninety days on, the words and the card of whoever was not let in are gone; whoever was let in keeps the card, and the answers as long as the settings said at the yes", async () => {
         await daysOn(93);
         const of = async (table: string) => (await at.rows(table)).map((r) => String(r["admission_id"]));
@@ -83,7 +91,7 @@ describe.skipIf(why !== null)(`what is kept, and for how long${why === null ? ""
         const id = row["long"]!["id"];
         const before = await at.row("admissions", id);
         const settings = (await at.rows("settings"))[0]!;
-        await at.set("settings", settings["id"], { answers_days: 400 });
+        await at.set("settings", settings["id"], { answers_days: 300 });
         const pause = await at.make("decisions", { person_id: before["person_id"], admission_id: id, reason: "Three warnings", days: 7 });
         await at.set("decisions", pause["id"], { state: "paused" });
         expect(await at.row("admissions", id)).toMatchObject({ state: "paused", answers_until: before["answers_until"] });

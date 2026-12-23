@@ -86,14 +86,17 @@ export const ADMISSIONS: Table = table(
     // What the team remembers about somebody. On no page of the member; the copy of one's own data has it, as the law wants.
     text("staff_note", 1000, "Notes, only the team sees this", { ...opt, rules: { personal: true } }),
     at("refused_at", "Not let in", { ...opt, rules: stampNow("state", ["refused"], { strict: true, clearOnBack: true }) }),
+    // Which of the two was said. A pause and its end leave it as it is, so they are no second yes.
+    int("said_mark", "What was decided (1 no, 2 yes)", { default: 0, rules: { formula: { if: [{ isNull: "refused_at" }, { if: [{ isNull: "let_in_at" }, 0, 2] }, 1] } } }),
     // How long the answers to the questions while joining are kept: the community says it for whoever came in; a request that was
-    // refused goes whole, ninety days after the no. Set once, by the yes or the no.
+    // refused goes whole, ninety days after the no. It hangs on the mark and not on the state: the mark is worked out once the
+    // moment of the yes or the no stands in the row, and the day is counted from that moment.
     at("answers_until", "Answers deleted from", {
       ...opt,
       rules: {
         stamp: {
           set: { moment: { column: "refused_at", time: "00:00", plus: { days: 90 }, or: [{ column: "let_in_at", time: "00:00", plus: { days: setting("answers_days") } }] } },
-          on: [{ column: "let_in_at", filled: true }, { column: "refused_at", filled: true }],
+          on: { column: "said_mark", values: [1, 2] },
           strict: true,
         },
       },
