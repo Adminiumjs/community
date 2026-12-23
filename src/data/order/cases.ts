@@ -96,6 +96,8 @@ export interface Thing extends Ref {
   spaceId: string | null;
   space: string | null;
   state: "shown" | "hidden" | "removed" | "taken_back" | "emptied";
+  /** Removed, and Adminium still lets it come back. */
+  comesBack: boolean;
   said: Said;
   /** For an answer the post first; the thing itself is one of them. */
   thread: Said[];
@@ -104,6 +106,8 @@ export interface Thing extends Ref {
   /** Who wrote it: a member, or a colleague, or nobody who is still here. */
   by: { kind: "member"; person: Someone } | { kind: "team"; name: string; userId: string | null } | { kind: "gone" };
 }
+/** So long a removed post can be put back: Adminium refuses it later (`states.ts`), before its words are emptied. */
+const COMES_BACK = 360 * 86_400_000;
 const AROUND = { before: 12, after: 6 };
 
 export async function readThing(port: TeamPort, ref: Ref): Promise<Thing | null> {
@@ -137,7 +141,7 @@ export async function readThing(port: TeamPort, ref: Ref): Promise<Thing | null>
   const colleague = own.team ? team.find((c) => c.cardId === idOf(row["team_id"])) : undefined;
   if (person !== null && own.name === null) own.name = person.gone ? null : person.name;
   return {
-    ...ref, spaceId, space: str(space?.["name"]), state: own.state as Thing["state"], said: own, thread: near.map((x) => (x.target === ref.target && String(x.r["id"]) === ref.id ? own : lineOf(x))), more: said.length - near.length,
+    ...ref, spaceId, space: str(space?.["name"]), state: own.state as Thing["state"], comesBack: own.state === "removed" && port.now() - Date.parse(String(row["removed_at"])) < COMES_BACK, said: own, thread: near.map((x) => (x.target === ref.target && String(x.r["id"]) === ref.id ? own : lineOf(x))), more: said.length - near.length,
     by: own.team ? { kind: "team", name: colleague?.name ?? "", userId: colleague?.userId ?? null } : person === null || person.gone ? { kind: "gone" } : { kind: "member", person },
   };
 }
@@ -251,8 +255,8 @@ export async function readCase(port: TeamPort, rest: string, picked: Ref | null 
     case "thing":
       ref = began.ref;
   }
-  // Only a report that names nothing is told by hand what it is about.
-  if (picked !== null && (first === undefined || refOf(first) === null)) ref = picked;
+  // Somebody of the team has just said what a report from outside is about.
+  if (picked !== null) ref = picked;
   const thing = ref === null ? null : await readThing(port, ref);
   if (began.kind === "thing" && thing === null) return null;
   // A link that leads to nothing any more: the report stands by itself, and whoever decides picks the post.

@@ -71,14 +71,12 @@ function Whole({ port, one, other, onPicked }: { port: TeamPort; one: Case; othe
   const take = async (ref: Ref) => {
     setFinding(false);
     setPickFailed(false);
-    // Kept on the report where that is allowed; else it stands on the decision.
-    if (mayPick(port) && report?.open === true) {
-      try {
-        const found = await readThing(port, ref);
-        if (found !== null) await pick(port, report.id, found);
-      } catch {
-        setPickFailed(true);
-      }
+    // Kept on the report, for whoever looks at it next. Where that fails it still stands on the decision.
+    try {
+      const found = await readThing(port, ref);
+      if (found !== null) await pick(port, report!.id, found);
+    } catch {
+      setPickFailed(true);
     }
     onPicked(ref);
   };
@@ -98,11 +96,11 @@ function Whole({ port, one, other, onPicked }: { port: TeamPort; one: Case; othe
               <Part title={t("or.r.whatWrote")}>{report.note === null && report.quote === null ? <p className="mu">{t("or.r.noWords")}</p> : <p className="or-quote" dir="auto">“{report.note ?? report.quote}”</p>}</Part>
               {report.link === null ? null : <LinkLine link={report.link} />}
               {report.quote !== null ? <p className="mu">{t("or.r.wordsGone")}</p> : <p className="mu">{t("or.r.noMatch")}</p>}
-              {report.open ? <Btn icon="search" className="start" onClick={() => setFinding(true)}>{t("or.r.pick")}</Btn> : null}
+              {mayPick(report) ? <Btn icon="search" className="start" onClick={() => setFinding(true)}>{t("or.r.pick")}</Btn> : null}
             </section>
           ) : <p className="mu">{t("or.r.wordsGone")}</p>}
           {pickFailed ? <Note tone="warn" icon="triangle-alert" alert>{t("or.r.pickFailed")}</Note> : null}
-          {thing !== null && report?.link != null && report.about === null ? <Btn kind="quiet" className="start" onClick={() => setFinding(true)}>{t("or.r.pickOther")}</Btn> : null}
+          {thing !== null && objection === null && mayPick(report) ? <Btn kind="quiet" className="start" onClick={() => setFinding(true)}>{t("or.r.pickOther")}</Btn> : null}
         </div>
         <div className="or-stack">
           <Facts port={port} one={one} police={police} closed={closed} />

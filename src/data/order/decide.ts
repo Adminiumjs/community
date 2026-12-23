@@ -6,7 +6,7 @@ import type { TeamPort } from "../../staff/port.ts";
 import { Refused } from "../core/port.ts";
 import type { Row } from "../core/rows.ts";
 import { usualStep } from "../core/usual.ts";
-import { columnOf, otherThan, readNamer, type Case, type Thing } from "./cases.ts";
+import { columnOf, otherThan, readNamer, type Case, type ReportLine, type Thing } from "./cases.ts";
 
 export const REASON_MOST = 1000;
 /** A hiding has less room for its reason than a decision. */
@@ -18,7 +18,7 @@ export type Step = "no_action" | "hidden_now" | "kept_hidden" | "put_back" | "re
 /** Steps that are about the person, not about the words. */
 export const ABOUT_PERSON: ReadonlySet<Step> = new Set(["warned", "paused", "banned"]);
 
-/** The steps there are for these words, now: what is hidden can come back, what is gone can't go again, and nobody shuts a colleague out. */
+/** The steps there are for these words, now: what is hidden or removed can come back, what is gone can't go again, and nobody shuts a colleague out. */
 export function stepsFor(thing: Thing | null, inTeam: boolean): Step[] {
   if (thing === null) return ["no_action"];
   const person = thing.by.kind === "member" && !inTeam ? thing.by.person : null;
@@ -29,6 +29,7 @@ export function stepsFor(thing: Thing | null, inTeam: boolean): Step[] {
     case "hidden": return ["kept_hidden", "put_back", "removed", ...steps];
     // Only a member's words can be hidden: what the team wrote stands or goes.
     case "shown": return ["no_action", ...(thing.by.kind === "member" ? (["hidden_now"] as const) : []), "removed", ...steps];
+    case "removed": return ["no_action", ...(thing.comesBack ? (["put_back"] as const) : []), ...steps];
     default: return ["no_action", ...steps];
   }
 }
@@ -142,16 +143,14 @@ export async function typeInOrder(port: TeamPort, order: { note: string; link: s
   const row = await port.create("reports", { source: "police", reason: "illegal", note: order.note.trim() === "" ? null : order.note.trim().slice(0, 2000), link: order.link.trim() === "" ? null : order.link.trim().slice(0, 500), good_faith: true });
   return String(row["id"]);
 }
-/** Whether this person may write on the report itself what it is about. For everybody else the pick stands on the decision. */
-export const mayPick = (port: TeamPort): boolean => port.me().role === "owner";
+/** A report from outside carries a link, an order by the police not even that: whoever looks at it says what it is about, until it is decided. A member's names it already. */
+export const mayPick = (report: ReportLine | undefined): boolean => report !== undefined && report.open && report.source !== "member";
 export async function pick(port: TeamPort, reportId: string, thing: Thing): Promise<void> {
   await port.update("reports", reportId, { target: thing.target, space_id: thing.spaceId, ...linksOf(thing) });
 }
 
 // ── objections ──
-/** What was removed can come back once Adminium lets it (`states.ts`); until then the person may write it again. */
-export const REMOVED_COMES_BACK: boolean = false;
-/** What an objection that is right undoes: words, a pause or a ban, or nothing that can be undone. */
+/** What an objection that is right undoes: words, a pause or a ban, or nothing that can be undone. `removed`: too long ago to come back. */
 export type Undo = { what: "words" } | { what: "pause" | "ban"; admissionId: string } | { what: "removed" } | { what: "nothing" };
 export function undoOf(one: Case): Undo {
   const { thing } = one;
@@ -161,7 +160,7 @@ export function undoOf(one: Case): Undo {
     return admission?.state === decision.state && one.lastOnPerson === decision.id ? { what: decision.state === "paused" ? "pause" : "ban", admissionId: admission.id } : { what: "nothing" };
   if (thing === null || thing.target === "card") return { what: "nothing" };
   if (thing.state === "hidden") return { what: "words" };
-  if (thing.state === "removed") return { what: REMOVED_COMES_BACK ? "words" : "removed" };
+  if (thing.state === "removed") return { what: thing.comesBack ? "words" : "removed" };
   return { what: "nothing" };
 }
 /** Closes the objection, and takes back what can be taken back. Closing comes first: of two answers one counts. */
