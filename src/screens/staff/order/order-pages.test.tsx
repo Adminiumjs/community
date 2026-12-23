@@ -46,8 +46,8 @@ describe("a report", () => {
     expect(textOf(page)).toContain("Mara decided this");
     expect(textOf(page)).toContain("Removed. Nobody can open it.");
     await press(control(page, "Decide again"));
+    // Nothing was broken: no rule has to be named.
     await press(field(page, /^Put it back/));
-    await press(field(page, RULE));
     await type(why(page), "Read again: it is harmless.");
     await press(control(page, "Decide"));
     expect(textOf(page)).not.toContain("Removed. Nobody can open it.");

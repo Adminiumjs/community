@@ -5,6 +5,7 @@
  */
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { SEARCH } from "../app/features.ts";
 import { readMe, readSpaces, type Me, type Space } from "../data/core/community.ts";
 import type { MemberPort } from "../data/core/port.ts";
 import { ban, pause, readStanding, settle, type Along } from "../data/order/ban.ts";
@@ -45,13 +46,13 @@ describe.skipIf(why !== null)(`keeping order${why === null ? "" : `, skipped: ${
       const verdict = (step: Verdict["step"], more: Partial<Verdict> = {}): Verdict => ({ ...RULE, step, ...more });
       const caseOf = async (who: Staff, rest: string) => (await readCase(who.port, rest))!;
       const state = async (table: string, id: string) => (await at.row(table, id))["state"];
-      /** Where somebody can come across a post: the feed, its own address, the search and what is pinned. */
+      /** Where somebody can come across a post: the feed, its own address, and the search once Adminium lets a member search. */
       const seen = async (port: MemberPort, id: string, word: string) => {
         const has = (rows: Row[]) => rows.some((r) => String(r["id"]) === id);
-        return { feed: has((await port.page("feed", { limit: 50 })).rows), itself: (await port.one("one_post", id).catch(() => null)) !== null, search: has((await port.page("feed", { limit: 20, search: word })).rows) };
+        return { feed: has((await port.page("feed", { limit: 50 })).rows), itself: (await port.one("one_post", id).catch(() => null)) !== null, ...(SEARCH ? { search: has((await port.page("feed", { limit: 20, search: word })).rows) } : {}) };
       };
-      const NOWHERE = { feed: false, itself: false, search: false };
-      const EVERYWHERE = { feed: true, itself: true, search: true };
+      const NOWHERE = { feed: false, itself: false, ...(SEARCH ? { search: false } : {}) };
+      const EVERYWHERE = { feed: true, itself: true, ...(SEARCH ? { search: true } : {}) };
       const reported = async (who: Person, post: string, reason: "rude" | "spam" = "rude") => {
         await sendFromInside(who.port, { target: "post", id: post, spaceId: open }, reason, "");
         return String((await at.rows("reports")).filter((r) => String(r["post_id"]) === post).at(-1)!["id"]);
@@ -188,7 +189,7 @@ describe.skipIf(why !== null)(`keeping order${why === null ? "" : `, skipped: ${
           await decide(ben!.port, await caseOf(ben!, report), verdict("removed"));
           expect(await state("posts", id)).toBe("removed");
           for (const who of [reader!, keeper!]) expect(await seen(who.port, id, "Lighthouse"), who.key).toEqual(NOWHERE);
-          expect(await seen(writer!.port, id, "Lighthouse")).toMatchObject({ feed: false, search: false });
+          expect(await seen(writer!.port, id, "Lighthouse")).toMatchObject({ feed: false });
           // A page that still shows it as it was may not decide on it any more.
           const stale = await caseOf(cleo!, report);
           expect(stale.thing).toMatchObject({ state: "removed", comesBack: true });

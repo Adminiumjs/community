@@ -189,6 +189,7 @@
   "or.g.decide": "Decide",
   "or.g.toPause": "Next: for how long",
   "or.g.toBan": "Next: what happens then",
+  "or.g.sayWhy": "Say why. No rule is needed for this.",
   "or.g.missing": "Choose the rule and the step, and say why.",
   "or.s.usual": "usual here",
   "or.s.no_action": "Nothing",

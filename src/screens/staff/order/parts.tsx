@@ -49,7 +49,9 @@ export const useRule = () => {
 // ── the ground ──
 export interface Draft { law: boolean; picked: number | null; own: string; reason: string }
 export const startOf = (reason: string | null): Draft => ({ law: reason === "illegal" || reason === "intimate" || reason === "copyright", picked: null, own: "", reason: "" });
-export function groundFrom(d: Draft, rules: Case["rules"]): Ground | null {
+/** `clears`: nothing was broken, so no rule is named and none has to be. */
+export function groundFrom(d: Draft, rules: Case["rules"], clears = false): Ground | null {
+  if (clears) return d.reason.trim() === "" ? null : { law: false, rule: "", version: null, reason: d.reason };
   const lines = rules?.lines ?? [];
   const rule = d.law || lines.length === 0 ? d.own.trim() : d.picked === null ? "" : (lines[d.picked] ?? "");
   return rule === "" || d.reason.trim() === "" ? null : { law: d.law, rule, version: d.law ? null : (rules?.version ?? null), reason: d.reason };
@@ -129,7 +131,7 @@ export function MailSheet({ who, community, kind, state, ground, more, busy, onS
           <div className="card col or-mail" lang={tag} dir="ltr">
             <p className="s mu">{t("or.m.from", { community, email: who.email ?? "" })}</p>
             <h3>{put(text.h)}</h3>
-            {lines.map(([k, v]) => <p key={k} dir="auto"><b className="b">{k}: </b>{v}</p>)}
+            {lines.filter(([, v]) => v !== "").map(([k, v]) => <p key={k} dir="auto"><b className="b">{k}: </b>{v}</p>)}
             {text.b.map((b) => <p key={b}>{put(b)}</p>)}
             {text.button === undefined ? null : <p className="b" style={{ textDecoration: "underline" }}>{put(text.button)}</p>}
           </div>

@@ -275,7 +275,8 @@ function Decide({ port, one, police, onDone }: { port: TeamPort; one: Case; poli
   // Nobody reads why nothing follows; the team does.
   const quiet = chosen === "no_action" || person === null;
   const ruled: Draft = police ? { ...draft, law: true, own: draft.own.trim() === "" ? "" : t("or.p.rule", { number: draft.own.trim() }) } : draft;
-  const ground = groundFrom(ruled, one.rules);
+  const clears = chosen === "no_action" || chosen === "put_back";
+  const ground = groundFrom(ruled, one.rules, clears);
   const asksWords = chosen === "warned" && thing !== null && thing.target !== "card" && (thing.state === "shown" || thing.state === "hidden");
   const ready = chosen !== null && ground !== null && (!asksWords || remove !== null);
   const label: Record<Step, MessageKey> = { no_action: "or.s.no_action", hidden_now: "or.s.hidden_now", kept_hidden: "or.s.kept_hidden", put_back: "or.s.put_back", removed: "or.s.removed", warned: "or.s.warned", paused: "or.s.paused", banned: "or.s.banned", card_emptied: "or.s.card_emptied" };
@@ -321,7 +322,7 @@ function Decide({ port, one, police, onDone }: { port: TeamPort; one: Case; poli
           </>
         )}
       </div>
-      {ready || (toSheet && ground !== null) ? null : <p className="s mu">{t("or.g.missing")}</p>}
+      {ready || (toSheet && ground !== null) ? null : <p className="s mu">{t(clears ? "or.g.sayWhy" : "or.g.missing")}</p>}
       {police ? <p className="s mu">{t("or.p.real")}</p> : null}
       {mail && person !== null && ground !== null && chosen !== null ? <MailSheet who={person} community={community} kind={chosen === "hidden_now" ? "hidden" : "decided"} state={chosen} ground={ground} busy={state === "busy"} onSend={() => void send()} onClose={() => setMail(false)} {...(asksWords && remove === "remove" ? { more: <p className="mu">{t("or.m.second")}</p> } : {})} /> : null}
       {sheet !== null && person?.admission != null ? <BanFor port={port} person={{ id: person.id, name: person.name ?? "", admissionId: person.admission.id }} one={one} reportId={one.reports[0]?.id ?? null} draft={ruled} start={sheet} onClose={(id) => { setSheet(null); if (id !== null) onDone(); }} /> : null}
