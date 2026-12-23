@@ -102,8 +102,9 @@ describe.skipIf(why !== null)(`what e-mail says${why === null ? "" : `, skipped:
         expect(is.money.priceConsent).toBe(false);
         expect(Date.parse(String(is.row["price_moves_at"])) - at.now()).toBeGreaterThan(29 * 24 * HOUR);
         expect(is.mails).toHaveLength(1);
-        const letter = await until(async () => (await at.mails()).find((m) => /Until then you pay what you pay now/.test(m.text)), "the letter", 30_000, 500).catch(async (error: unknown) => {
-          throw new Error(`${String(error)}\n${(await at.mails()).slice(-6).map((m) => `${m.subject}\n${m.text.slice(0, 400)}`).join("\n---\n")}`);
+        // What does not go out the first time goes half a minute later, on the server's clock.
+        const letter = await until(async () => { await at.later(at.now() + MINUTE); return (await at.mails()).find((m) => /Until then you pay what you pay now/.test(m.text)); }, "the letter", 60_000, 1000).catch(async (error: unknown) => {
+          throw new Error(`${String(error)}\n${(await at.mails()).slice(-6).map((m) => `${m.subject}\n${m.text.slice(0, 400)}`).join("\n---\n")}\n${await at.lateMail()}`);
         });
         expect(letter.text).toMatch(/From [^{]*\d{4}, Harbour costs €23\.00\./);
         expect(letter.subject).toMatch(/Harbour costs €23\.00 from [^{]*\d{4}$/);

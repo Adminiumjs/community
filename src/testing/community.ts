@@ -126,6 +126,11 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}, 
    */
   const told = async (person: Person, kind: string): Promise<number> => (await rows("outbox")).filter((m) => String(m["person_id"]) === person.id && m["kind"] === kind && m["status"] === "sent").length;
   /** The e-mails of a kind as they went out, to whomever. */
+  /** E-mails the server did not get out the first time, or not yet, and why. */
+  const lateMail = async (): Promise<string> => {
+    const { data } = ok(await owner.caller.get<{ data: { kind: string; status: string; attempts: number; lastError: string | null }[] }>("/api/v1/jobs?kind=email.send&limit=100"));
+    return data.filter((job) => job.attempts > 1 || job.lastError !== null || job.status !== "succeeded").map((job) => `${job.status} after ${String(job.attempts)}: ${job.lastError ?? "no reason given"}`).join("\n");
+  };
   const letters = async (subject: RegExp) => (await mails()).filter((m) => subject.test(m.subject));
 
   // ── the members' side ──
@@ -301,9 +306,11 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}, 
   afterAll(async () => {
     const odd = booted?.log().split("\n").filter((line) => /"level":(50|60)/.test(line)) ?? [];
     if (odd.length > 0) console.warn(engine, "errors in the server's log:", odd.length, odd.slice(0, 4).join("\n").slice(0, 3000));
+    const late = booted === undefined ? "" : await lateMail().catch(() => "");
+    if (late !== "") console.warn(engine, "e-mails that did not go out at once:", late.slice(0, 1500));
     await booted?.stop();
   });
 
-  return { base, owner, now, later, again, iso, url, rows, row, make, set, upload, mails, told, letters, visitor, account, asks, admissionOf, member, buys, ask, door, write, edit, list, decide, space, level, hire, portOf, log: () => up().log() };
+  return { base, owner, now, later, again, iso, url, rows, row, make, set, upload, mails, told, letters, lateMail, visitor, account, asks, admissionOf, member, buys, ask, door, write, edit, list, decide, space, level, hire, portOf, log: () => up().log() };
 }
 export type Community = ReturnType<typeof communityOn>;
