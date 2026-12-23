@@ -30,10 +30,10 @@ async function look(world: World, view: StaffView) {
 describe("a look at a page of the team, with the frame around it", () => {
   const worlds = { "nobody in it": () => new World({ empty: true }), "the sample": () => new World(), "some hundreds more": () => crowded(new World(), 400) };
   for (const [name, make] of Object.entries(worlds))
-    it.each(["today", "start", "spaces", "write"] as const)(`${name}: %s`, async (view) => {
+    it.each(["today", "start", "spaces", "write", "levels", "members"] as const)(`${name}: %s`, async (view) => {
       const cost = await look(make(), view);
-      // The start list shows ten faces, each a picture of its own.
-      const most = view === "start" && name !== "nobody in it" ? MOST + 10 : MOST;
+      // The start list shows ten faces and the members a page of twenty-four, each a picture of its own.
+      const most = name === "nobody in it" ? MOST : MOST + (view === "start" ? 10 : view === "members" ? 24 : 0);
       if (process.env["SAY"] !== undefined) process.stderr.write(`${name} ${view} ${JSON.stringify(cost)}\n`);
       expect(cost.first).toBeLessThanOrEqual(most);
       expect(cost.again).toBeLessThanOrEqual(cost.first);

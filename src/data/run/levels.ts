@@ -11,6 +11,8 @@
 import type { MoneyPanel, TeamPort } from "../../staff/port.ts";
 import { addDays, dayIn } from "../../i18n/format.ts";
 import { idOf, num, str, yes, type Row } from "../core/rows.ts";
+import { oneOf } from "../people/ask.ts";
+import { countOf, IN } from "./crowd.ts";
 import { BOUND } from "./who.ts";
 
 export type Period = "day" | "week" | "month" | "year";
@@ -49,10 +51,13 @@ export interface LevelsNow {
 }
 
 export async function readLevels(port: TeamPort): Promise<LevelsNow> {
-  const [levels, opens, spaces, memberships, admissions, settings, notices, about, offers] = await Promise.all([
+  const [levels, opens, spaces, memberships, asked, settings, notices, about, offers] = await Promise.all([
     port.rows("levels"), port.rows("level_spaces"), port.rows("spaces"),
     port.rows("memberships", { where: [{ column: "status", op: "in", value: BOUND }] }),
-    port.rows("admissions", { where: [{ column: "state", op: "in", value: ["active", "paused"] }] }),
+    port.ask({
+      admitted: { table: "admissions", where: [oneOf("state", ["active", "paused"]), { column: "let_in_at", op: "not_null" }], count: true },
+      held: { table: "memberships", where: [oneOf("status", BOUND), oneOf("person_id.standing", IN)], count: true },
+    }),
     port.rows("settings", { most: 1 }),
     port.rows("change_notices", { where: [{ column: "state", op: "eq", value: "sent" }] }), port.rows("notice_levels"), port.rows("offer_copies"),
   ]);
@@ -68,7 +73,9 @@ export async function readLevels(port: TeamPort): Promise<LevelsNow> {
       members: memberships.filter((m) => String(m["level_id"]) === id).map((m) => ({ rowId: String(m["id"]), personId: String(m["person_id"]), bought: num(offers.find((o) => String(o["id"]) === String(m["offer_id"]))?.["price"]), movesAt: str(m["price_moves_at"]) })),
     };
   });
-  const bound = new Set(lines.flatMap((l) => l.members.map((m) => m.personId)));
+  const holders = lines.flatMap((l) => l.members.map((m) => m.personId));
+  /** Somebody may hold two levels and is one person all the same. */
+  const twice = holders.length - new Set(holders).size;
   return {
     levels: lines.sort((a, b) => a.sort - b.sort || a.price - b.price),
     spaces: spaces.filter((s) => s["kind"] !== "members").sort((a, b) => (num(a["position"]) ?? 0) - (num(b["position"]) ?? 0)).map((s) => ({ id: String(s["id"]), name: str(s["name"]) ?? "", access: str(s["access"]) ?? "invited", open: s["door"] === "in" })),
@@ -82,7 +89,7 @@ export async function readLevels(port: TeamPort): Promise<LevelsNow> {
       })
       .sort((a, b) => a.from.localeCompare(b.from)),
     settings: settings[0] ?? {},
-    without: admissions.filter((a) => str(a["let_in_at"]) !== null && !bound.has(String(a["person_id"]))).length,
+    without: Math.max(0, countOf(asked["admitted"]) - countOf(asked["held"]) + twice),
   };
 }
 

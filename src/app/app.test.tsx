@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { TEAM_MENU } from "../staff/nav.ts";
 import { SURFACE_NAV, SURFACE_PARAMS, type MemberView, type StaffView } from "../surface-nav.ts";
 import { clean, control, draw, openMember, openTeam, press, settle, textOf } from "../testing/render.tsx";
+import { keepWay, keptWay } from "./way.ts";
 import { sampleMember } from "../data/sample/memory.ts";
 import { app, EMPTY, go, lapse, refresh } from "../state/app.ts";
 import { leadsNowhere } from "./address.ts";
@@ -101,6 +102,16 @@ describe("the link in the mail", () => {
     const once = await arrive(() => Promise.resolve(true));
     await press(control(once.page, "Only this time"));
     expect(once.enter).toHaveBeenCalledWith({ token: "a-token" }, false);
+  });
+  it("leads to where they were going when they had to sign in, once", async () => {
+    keepWay({ view: "membership", rest: null });
+    const { page } = await arrive(() => Promise.resolve(true));
+    await press(control(page, "Only this time"));
+    // Nobody really came in here, so the page leads to signing in, and from there on to it.
+    expect(app.get().after).toEqual({ view: "membership", rest: null });
+    expect(keptWay()).toBeNull();
+    keepWay({ view: "membership", rest: null }, Date.now() - 21 * 60_000);
+    expect(keptWay()).toBeNull();
   });
   it("keeps the link when no answer came, and asks for a new one when it is used up", async () => {
     let answer: () => Promise<boolean> = () => Promise.reject(new Error("no line"));

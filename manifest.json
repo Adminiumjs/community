@@ -5037,6 +5037,56 @@
             }
           },
           {
+            "ref": "agreed_fee",
+            "type": "money",
+            "label": {
+              "en-US": "Joining fee as agreed",
+              "de-DE": "Aufnahmegebühr wie vereinbart",
+              "fr-FR": "Frais d'adhésion convenus",
+              "da-DK": "Indmeldelsesgebyr som aftalt",
+              "cs-CZ": "Vstupní poplatek podle dohody",
+              "ar-EG": "رسوم الانضمام المتفق عليها",
+              "zh-CN": "约定入会费",
+              "zh-TW": "約定入會費"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "level_id",
+                "from": "joining_fee",
+                "mode": "always"
+              }
+            }
+          },
+          {
+            "ref": "first_sum",
+            "type": "money",
+            "label": {
+              "en-US": "First payment",
+              "de-DE": "Erste Zahlung",
+              "fr-FR": "Premier paiement",
+              "da-DK": "Første betaling",
+              "cs-CZ": "První platba",
+              "ar-EG": "الدفعة الأولى",
+              "zh-CN": "首次付款",
+              "zh-TW": "首次付款"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "add": [
+                  "agreed_price",
+                  {
+                    "coalesce": [
+                      "agreed_fee",
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
             "ref": "own_price",
             "type": "money",
             "label": {
@@ -6138,6 +6188,40 @@
                   "table": "settings",
                   "column": "currency"
                 }
+              }
+            }
+          },
+          {
+            "ref": "fee_mark",
+            "type": "int",
+            "label": {
+              "en-US": "Is the joining fee",
+              "de-DE": "Ist die Aufnahmegebühr",
+              "fr-FR": "Frais d'adhésion",
+              "da-DK": "Er indmeldelsesgebyret",
+              "cs-CZ": "Je vstupní poplatek",
+              "ar-EG": "هي رسوم الانضمام",
+              "zh-CN": "为入会费",
+              "zh-TW": "為入會費"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "eq": [
+                      "kind",
+                      "fee"
+                    ]
+                  },
+                  1,
+                  {
+                    "div": [
+                      1,
+                      0
+                    ]
+                  }
+                ]
               }
             }
           },
@@ -24493,7 +24577,8 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Below is what you bought, with the terms it was made under. Keep this e-mail."
+                  "Below is what you bought, with the terms it was made under. Keep this e-mail.",
+                  "It goes on by itself, payment after payment, until you cancel."
                 ]
               }
             },
@@ -24502,7 +24587,7 @@
               "id": "starts",
               "data": {
                 "paras": [
-                  "It starts on {{membership.starts_at.date}}. {{membership.agreed_price.money}} is charged for the first time on that day. Until then you can withdraw and pay nothing."
+                  "It starts on {{membership.starts_at.date}}. {{membership.first_sum.money}} is charged for the first time on that day. Until then you can withdraw and pay nothing."
                 ]
               },
               "showWhen": {
@@ -24539,11 +24624,11 @@
               "id": "fee",
               "data": {
                 "paras": [
-                  "Joining fee, once, charged with your order or with the first payment: {{membership.level.joining_fee.money}}"
+                  "Joining fee, once: {{membership.agreed_fee.money}}"
                 ]
               },
               "showWhen": {
-                "var": "membership.level.joining_fee"
+                "var": "membership.agreed_fee"
               }
             },
             {
@@ -24698,7 +24783,8 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Unten steht, was du gekauft hast, mit den Bedingungen, die dafür gelten. Heb diese E-Mail auf."
+                  "Unten steht, was du gekauft hast, mit den Bedingungen, die dafür gelten. Heb diese E-Mail auf.",
+                  "Es geht von selbst weiter, Zahlung für Zahlung, bis du kündigst."
                 ]
               }
             },
@@ -24707,7 +24793,7 @@
               "id": "starts",
               "data": {
                 "paras": [
-                  "Sie beginnt am {{membership.starts_at.date}}. An diesem Tag werden zum ersten Mal {{membership.agreed_price.money}} abgebucht. Bis dahin kannst du widerrufen und zahlst nichts."
+                  "Sie beginnt am {{membership.starts_at.date}}. An diesem Tag werden zum ersten Mal {{membership.first_sum.money}} abgebucht. Bis dahin kannst du widerrufen und zahlst nichts."
                 ]
               },
               "showWhen": {
@@ -24744,11 +24830,11 @@
               "id": "fee",
               "data": {
                 "paras": [
-                  "Aufnahmegebühr, einmalig, abgebucht mit deiner Bestellung oder mit der ersten Zahlung: {{membership.level.joining_fee.money}}"
+                  "Aufnahmegebühr, einmalig: {{membership.agreed_fee.money}}"
                 ]
               },
               "showWhen": {
-                "var": "membership.level.joining_fee"
+                "var": "membership.agreed_fee"
               }
             },
             {
@@ -24905,7 +24991,7 @@
       "locales": {
         "en-US": {
           "subject": "Payment received: {{period.amount.money}}",
-          "preheader": "{{period.ref}}, {{period.starts_on}} to {{period.ends_on}}",
+          "preheader": "{{period.level_name}}, {{period.ref}}",
           "blocks": [
             {
               "block": "email.heading",
@@ -24919,9 +25005,22 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{period.level_name}}, from {{period.starts_on}} to {{period.ends_on}}."
+                  "{{period.level_name}}, {{period.ref}}."
                 ]
               }
+            },
+            {
+              "block": "email.text",
+              "id": "what",
+              "data": {
+                "paras": [
+                  "This is the joining fee. You pay it once."
+                ]
+              },
+              "showWhen": {
+                "var": "period.fee_mark"
+              },
+              "otherwise": "It pays for {{period.starts_on}} to {{period.ends_on}}."
             },
             {
               "block": "email.button",
@@ -24936,7 +25035,7 @@
         },
         "de-DE": {
           "subject": "Zahlung erhalten: {{period.amount.money}}",
-          "preheader": "{{period.ref}}, {{period.starts_on}} bis {{period.ends_on}}",
+          "preheader": "{{period.level_name}}, {{period.ref}}",
           "blocks": [
             {
               "block": "email.heading",
@@ -24950,9 +25049,22 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{period.level_name}}, vom {{period.starts_on}} bis zum {{period.ends_on}}."
+                  "{{period.level_name}}, {{period.ref}}."
                 ]
               }
+            },
+            {
+              "block": "email.text",
+              "id": "what",
+              "data": {
+                "paras": [
+                  "Das ist die Aufnahmegebühr. Du zahlst sie einmal."
+                ]
+              },
+              "showWhen": {
+                "var": "period.fee_mark"
+              },
+              "otherwise": "Sie gilt vom {{period.starts_on}} bis zum {{period.ends_on}}."
             },
             {
               "block": "email.button",
@@ -25549,7 +25661,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "We have your cancellation of {{membership.level.name}}. Nothing more is charged."
+                  "{{membership.level.name}} is cancelled. Nothing more is charged. If it was you who cancelled, this e-mail confirms it."
                 ]
               }
             },
@@ -25616,7 +25728,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Deine Kündigung von {{membership.level.name}} ist da. Es wird nichts mehr abgebucht."
+                  "{{membership.level.name}} ist gekündigt. Es wird nichts mehr abgebucht. Hast du selbst gekündigt, bestätigt dir das diese E-Mail."
                 ]
               }
             },

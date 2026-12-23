@@ -26,7 +26,7 @@ export function CancelSheet({ port, community, held, onClose, onDone }: { port: 
   };
   return (
     <Sheet title={t("jn.cancelAsk", { level: name })} onClose={onClose}>
-      <p className="jn-say">{day === null ? t("jn.cancelNoDay", { level: name }) : nothingYet ? t("jn.cancelFree", { level: name, day }) : t("jn.cancelDay", { level: name, day })}</p>
+      <p className="jn-say">{day === null ? t("jn.cancelNoDay", { level: name }) : nothingYet ? t(held.periods.some((p) => p.kind === "fee" && p.state === "paid") ? "jn.cancelFreeFee" : "jn.cancelFree", { level: name, day }) : t("jn.cancelDay", { level: name, day })}</p>
       {community === null ? null : <p>{community.freeJoining ? t("jn.afterFree") : t("jn.afterNothing")}</p>}
       {error === null ? null : <Note tone="danger" icon="circle-alert" alert>{error}</Note>}
       <div className="col" style={{ gap: 10 }}>

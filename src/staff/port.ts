@@ -65,9 +65,9 @@ export interface Reach {
   mails: boolean;
 }
 
-/** A membership as Adminium itself knows it, never as the community's copy says. */
 /** A payment of a membership as Adminium keeps it, to the minute. */
 export interface PanelPeriod { id: string; kind: "period" | "difference" | "fee" | "trial"; state: string; amount: number; startsAt: string; endsAt: string; /** The payment it came by, for giving it back; null where it was paid by hand. */ attemptId: string | null }
+/** A membership as Adminium itself knows it, never as the community's copy says. */
 export interface MoneyPanel {
   id: string;
   status: string;

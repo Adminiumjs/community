@@ -15,7 +15,7 @@ type OwnKind = Exclude<MailKind, "withdrawal">;
 
 const moment = (name: string) => `{{${name}.date}}, {{${name}.time}}`;
 /** `{PRICE}` is what new people pay. What this person pays is on their membership: `{THEIRS}`. */
-const MEMBERSHIP = { "{LEVEL}": "{{membership.level.name}}", "{PRICE}": "{{membership.level.price.money}}", "{THEIRS}": "{{membership.next_price.money}}", "{AGREED}": "{{membership.agreed_price.money}}", "{NEXTLEVEL}": "{{membership.next_level.name}}", "{NEXTPRICE}": "{{membership.next_level.price.money}}", "{STARTDAY}": "{{membership.starts_at.date}}", "{TRIALDAY}": "{{membership.trial_ends_at.date}}", "{RENEWDAY}": "{{membership.renews_at.date}}", "{PAIDTO}": "{{membership.paid_through}}", "{PRICEDAY}": "{{membership.price_moves_at.date}}" };
+const MEMBERSHIP = { "{LEVEL}": "{{membership.level.name}}", "{PRICE}": "{{membership.level.price.money}}", "{THEIRS}": "{{membership.next_price.money}}", "{AGREED}": "{{membership.agreed_price.money}}", "{FIRST}": "{{membership.first_sum.money}}", "{NEXTLEVEL}": "{{membership.next_level.name}}", "{NEXTPRICE}": "{{membership.next_level.price.money}}", "{STARTDAY}": "{{membership.starts_at.date}}", "{TRIALDAY}": "{{membership.trial_ends_at.date}}", "{RENEWDAY}": "{{membership.renews_at.date}}", "{PAIDTO}": "{{membership.paid_through}}", "{PRICEDAY}": "{{membership.price_moves_at.date}}" };
 const MARKS: Record<string, string> = {
   "{COMMUNITY}": "{{appName}}",
   "{REPORT}": "{{report.ref}}",
@@ -99,11 +99,12 @@ function blocks(kind: OwnKind, tag: Tag): Block[] {
       only("starts", "membership.starts_at", n.starts, n.startsNow),
       only("free", "membership.trial_ends_at", n.free),
       line("price", "membership.agreed_price", n.price, `{{membership.agreed_price.money}} · {{membership.level.period.label}}`),
-      line("fee", "membership.level.joining_fee", n.fee, "{{membership.level.joining_fee.money}}"),
+      line("fee", "membership.agreed_fee", n.fee, "{{membership.agreed_fee.money}}"),
       line("term", "membership.level.minimum_total", n.minimum, "{{membership.level.minimum_total.money}}"),
       line("opens", "membership.offer.opens", n.opens),
       line("offer", "membership.offer.text", n.gives),
     ],
+    receipt: [only("what", "period.fee_mark", n.forFee, n.forTime)],
     trial_ends: charge(n.afterTrial),
     renews: charge(n.renewal),
     ending: [only("paid", "membership.paid_through", n.runsTo), only("free", "membership.free_mark", n.freeTo), only("unbegun", "membership.unbegun_mark", n.neverBegan)],

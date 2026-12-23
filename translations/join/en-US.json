@@ -35,7 +35,7 @@
   "jn.seeLevels": "See the levels",
   "jn.freeStart": "It's free to start.",
   "jn.place": "There's a place for you.",
-  "jn.placeSub": "Somebody new comes to the table every week. Bring what you have.",
+  "jn.placeSub": "Come in when you like. Bring what you have.",
   "jn.joinFree": "Join for free",
   "jn.ask": "Ask to join",
   "jn.needInvite": "You need an invitation",
@@ -510,5 +510,6 @@
   "jn.declaredBack": "What is due to you goes back the way it came.",
   "jn.declaredLate": "We have your withdrawal of {day}",
   "jn.declaredLateSub": "It came after the 14 days in which you can withdraw. The team looks at it and writes to you.",
-  "jn.withdrawnPending": "A payment is still on its way. It goes back once it has arrived."
+  "jn.withdrawnPending": "A payment is still on its way. It goes back once it has arrived.",
+  "jn.cancelFreeFee": "{level} ends on {day}, and nothing more is charged. The joining fee is not part of the free days."
 }

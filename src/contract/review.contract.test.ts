@@ -72,7 +72,7 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
         const mail = await letter(who, "welcome", /Free days/, () => at.buys(who, free));
         expect(flat(mail)).toMatch(/It is free until [^{.]*\d{4}\. €19\.00 is charged for the first time then/);
         expect(flat(mail)).toContain("the free days cost nothing");
-        expect(flat(mail)).toContain("Joining fee, once, charged with your order or with the first payment: €10.00");
+        expect(flat(mail)).toContain("Joining fee, once: €10.00");
         const ending = await letter(who, "ending", /cancelled/, async () => who.port.memberships.cancel((await mine(who)).id, { locale: "en-US" }));
         expect(flat(ending)).toMatch(/Your free days run until [^{.]*\d{4}\. Then it ends, and nothing more is charged/);
       });

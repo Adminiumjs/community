@@ -110,7 +110,7 @@
   "signin.stayAsk": "Wie lange soll diese Anmeldung gelten?",
   "signin.stay": "Auf diesem Gerät angemeldet bleiben",
   "signin.once": "Nur dieses Mal",
-  "signin.staySub": "Bleib nur auf einem eigenen Gerät angemeldet.",
+  "signin.staySub": "Das gilt, bis du 14 Tage nicht hier warst. Wähl es nur auf einem eigenen Gerät.",
   "signin.linkTitle": "Dein Link ist da",
   "signin.linkSub": "Einmal drücken, und du bist drin. Willst du angemeldet bleiben?",
   "state.unloaded": "Dieser Teil der Seite wurde nicht geladen",

@@ -52,7 +52,7 @@ describe("an install with nothing in it", () => {
     const world = new World({ empty: true });
     const { page, port } = await openTeam("start", { as: "mara", world, reach: { open: false, address: null, mails: true } });
     expect(textOf(page.querySelector(".rn-step.yellow h3"))).toBe("Can people reach you?");
-    expect(control(page, "Open Public API").getAttribute("href")).toBe("/studio/public-api");
+    expect(control(page, "Open Server settings").getAttribute("href")).toBe("/studio/settings");
     expect(control(page, "Open Server settings").getAttribute("href")).toBe("/studio/settings");
     expect(has(page, "Make the link")).toBe(false);
     expect(textOf(page)).toContain("The link comes here once people can reach you.");

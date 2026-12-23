@@ -168,7 +168,7 @@ function ReachStep({ now, on }: { now: StartNow; on: boolean }) {
       </li>
     );
   const lines: { ok: boolean; yes: string; no: string; way: { href: string; label: string } }[] = reach === null ? [] : [
-    { ok: reach.open, yes: t("rn.reachOpen"), no: t("rn.reachShut"), way: { href: "/studio/public-api", label: t("rn.toPublicApi") } },
+    { ok: reach.open, yes: t("rn.reachOpen"), no: t("rn.reachShut"), way: { href: "/studio/settings", label: t("rn.toServer") } },
     { ok: reach.address !== null, yes: t("rn.reachAddress", { address: reach.address ?? "" }), no: t("rn.reachNoAddress"), way: { href: "/studio/settings", label: t("rn.toServer") } },
     { ok: reach.mails, yes: t("rn.reachMail"), no: t("rn.reachNoMail"), way: { href: "/studio/settings", label: t("rn.toServer") } },
   ];

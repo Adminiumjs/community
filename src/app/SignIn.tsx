@@ -11,6 +11,7 @@ import type { MessageKey } from "../i18n/en.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { app, go, refresh, useApp } from "../state/app.ts";
 import { hrefOf } from "./address.ts";
+import { keepWay, keptWay } from "./way.ts";
 import type { MemberScreenProps } from "./screens.ts";
 
 const looksLikeEmail = (s: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim());
@@ -67,7 +68,9 @@ export default function SignIn({ port }: MemberScreenProps) {
   const done = async () => {
     await refresh();
     app.set({ after: null, lapsed: false });
-    go(after?.view ?? "home", after?.rest ?? null);
+    const way = after ?? keptWay();
+    keepWay(null);
+    go(way?.view ?? "home", way?.rest ?? null);
   };
   useEffect(() => {
     if (link === null) return;
@@ -97,6 +100,7 @@ export default function SignIn({ port }: MemberScreenProps) {
 
   const send = () => run(async () => {
     await port.sendLink(email, locale);
+    keepWay(after);
     setCode("");
     setStep("code");
   });

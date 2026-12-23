@@ -111,6 +111,8 @@ export const MEMBERSHIPS_TABLE: Table = table(
     date("last_to", "Last charged to", { ...opt, rules: { rollup: { ...PERIODS, latest: { of: "ends_on", by: "created_at" } } } }),
     at("last_price_at", "Last charged on", { ...opt, rules: { rollup: { ...PERIODS, latest: { of: "created_at", by: "created_at" } } } }),
     at("price_moved_at", "A new price was agreed on", { ...opt, rules: { stamp: { set: "now", on: { column: "price_moves_at", filled: true } } } }),
+    money("agreed_fee", "Joining fee as agreed", { ...opt, rules: taken("level_id", "joining_fee") }),
+    money("first_sum", "First payment", { ...opt, rules: { formula: { add: ["agreed_price", zero("agreed_fee")] } } }),
     money("own_price", "Their price", { ...opt, rules: { formula: { if: [after("last_price_at", "agreed_at"), "last_price", "agreed_price"] } } }),
     // The next charge takes the level's present price: a new one was agreed to, was not charged yet, and is due by then.
     int("price_moves", "The new price is next", { ...opt, rules: { formula: filled("next_level_id", NOTHING, { if: [{ or: [{ isNull: "price_moved_at" }, after("last_price_at", "price_moved_at"), after("price_moves_at", "renews_at", 24)] }, NOTHING, 1] }) } }),
@@ -170,6 +172,7 @@ export const MEMBERSHIP_PERIODS: Table = table(
     money("amount", "Amount", { default: 0 }),
     money("due", "Still to pay", { default: 0 }),
     currency(),
+    int("fee_mark", "Is the joining fee", { ...opt, rules: { formula: { if: [{ eq: ["kind", "fee"] }, 1, NOTHING] } } }),
     money("paid_part", "Paid of it", { default: 0, rules: { formula: { if: [{ or: [{ eq: ["state", "paid"] }, { eq: ["state", "refunded"] }, { eq: ["state", "disputed"] }] }, "amount", 0] } } }),
     money("given_back", "Given back", { default: 0, rules: { rollup: { from: "payments", via: "period_id", sum: "refunded", where: { column: "voided", eq: false } } } }),
     choice("state", "Payment state", { due: "Payment due", paid: "Paid", refunded: "Refunded", disputed: "Disputed", void: "Void" }, { default: "due", tones: { due: "warn", paid: "pos", refunded: "neutral", disputed: "danger", void: "neutral" } }),

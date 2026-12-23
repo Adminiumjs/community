@@ -110,7 +110,7 @@
   "signin.stayAsk": "How long should this sign-in last?",
   "signin.stay": "Stay signed in on this device",
   "signin.once": "Only this time",
-  "signin.staySub": "Stay signed in only on a device of your own.",
+  "signin.staySub": "It lasts until you have not been here for 14 days. Choose it only on a device of your own.",
   "signin.linkTitle": "Your link is here",
   "signin.linkSub": "One press and you're in. Do you want to stay signed in?",
   "state.unloaded": "This part of the page did not load",
