@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 
 import type { TeamPort } from "../../staff/port.ts";
+import { sampleTeam, World } from "../sample/memory.ts";
 import { firstRun } from "./first-run.ts";
 import type { Row } from "./rows.ts";
 
@@ -14,6 +15,7 @@ function memory(can = true) {
     rows: async (t: string) => [...tables[t]!],
     create: async (t: string, values: Row) => {
       if (next >= breakAt) throw new Error("gone");
+      if (Object.keys(values).length === 0) throw new Error("at least one column");
       const row = { id: String(next++), ...values };
       tables[t]!.push(row);
       return row;
@@ -30,6 +32,12 @@ it("makes the settings and four spaces, once", async () => {
   expect(tables["settings"]).toHaveLength(1);
   expect(tables["spaces"]!.map((s) => s["name"])).toEqual(["Hello", "Talk", "News", "Members"]);
   expect(row!["members_space_id"]).toBe(tables["spaces"]![3]!["id"]);
+});
+it("sets up a community that has no row at all", async () => {
+  const port = sampleTeam({ world: new World({ empty: true }) });
+  await expect(port.create("settings", {})).rejects.toThrow();
+  const row = await firstRun(port, WORDS);
+  expect((await port.rows("spaces", { where: [{ column: "kind", op: "eq", value: "members" }] })).map((s) => s["id"])).toEqual([row!["members_space_id"]]);
 });
 it("finishes a first visit that broke off", async () => {
   const { port, tables, breakAfter } = memory();
