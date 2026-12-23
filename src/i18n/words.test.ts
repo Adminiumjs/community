@@ -1,8 +1,9 @@
 /** English and German have every word; an open language has none of its own making; no word sits in two parts. */
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { EN } from "./en.ts";
-import { fill, translator } from "./index.tsx";
+import { fill, richly, translator } from "./index.tsx";
 import { LANGUAGES } from "./locale.ts";
 import { MESSAGES, PARTS } from "./messages.ts";
 import { OPEN_LANGUAGES } from "./open.ts";
@@ -38,5 +39,10 @@ describe("the words", () => {
   it("a language with no words reads English, never a key", () => {
     expect(translator("pt-PT")("nav.home")).toBe("Home");
     expect(fill("{a} {b}", { a: 1 })).toBe("1 {b}");
+  });
+  it("a day cut short ends its sentence with one full stop", () => {
+    expect(fill("Bis {day}. Dann {day}, und {b}.", { day: "27. Jan." })).toBe("Bis 27. Jan. Dann 27. Jan., und {b}.");
+    expect(fill("Until {day}.", { day: "27 Jan" })).toBe("Until 27 Jan.");
+    expect(renderToStaticMarkup(richly("Dann am {day}. *Ja {day}.*", { day: "27. Jan." }))).toBe('Dann am <bdi class="num">27. Jan.</bdi> <b>Ja <bdi class="num">27. Jan.</bdi></b>');
   });
 });

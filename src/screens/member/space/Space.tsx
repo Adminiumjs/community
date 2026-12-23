@@ -125,6 +125,7 @@ function Talking({ port, community, me, spaces, space, head }: { head: ReactNode
           {found.length === 0 ? null : t("sp.hits", { n: found.length, words })} {older ? t("sp.searched", { n: feed.all.length }) : null}
         </p>
       ) : null}
+      {rows.length + pinned.length === 0 ? null : <h2 className="vh">{t("se.posts")}</h2>}
       {pinned.map((r) => <PinnedRow key={String(r["id"])} row={r} />)}
       {rows.length === 0 && pinned.length > 0 ? null : found.length === 0 ? (
         words !== "" ? <Nothing title={t("sp.noHit", { words, space: space.name })} action={<>{SEARCH ? <Btn onClick={() => go("search")}>{t("sp.everywhere")}</Btn> : null}<Btn onClick={() => setTyped("")}>{t("tk.clear")}</Btn></>} />

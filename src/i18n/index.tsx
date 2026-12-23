@@ -16,9 +16,11 @@ export type Rich = (key: MessageKey, params?: Record<string, ReactNode>) => Reac
 const RTL = new Set(["ar", "he", "fa", "ur"]);
 export const dirFor = (tag: string): "ltr" | "rtl" => (RTL.has(tag.split("-")[0]!.toLowerCase()) ? "rtl" : "ltr");
 
+/** A day that is cut short brings its own full stop ("27. Jan."): the sentence's own is then one too many. */
+const ended = (value: string, stop: string): string => (value.endsWith(".") ? value : value + stop);
 export function fill(raw: string, params?: Params): string {
   if (params === undefined) return raw;
-  return raw.replace(/\{(\w+)\}/g, (hole, name: string) => (name in params ? String(params[name]) : hole));
+  return raw.replace(/\{(\w+)\}(\.(?!\.))?/g, (hole, name: string, stop = "") => (name in params ? ended(String(params[name]), stop as string) : hole));
 }
 
 const loaded = new Map<string, Record<string, string>>();
@@ -36,7 +38,9 @@ export const Mono = ({ children }: { children: ReactNode }) => <bdi className="n
 /** `*so*` in a sentence is bold; `{name}` takes what was given. */
 export function richly(raw: string, params: Record<string, ReactNode> = {}): ReactNode {
   const holes = (text: string, at: string) =>
-    text.split(/(\{\w+\})/).map((part, i) => {
+    text.split(/(\{\w+\})/).map((part, i, parts) => {
+      const before = i === 0 ? undefined : params[/^\{(\w+)\}$/.exec(parts[i - 1]!)?.[1] ?? ""];
+      if (typeof before === "string" && before.endsWith(".") && /^\.(?!\.)/.test(part)) return part.slice(1);
       const name = /^\{(\w+)\}$/.exec(part)?.[1];
       if (name === undefined || !(name in params)) return part;
       const v = params[name];

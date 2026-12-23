@@ -75,9 +75,9 @@ function CardLine({ port, me, card, onSaved }: { port: MemberPort; me: Me; card:
   const { t } = useI18n();
   const [edits, setEdits] = useState(false);
   return (
-    <section className="row" style={{ gap: 18 }}>
+    <section className="row wrap" style={{ gap: 18 }}>
       <Face port={port} me={me} size={72} />
-      <div className="grow"><p className="b" dir="auto">{card?.name ?? me.name}</p><p className="mu" style={{ overflowWrap: "anywhere" }}><bdi>{me.email}</bdi></p></div>
+      <div style={{ flex: "1 1 180px", minWidth: 0 }}><p className="b" dir="auto">{card?.name ?? me.name}</p><p className="mu" style={{ overflowWrap: "anywhere" }}><bdi>{me.email}</bdi></p></div>
       {card === null ? null : <Btn icon="pencil" onClick={() => setEdits(true)}>{t("jn.editCard")}</Btn>}
       {edits && card !== null ? <EditCard port={port} card={card} onClose={(changed) => { setEdits(false); if (changed) onSaved(); }} /> : null}
     </section>
