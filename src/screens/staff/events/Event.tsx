@@ -1,13 +1,2 @@
-import type { TeamScreenProps } from "../../../app/screens.ts";
-import { Nothing } from "../../../components/States.tsx";
-import { useI18n } from "../../../i18n/index.tsx";
-import { Page } from "../../../staff/Frame.tsx";
-
-export default function Event(_: TeamScreenProps) {
-  const { t } = useI18n();
-  return (
-    <Page title={t("team.events")}>
-      <Nothing title={t("state.notYet")}>{t("state.notYetSub")}</Nothing>
-    </Page>
-  );
-}
+/** One event, or a new one, beside the list it belongs to. */
+export { default } from "./Events.tsx";
