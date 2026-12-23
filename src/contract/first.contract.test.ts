@@ -95,7 +95,7 @@ describe.skipIf(why !== null)(`the first weeks${why === null ? "" : `, skipped: 
 
         ok(await at.owner.caller.post("/api/v1/payments/apps/switch", { connectionId: (await at.owner.caller.get<{ connections: { id: string; name: string }[] }>("/api/v1/connections")).body.connections.find((c) => c.name === "northwind")!.id, appKey: KEY, enabled: true }));
         const sold = ok(await at.owner.caller.get<{ data: { tables: { settings: { id: string; version: number; appKey: string } }[] } }>("/api/v1/payments/memberships")).data.tables.find((t) => t.settings.appKey === KEY)!.settings;
-        ok(await at.owner.caller.patch("/api/v1/payments/memberships/settings", { id: sold.id, version: sold.version, change: { enabled: true, ways: ["provider"] } }));
+        ok(await at.owner.caller.patch("/api/v1/payments/memberships/settings", { id: sold.id, version: sold.version, change: { enabled: true, failedRule: "grace", graceDays: 7, ways: ["provider"] } }));
 
         iris = await at.account("iris", true);
         expect(await joins(iris, "Iris", null, "open")).toBe("in");

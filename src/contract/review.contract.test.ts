@@ -85,10 +85,10 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
           await who.port.make("withdrawals", { membership_id: String(row["id"]) });
           expect(await refusal(who.port.make("withdrawals", { membership_id: String(row["id"]) }))).not.toBe("nothing refused");
           await who.port.memberships.withdraw(id);
-          // What goes back of a rehearsed payment stays in Adminium's own books: a real one's is written into this row, as here.
+          // What goes back of a rehearsed payment stays in Adminium's own books; a real one's is written on its payment. So the sum
+          // comes by a payment at the desk that was given back: the way from there to the contract and the mail is the same.
           const [period] = (await at.rows("membership_periods")).filter((p) => String(p["membership_id"]) === String(row["id"]));
-          const paid = (await at.rows("payments")).find((p) => String(p["period_id"]) === String(period!["id"]))!;
-          await at.set("payments", paid["id"], { refunded: "18.39" });
+          await at.make("payments", { period_id: period!["id"], amount: "18.39", method: "bank", refunded: "18.39" });
         });
         const now = await until(async () => { const c = await contract(who); return Number(c["given_back"]) > 0 ? c : undefined; }, "the sum to stand on the contract", 20_000, 500);
         expect(now["status"]).toBe("ended");
