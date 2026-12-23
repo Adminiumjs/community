@@ -270,6 +270,11 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}, 
     if (level !== undefined) await make("level_spaces", { level_id: level["id"], space_id: made["id"] });
     return String(made["id"]);
   };
+  /** The space with the member list, as the owner's first visit makes it: without it no card is shown to anybody. */
+  const memberList = async (): Promise<void> => {
+    const [settings] = await rows("settings");
+    await set("settings", settings!["id"], { members_space_id: await space("Members", { kind: "members", post_door: "shut" }) });
+  };
   /** On sale, with the copy of its offer that whoever buys it keeps. */
   const level = async (name: string, more: Row = {}): Promise<Row> => {
     const made = await make("levels", { name, price: "19.00", period: "month", active: true, on_shop: true, ...more });
@@ -333,6 +338,6 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}, 
     await booted?.stop();
   });
 
-  return { base, owner, now, later, again, iso, url, rows, row, make, set, upload, mails, told, letters, lateMail, visitor, account, asks, admissionOf, member, buys, ask, door, write, edit, list, shot, decide, space, level, hire, portOf, log: () => up().log() };
+  return { base, owner, now, later, again, iso, url, rows, row, make, set, upload, mails, told, letters, lateMail, visitor, account, asks, admissionOf, member, buys, ask, door, write, edit, list, shot, decide, space, memberList, level, hire, portOf, log: () => up().log() };
 }
 export type Community = ReturnType<typeof communityOn>;

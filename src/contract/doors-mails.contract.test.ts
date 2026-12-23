@@ -34,6 +34,7 @@ describe.skipIf(why !== null)(`what e-mail says${why === null ? "" : `, skipped:
       const letter = (subject: RegExp) => until(async () => (await at.letters(subject)).at(-1), String(subject), 60_000, 1000);
 
       beforeAll(async () => {
+        await at.memberList();
         level = await at.level("Harbour");
         paid = await at.space("Paid", {}, level);
         invited = await at.space("Crew", { access: "invited" });
