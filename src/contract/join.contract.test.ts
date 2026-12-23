@@ -64,7 +64,8 @@ describe.skipIf(why !== null)(`joining, paying and leaving${why === null ? "" : 
       }, 900_000);
 
       it("a visitor sees the levels at their prices, and who sells them", async () => {
-        const visitor = await at.visitor();
+        // The demo payment service is there only for the owner who rehearses, so this visitor sits in their browser.
+        const visitor = await at.visitor("visitor", true);
         const seen = await shop(visitor);
         expect(seen.levels.map((l) => [l.name, l.price, l.opens.map((s) => s.name)]).sort()).toEqual([["Harbour", 19, ["Feedback"]], ["Studio", 49, ["Feedback"]]]);
         expect(seen.free.map((s) => s.name)).toEqual(["Hello"]);
@@ -122,7 +123,7 @@ describe.skipIf(why !== null)(`joining, paying and leaving${why === null ? "" : 
         await daysOn(6, buyer);
         const mine = await held(buyer);
         expect(mine.mine.actions).toContain("withdraw");
-        const sum = giveBack(mine.mine, mine.periods, mine.earlyStart, buyer.port.now());
+        const sum = giveBack(mine.mine, mine.periods, mine.earlyStart, at.now());
         expect(sum.used!.days).toBeGreaterThan(5);
         expect(sum.back).toBeLessThan(49);
         await buyer.port.memberships.withdraw(mine.mine.id);
@@ -193,7 +194,8 @@ describe.skipIf(why !== null)(`joining, paying and leaving${why === null ? "" : 
         const unknown = await sendCancel(visitor.port, { name: "Nobody", email: "nobody.at.all@community-members.dev", kind: "ordinary", reason: "", plan: null, endsOn: null }, "en-US");
         expect(Object.keys(known).sort()).toEqual(Object.keys(unknown).sort());
         expect(Math.abs(Date.parse(known.at) - at.now())).toBeLessThan(120_000);
-        await until(async () => ((await held(climber)).mine.status === "cancelling" ? true : undefined), "the cancel from the form", 60_000, 500);
+        await at.later(at.now() + 61_000);
+        await until(async () => ((await held(climber)).mine.status === "cancelling" ? true : undefined), "the cancel from the form", 60_000, 3000);
 
         const said = { name: "climber Legal-Name", email: climber.email, contract: "Studio" };
         await sendWithdrawal(visitor.port, said, "en-US", "one-press-one-key");
