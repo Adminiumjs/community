@@ -54,6 +54,8 @@
   "sell.noName": "Gib dieser Stufe zuerst einen Namen.",
   "sell.noPrice": "Eine Stufe im Verkauf braucht einen Preis.",
   "sell.noSeller": "Trag zuerst ein, wer verkauft: Name, Adresse und E-Mail, in den Einstellungen.",
+  "sell.noTexts": "Veröffentliche zuerst die AGB und den Text zum Widerruf, dann lässt sie sich verkaufen.",
+  "sell.opensNothing": "Kreuz zuerst einen Raum an, den sie öffnet. Niemand soll für nichts zahlen.",
   "sell.yearly": "Eine Stufe fürs Jahr lässt sich noch nicht verkaufen: Adminium kennt noch keine Kündigungsfrist von einem Monat nach dem ersten Jahr. Verkaufe sie bis dahin monatlich.",
   "signin.again": "Noch einmal schicken",
   "signin.code": "Die sechs Ziffern aus der E-Mail",

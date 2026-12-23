@@ -10,7 +10,7 @@ import { yes } from "../../../data/core/rows.ts";
 import { bringBack, changeOf, levelDraftOf, levelProblems, makeLevel, NEW_LEVEL, readLevels, saveLevel, takeOff, type LevelDraft, type LevelLine, type LevelsNow, type Period } from "../../../data/run/levels.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { Page } from "../../../staff/Frame.tsx";
-import type { TeamPort } from "../../../staff/port.ts";
+import type { Readiness, TeamPort } from "../../../staff/port.ts";
 import { goTeam, tell } from "../../../staff/state.ts";
 import { Ask, Read, usePeople, useSave } from "../settings/parts/shared.tsx";
 import { useWhyNot } from "./Levels.tsx";
@@ -23,12 +23,12 @@ export default function Level({ port, rest }: TeamScreenProps) {
   const isNew = rest === "new";
   const mayEdit = port.me().can("levels", "update");
   return (
-    <Read read={() => readLevels(port)}>
-      {(now) => {
+    <Read read={() => Promise.all([readLevels(port), port.readiness()])}>
+      {([now, ready]) => {
         const line = isNew ? null : (now.levels.find((l) => l.id === rest) ?? undefined);
         return (
           <Page title={line?.name ?? t(isNew ? "rn.aNewLevel" : "team.levels")} sub={<Back href={teamHref("levels")} onGo={() => goTeam("levels")}>{t("team.levels")}</Back>}>
-            {line === undefined || !mayEdit ? <Nothing title={t(mayEdit ? "state.notFound" : "rn.ownerSetsTitle")}>{t(mayEdit ? "state.notFoundSub" : "rn.ownerSets")}</Nothing> : <Form key={line?.id ?? "new"} port={port} now={now} line={line} />}
+            {line === undefined || !mayEdit ? <Nothing title={t(mayEdit ? "state.notFound" : "rn.ownerSetsTitle")}>{t(mayEdit ? "state.notFoundSub" : "rn.ownerSets")}</Nothing> : <Form key={line?.id ?? "new"} port={port} now={now} ready={ready} line={line} />}
           </Page>
         );
       }}
@@ -36,12 +36,12 @@ export default function Level({ port, rest }: TeamScreenProps) {
   );
 }
 
-function Form({ port, now, line }: { port: TeamPort; now: LevelsNow; line: LevelLine | null }) {
+function Form({ port, now, ready, line }: { port: TeamPort; now: LevelsNow; ready: Readiness | null; line: LevelLine | null }) {
   const { t } = useI18n();
   const mark = useMark();
   const people = usePeople();
   const problem = useProblem();
-  const whyNot = useWhyNot(now.settings);
+  const whyNot = useWhyNot(now, ready);
   const save = useSave();
   const [draft, setDraft] = useState<LevelDraft>(() => (line === null ? NEW_LEVEL : levelDraftOf(line, mark)));
   const [tried, setTried] = useState(false);
@@ -62,14 +62,14 @@ function Form({ port, now, line }: { port: TeamPort; now: LevelsNow; line: Level
     if (levelProblems(draft).length > 0) return;
     if (line === null) return void save.run(() => makeLevel(port, now, real), (id) => { tell(t(real.onShop ? "rn.levelOnSale" : "rn.levelMade")); goTeam("level", id); });
     if (change!.kind !== "none") return setSheet("save");
-    void save.run(() => saveLevel(port, now, line, real), () => tell(t(n > 0 && change!.gains.length > 0 ? "rn.savedGain" : "rn.saved", { people: people(n) })));
+    void save.run(() => saveLevel(port, now, line, real), () => tell(t(n === 0 || change!.gains.length === 0 ? "rn.saved" : n === 1 ? "rn.savedGainOne" : "rn.savedGain", { people: people(n) })));
   };
   const num = (label: string, field: Parameters<typeof problem>[1], value: string, on: (v: string) => void, hint?: string) => <TextField label={label} inputMode="numeric" value={value} hint={hint} error={problem(wrong, field)} onChange={(e) => on(e.target.value)} />;
   const units = t(`rn.unit.${draft.period}`);
 
   return (
     <>
-      {line === null ? <p className="rn-lead">{t("rn.newLevelSub")}</p> : <p className="mu">{t(n === 0 ? "rn.nobodyHas" : "rn.haveIt", { people: people(n) })}</p>}
+      {line === null ? <p className="rn-lead">{t("rn.newLevelSub")}</p> : <p className="mu">{t(n === 0 ? "rn.nobodyHas" : n === 1 ? "rn.haveItOne" : "rn.haveIt", { people: people(n) })}</p>}
       {line !== null && !line.active ? <Note title={t("rn.isAway")} action={<Btn busy={save.busy} onClick={() => void save.run(() => bringBack(port, line.id))}>{t("rn.bringBack")}</Btn>}>{t("rn.isAwaySub")}</Note> : null}
       <div className="rn-form">
         <TextField label={t("rn.name")} maxLength={80} value={draft.name} error={problem(wrong, "name")} hint={line === null ? t("rn.levelNameHint") : undefined} onChange={(e) => put({ name: e.target.value })} />
@@ -116,7 +116,7 @@ function Form({ port, now, line }: { port: TeamPort; now: LevelsNow; line: Level
       {sheet === "price" && line !== null ? <AskPrice port={port} levelId={line.id} name={line.name} onClose={() => setSheet(null)} /> : null}
       {sheet === "off" && line !== null ? (
         <Ask danger title={t(n === 0 ? "rn.endNamed" : "rn.offNamed", { name: line.name })} label={t(n === 0 ? "rn.endLevel" : "rn.takeOff")} busy={save.busy} failed={save.failed} onClose={() => setSheet(null)} onDo={() => void save.run(() => takeOff(port, line.id, n === 0), () => { setSheet(null); setDraft((d) => ({ ...d, onShop: false })); tell(t(n === 0 ? "rn.ended" : "rn.isOff", { name: line.name })); if (n === 0) goTeam("levels"); })}>
-          <p>{t(n === 0 ? "rn.endSub" : "rn.offSub", { people: people(n) })}</p>
+          <p>{t(n === 0 ? "rn.endSub" : n === 1 ? "rn.offSubOne" : "rn.offSub", { people: people(n) })}</p>
           {n === 0 ? null : <p>{t("rn.endOthers")}</p>}
         </Ask>
       ) : null}

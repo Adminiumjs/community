@@ -7,7 +7,7 @@ import { YEARLY } from "../../../app/features.ts";
 import { Note } from "../../../components/States.tsx";
 import { Btn, Go, Tag } from "../../../components/ui.tsx";
 import { whyNotForSale, type NotForSale } from "../../../data/core/selling.ts";
-import { yes, type Row } from "../../../data/core/rows.ts";
+import { yes } from "../../../data/core/rows.ts";
 import { changeOf, columnsOf, levelDraftOf, levelProblems, levelValues, readLevels, saveLevel, sumOf, yearDraft, type LevelDraft, type LevelLine, type LevelsNow } from "../../../data/run/levels.ts";
 import { memberAddress } from "../../../data/run/start.ts";
 import type { MessageKey } from "../../../i18n/en.ts";
@@ -21,11 +21,14 @@ import { About, Opens, PER, Prices, Switches, useLength, type FieldsProps, useMa
 import { SaveLevel, type ToSave } from "./parts/SaveLevels.tsx";
 import { Announced, Missing, OnSale, ReadOnce } from "./parts/Selling.tsx";
 
-const WHY: Record<NotForSale, MessageKey> = { yearly: "sell.yearly", approval: "sell.approval", "no-price": "sell.noPrice", "no-name": "sell.noName", "no-seller": "sell.noSeller" };
-export const useWhyNot = (settings: Row) => {
+const WHY: Record<NotForSale, MessageKey> = { yearly: "sell.yearly", approval: "sell.approval", "no-price": "sell.noPrice", "no-name": "sell.noName", "opens-nothing": "sell.opensNothing", "no-seller": "sell.noSeller", "no-texts": "sell.noTexts" };
+/** The texts nobody sells without. */
+const SELLS_BY = ["terms", "withdrawal_info"] as const;
+export const useWhyNot = (now: LevelsNow, ready: Readiness | null) => {
   const { t } = useI18n();
   return (d: LevelDraft): string | null => {
-    const why = whyNotForSale(levelValues(d), settings);
+    const opens = now.spaces.filter((s) => s.access !== "all" && d.spaces.includes(s.id)).length;
+    const why = whyNotForSale(levelValues(d), now.settings, { opens, ...(ready === null ? {} : { texts: SELLS_BY.every((kind) => ready.legal.some((x) => x.kind === kind && x.published)) }) });
     return why === null ? null : t(WHY[why]);
   };
 };
@@ -44,7 +47,7 @@ function Edit({ port, now, ready }: { port: TeamPort; now: LevelsNow; ready: Rea
   const { t } = useI18n();
   const mark = useMark();
   const save = useSave();
-  const whyNot = useWhyNot(now.settings);
+  const whyNot = useWhyNot(now, ready);
   const people = usePeople();
   const [drafts, setDrafts] = useState<Record<string, LevelDraft>>({});
   const [years, setYears] = useState<Record<string, string>>({});
@@ -99,7 +102,7 @@ function Edit({ port, now, ready }: { port: TeamPort; now: LevelsNow; ready: Rea
 
   return (
     <>
-      <OnSale port={port} n={onSale} onAdd={now.levels.length === 0 ? () => goTeam("level", "new") : null} />
+      <OnSale port={port} now={now} n={onSale} onAdd={now.levels.length === 0 ? () => goTeam("level", "new") : null} />
       <Missing port={port} now={now} ready={ready} />
       <div className="rn-levels">
         <Free now={now} mine={port.me().can("settings", "update")} />
