@@ -1,4 +1,4 @@
-/** English and German have every word; an open language has none of its own making; no word sits in two parts. */
+/** Every language has every word and none English lacks; no word sits in two parts. */
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
@@ -6,24 +6,20 @@ import { EN } from "./en.ts";
 import { fill, richly, translator } from "./index.tsx";
 import { LANGUAGES } from "./locale.ts";
 import { MESSAGES, PARTS } from "./messages.ts";
-import { OPEN_LANGUAGES } from "./open.ts";
 
 const holes = (s: string) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort().join();
 const bold = (s: string) => s.match(/\*/g)?.length ?? 0;
 
 describe("the words", () => {
-  it("come in the eight languages, English and German finished", () => {
+  it("come in the eight languages", () => {
     expect(Object.keys(MESSAGES).sort()).toEqual([...LANGUAGES].sort());
-    expect(OPEN_LANGUAGES).not.toContain("en-US");
-    expect(OPEN_LANGUAGES).not.toContain("de-DE");
   });
   for (const tag of LANGUAGES)
     it(`${tag}: every key, with its holes and its bold marks`, () => {
       for (const [part, en] of Object.entries(PARTS["en-US"]!)) {
         const words = PARTS[tag]![part as "shared"];
-        // Never a word English does not have, whether the language is open or not.
         expect(Object.keys(words).filter((k) => !(k in en)), part).toEqual([]);
-        if (!OPEN_LANGUAGES.includes(tag)) expect(Object.keys(en).filter((k) => (words[k] ?? "").trim() === ""), part).toEqual([]);
+        expect(Object.keys(en).filter((k) => (words[k] ?? "").trim() === ""), part).toEqual([]);
         expect(Object.entries(words).filter(([k, v]) => holes(v) !== holes(en[k]!) || bold(v) !== bold(en[k]!)).map(([k]) => k), part).toEqual([]);
       }
     });

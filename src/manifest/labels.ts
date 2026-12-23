@@ -3,8 +3,7 @@
  *
  * The manifest is written in English (`tables/`, `pages.ts` …), and each English label is looked up in
  * `translations/manifest/` (one file a language, keyed by the English label) when `manifest.json` is written. A word is
- * changed in the folder. A label with no entry stops the write, but in a language that is still open (`i18n/open.ts`):
- * there it is left out, and Adminium shows the English one.
+ * changed in the folder. A label with no entry in any language stops the write.
  */
 import ar from "../../translations/manifest/ar-EG.json" with { type: "json" };
 import cs from "../../translations/manifest/cs-CZ.json" with { type: "json" };
@@ -14,7 +13,6 @@ import en from "../../translations/manifest/en-US.json" with { type: "json" };
 import fr from "../../translations/manifest/fr-FR.json" with { type: "json" };
 import zhCn from "../../translations/manifest/zh-CN.json" with { type: "json" };
 import zhTw from "../../translations/manifest/zh-TW.json" with { type: "json" };
-import { OPEN_LANGUAGES } from "../i18n/open.ts";
 
 export const LOCALES = ["en-US", "de-DE", "fr-FR", "da-DK", "cs-CZ", "ar-EG", "zh-CN", "zh-TW"] as const;
 export type Tag = (typeof LOCALES)[number];
@@ -47,9 +45,8 @@ export function l(label: string): Labels {
   for (const tag of LOCALES) {
     if (tag === "en-US") continue;
     const word = WORDS[tag][label];
-    if (word === undefined) {
-      if (!OPEN_LANGUAGES.includes(tag)) missing.add(label);
-    } else out[tag] = word;
+    if (word === undefined) missing.add(label);
+    else out[tag] = word;
   }
   return out;
 }

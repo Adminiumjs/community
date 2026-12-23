@@ -3,7 +3,7 @@
  * loads the one language it speaks (`load.ts`).
  *
  * The words stand in `translations/<part>/<language>.json`: `shared` for all pages, and a part of its own for each group of
- * pages, each key in one part only. A word a language does not have yet is the English one (`open.ts`, `words.test.ts`).
+ * pages, each key in one part only.
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -17,5 +17,5 @@ const read = (part: Part, tag: string) => JSON.parse(readFileSync(join(process.c
 /** Each part in each language, as it is written. */
 export const PARTS: Record<string, Record<Part, Words>> = Object.fromEntries(TAGS.map((tag) => [tag, Object.fromEntries(PART_NAMES.map((part) => [part, read(part, tag)])) as Record<Part, Words>]));
 const flat = (tag: string): Words => Object.assign({}, ...Object.values(PARTS[tag]!)) as Words;
-/** Every language's words, flattened, with the English one where a word is not written yet. */
+/** Every language's words, flattened. */
 export const MESSAGES: Record<string, Words> = Object.fromEntries(TAGS.map((tag) => [tag, { ...flat("en-US"), ...flat(tag) }]));

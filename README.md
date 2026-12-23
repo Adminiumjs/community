@@ -33,7 +33,11 @@ The page opens on a made-up community, Pencil Harbour, held in the browser.
 | `src/components/`, `src/styles/look.css` | what screens are made of |
 | `src/data/core/` | who is signed in, what they may enter, and the port every page reads through |
 | `src/data/sample/` | Pencil Harbour; `npm run sample` writes the bundle an owner can add |
-| `translations/` | the words, in parts; an unfinished language reads English (`src/i18n/open.ts`) |
+| `translations/` | the words, in parts, in eight languages |
+
+## For whoever runs a community
+
+[`docs/`](docs/README.md) is their handbook: the first day, levels and money, order, events and e-mails, and what stays their own duty.
 
 ## Tests
 
