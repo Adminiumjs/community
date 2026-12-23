@@ -21,7 +21,7 @@
   "tk.show": "顯示",
   "tk.perYear": "每年 {price}",
   "tk.perMonth": "每月 {price}",
-  "tk.trialThen": "前{days}免費，之後{price}。",
+  "tk.trialThen": "前 {days}免費，之後{price}。",
   "tk.priceOnly": "{price}。",
   "tk.notYours": "你不在這個空間裡",
   "tk.notOnSale": "目前沒有人可以加入。",

@@ -796,7 +796,7 @@
   "rn.haveItOne": "1 人拥有它。",
   "rn.savedGainOne": "已保存。对唯一拥有它的人立即生效。",
   "rn.noTax": "你的价格不含税：设置中的税率为 0%。",
-  "rn.paidBy": "通过 {services} 付款，直接到你的账户。",
+  "rn.paidBy": "付款方式：{services}，直接到你的账户。",
   "rn.boughtOldTextOne": "1 人购买时用的是旧文本，对其继续有效。新文本适用于从现在起加入的人。",
   "rn.boughtAsWasOne": "1 人按原来的内容购买，继续保留。",
   "rn.wasAnnouncedOne": "你宣布过这项变更，现在日期到了。对唯一拥有该等级的人立即生效。",
