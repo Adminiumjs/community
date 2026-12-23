@@ -793,13 +793,13 @@
               "en-US": "The weekly e-mail goes out at",
               "de-DE": "Die Wochenmail geht raus um"
             },
-            "nullable": true,
             "rules": {
               "validation": {
                 "minLength": 5,
                 "maxLength": 5
               }
-            }
+            },
+            "default": "18:00"
           },
           {
             "ref": "event_reminder_hours",

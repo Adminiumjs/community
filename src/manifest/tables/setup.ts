@@ -50,7 +50,8 @@ export const SETTINGS: Table = table(
     bool("mails_on", "Send e-mails", true),
     bool("weekly_on", "Offer the weekly e-mail", false),
     choice("weekly_day", "The weekly e-mail goes out on", WEEKDAYS, { default: "sunday" }),
-    hhmm("weekly_at", "The weekly e-mail goes out at", true),
+    // Never empty: without an hour the mail would stay put, and nobody would be told.
+    { ...hhmm("weekly_at", "The weekly e-mail goes out at"), default: "18:00" },
     int("event_reminder_hours", "Reminder before an event (hours)", { default: 24, rules: { validation: { min: 1, max: 72 } } }),
     hhmm("quiet_from", "Quiet hours from", true),
     hhmm("quiet_to", "Quiet hours to", true),
