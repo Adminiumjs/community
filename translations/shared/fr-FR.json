@@ -96,7 +96,7 @@
   "team.members": "Membres",
   "team.messages": "Messages",
   "team.noRole": "Rien ici ne vous est ouvert",
-  "team.noRoleSub": "Demandez un rôle dans Community à la personne propriétaire.",
+  "team.noRoleSub": "Demandez au propriétaire un rôle dans Community.",
   "team.reports": "Signalements",
   "team.secondFactor": "Votre rôle exige une deuxième étape à la connexion. Sans elle, rien ne s'ouvre ici.",
   "team.secondFactorDo": "Configurer",
