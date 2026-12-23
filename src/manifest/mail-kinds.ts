@@ -40,6 +40,7 @@ export const MAIL_KINDS = {
   house_rules: "House rules changed",
   // to the team and the owner
   team_report: "Team: a report",
+  team_order: "Team: an order by the police",
   team_hidden: "Team: a helper hid something",
   team_joining: "Team: somebody wants to join",
   owner_banned: "Owner: a banned member still has a membership",

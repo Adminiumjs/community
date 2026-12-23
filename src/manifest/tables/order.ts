@@ -11,7 +11,8 @@ import { target } from "./talk.ts";
 export const REPORT_REASONS = { illegal: "Against the law", intimate: "Intimate pictures", copyright: "Somebody else's work", about_me: "It is about me", rude: "Rude or hurtful", spam: "Advertising", off_topic: "Does not belong here", other: "Something else" };
 /** Every reason but the one with a shorter deadline of its own. */
 const USUAL = Object.keys(REPORT_REASONS).filter((r) => r !== "intimate");
-const after = (minutes: number | Record<string, unknown>, unit: "minutes" | "days" = "minutes") => ({ moment: { column: "received_at", plus: { [unit]: minutes } } });
+/** Counted from now, not from `received_at`: a stamp does not see what another one writes in the same moment. */
+const after = (minutes: number) => ({ addMinutes: { minutes } });
 
 export const REPORTS: Table = table(
   "reports",
@@ -45,13 +46,12 @@ export const REPORTS: Table = table(
     text("reporter_name", 80, "Their name", { ...opt, semantic: "name" }),
     text("language", 16, "Language", opt),
     bool("good_faith", "Says it is true, as far as they know", false),
-    // Three deadlines; the first that is filled counts.
+    // Three deadlines; the first that is filled counts. The last one is a day, until its end.
     at("due_police", "Decide by (police)", { ...opt, rules: { stamp: { set: after(60), on: { column: "source", values: ["police"] } } } }),
     at("due_intimate", "Decide by (intimate pictures)", { ...opt, rules: { stamp: { set: after(2880), on: { column: "reason", values: ["intimate"] } } } }),
-    at("due_other", "Decide by", { ...opt, rules: { stamp: { set: after(setting("report_days"), "days"), on: { column: "reason", values: USUAL } } } }),
+    at("due_other", "Decide by", { ...opt, rules: { stamp: { set: { deadline: { days: setting("report_days"), time: "23:59" } }, on: { column: "reason", values: USUAL } } } }),
     at("half_due_police", "Remind at (police)", { ...opt, rules: { stamp: { set: after(30), on: { column: "source", values: ["police"] } } } }),
     at("half_due_intimate", "Remind at (intimate pictures)", { ...opt, rules: { stamp: { set: after(1440), on: { column: "reason", values: ["intimate"] } } } }),
-    at("half_due_other", "Remind at", { ...opt, rules: { stamp: { set: { moment: { column: "due_other", minus: { days: 1 } } }, on: { columns: ["due_other"] } } } }),
     // Half of the time is gone: the team is told once more.
     bool("reminded", "Reminded", false),
     choice("state", "Status", { open: "Open", decided: "Decided" }, { default: "open", tones: { open: "warn", decided: "neutral" } }),
@@ -134,7 +134,7 @@ export const DECISIONS: Table = table(
     money("settled_sum", "Given back", { ...opt, rules: { requiredWhen: { column: "settled", in: ["refunded"] }, validation: { min: 0 } } }),
     text("settled_reason", 500, "Why it is kept", { ...opt, rules: { ...OPEN_WORDS, requiredWhen: { column: "settled", in: ["kept"] } } }),
     at("settled_at", "Settled", { ...opt, rules: stampNow("settled", ["refunded", "kept"], { strict: true }) }),
-    at("banned_again_at", "Remind the owner", { ...opt, rules: { stamp: { set: { moment: { column: "given_at", plus: { days: 2 } } }, on: { column: "state", values: ["banned"] } } } }),
+    at("banned_again_at", "Remind the owner", { ...opt, rules: { stamp: { set: after(2880), on: { column: "state", values: ["banned"] } } } }),
     text("by_user", 64, "Decided by", { ...opt, rules: { stamp: { set: "user-id", on: { column: "state", values: DECIDED } } } }),
     choice("state", "Decision", DECISION_STATES, { default: "draft", tones: { draft: "neutral", no_action: "neutral", kept_hidden: "warn", put_back: "pos", removed: "danger", warned: "warn", paused: "warn", banned: "danger", lifted: "pos", card_emptied: "danger" } }),
   ],

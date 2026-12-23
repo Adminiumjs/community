@@ -194,6 +194,20 @@ describe("Pencil Harbour in memory", () => {
     expect(await ben.create("hides", { space_id: post!["space_id"], target: "post", post_id: post!["id"], reason: "Advertising" })).toMatchObject({ by_user: "ben" });
     expect((await mara.rows("posts", { where: [{ column: "id", op: "eq", value: post!["id"] }] }))[0]!["state"]).toBe("hidden");
   });
+  it("a report has its day, or its hours, and a state somebody saw no longer is refused", async () => {
+    const w = new World();
+    const mara = sampleTeam({ world: w });
+    const made = async (values: Record<string, unknown>) => mara.create("reports", values);
+    const after = (r: Record<string, unknown>, column: string) => (Date.parse(String(r[column])) - w.now) / 3_600_000;
+    const usual = await made({ source: "outside", reason: "copyright", link: "https://example.com/1" });
+    expect(after(usual, "due_other")).toBeGreaterThan(7 * 24);
+    expect(after(usual, "due_other")).toBeLessThan(8 * 24);
+    expect(usual).toMatchObject({ due_other: expect.stringMatching(/T22:59:00/) as string });
+    expect(after(await made({ source: "outside", reason: "intimate", link: "https://example.com/2" }), "due_intimate")).toBe(48);
+    expect(after(await made({ source: "police", reason: "illegal" }), "due_police")).toBe(1);
+    await mara.update("reports", String(usual["id"]), { state: "decided" }, "open");
+    await expect(mara.update("reports", String(usual["id"]), { state: "decided" }, "open")).rejects.toMatchObject({ status: 409 });
+  });
   it("a no is taken back only by whoever saw it, and leaves nothing behind", async () => {
     const w = new World();
     const ben = sampleTeam({ world: w, as: "ben" });

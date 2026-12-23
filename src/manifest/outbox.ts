@@ -18,6 +18,8 @@ type Event = Record<string, unknown>;
 
 const link = (name: string) => MAIL_LINKS[name]![0];
 const NIGHT = { from: setting("quiet_from"), to: setting("quiet_to") };
+const BY_PEOPLE = { column: "source", in: ["member", "outside"] };
+const BY_POLICE = { column: "source", eq: "police" };
 const COMMUNITY = { recipient: { setting: setting("email") } };
 /** A person who left the switch for this e-mail on. */
 const wants = (column: string) => ({ table: "people", from: "id", to: "id", where: [{ column, in: [true] }] });
@@ -81,8 +83,12 @@ export const PRODUCERS: Producer[] = [
   { kind: "objection_decided", link: link("objection"), ...becomes("objections", ["upheld", "kept"]) },
   { kind: "house_rules", link: link("rules"), ...becomes("house_rules", "current"), each: { from: "everybody", through: [{ ...IN_NOW, from: "opens" }] } },
   // ── to the team and the owner, at the community's own address ──
-  { kind: "team_report", link: link("report"), onCreate: { table: "reports" }, ...COMMUNITY },
-  { kind: "team_report", link: link("report"), onChange: { table: "reports", column: "reminded", to: true, where: { column: "state", eq: "open" } }, ...COMMUNITY },
+  // An order by the police has an hour, and a mail of its own that says so.
+  { kind: "team_report", link: link("report"), onCreate: { table: "reports", where: BY_PEOPLE }, ...COMMUNITY },
+  { kind: "team_order", link: link("report"), onCreate: { table: "reports", where: BY_POLICE }, ...COMMUNITY },
+  // Only an open one is ever marked (`automations.ts`).
+  { kind: "team_report", link: link("report"), onChange: { table: "reports", column: "reminded", to: true, where: BY_PEOPLE }, ...COMMUNITY },
+  { kind: "team_order", link: link("report"), onChange: { table: "reports", column: "reminded", to: true, where: BY_POLICE }, ...COMMUNITY },
   { kind: "team_hidden", link: link("hide"), onCreate: { table: "hides", where: { column: "helper_id", isNull: false } }, ...COMMUNITY },
   { kind: "team_joining", link: link("admission"), onCreate: { table: "admissions", where: { column: "asked_way", in: ["approval", "invitation"] } }, batchMinutes: 60, dropWhen: gone("active", "refused", "left"), ...COMMUNITY },
   { kind: "owner_banned", link: link("decision"), ...becomes("decisions", "banned", { where: { column: "was_member", eq: true } }), ...COMMUNITY },

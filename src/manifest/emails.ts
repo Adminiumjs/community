@@ -59,12 +59,13 @@ const TO: Partial<Record<OwnKind, string>> = {
   house_rules: page("house-rules"),
   message: page("messages/{{message.thread_id}}"),
   team_report: staff("reports/{{report.id}}"),
+  team_order: staff("reports/{{report.id}}"),
   team_hidden: staff("reports/h-{{hide.id}}"),
   team_joining: staff("approve"),
   owner_banned: staff("today"),
   team_message: staff("messages/{{message.thread_id}}"),
 };
-const TO_TEAM: OwnKind[] = ["team_report", "team_hidden", "team_joining", "owner_banned", "team_message"];
+const TO_TEAM: OwnKind[] = ["team_report", "team_order", "team_hidden", "team_joining", "owner_banned", "team_message"];
 const TO_ADDRESS: OwnKind[] = ["invited", "report_received", "report_decided"];
 
 const IDENTITY = { name: "{{appName}}", address: "{{practice.address|}}", email: "{{practice.email|}}" };
@@ -93,7 +94,8 @@ function blocks(kind: OwnKind, tag: Tag): Block[] {
     settled: [line("back", "decision.settled_sum", n.back, "{{decision.settled_sum.money}}"), line("kept", "decision.settled_reason", n.kept)],
     objection_decided: [line("what", "objection.state", n.answer, "{{objection.state.label}}"), line("answer", "objection.answer", n.answer)],
     house_rules: [line("what", "rules.what_changed", n.reason)],
-    team_report: [line("why", "report.reason", n.reason, "{{report.reason.label}}"), line("due", "report.due_other", n.decideBy, moment("report.due_other"))],
+    team_report: [line("why", "report.reason", n.reason, "{{report.reason.label}}"), line("due48", "report.due_intimate", n.decideBy, moment("report.due_intimate")), line("due", "report.due_other", n.decideBy, moment("report.due_other"))],
+    team_order: [line("due", "report.due_police", n.decideBy, moment("report.due_police"))],
   };
   const legal: Block[] =
     kind !== "welcome"

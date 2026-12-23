@@ -10794,11 +10794,8 @@
             "rules": {
               "stamp": {
                 "set": {
-                  "moment": {
-                    "column": "received_at",
-                    "plus": {
-                      "minutes": 60
-                    }
+                  "addMinutes": {
+                    "minutes": 60
                   }
                 },
                 "on": {
@@ -10821,11 +10818,8 @@
             "rules": {
               "stamp": {
                 "set": {
-                  "moment": {
-                    "column": "received_at",
-                    "plus": {
-                      "minutes": 2880
-                    }
+                  "addMinutes": {
+                    "minutes": 2880
                   }
                 },
                 "on": {
@@ -10848,14 +10842,12 @@
             "rules": {
               "stamp": {
                 "set": {
-                  "moment": {
-                    "column": "received_at",
-                    "plus": {
-                      "days": {
-                        "table": "settings",
-                        "column": "report_days"
-                      }
-                    }
+                  "deadline": {
+                    "days": {
+                      "table": "settings",
+                      "column": "report_days"
+                    },
+                    "time": "23:59"
                   }
                 },
                 "on": {
@@ -10884,11 +10876,8 @@
             "rules": {
               "stamp": {
                 "set": {
-                  "moment": {
-                    "column": "received_at",
-                    "plus": {
-                      "minutes": 30
-                    }
+                  "addMinutes": {
+                    "minutes": 30
                   }
                 },
                 "on": {
@@ -10911,43 +10900,14 @@
             "rules": {
               "stamp": {
                 "set": {
-                  "moment": {
-                    "column": "received_at",
-                    "plus": {
-                      "minutes": 1440
-                    }
+                  "addMinutes": {
+                    "minutes": 1440
                   }
                 },
                 "on": {
                   "column": "reason",
                   "values": [
                     "intimate"
-                  ]
-                }
-              }
-            }
-          },
-          {
-            "ref": "half_due_other",
-            "type": "timestamptz",
-            "label": {
-              "en-US": "Remind at",
-              "de-DE": "Erinnern am"
-            },
-            "nullable": true,
-            "rules": {
-              "stamp": {
-                "set": {
-                  "moment": {
-                    "column": "due_other",
-                    "minus": {
-                      "days": 1
-                    }
-                  }
-                },
-                "on": {
-                  "columns": [
-                    "due_other"
                   ]
                 }
               }
@@ -11904,11 +11864,8 @@
             "rules": {
               "stamp": {
                 "set": {
-                  "moment": {
-                    "column": "given_at",
-                    "plus": {
-                      "days": 2
-                    }
+                  "addMinutes": {
+                    "minutes": 2880
                   }
                 },
                 "on": {
@@ -13017,6 +12974,7 @@
               "objection_decided",
               "house_rules",
               "team_report",
+              "team_order",
               "team_hidden",
               "team_joining",
               "owner_banned",
@@ -13183,6 +13141,10 @@
                   "team_report": {
                     "en-US": "Team: a report",
                     "de-DE": "Team: eine Meldung"
+                  },
+                  "team_order": {
+                    "en-US": "Team: an order by the police",
+                    "de-DE": "Team: eine Anordnung der Polizei"
                   },
                   "team_hidden": {
                     "en-US": "Team: a helper hid something",
@@ -21139,6 +21101,7 @@
       "objection_decided": "community-objection-decided",
       "house_rules": "community-house-rules",
       "team_report": "community-team-report",
+      "team_order": "community-team-order",
       "team_hidden": "community-team-hidden",
       "team_joining": "community-team-joining",
       "owner_banned": "community-owner-banned",
@@ -21177,6 +21140,7 @@
       "objection_decided": "service",
       "house_rules": "service",
       "team_report": "service",
+      "team_order": "service",
       "team_hidden": "service",
       "team_joining": "service",
       "owner_banned": "service",
@@ -22411,7 +22375,31 @@
         "kind": "team_report",
         "link": "report_id",
         "onCreate": {
-          "table": "reports"
+          "table": "reports",
+          "where": {
+            "column": "source",
+            "in": [
+              "member",
+              "outside"
+            ]
+          }
+        },
+        "recipient": {
+          "setting": {
+            "table": "settings",
+            "column": "email"
+          }
+        }
+      },
+      {
+        "kind": "team_order",
+        "link": "report_id",
+        "onCreate": {
+          "table": "reports",
+          "where": {
+            "column": "source",
+            "eq": "police"
+          }
         },
         "recipient": {
           "setting": {
@@ -22428,8 +22416,30 @@
           "column": "reminded",
           "to": true,
           "where": {
-            "column": "state",
-            "eq": "open"
+            "column": "source",
+            "in": [
+              "member",
+              "outside"
+            ]
+          }
+        },
+        "recipient": {
+          "setting": {
+            "table": "settings",
+            "column": "email"
+          }
+        }
+      },
+      {
+        "kind": "team_order",
+        "link": "report_id",
+        "onChange": {
+          "table": "reports",
+          "column": "reminded",
+          "to": true,
+          "where": {
+            "column": "source",
+            "eq": "police"
           }
         },
         "recipient": {
@@ -25374,6 +25384,18 @@
             },
             {
               "block": "email.text",
+              "id": "due48",
+              "data": {
+                "paras": [
+                  "Decide by: {{report.due_intimate.date}}, {{report.due_intimate.time}}"
+                ]
+              },
+              "showWhen": {
+                "var": "report.due_intimate"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "due",
               "data": {
                 "paras": [
@@ -25429,6 +25451,18 @@
             },
             {
               "block": "email.text",
+              "id": "due48",
+              "data": {
+                "paras": [
+                  "Entscheiden bis: {{report.due_intimate.date}}, {{report.due_intimate.time}}"
+                ]
+              },
+              "showWhen": {
+                "var": "report.due_intimate"
+              }
+            },
+            {
+              "block": "email.text",
               "id": "due",
               "data": {
                 "paras": [
@@ -25444,6 +25478,108 @@
               "id": "button",
               "data": {
                 "label": "Öffnen",
+                "url": "{{staff_url}}reports/{{report.id}}"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil das die Adresse von {{appName}} ist."
+        }
+      }
+    },
+    {
+      "key": "community-team-order",
+      "name": {
+        "en-US": "Team: an order by the police",
+        "de-DE": "Team: eine Anordnung der Polizei"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#6a2c5f",
+        "fromName": "",
+        "fromEmail": ""
+      },
+      "locales": {
+        "en-US": {
+          "subject": "An order by the police or a court waits: {{report.ref}}",
+          "preheader": "There is one hour",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "An order by the police or a court waits"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{report.ref}}. Read it and decide at once."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "due",
+              "data": {
+                "paras": [
+                  "Decide by: {{report.due_police.date}}, {{report.due_police.time}}"
+                ]
+              },
+              "showWhen": {
+                "var": "report.due_police"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Read it",
+                "url": "{{staff_url}}reports/{{report.id}}"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because this is the address of {{appName}}."
+        },
+        "de-DE": {
+          "subject": "Eine Anordnung der Polizei oder eines Gerichts wartet: {{report.ref}}",
+          "preheader": "Es bleibt eine Stunde",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Eine Anordnung der Polizei oder eines Gerichts wartet"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "{{report.ref}}. Lies sie und entscheide sofort."
+                ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "due",
+              "data": {
+                "paras": [
+                  "Entscheiden bis: {{report.due_police.date}}, {{report.due_police.time}}"
+                ]
+              },
+              "showWhen": {
+                "var": "report.due_police"
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Lesen",
                 "url": "{{staff_url}}reports/{{report.id}}"
               }
             }
@@ -26780,8 +26916,8 @@
         "de-DE": "Das Team an eine Meldung erinnern"
       },
       "description": {
-        "en-US": "Every five minutes, once a report. Half of the time to decide is gone, and nobody has decided.",
-        "de-DE": "Alle fünf Minuten, einmal je Meldung. Die halbe Frist ist um, und niemand hat entschieden."
+        "en-US": "Every five minutes, once a report. Less than a day is left to decide, and nobody has decided.",
+        "de-DE": "Alle fünf Minuten, einmal je Meldung. Es bleibt weniger als ein Tag, und niemand hat entschieden."
       },
       "enabled": true,
       "trigger": {
@@ -26809,7 +26945,89 @@
             },
             {
               "left": {
-                "field": "half_due_other"
+                "field": "due_other"
+              },
+              "op": "within_next",
+              "right": {
+                "amount": 1,
+                "unit": "days"
+              }
+            }
+          ],
+          "once": true
+        }
+      },
+      "graph": {
+        "version": 1,
+        "nodes": [
+          {
+            "id": "t",
+            "kind": "trigger",
+            "title": {
+              "en-US": "Every five minutes",
+              "de-DE": "Alle fünf Minuten",
+              "fr-FR": "Toutes les cinq minutes",
+              "da-DK": "Hvert femte minut",
+              "cs-CZ": "Každých pět minut",
+              "ar-EG": "كل خمس دقائق",
+              "zh-CN": "每五分钟",
+              "zh-TW": "每五分鐘"
+            }
+          },
+          {
+            "id": "mark",
+            "kind": "action",
+            "title": {
+              "en-US": "Remind the team",
+              "de-DE": "Das Team erinnern"
+            },
+            "action": {
+              "kind": "record.update",
+              "values": {
+                "reminded": "1"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "key": "remind-report-late",
+      "name": {
+        "en-US": "Remind the team of a report that is late",
+        "de-DE": "Das Team an eine verspätete Meldung erinnern"
+      },
+      "description": {
+        "en-US": "Every five minutes, once a report. The time to decide is over, nobody has decided, and nobody was reminded.",
+        "de-DE": "Alle fünf Minuten, einmal je Meldung. Die Frist ist um, niemand hat entschieden, und niemand wurde erinnert."
+      },
+      "enabled": true,
+      "trigger": {
+        "kind": "schedule",
+        "schedule": {
+          "kind": "interval",
+          "everyMinutes": "5"
+        },
+        "forEach": {
+          "table": "reports",
+          "where": [
+            {
+              "left": {
+                "field": "state"
+              },
+              "op": "is",
+              "right": "open"
+            },
+            {
+              "left": {
+                "field": "reminded"
+              },
+              "op": "is",
+              "right": 0
+            },
+            {
+              "left": {
+                "field": "due_other"
               },
               "op": "more_than_ago",
               "right": {
