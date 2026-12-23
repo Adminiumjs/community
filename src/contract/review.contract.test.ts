@@ -115,8 +115,7 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
         const held = await until(async () => { const h = (await readHeld(who.port))[0]; return h !== undefined && h.periods.filter((p) => p.state === "paid").length === 2 ? h : undefined; }, "both payments", 60_000, 3_000);
         const told = giveBack(held.mine, held.periods, held.earlyStart, at.now()).back;
         await declare(who.port, held);
-        await at.later(at.now() + 4 * 24 * HOUR);
-        await at.owner.caller.put("/api/v1/payments/rehearsal", { on: true });
+        await on(4 * DAY);
         const today = await readToday(at.owner.port);
         expect(today.settle.ok && today.settle.value.withdrew.filter((w) => w.membershipId === held.rowId).map((w) => w.late)).toEqual([false]);
         const owed = (await readOwed(at.owner.port, held.rowId!))!;
