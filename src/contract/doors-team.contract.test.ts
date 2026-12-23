@@ -208,6 +208,11 @@ describe.skipIf(why !== null)(`what the team may${why === null ? "" : `, skipped
         const [outside] = (await ben!.port.rows("reports")).filter((r) => r["source"] === "outside");
         expect(outside).toMatchObject({ target: null, post_id: null });
         const id = String(outside!["id"]);
+        // Both have their time: a day by the setting, and an hour for the police.
+        const hours = (r: Row, column: string) => (Date.parse(String(r[column])) - Date.parse(String(r["received_at"]))) / HOUR;
+        expect(hours(outside!, "due_other")).toBeGreaterThan(7 * 24);
+        expect(hours(outside!, "due_other")).toBeLessThan(8 * 24);
+        expect(hours(await at.row("reports", row.police["id"]), "due_police")).toBeCloseTo(1, 1);
         await refused(ben!, "PATCH", "reports", id, { target: "post" });
         await ben!.port.update("reports", id, { target: "post", space_id: open, post_id: row.membersPost["id"] });
         // The words as they are now are kept with it, and so is who wrote them.

@@ -194,7 +194,7 @@ export function sampleRows(): Rows {
 
   // ── keeping order ──
   const at = { r1: data.reports[0]!, r2: data.reports[1]!, r3: data.reports[2]! };
-  const due = (moment: string) => ({ received_at: moment, due_other: shift(moment, settings.report_days * 1440), half_due_other: shift(moment, (settings.report_days - 1) * 1440) });
+  const due = (moment: string) => ({ received_at: moment, due_other: `${shift(moment, settings.report_days * 1440).slice(0, 10)} 23:59` });
   const report = { source: "member", space_id: space("pier"), language: "en-US" };
   add("reports", { ...report, created_at: at.r1.at, ...due(at.r1.at), target: "comment", comment_id: link(`answer:${at.r1.comment!}`), reason: "rude", reporter_id: person("lucia"), state: "open" }, "report:1");
   add("reports", { ...report, created_at: at.r2.at, ...due(at.r2.at), target: "post", post_id: link(`post:${at.r2.post!}`), reason: "spam", reporter_id: person("aiko"), state: "decided", acted: true, decided_at: at.r2.decided }, "report:2");

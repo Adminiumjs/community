@@ -38,6 +38,7 @@ export const EN: MailWords = {
     objection_decided: { s: "Your objection was decided", p: "What came of it", h: "Your objection was decided", b: ["Thank you for writing to us."], button: "Read it" },
     house_rules: { s: "The house rules have changed", p: "What is new", h: "The house rules have changed", b: ["They are in force from today."], button: "Read them" },
     team_report: { s: "A report waits for a decision: {REPORT}", p: "Decide in time", h: "A report waits for a decision", b: ["{REPORT}. Look at it and decide, with a reason."], button: "Open it" },
+    team_order: { s: "An order by the police or a court waits: {REPORT}", p: "There is one hour", h: "An order by the police or a court waits", b: ["{REPORT}. Read it and decide at once."], button: "Read it" },
     team_hidden: { s: "A helper hid something", p: "Look at it and decide", h: "A helper hid something", b: ["It is out of sight. The last word is the team's."], button: "Open it" },
     team_joining: { s: "Somebody wants to join", p: "Somebody waits for your yes", h: "Somebody wants to join", b: ["Read what they wrote, and say yes or no."], button: "Open it" },
     owner_banned: { s: "A banned member still has a membership", p: "Settle the money", h: "A banned member still has a membership", b: ["They are shut out, and nothing more is charged. What was paid ahead is still open: end the membership and give the unused days back."], button: "Settle it" },

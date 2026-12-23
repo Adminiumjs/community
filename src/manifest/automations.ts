@@ -10,6 +10,9 @@ const node = (id: string, kind: string, title: string, more: Record<string, unkn
 const is = (field: string, right: string | number) => ({ left: { field }, op: "is", right });
 /** Every five minutes, each row that is as `where` says. */
 const every = (table: string, where: unknown[]) => ({ kind: "schedule", schedule: { kind: "interval", everyMinutes: "5" }, forEach: { table, where, once: true } });
+/** This moment has passed. */
+const long = (field: string) => ({ left: { field }, op: "more_than_ago", right: { amount: 1, unit: "minutes" } });
+const HALF_GONE = "Every five minutes, once a report. Half of the time to decide is gone, and nobody has decided.";
 const LET_IN = node("in", "action", "Let them in", { action: { kind: "record.update", values: { state: "active" } } });
 const applied = { left: { field: "state" }, op: "is", right: "applied" };
 
@@ -31,12 +34,20 @@ export const AUTOMATIONS = [
     graph: { version: 1, nodes: [node("t", "trigger", "Somebody asks to join"), LET_IN] },
   },
   // ── reminders: once, by the clock ──
-  ...(["police", "intimate", "other"] as const).map((of) => ({
+  ...(
+    [
+      ["police", "Remind the team of an order by the police", HALF_GONE, long("half_due_police")],
+      ["intimate", "Remind the team of a report about intimate pictures", HALF_GONE, long("half_due_intimate")],
+      ["other", "Remind the team of a report", "Every five minutes, once a report. Less than a day is left to decide, and nobody has decided.", { left: { field: "due_other" }, op: "within_next", right: { amount: 1, unit: "days" } }],
+      // For a server that was off on that last day.
+      ["late", "Remind the team of a report that is late", "Every five minutes, once a report. The time to decide is over, nobody has decided, and nobody was reminded.", long("due_other")],
+    ] as const
+  ).map(([of, name, about, when]) => ({
     key: `remind-report-${of}`,
-    name: l({ police: "Remind the team of an order by the police", intimate: "Remind the team of a report about intimate pictures", other: "Remind the team of a report" }[of]),
-    description: l("Every five minutes, once a report. Half of the time to decide is gone, and nobody has decided."),
+    name: l(name),
+    description: l(about),
     enabled: true,
-    trigger: every("reports", [is("state", "open"), is("reminded", 0), { left: { field: `half_due_${of}` }, op: "more_than_ago", right: { amount: 1, unit: "minutes" } }]),
+    trigger: every("reports", [is("state", "open"), is("reminded", 0), when]),
     graph: { version: 1, nodes: [node("t", "trigger", "Every five minutes"), node("mark", "action", "Remind the team", { action: { kind: "record.update", values: { reminded: "1" } } })] },
   })),
   {

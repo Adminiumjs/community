@@ -10,6 +10,7 @@ import { LATER } from "../../manifest/later.ts";
 import { PUBLIC_ACCESS } from "../../manifest/public.ts";
 import { NOBODY } from "../../manifest/role-keys.ts";
 import { ROLES } from "../../manifest/roles.ts";
+import { addDays, dayIn, instantIn } from "../../i18n/format.ts";
 import { STATES } from "../../manifest/states.ts";
 import { TABLES } from "../../manifest/tables.ts";
 import { sampleMemberships, type SampleMoney } from "../join/sample-money.ts";
@@ -35,6 +36,7 @@ interface Life {
 const LIVES = STATES as unknown as Record<string, Life>;
 interface Where { column: string; in?: unknown[]; empty?: boolean }
 interface HeldRow { table: string; by: string; where?: Where[]; match?: { column: string; row: string; through?: { table: string; from: string; to: string }[] } }
+interface Moment { byOrigin?: { public: string; staff: string }; addMinutes?: { minutes: number }; deadline?: { days: number | { table: string; column: string }; time: string } }
 interface Holds { membership?: { table: string; cover: { table: string; plan: string; column: string; row: string } }; rows?: HeldRow[]; requires?: { table: string; column: string; row: string; needs: string; done: { table: string; by: string; column: string; where: Where[] } }[] }
 
 /** The doors that wait for a later Adminium are open here: pages are built on them before it comes. */
@@ -77,6 +79,8 @@ export class World {
       list.forEach((row) => this.name(table, row));
       // On a live install the owner says whose card it is.
       if (table === "team") for (const row of list) row["user_id"] = row["@label"]!.replace("team:", "");
+      // Accounts of the staff are in this sample alone: the one an owner adds names none.
+      if (table === "decisions") for (const row of list) row["by_user"] = "ben";
       this.rows.set(table, [...this.list(table), ...list]);
       this.sampled.push(...list);
     }
@@ -133,15 +137,23 @@ export class World {
   /** As Adminium stamps: one that follows other columns is set when the row is made, too. "Changed" is later than "made", or it was not changed. */
   private stamp(table: string, row: Row, patch: Row): void {
     for (const c of TABLES.find((t) => t.ref === table)!.columns) {
-      const stamp = c.rules?.["stamp"] as { set: string | { byOrigin?: { public: string; staff: string } }; on?: "create" | { column?: string; values?: unknown[]; columns?: string[] }; offset?: unknown } | undefined;
+      const stamp = c.rules?.["stamp"] as { set: string | Moment; on?: "create" | { column?: string; values?: unknown[]; columns?: string[] }; offset?: unknown } | undefined;
       if (stamp === undefined || stamp.offset !== undefined) continue;
-      const origin = typeof stamp.set === "object" ? stamp.set.byOrigin : undefined;
-      const value = stamp.set === "now" ? new Date(this.now).toISOString() : stamp.set === "user-id" ? this.hand : origin === undefined ? null : this.hand === null ? origin.public : origin.staff;
+      const value = stamp.set === "now" ? new Date(this.now).toISOString() : stamp.set === "user-id" ? this.hand : typeof stamp.set === "string" ? null : this.worked(stamp.set);
       if (value === null) continue;
       const { on } = stamp;
       const hit = on === "create" ? patch === row : on === undefined ? row[c.ref] == null : on.columns !== undefined ? on.columns.some((x) => x in patch) : on.column !== undefined && on.column in patch && (on.values ?? []).includes(row[on.column]);
       if (hit) row[c.ref] = value;
     }
+  }
+  /** What a stamp writes that is no plain "now": who wrote, so many minutes from now, or a day's end. */
+  private worked(set: Moment): Cell {
+    if (set.byOrigin !== undefined) return this.hand === null ? set.byOrigin.public : set.byOrigin.staff;
+    if (set.addMinutes !== undefined) return new Date(this.now + set.addMinutes.minutes * 60_000).toISOString();
+    if (set.deadline === undefined) return null;
+    const { days, time } = set.deadline;
+    const n = typeof days === "number" ? days : num(this.list(days.table)[0]?.[days.column]);
+    return n === null ? null : instantIn(addDays(dayIn(new Date(this.now).toISOString(), SAMPLE_ZONE), n), time, SAMPLE_ZONE);
   }
   /** A move that takes one back empties what the state it leaves had written. */
   private takenBack(table: string, row: Row, was: string): void {
@@ -173,9 +185,11 @@ export class World {
     const after: Row = { ...row, ...this.taken(table, values) };
     const changed = Object.keys(values).filter((k) => String(after[k] ?? "") !== String(row[k] ?? ""));
     const from = String(row["state"] ?? life.initial);
+    // Whoever names the state they saw is refused once it is another one, even if it is the one they wanted.
+    if (saw !== undefined && saw !== from) return false;
     if (changed.includes("state")) {
       const move = (life.moves[from] ?? []).find((m) => (typeof m === "string" ? m : m.to) === after["state"]);
-      if (move === undefined || (typeof move === "object" && (move.roles?.includes(NOBODY) === true || (move.undo === true && saw !== from) || !this.fulfils(after, move.requires?.where)))) return false;
+      if (move === undefined || (typeof move === "object" && (move.roles?.includes(NOBODY) === true || (move.undo === true && saw === undefined) || !this.fulfils(after, move.requires?.where)))) return false;
     }
     return life.lock?.when.includes(from) !== true || changed.every((k) => k === "state" || life.lock!.except?.includes(k) === true);
   }
