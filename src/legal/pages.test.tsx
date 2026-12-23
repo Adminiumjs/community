@@ -33,7 +33,7 @@ describe("the house rules and the legal texts", () => {
 describe("what was decided about somebody", () => {
   it("says what, which rule, why, by whom and until when, to somebody who is paused", async () => {
     const { page } = await openMember("decisions", { as: "oskar" });
-    for (const words of ["You can read, but not write", "Until Sat 16 Jan", "Talk about the drawing, not about the person.", "You wrote about Felix, not about the drawing.", "A person, not a program.", "Your objection is with the team."]) expect(textOf(page)).toContain(words);
+    for (const words of ["You can read, but not write", "Until Sat 16 Jan", "Talk about the drawing, not about the person.", "You wrote about Leo, not about the drawing.", "A person, not a program.", "Your objection is with the team."]) expect(textOf(page)).toContain(words);
     expect(textOf(page)).not.toMatch(/Lucía|Ben|Mara/);
   });
   it("leaves somebody who is banned their contract, their data and one objection for each decision", async () => {
