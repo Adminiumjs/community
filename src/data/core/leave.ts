@@ -39,6 +39,8 @@ export async function leaveForGood(port: MemberPort): Promise<MayLeave> {
     if (!(error instanceof Refused) || ![403, 404, 409].includes(error.status)) throw error;
   };
   for (const p of (await port.all("my_posts")).filter((r) => free(r) && ((num(r["comments"]) ?? 0) === 0 || filesOf(r["pictures"]).length + filesOf(r["files"]).length > 0))) await takeBackPost(port, String(p["id"])).catch(shut);
+  const pictured = (await port.all("my_card")).find((c) => str(c["picture"]) !== null);
+  if (pictured !== undefined) await port.change("change_card", String(pictured["id"]), { picture: null }).catch(shut);
   for (const c of (await port.all("my_answers")).filter(free)) await takeBackAnswer(port, String(c["id"])).catch(shut);
   // Asked again right before: somebody may have bought a level in another tab meanwhile.
   const still = await mayLeave(port);
