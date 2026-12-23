@@ -26,7 +26,7 @@ function Page({ port }: { port: MemberPort }) {
   const [on, setOn] = useState(true);
   const [words, setWords] = useState("");
   useEffect(() => {
-    void Promise.all([port.page("feed", { limit: 8 }), readCards(port)]).then(([{ rows }, cards]) => setHeld({ posts: rows, cards }));
+    void port.page("feed", { limit: 8 }).then(async ({ rows }) => ({ rows, cards: await readCards(port, rows.map((r) => String(r["card_id"]))) })).then(({ rows, cards }) => setHeld({ posts: rows, cards }));
   }, [port]);
   if (held === null) return <Loading />;
   const posts = held.posts.map((post): PostProps => ({ port, post, by: held.cards.of(post), space: spaces.find((s) => s.id === String(post["space_id"])), liked: false, onLike: nothing, showLikes: true, answers: true }));

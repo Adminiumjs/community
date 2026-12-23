@@ -20,7 +20,7 @@ export default function Message({ port, me, rest }: MemberScreenProps) {
   const f = useFormat();
   const words = useTrouble();
   const read = useAsync(async () => {
-    const [found, cards] = await Promise.all([rest === null ? Promise.resolve(null) : readThread(port, rest), readCards(port).catch(() => null)]);
+    const [found, cards] = await Promise.all([rest === null ? Promise.resolve(null) : readThread(port, rest), readCards(port, []).catch(() => null)]);
     return { found, cards };
   }, [port, rest, me?.id]);
   const [body, setBody] = useState("");

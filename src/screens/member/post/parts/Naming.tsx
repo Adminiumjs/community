@@ -35,7 +35,9 @@ export function useNaming(box: RefObject<HTMLTextAreaElement | null>, people: Pe
     look: () => {
       been.current = true;
       const el = box.current;
-      setTyped(el === null ? null : typedName(el.value, el.selectionStart));
+      const now = el === null ? null : typedName(el.value, el.selectionStart);
+      if (now !== null) void people?.everybody();
+      setTyped(now);
     },
     begin: () => {
       const el = box.current;
@@ -43,6 +45,7 @@ export function useNaming(box: RefObject<HTMLTextAreaElement | null>, people: Pe
       const [at, to] = been.current ? [el.selectionStart, el.selectionEnd] : [el.value.length, el.value.length];
       been.current = true;
       const gap = at > 0 && !/\s/.test(el.value[at - 1]!) ? " " : "";
+      void people?.everybody();
       put(at, to, `${gap}@`);
       setTyped({ from: at + gap.length, typed: "" });
     },

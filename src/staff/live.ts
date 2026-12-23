@@ -1,6 +1,7 @@
 /** The team's port on a live install: the person's own Adminium session, so every read and write is held to their rights. */
 import { createSessionTransport, type StaffConfig } from "@adminiumjs/app-kit/staff";
 
+import { hurried } from "../data/core/pace.ts";
 import type { LegalKind } from "../data/core/port.ts";
 import { APP_KEY } from "../surface-nav.ts";
 import type { Answer, Colleague, Condition, MoneyPanel, Question, Row, RowsQuery, TableAction, TeamMe, TeamPort } from "./port.ts";
@@ -29,7 +30,11 @@ export function liveTeam(config: StaffConfig, refreshToken: () => Promise<string
     installId: config.installId,
     staff: { csrfToken: config.csrfToken, timezone: config.timezone, timezoneSource: config.timezoneSource, serverTimezone: config.serverTimezone, currency: config.currency },
     refreshToken,
-    ...(fetchImpl === undefined ? {} : { fetchImpl }),
+    fetchImpl: async (input: RequestInfo | URL, init?: RequestInit) => {
+      const reply = await (fetchImpl ?? globalThis.fetch)(input, init);
+      if (reply.status === 429) hurried(Number(reply.headers.get("retry-after")) || null);
+      return reply;
+    },
   });
   const offset = config.now === null ? 0 : Date.parse(config.now) - Date.now();
   // A write needs the session's token, which `config()` reads: asked once.

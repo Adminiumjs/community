@@ -113,5 +113,7 @@
   "state.loadAgain": "Noch einmal laden",
   "state.updated": "Es gibt eine neue Version",
   "state.updatedSub": "Für diesen Teil muss die Seite neu geladen werden. Was du hier geschrieben und nicht gespeichert hast, geht dabei verloren. Kopiere es vorher.",
-  "state.loadPage": "Seite neu laden"
+  "state.loadPage": "Seite neu laden",
+  "state.tooFast": "Etwas zu schnell",
+  "state.tooFastSub": "Die Community ist da. Warte einen Moment und versuch es dann noch einmal."
 }

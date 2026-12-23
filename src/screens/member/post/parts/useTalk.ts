@@ -36,7 +36,7 @@ export function useTalk(port: MemberPort, me: Me | null): { talk: Talk | null; f
   useEffect(() => {
     let live = true;
     setFailed(false);
-    Promise.all([readPeople(port), readLikes(port), readHidden(port)]).then(
+    Promise.all([readPeople(port, (p) => live && setPeople(p)), readLikes(port), readHidden(port)]).then(
       ([p, l, h]) => {
         if (!live) return;
         setMarks(l);

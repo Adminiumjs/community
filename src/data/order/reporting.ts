@@ -54,16 +54,15 @@ export async function sendFromInside(port: MemberPort, about: About, reason: Rea
 export interface Whose { name: string | null; cardId: string | null; team: boolean }
 /** Whose post, answer or card it is, for the words over the sheet. What can't be found has no name and can be reported all the same. */
 export async function whose(port: MemberPort, about: About): Promise<Whose> {
-  const cards = await readCards(port);
   const none: Whose = { name: null, cardId: null, team: false };
   if (about.target === "card") {
-    const card = cards.byCard(about.id);
+    const card = (await readCards(port, [about.id])).byCard(about.id);
     return card === null ? none : { name: card.name, cardId: card.cardId, team: false };
   }
   const find = async (): Promise<Row | null> => (about.target === "post" ? port.one("one_post", about.id) : ((await port.page("comments", { limit: 99 })).rows.find((r) => idOf(r["id"]) === about.id) ?? null));
   const row = await find().catch(() => null);
   if (row === null) return none;
-  const { name, cardId, team } = cards.of(row);
+  const { name, cardId, team } = (await readCards(port, [idOf(row["card_id"])])).of(row);
   return { name, cardId, team };
 }
 /** The names of whoever decides here. */

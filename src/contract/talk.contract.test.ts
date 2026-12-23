@@ -11,7 +11,7 @@ import { EMPTY_FEED, lookAgain, readOn, readPinned } from "../data/talk/feed.ts"
 import { hidePerson, readHidden, showPerson } from "../data/talk/hidden.ts";
 import { opens, readLibrary } from "../data/talk/library.ts";
 import { likeKey, readLikes, setLike } from "../data/talk/marks.ts";
-import { readMembers, readMyCard } from "../data/talk/members.ts";
+import { nextMembers, NOBODY_YET, readMyCard } from "../data/talk/members.ts";
 import { cardsNamed } from "../data/talk/names.ts";
 import { readForMe } from "../data/talk/news.ts";
 import { readHelpers, readPeople } from "../data/talk/people.ts";
@@ -162,7 +162,7 @@ describe.skipIf(why !== null)(`talk${why === null ? "" : `, skipped: ${why}`}`, 
         expect(await calm(() => readLibrary(bo!.port))).toEqual({ shelves: [], items: [] });
       });
       it("the list holds who chose it, with what they say; one's own card is one's own", async () => {
-        expect((await calm(() => readMembers(bo!.port))).map((m) => [m.name, m.place, m.askMe])).toEqual([["ana Card", "Kiel", "ink"]]);
+        expect((await calm(() => nextMembers(bo!.port, NOBODY_YET))).tiles.map((m) => [m.name, m.place, m.askMe])).toEqual([["ana Card", "Kiel", "ink"]]);
         expect(await calm(() => readMyCard(bo!.port))).toMatchObject({ name: "bo Card", listed: false });
       });
       it("a ban empties every page at the next look, and what was being written is still there", async () => {

@@ -29,7 +29,7 @@ export default function Event({ port, me, spaces, rest }: MemberScreenProps) {
   const id = rest ?? "";
   const event = useAsync(() => port.one("events", id), [port, id]);
   const beside = useAsync(async () => {
-    const [cards, library] = await Promise.all([readCards({ ...port, all: async (door) => (door === "cards" ? [] : port.all(door)) }), readLibrary(port).catch(() => ({ items: [] }))]);
+    const [cards, library] = await Promise.all([readCards(port, []), readLibrary(port).catch(() => ({ items: [] }))]);
     return { cards, items: library.items.filter((i) => idOf(i["event_id"]) === id) };
   }, [port, id]);
   const [link, setLink] = useState<string | null>(null);

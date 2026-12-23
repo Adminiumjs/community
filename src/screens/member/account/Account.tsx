@@ -126,8 +126,9 @@ function HiddenPeople({ port }: { port: MemberPort }) {
   const { t } = useI18n();
   const words = useTrouble();
   const read = useAsync(async () => {
-    const [hidden, cards] = await Promise.all([readHidden(port), readCards(port)]);
-    return [...hidden.keys()].map((id) => ({ id, person: cards.of({ person_id: id }) }));
+    const hidden = await readHidden(port);
+    const cards = await readCards(port, [...hidden.values()].map((h) => h.cardId));
+    return [...hidden].map(([id, { cardId }]) => ({ id, person: cards.of({ person_id: id, card_id: cardId }) }));
   }, [port]);
   if (read.status !== "ready" || read.value.length === 0) return null;
   const show = async (id: string) => {

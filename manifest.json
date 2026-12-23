@@ -8073,6 +8073,27 @@
             "nullable": true
           },
           {
+            "ref": "card_id",
+            "type": "fk",
+            "references": "profiles",
+            "label": {
+              "en-US": "Writer's card",
+              "de-DE": "Karte der Person"
+            },
+            "nullable": true,
+            "rules": {
+              "linkBy": {
+                "table": "profiles",
+                "on": [
+                  {
+                    "column": "person_id",
+                    "equals": "person_id"
+                  }
+                ]
+              }
+            }
+          },
+          {
             "ref": "by_team",
             "type": "bool",
             "default": false,
@@ -8929,6 +8950,27 @@
               "de-DE": "Geschrieben von"
             },
             "nullable": true
+          },
+          {
+            "ref": "card_id",
+            "type": "fk",
+            "references": "profiles",
+            "label": {
+              "en-US": "Writer's card",
+              "de-DE": "Karte der Person"
+            },
+            "nullable": true,
+            "rules": {
+              "linkBy": {
+                "table": "profiles",
+                "on": [
+                  {
+                    "column": "person_id",
+                    "equals": "person_id"
+                  }
+                ]
+              }
+            }
           },
           {
             "ref": "by_team",
@@ -16137,6 +16179,7 @@
             "created_at",
             "space_id",
             "person_id",
+            "card_id",
             "by_team",
             "team_id",
             "kind",
@@ -16214,6 +16257,7 @@
             "post_id",
             "answers_id",
             "person_id",
+            "card_id",
             "by_team",
             "team_id",
             "body",
@@ -18273,6 +18317,7 @@
         "id",
         "space_id",
         "person_id",
+        "card_id",
         "by_team",
         "team_id",
         "kind",
@@ -18402,6 +18447,7 @@
         "id",
         "space_id",
         "person_id",
+        "card_id",
         "by_team",
         "team_id",
         "kind",
@@ -18526,6 +18572,7 @@
         "id",
         "space_id",
         "person_id",
+        "card_id",
         "by_team",
         "team_id",
         "kind",
@@ -18771,6 +18818,7 @@
         "id",
         "space_id",
         "person_id",
+        "card_id",
         "by_team",
         "team_id",
         "kind",
@@ -19332,6 +19380,7 @@
         "post_id",
         "answers_id",
         "person_id",
+        "card_id",
         "by_team",
         "team_id",
         "body",
@@ -21001,7 +21050,7 @@
       "pagination": {
         "defaultLimit": 20,
         "maxLimit": 100,
-        "order": "id.asc"
+        "order": "id.desc"
       },
       "level": "verified",
       "holds": {
@@ -21129,7 +21178,7 @@
       ],
       "pagination": {
         "defaultLimit": 20,
-        "maxLimit": 50,
+        "maxLimit": 100,
         "order": "created_at.desc"
       },
       "level": "verified",

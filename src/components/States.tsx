@@ -1,6 +1,7 @@
 /** The honest states, drawn once: what is the matter, and what to do about it. */
 import type { ReactNode } from "react";
 
+import { tooFast } from "../data/core/pace.ts";
 import { useI18n } from "../i18n/index.tsx";
 import type { IconName } from "./icons.ts";
 import { Btn, Icon, type Tone } from "./ui.tsx";
@@ -20,6 +21,7 @@ export function Note({ tone, icon = "info", title, children, action, alert = fal
 }
 export const Offline = ({ onRetry }: { onRetry: () => void }) => {
   const { t } = useI18n();
+  if (tooFast()) return <Note tone="warn" icon="clock" title={t("state.tooFast")} alert action={<Btn icon="refresh-cw" onClick={onRetry}>{t("common.tryAgain")}</Btn>}>{t("state.tooFastSub")}</Note>;
   return (
     <Note tone="warn" icon="wifi-off" title={t("state.offline")} alert action={<Btn icon="refresh-cw" onClick={onRetry}>{t("common.tryAgain")}</Btn>}>
       {t("state.offlineSub")}

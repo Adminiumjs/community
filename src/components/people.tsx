@@ -22,7 +22,7 @@ export function OwnPicture({ port, me, size }: { port: MemberPort; me: Me; size:
 }
 export function PersonName({ person }: { person: Person }) {
   const { t } = useI18n();
-  const name = <bdi>{person.name ?? t(person.team ? "person.team" : "person.former")}</bdi>;
+  const name = <bdi>{person.asked === true ? "…" : person.name ?? t(person.team ? "person.team" : "person.former")}</bdi>;
   return (
     <span className="row wrap" style={{ gap: "4px 8px" }}>
       {person.cardId === null ? <span className="b">{name}</span> : <Go href={hrefOf("card", person.cardId)} onGo={() => go("card", person.cardId)} className="plain b">{name}</Go>}

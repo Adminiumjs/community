@@ -65,7 +65,12 @@ export const SPACE_PEOPLE: Table = table(
  */
 const wordsFrom: Column = date("words_from", "Words kept from", { ...opt, rules: { stamp: { set: { addDays: { date: "removed_at", days: "state", map: { shown: 3650, hidden: 3650, removed: 0, taken_back: 3650 } } }, on: { columns: ["state"] }, strict: true } } });
 /** Who wrote it: a member, or the team by its card. */
-const writer = (): Column[] => [fk("person_id", "people", "Written by", true), bool("by_team", "By the team", false), fk("team_id", "team", "Team member", true, { rules: { requiredWhen: { column: "by_team", in: [true] } } })];
+/** `card_id`: the writer's card, which is what a member may ask for by its number. */
+const writer = (): Column[] => [
+  fk("person_id", "people", "Written by", true),
+  fk("card_id", "profiles", "Writer's card", true, { rules: { linkBy: { table: "profiles", on: [{ column: "person_id", equals: "person_id" }] } } }),
+  bool("by_team", "By the team", false), fk("team_id", "team", "Team member", true, { rules: { requiredWhen: { column: "by_team", in: [true] } } }),
+];
 const counted = (via: string): Column[] => [
   int("likes", "Likes", { default: 0, rules: { rollup: { from: "likes", via, count: true, where: { column: "on", eq: true } } } }),
   int("open_reports", "Open reports", { default: 0, rules: { rollup: { from: "reports", via, count: true, where: { column: "state", eq: "open" } } } }),
