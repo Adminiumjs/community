@@ -288,6 +288,7 @@
   "or.b.andPost": "And the post?",
   "or.b.andAnswer": "And the answer?",
   "or.b.leave": "It stays where it is",
+  "or.b.missing": "A choice or your reason is still missing above.",
   "or.b.howLong": "For how long?",
   "or.b.until": "{name} can read but not write until {day}.",
   "or.b.byItself": "Then it ends by itself.",

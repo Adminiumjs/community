@@ -159,7 +159,7 @@ function Form({ port, standing, one, reportId, which, setWhich, start, name, onD
           <Btn kind={which === "pause" ? "primary" : "danger"} className={which === "pause" ? "start" : "start or-red"} large busy={busy} disabled={!ready} onClick={() => void press()}>
             {which === "pause" ? t("or.b.doPause", { days: f.count(days, "day") }) : settles && wanted === "end_refund" ? t("or.b.doBanBack", { sum: f.money(back ?? 0) }) : settles && wanted === "end_no_refund" && !nothingPaid ? t("or.b.doBanNone") : t("or.s.banned")}
           </Btn>
-          {ready ? null : <p className="s mu">{t("or.g.missing")}</p>}
+          {ready ? null : <p className="s mu">{t("or.b.missing")}</p>}
         </div>
       </div>
     </>
