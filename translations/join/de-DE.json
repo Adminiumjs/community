@@ -126,7 +126,7 @@
   "jn.keptNothing": "Wir haben nichts von deinen Eingaben behalten.",
   "jn.youngFailed": "Deine Adresse ließ sich gerade nicht löschen. Versuch es noch einmal.",
   "jn.youreIn": "Du bist dabei, {name}.",
-  "jn.inSub": "Sag Hallo, mit einem Satz über dich. Er muss nicht perfekt sein.",
+  "jn.inSub": "Sag Hallo, mit einem Satz über dich. Ein holpriger Satz stört niemanden.",
   "jn.inPay": "Sieh dir jetzt die Stufe an, die du gewählt hast. Noch ist nichts bezahlt.",
   "jn.inPick": "Wähl jetzt eine Stufe. Sie öffnet die Räume.",
   "jn.comeIn": "Komm rein",
@@ -306,7 +306,8 @@
   "jn.openPage": "Für {level} ist noch eine Zahlungsseite offen",
   "jn.openPageSub": "Noch ist nichts bezahlt. War es ein Versehen, tu nichts: Sie schließt sich von selbst.",
   "jn.noticeWaits": {
-    "other": "{n} neu zu deiner Mitgliedschaft"
+    "one": "{n} Neuigkeit zu deiner Mitgliedschaft",
+    "other": "{n} Neuigkeiten zu deiner Mitgliedschaft"
   },
   "jn.readIt": "Lesen",
   "jn.withdrawFrom": "{level} widerrufen",
@@ -369,6 +370,7 @@
   "jn.notUndone": "Mit dieser Zahlungsart geht das nicht.",
   "jn.yourCard": "Deine Karte",
   "jn.nNew": {
+    "one": "{n} neu",
     "other": "{n} neu"
   },
   "jn.noNotices": "Nichts ändert sich",
@@ -390,6 +392,7 @@
   "jn.closed": "Geschlossen",
   "jn.closedSub": "Das ist abgeschlossen. Schreib eine neue Nachricht, wenn noch etwas ist.",
   "jn.manyOpen": {
+    "one": "Eine deiner Nachrichten wartet noch auf Antwort. Schreib darin weiter.",
     "other": "{n} deiner Nachrichten warten noch auf Antwort. Schreib in einer davon weiter."
   },
   "jn.weAnswer": "Das Team liest es und antwortet hier. Du bekommst eine E-Mail.",

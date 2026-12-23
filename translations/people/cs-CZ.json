@@ -10,6 +10,9 @@
   "pe.saved": "Uloženo.",
   "pe.ifYouLike": "jen pokud chcete",
   "pe.left": {
+    "one": "zbývá {n}",
+    "few": "zbývají {n}",
+    "many": "zbývá {n}",
     "other": "zbývá {n}"
   },
   "pe.quote": "„{text}“",
@@ -31,7 +34,10 @@
   "pe.sentenceFor": "Věta pro: {name}",
   "pe.sendNo": "Poslat odmítnutí",
   "pe.noFinal": {
-    "other": "{name} to dostane e-mailem, s vaší větou, pokud nějakou napíšete, a bez dalšího důvodu. Co {name} píše v žádosti, se smaže po {days} dnech; do té doby můžete ještě říct ano."
+    "one": "{name} to dostane e-mailem, s vaší větou, pokud nějakou napíšete, a bez dalšího důvodu. Co {name} píše v žádosti, se smaže po {n} dni; do té doby můžete ještě říct ano.",
+    "few": "{name} to dostane e-mailem, s vaší větou, pokud nějakou napíšete, a bez dalšího důvodu. Co {name} píše v žádosti, se smaže po {n} dnech; do té doby můžete ještě říct ano.",
+    "many": "{name} to dostane e-mailem, s vaší větou, pokud nějakou napíšete, a bez dalšího důvodu. Co {name} píše v žádosti, se smaže po {n} dne; do té doby můžete ještě říct ano.",
+    "other": "{name} to dostane e-mailem, s vaší větou, pokud nějakou napíšete, a bez dalšího důvodu. Co {name} píše v žádosti, se smaže po {n} dnech; do té doby můžete ještě říct ano."
   },
   "pe.isIn": "{name} je mezi vámi a dostane e-mail.",
   "pe.isOut": "{name} dostane vaši odpověď e-mailem.",
@@ -41,36 +47,58 @@
   "pe.alreadyNoBy": "{name} už má zamítavou odpověď. Posílá ji {by}.",
   "pe.askedGone": "{name} už o přijetí nežádá.",
   "pe.ruleOff": {
-    "other": "Čeká lidí: {n}. Přitom se mohli dostat dovnitř sami.",
-    "one": "Někdo čeká, i když se mohl dostat dovnitř sám."
+    "one": "Čeká {n} člověk, i když se mohl dostat dovnitř sám.",
+    "few": "Čekají {n} lidé, i když se mohli dostat dovnitř sami.",
+    "many": "Čeká {n} člověka, i když se mohli dostat dovnitř sami.",
+    "other": "Čeká {n} lidí, i když se mohli dostat dovnitř sami."
   },
-  "pe.ruleOffSub": "Pravidlo, které lidi pouští samo, je v Adminiu nejspíš vypnuté, v části Automatizace: „Přijímat lidi, dokud se může přidat kdokoli“ a „Přijímat lidi s pozvánkou“. Až ho zapnete, bude platit pro další. Tyto lidi přijměte sami.",
+  "pe.ruleOffSub": "Pravidla, která pouštějí lidi sama, jsou v Adminiu nejspíš vypnutá, v části Automatizace: {rules}. Až je zapnete, budou platit pro další. Tyto lidi přijměte sami.",
   "pe.ruleOffAsk": "Požádejte majitele, ať se podívá.",
   "pe.letAll": {
-    "other": "Přijmout všechny ({n})",
-    "one": "Přijmout"
+    "one": "Přijmout",
+    "few": "Přijmout tyto {n}",
+    "many": "Přijmout ({n})",
+    "other": "Přijmout těchto {n}"
   },
   "pe.manyWait": {
-    "other": "Čeká lidí: {n}."
+    "one": "Čeká {n} člověk.",
+    "few": "Čekají {n} lidé.",
+    "many": "Čeká {n} člověka.",
+    "other": "Čeká {n} lidí."
   },
   "pe.longestFirst": "Kdo čeká nejdéle, je první.",
   "pe.chooseSeveral": "Vybrat víc",
   "pe.chooseOne": "Po jednom",
   "pe.chosen": {
+    "one": "Vybráno: {n}",
+    "few": "Vybráno: {n}",
+    "many": "Vybráno: {n}",
     "other": "Vybráno: {n}"
   },
   "pe.letNIn": {
-    "other": "Přijmout ({n})"
+    "one": "Přijmout {n} člověka",
+    "few": "Přijmout {n} lidi",
+    "many": "Přijmout {n} člověka",
+    "other": "Přijmout {n} lidí"
   },
   "pe.nNo": {
+    "one": "Tentokrát ne ({n})",
+    "few": "Tentokrát ne ({n})",
+    "many": "Tentokrát ne ({n})",
     "other": "Tentokrát ne ({n})"
   },
   "pe.nNoTitle": {
-    "other": "Odmítnout tolik lidí: {n}?"
+    "one": "Odmítnout {n} člověka?",
+    "few": "Odmítnout {n} lidi?",
+    "many": "Odmítnout {n} člověka?",
+    "other": "Odmítnout {n} lidí?"
   },
   "pe.nNoSub": "Každý to dostane e-mailem, bez důvodu. Přijmout je můžete i později, po jednom.",
   "pe.didAll": {
-    "other": "Zodpovězeno: {n}."
+    "one": "Vyřízena {n} žádost.",
+    "few": "Vyřízeny {n} žádosti.",
+    "many": "Vyřízeno {n} žádosti.",
+    "other": "Vyřízeno {n} žádostí."
   },
   "pe.saidNo": "Odmítnutí",
   "pe.saidNoBy": "{when}, {name}",
@@ -81,8 +109,10 @@
   "pe.afterAllSub": "{name} už má v e-mailu odmítnutí. Teď {name} dostane druhý e-mail s tím, že je mezi vámi.",
   "pe.people": "Čekající lidé",
   "pe.nAsk": {
-    "other": "Chtějí se přidat: {n}.",
-    "one": "1 člověk se chce přidat."
+    "one": "Chce se přidat {n} člověk.",
+    "few": "Chtějí se přidat {n} lidé.",
+    "many": "Chce se přidat {n} člověka.",
+    "other": "Chce se přidat {n} lidí."
   },
   "pe.look": "Podívat se",
   "pe.nobodyYet": "Zatím tu nikdo není",
@@ -93,6 +123,9 @@
   "pe.cameOn": "od {day}",
   "pe.writeTo": "Napsat: {name}",
   "pe.writeAll": {
+    "one": "Napsat všem ({n})",
+    "few": "Napsat všem ({n})",
+    "many": "Napsat všem ({n})",
     "other": "Napsat všem ({n})"
   },
   "pe.writeThem": "Napsat jim",
@@ -130,7 +163,10 @@
   "pe.s.openUntil": "otevřeno do {day}",
   "pe.s.moneyOpen": "{day}, peníze nevyřízené",
   "pe.quietSub": {
-    "other": "Bez návštěvy déle než {days} dnů. Jedna milá věta zmůže víc než tři e-maily."
+    "one": "{n} den bez návštěvy. Jedna milá věta zmůže víc než tři e-maily.",
+    "few": "{n} dny bez návštěvy. Jedna milá věta zmůže víc než tři e-maily.",
+    "many": "{n} dne bez návštěvy. Jedna milá věta zmůže víc než tři e-maily.",
+    "other": "{n} dní bez návštěvy. Jedna milá věta zmůže víc než tři e-maily."
   },
   "pe.nOf": "{n} z {total}.",
   "pe.needsFirst": "Co vás potřebuje, je nahoře.",
@@ -141,27 +177,45 @@
   "pe.msgWhom": "Komu píšete?",
   "pe.msgTo": "Napsat: {name}",
   "pe.msgToMany": {
-    "other": "Napsat lidem ({n})"
+    "one": "Napsat {n} člověku",
+    "few": "Napsat {n} lidem",
+    "many": "Napsat {n} člověka",
+    "other": "Napsat {n} lidem"
   },
   "pe.msgEach": "Každý ji dostane zvlášť, e-mailem i tady, a nikoho dalšího neuvidí:",
   "pe.msgOne": "Přijde e-mailem i tady. Odpověď najdete ve Zprávách.",
   "pe.andMore": {
-    "other": "a další: {n}"
+    "one": "{n} další",
+    "few": "{n} další",
+    "many": "{n} dalšího",
+    "other": "{n} dalších"
   },
   "pe.msgFirstOnly": {
-    "other": "Půjde prvním v pořadí ({n}). Ostatním napište potom."
+    "one": "Půjde prvnímu člověku. Ostatním napište potom.",
+    "few": "Půjde prvním {n} lidem. Ostatním napište potom.",
+    "many": "Půjde prvním {n} lidem. Ostatním napište potom.",
+    "other": "Půjde prvním {n} lidem. Ostatním napište potom."
   },
   "pe.msgAbout": "O co jde",
   "pe.msgText": "Vaše zpráva",
   "pe.send": "Odeslat",
   "pe.sendN": {
-    "other": "Odeslat lidem ({n})"
+    "one": "Odeslat {n} člověku",
+    "few": "Odeslat {n} lidem",
+    "many": "Odeslat {n} člověka",
+    "other": "Odeslat {n} lidem"
   },
   "pe.msgSentOne": "{name} má vaši zprávu.",
   "pe.msgSent": {
-    "other": "Vaši zprávu má lidí: {n}."
+    "one": "Vaši zprávu má {n} člověk.",
+    "few": "Vaši zprávu mají {n} lidé.",
+    "many": "Vaši zprávu má {n} člověka.",
+    "other": "Vaši zprávu má {n} lidí."
   },
   "pe.msgSome": {
+    "one": "Má ji {n} z {total}. Odešlete ji pro ostatní znovu: nikdo ji nedostane dvakrát.",
+    "few": "Mají ji {n} z {total}. Odešlete ji pro ostatní znovu: nikdo ji nedostane dvakrát.",
+    "many": "Má ji {n} z {total}. Odešlete ji pro ostatní znovu: nikdo ji nedostane dvakrát.",
     "other": "Má ji {n} z {total}. Odešlete ji pro ostatní znovu: nikdo ji nedostane dvakrát."
   },
   "pe.needCard": "Ještě nemáte jmenovku a členové vidí, kdo jim píše. Požádejte majitele, ať vám ji vytvoří.",
@@ -170,8 +224,10 @@
   "pe.neverHere": "od té doby tu nikdy",
   "pe.byInvitation": "přes pozvánku „{name}“",
   "pe.nPosts": {
-    "other": "Příspěvky: {n}",
-    "one": "1 příspěvek"
+    "one": "{n} příspěvek",
+    "few": "{n} příspěvky",
+    "many": "{n} příspěvku",
+    "other": "{n} příspěvků"
   },
   "pe.wroteNothing": "Nic, co by teď bylo vidět.",
   "pe.decided": "Co tým rozhodl",
@@ -220,7 +276,7 @@
   "pe.m.next": "{day} přejde na úroveň {level}.",
   "pe.m.renews": "Obnoví se {day}.",
   "pe.a.change": "Změnit úroveň",
-  "pe.a.pause": "Dát pauzu",
+  "pe.a.pause": "Přerušit členství",
   "pe.a.resume": "Ukončit pauzu",
   "pe.a.cancel": "Zastavit obnovení",
   "pe.a.undo": "Přece jen obnovovat",
@@ -260,7 +316,7 @@
   "pe.undoSub": "{level} poběží dál a {name} zaplatí při dalším obnovení.",
   "pe.undoDo": "Znovu obnovovat",
   "pe.undoDone": "Znovu se obnovuje.",
-  "pe.pauseTitle": "Dát pauzu?",
+  "pe.pauseTitle": "Přerušit členství?",
   "pe.pauseSub": "Od {day} se nic nestrhává a co otevírá jen {level}, je zavřené, dokud někdo pauzu neukončí.",
   "pe.pauseSubNow": "Nic se nestrhává a co otevírá jen {level}, je zavřené, dokud někdo pauzu neukončí.",
   "pe.pauseDo": "Začít pauzu",
@@ -387,8 +443,10 @@
   "pe.weeklyNext": "Další: {when}",
   "pe.weeklyOff": "Je vypnutý",
   "pe.weeklyMany": {
-    "other": "Souhlasilo lidí: {n}.",
-    "one": "Souhlasil 1 člověk."
+    "one": "Souhlasil {n} člověk.",
+    "few": "Souhlasili {n} lidé.",
+    "many": "Souhlasilo {n} člověka.",
+    "other": "Souhlasilo {n} lidí."
   },
   "pe.weeklySettings": "Den, čas a adresa",
   "pe.weeklyOwn": "Každý dostane jen to, co smí číst.",
@@ -404,11 +462,17 @@
   "pe.evRecorded": "Něco z ní je v knihovně",
   "pe.evOver": "Skončilo",
   "pe.evCame": {
-    "other": "řeklo ano: {n}"
+    "one": "{n} člověk řekl ano",
+    "few": "{n} lidé řekli ano",
+    "many": "{n} člověka řeklo ano",
+    "other": "{n} lidí řeklo ano"
   },
   "pe.evNobody": "Zatím nikdo neřekl ano.",
   "pe.evWait": {
-    "other": "čeká: {n}"
+    "one": "{n} čeká",
+    "few": "{n} čekají",
+    "many": "{n} čeká",
+    "other": "{n} čeká"
   },
   "pe.evNoLink": "zatím bez odkazu",
   "pe.whoAll": "Všichni",
@@ -441,7 +505,10 @@
   "pe.linkHour": "Členové ho dostanou hodinu předem. Můžete ho doplnit později.",
   "pe.linkWrong": "To není odkaz. Odkaz začíná https://",
   "pe.linkLate": {
-    "other": "Zatím bez odkazu. V {time} přijde lidí: {n}, a budou ho hledat od {from}."
+    "one": "Zatím bez odkazu. V {time} přijde {n} člověk a bude ho hledat od {from}.",
+    "few": "Zatím bez odkazu. V {time} přijdou {n} lidé a budou ho hledat od {from}.",
+    "many": "Zatím bez odkazu. V {time} přijde {n} člověka a budou ho hledat od {from}.",
+    "other": "Zatím bez odkazu. V {time} přijde {n} lidí a budou ho hledat od {from}."
   },
   "pe.linkSoon": "Začíná {when} a nemá odkaz.",
   "pe.linkNow": "Už to začalo a chybí odkaz.",
@@ -449,7 +516,10 @@
   "pe.places": "Místa",
   "pe.placesNone": "prázdné: bez omezení",
   "pe.placesFew": {
-    "other": "Ano už řeklo lidí: {n}."
+    "one": "Ano už řekl {n} člověk.",
+    "few": "Ano už řekli {n} lidé.",
+    "many": "Ano už řeklo {n} člověka.",
+    "other": "Ano už řeklo {n} lidí."
   },
   "pe.placesWrong": "Napište celé číslo, nebo nechte prázdné.",
   "pe.space": "Sekce",
@@ -474,8 +544,10 @@
   "pe.waiting": "Čekají na místo, {n}",
   "pe.waitFull": "Žádné místo není volné. Zvyšte počet míst, nebo počkejte, až se někdo odhlásí.",
   "pe.waitFree": {
-    "other": "Volná místa: {n}. Komu nějaké dáte, dostane e-mail.",
-    "one": "Volné je 1 místo. Komu ho dáte, dostane e-mail."
+    "one": "Volné je {n} místo. Komu ho dáte, dostane e-mail.",
+    "few": "Volná jsou {n} místa. Komu nějaké dáte, dostane e-mail.",
+    "many": "Volné je {n} místa. Komu nějaké dáte, dostane e-mail.",
+    "other": "Volných je {n} míst. Komu nějaké dáte, dostane e-mail."
   },
   "pe.waitFreeAll": "Omezení už neplatí. Komu dáte místo, dostane e-mail.",
   "pe.waitSince": "od {when}",
@@ -487,12 +559,17 @@
   "pe.offListDone": "{name} už na listině není.",
   "pe.whoComes": "Kdo přijde, {n}",
   "pe.showAll": {
+    "one": "Zobrazit všechny ({n})",
+    "few": "Zobrazit všechny ({n})",
+    "many": "Zobrazit všechny ({n})",
     "other": "Zobrazit všechny ({n})"
   },
   "pe.moveTitle": "Přesunout „{title}“",
   "pe.moveMany": {
-    "other": "Přesunout a dát vědět ({n})",
-    "one": "Přesunout a dát vědět 1 člověku"
+    "one": "Přesunout a dát vědět {n} člověku",
+    "few": "Přesunout a dát vědět {n} lidem",
+    "many": "Přesunout a dát vědět {n} člověka",
+    "other": "Přesunout a dát vědět {n} lidem"
   },
   "pe.moveNone": "Uložit",
   "pe.movedTold": "Přesunuto. Kdo řekl ano, dostane e-mail.",
@@ -502,8 +579,10 @@
   "pe.whyNobody": "Nikdo neřekl ano, takže žádný e-mail neodejde.",
   "pe.cancelTitle": "Zrušit „{title}“?",
   "pe.cancelMany": {
-    "other": "Zrušit a dát vědět ({n})",
-    "one": "Zrušit a dát vědět 1 člověku"
+    "one": "Zrušit a dát vědět {n} člověku",
+    "few": "Zrušit a dát vědět {n} lidem",
+    "many": "Zrušit a dát vědět {n} člověka",
+    "other": "Zrušit a dát vědět {n} lidem"
   },
   "pe.cancelNone": "Zrušit",
   "pe.cancelFinal": "Zrušená akce se už nevrátí. Pokud má být jindy, raději ji přesuňte.",
@@ -553,7 +632,10 @@
   "pe.shelf": "Sbírka",
   "pe.hidden": "skryté",
   "pe.things": {
-    "other": "položky: {n}"
+    "one": "{n} položka",
+    "few": "{n} položky",
+    "many": "{n} položky",
+    "other": "{n} položek"
   },
   "pe.shelfIn": "{space}. Kdo to vidí: {who}.",
   "pe.moveUp": "Posunout nahoru: {title}",
@@ -561,7 +643,10 @@
   "pe.shelfHidden": "Skrytá. Členové nevidí tuto sbírku ani její obsah.",
   "pe.shelfShut": "{space}: zavřeno, takže to nikdo nevidí.",
   "pe.publishN": {
-    "other": "Zveřejnit ({n})"
+    "one": "Zveřejnit {n} položku",
+    "few": "Zveřejnit {n} položky",
+    "many": "Zveřejnit {n} položky",
+    "other": "Zveřejnit {n} položek"
   },
   "pe.published": "Je to v knihovně.",
   "pe.shelfEmpty": "Zatím je prázdná. Členové sbírku uvidí, až v ní něco bude.",
@@ -624,13 +709,17 @@
   "pe.wr.pinSub": "Dokud ho neodepnete.",
   "pe.wr.mail": "Dát všem vědět e-mailem",
   "pe.wr.mailMany": {
-    "other": "Vidí ho a takové e-maily chce lidí: {n}.",
-    "one": "Vidí ho a takové e-maily chce 1 člověk."
+    "one": "Vidí ho a takové e-maily chce {n} člověk.",
+    "few": "Vidí ho a takové e-maily chtějí {n} lidé.",
+    "many": "Vidí ho a takové e-maily chce {n} člověka.",
+    "other": "Vidí ho a takové e-maily chce {n} lidí."
   },
   "pe.wr.post": "Zveřejnit",
   "pe.wr.postMail": {
-    "other": "Zveřejnit a odeslat e-maily ({n})",
-    "one": "Zveřejnit a odeslat 1 e-mail"
+    "one": "Zveřejnit a odeslat {n} e-mail",
+    "few": "Zveřejnit a odeslat {n} e-maily",
+    "many": "Zveřejnit a odeslat {n} e-mailu",
+    "other": "Zveřejnit a odeslat {n} e-mailů"
   },
   "pe.wr.before": "Co tým napsal",
   "pe.wr.nothing": "Zatím nic.",
@@ -659,11 +748,16 @@
   "pe.im.column": "Sloupec {n}: {like}",
   "pe.im.pasted": "Vložené adresy",
   "pe.im.lines": {
-    "other": "Řádky: {n}",
-    "one": "1 řádek"
+    "one": "{n} řádek",
+    "few": "{n} řádky",
+    "many": "{n} řádku",
+    "other": "{n} řádků"
   },
   "pe.im.cut": {
-    "other": "Projde se jen prvních {n} řádků. Za nimi je jich ještě {more}: dejte je do druhého seznamu."
+    "one": "Projde se jen první řádek. Potom jich je ještě {more}: dejte je do druhého seznamu.",
+    "few": "Projde se jen první {n} řádky. Potom jich je ještě {more}: dejte je do druhého seznamu.",
+    "many": "Projde se jen prvního {n} řádku. Potom jich je ještě {more}: dejte je do druhého seznamu.",
+    "other": "Projde se jen prvních {n} řádků. Potom jich je ještě {more}: dejte je do druhého seznamu."
   },
   "pe.im.c.email": "E-mailová adresa",
   "pe.im.c.name": "Jméno",
@@ -673,7 +767,10 @@
   "pe.im.first": "První z nich",
   "pe.im.noName": "žádné",
   "pe.im.andSo": {
-    "other": "A další: {n}."
+    "one": "A {n} další.",
+    "few": "A {n} další.",
+    "many": "A {n} dalšího.",
+    "other": "A {n} dalších."
   },
   "pe.im.why": "Proč smíte těmto lidem psát?",
   "pe.im.b.member_before": "Byli u nás členy už dřív",
@@ -689,22 +786,31 @@
   "pe.im.once": "Každý jednu pozvánku, žádná připomínka. Nikdo není členem, dokud neřekne ano.",
   "pe.im.mailsOff": "E-maily jsou v nastavení vypnuté, takže by žádná pozvánka neodešla.",
   "pe.im.stopped": {
+    "one": "Odeslána {n} z {total}. Připojení na chvíli vypadlo. Stiskněte znovu: nikdo nedostane druhou.",
+    "few": "Odeslány {n} z {total}. Připojení na chvíli vypadlo. Stiskněte znovu: nikdo nedostane druhou.",
+    "many": "Odesláno {n} z {total}. Připojení na chvíli vypadlo. Stiskněte znovu: nikdo nedostane druhou.",
     "other": "Odesláno {n} z {total}. Připojení na chvíli vypadlo. Stiskněte znovu: nikdo nedostane druhou."
   },
   "pe.im.choose": "Vyberte jednu možnost. Bez ní žádná pozvánka neodejde.",
   "pe.im.send": {
-    "other": "Odeslat pozvánky ({n})",
-    "one": "Odeslat 1 pozvánku"
+    "one": "Odeslat {n} pozvánku",
+    "few": "Odeslat {n} pozvánky",
+    "many": "Odeslat {n} pozvánky",
+    "other": "Odeslat {n} pozvánek"
   },
   "pe.im.going": "{n} z {total}",
   "pe.im.sent": {
-    "other": "Pozvánky na cestě: {n}.",
-    "one": "1 pozvánka je na cestě."
+    "one": "{n} pozvánka je na cestě.",
+    "few": "{n} pozvánky jsou na cestě.",
+    "many": "{n} pozvánky je na cestě.",
+    "other": "{n} pozvánek je na cestě."
   },
   "pe.im.allGood": "Všechny řádky jsou v pořádku",
   "pe.im.left": {
-    "other": "Vynechané řádky: {n}",
-    "one": "1 řádek se vynechá"
+    "one": "{n} řádek se vynechá",
+    "few": "{n} řádky se vynechají",
+    "many": "{n} řádku se vynechá",
+    "other": "{n} řádků se vynechá"
   },
   "pe.im.faults": "Vynechané řádky",
   "pe.im.line": "Řádek",
@@ -722,7 +828,10 @@
   "pe.im.kept": "Adresy lidí, kteří se nepřidají, se po 90 dnech smažou. Adresu, kterou smažete vy, můžete znovu pozvat přes pozdější seznam.",
   "pe.im.over": "už neplatí",
   "pe.im.sendRest": {
-    "other": "Odeslat zbývající ({n})"
+    "one": "Odeslat zbývající",
+    "few": "Odeslat zbývající {n}",
+    "many": "Odeslat zbývající {n}",
+    "other": "Odeslat zbývajících {n}"
   },
   "pe.im.end": "Ukončit pozvánku",
   "pe.im.ended": "Odkaz v těchto e-mailech už nikoho nepustí dovnitř.",
@@ -738,12 +847,21 @@
   "pe.namesakeSub": "Může to být náhoda. Pokud jde o podvod, napište této osobě, nebo ji vylučte. Pokud opravdu patří do týmu, propojte ji v Nastavení, Tým.",
   "pe.namesakeTag": "Jméno jako z týmu",
   "pe.didSome": {
-    "other": ""
+    "one": "{n} už měla odpověď.",
+    "few": "{n} už měly odpověď.",
+    "many": "{n} už mělo odpověď.",
+    "other": "{n} už mělo odpověď."
   },
   "pe.im.nSent": {
-    "other": ""
+    "one": "{n} odeslaná",
+    "few": "{n} odeslané",
+    "many": "{n} odeslané",
+    "other": "{n} odeslaných"
   },
   "pe.im.nJoined": {
-    "other": ""
+    "one": "{n} se přidal",
+    "few": "{n} se přidali",
+    "many": "{n} se přidalo",
+    "other": "{n} se přidalo"
   }
 }

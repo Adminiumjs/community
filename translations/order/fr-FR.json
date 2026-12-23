@@ -13,8 +13,8 @@
   "or.out.inside": "S'agit-il d'une publication ou d'un membre ? « Signaler », juste à côté, est alors plus rapide.",
   "or.out.danger": "Si quelqu'un est en danger, appelez d'abord la police.",
   "or.out.promise": {
-    "other": "Nous décidons sous {n} jours, et nous vous écrivons. Une image intime : sous 48 heures.",
-    "one": "Nous décidons sous {n} jour, et nous vous écrivons. Une image intime : sous 48 heures."
+    "one": "Nous décidons sous {n} jour, et nous vous écrivons. Une image intime : sous 48 heures.",
+    "other": "Nous décidons sous {n} jours, et nous vous écrivons. Une image intime : sous 48 heures."
   },
   "or.out.where": "Où est-ce ?",
   "or.out.whereHint": "Un lien, ou dites-nous où vous l'avez vu.",
@@ -138,8 +138,8 @@
   "or.r.this": "Voici ce qui a été signalé",
   "or.r.cover": "Appuyez pour voir l'image",
   "or.r.more": {
-    "other": "{n} autres réponses se trouvent avant ou après celles-ci.",
-    "one": "{n} autre réponse se trouve avant ou après celles-ci."
+    "one": "{n} autre réponse se trouve avant ou après celles-ci.",
+    "other": "{n} autres réponses se trouvent avant ou après celles-ci."
   },
   "or.r.noWordsLeft": "Il n'en reste rien.",
   "or.r.whatWrote": "Ce qui a été écrit",
@@ -156,16 +156,16 @@
   "or.r.byLaw": "48 heures pour une image intime.",
   "or.r.whyWho": "Pourquoi, et par qui",
   "or.r.andMore": {
-    "other": "{n} de plus",
-    "one": "{n} de plus"
+    "one": "{n} de plus",
+    "other": "{n} de plus"
   },
   "or.r.onlyTeam": "Les noms sont pour l'équipe seulement.",
   "or.r.noAccount": "Une personne sans compte",
   "or.r.before": "Avant cela",
   "or.r.nothingBefore": "Rien en 12 mois.",
   "or.r.hidTimes": {
-    "other": "Quelque chose de cette personne a déjà été masqué {n} fois.",
-    "one": "Quelque chose de cette personne a déjà été masqué une fois."
+    "one": "Quelque chose de cette personne a déjà été masqué {n} fois.",
+    "other": "Quelque chose de cette personne a déjà été masqué {n} fois."
   },
   "or.r.withAccount": "Disparu avec le compte.",
   "or.r.byTeam": "C'est l'équipe qui a écrit ceci.",
@@ -224,8 +224,8 @@
   "or.d.warned": "Averti",
   "or.d.paused": "Suspendu",
   "or.d.pausedFor": {
-    "other": "Suspendu pour {n} jours",
-    "one": "Suspendu pour {n} jour"
+    "one": "Suspendu pour {n} jour",
+    "other": "Suspendu pour {n} jours"
   },
   "or.d.banned": "Exclu",
   "or.d.lifted": "Accès rétabli",
@@ -302,7 +302,7 @@
   "or.b.until": "{name} peut lire mais pas écrire jusqu'au {day}.",
   "or.b.byItself": "Ensuite, cela prend fin tout seul.",
   "or.b.instead": "L'accès de {name} est suspendu jusqu'au {day}. La nouvelle suspension la remplace.",
-  "or.b.shorter": "L'accès de {name} est suspendu jusqu'au {day}. La nouvelle suspension prend fin plus tôt et la remplace.",
+  "or.b.shorter": "L'accès de {name} est déjà suspendu, jusqu'au {day}. La nouvelle suspension prend fin plus tôt et la remplace.",
   "or.b.events": "L'abonnement continue. {name} peut toujours venir aux événements.",
   "or.b.eventsFree": "{name} peut toujours venir aux événements.",
   "or.b.atOnce": "Ce qui se passe tout de suite",
@@ -315,8 +315,8 @@
   "or.b.noPanel": "Nous ne voyons pas l'argent en ce moment",
   "or.b.noPanelSub": "L'exclusion fonctionne quand même. L'argent reste sous « À régler » dans Aujourd'hui.",
   "or.b.money": "L'argent",
-  "or.b.paid": "{sum} payés le {day}. {left} jours sur {days} ne sont pas utilisés.",
-  "or.b.counted": "Le montant ci-dessous est calculé à la minute près. Si {name} se rétracte, un jour commencé compte comme utilisé : ce montant-là peut donc être un peu plus petit.",
+  "or.b.paid": "{sum} payés le {day}.",
+  "or.b.counted": "Le montant remboursé est calculé à la minute près. Si {name} se rétracte, un jour commencé compte comme utilisé : ce montant-là peut donc être un peu plus petit.",
   "or.b.endBack": "Y mettre fin maintenant et rembourser les jours non utilisés : {sum}",
   "or.b.endNow": "Y mettre fin maintenant",
   "or.b.endNone": "Y mettre fin maintenant, sans remboursement",
@@ -425,6 +425,7 @@
   "or.k.askTax": "impôts",
   "or.k.pick": "Ce que nous ferions :",
   "or.b.unused": {
-    "other": ""
+    "one": "{n} jour sur {of} n'est pas utilisé.",
+    "other": "{n} jours sur {of} ne sont pas utilisés."
   }
 }

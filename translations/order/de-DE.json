@@ -13,8 +13,8 @@
   "or.out.inside": "Geht es um einen Beitrag oder ein Mitglied? Dann ist „Melden“ direkt daneben schneller.",
   "or.out.danger": "Wenn jemand in Gefahr ist, ruf zuerst die Polizei.",
   "or.out.promise": {
-    "other": "Wir entscheiden innerhalb von {n} Tagen und schreiben dir. Bei einem intimen Bild: innerhalb von 48 Stunden.",
-    "one": "Wir entscheiden innerhalb von {n} Tag und schreiben dir. Bei einem intimen Bild: innerhalb von 48 Stunden."
+    "one": "Wir entscheiden innerhalb von {n} Tag und schreiben dir. Bei einem intimen Bild: innerhalb von 48 Stunden.",
+    "other": "Wir entscheiden innerhalb von {n} Tagen und schreiben dir. Bei einem intimen Bild: innerhalb von 48 Stunden."
   },
   "or.out.where": "Wo ist es?",
   "or.out.whereHint": "Ein Link, oder beschreib, wo du es gesehen hast.",
@@ -93,7 +93,7 @@
   "or.help.notYouSub": "Das Team bestimmt, wer hilft. Einen Beitrag melden kannst du trotzdem.",
   "or.help.notNow": "Das kannst du nicht ausblenden. Das Team entscheidet darüber.",
   "or.help.many": "Du hast in kurzer Zeit viel ausgeblendet. Warte bitte etwas. Das Team sieht trotzdem, was gemeldet ist.",
-  "or.help.wrongOne": "War das ein Versehen?",
+  "or.help.wrongOne": "Aus Versehen ausgeblendet?",
   "or.help.wrongTitle": "War das ein Versehen?",
   "or.help.wrongSub": "Du kannst es nicht selbst zurückholen. Sag dem Team Bescheid, das macht es in einem Schritt.",
   "or.help.for": "Für {names}",
@@ -138,8 +138,8 @@
   "or.r.this": "Das wurde gemeldet",
   "or.r.cover": "Drück, um das Bild zu sehen",
   "or.r.more": {
-    "other": "{n} weitere Antworten stehen davor oder danach.",
-    "one": "{n} weitere Antwort steht davor oder danach."
+    "one": "{n} weitere Antwort steht davor oder danach.",
+    "other": "{n} weitere Antworten stehen davor oder danach."
   },
   "or.r.noWordsLeft": "Davon ist nichts mehr da.",
   "or.r.whatWrote": "Was geschrieben wurde",
@@ -156,16 +156,16 @@
   "or.r.byLaw": "48 Stunden bei einem intimen Bild.",
   "or.r.whyWho": "Warum, und von wem",
   "or.r.andMore": {
-    "other": "{n} weitere",
-    "one": "{n} weitere"
+    "one": "{n} weitere",
+    "other": "{n} weitere"
   },
   "or.r.onlyTeam": "Die Namen sind nur für das Team.",
   "or.r.noAccount": "Jemand ohne Konto",
   "or.r.before": "Vorher",
   "or.r.nothingBefore": "Nichts in 12 Monaten.",
   "or.r.hidTimes": {
-    "other": "Schon {n}-mal wurde etwas ausgeblendet.",
-    "one": "Schon einmal wurde etwas ausgeblendet."
+    "one": "Schon einmal wurde etwas ausgeblendet.",
+    "other": "Schon {n}-mal wurde etwas ausgeblendet."
   },
   "or.r.withAccount": "Mit dem Konto verschwunden.",
   "or.r.byTeam": "Das hat das Team geschrieben.",
@@ -224,8 +224,8 @@
   "or.d.warned": "Verwarnt",
   "or.d.paused": "Pausiert",
   "or.d.pausedFor": {
-    "other": "Für {n} Tage pausiert",
-    "one": "Für {n} Tag pausiert"
+    "one": "Für {n} Tag pausiert",
+    "other": "Für {n} Tage pausiert"
   },
   "or.d.banned": "Gesperrt",
   "or.d.lifted": "Wieder zugelassen",
@@ -302,7 +302,7 @@
   "or.b.until": "{name} kann bis {day} lesen, aber nicht schreiben.",
   "or.b.byItself": "Dann endet es von selbst.",
   "or.b.instead": "{name} ist jetzt bis {day} pausiert. Stattdessen gilt die neue Pause.",
-  "or.b.shorter": "{name} ist jetzt bis {day} pausiert. Die neue Pause endet früher und gilt stattdessen.",
+  "or.b.shorter": "{name} ist schon pausiert, bis {day}. Die neue Pause endet früher und gilt stattdessen.",
   "or.b.events": "Die Mitgliedschaft läuft weiter. {name} kann weiter zu Terminen kommen.",
   "or.b.eventsFree": "{name} kann weiter zu Terminen kommen.",
   "or.b.atOnce": "Was sofort passiert",
@@ -315,8 +315,8 @@
   "or.b.noPanel": "Wir sehen das Geld gerade nicht",
   "or.b.noPanelSub": "Die Sperre funktioniert trotzdem. Das Geld bleibt unter „Zu klären“ auf Heute.",
   "or.b.money": "Das Geld",
-  "or.b.paid": "{sum} bezahlt am {day}. {left} von {days} Tagen sind nicht genutzt.",
-  "or.b.counted": "Die Summe unten ist auf die Minute gerechnet. Widerruft {name}, zählt ein angefangener Tag als genutzt. Diese Summe kann also etwas kleiner sein.",
+  "or.b.paid": "{sum} bezahlt am {day}.",
+  "or.b.counted": "Die Summe, die zurückgeht, ist auf die Minute gerechnet. Widerruft {name}, zählt ein angefangener Tag als genutzt. Dann kann die Summe etwas kleiner sein.",
   "or.b.endBack": "Jetzt beenden und die nicht genutzten Tage zurückzahlen: {sum}",
   "or.b.endNow": "Jetzt beenden",
   "or.b.endNone": "Jetzt beenden, nichts zurückzahlen",
@@ -425,6 +425,7 @@
   "or.k.askTax": "Steuer",
   "or.k.pick": "Was wir tun würden:",
   "or.b.unused": {
-    "other": ""
+    "one": "{n} von {of} Tagen ist nicht genutzt.",
+    "other": "{n} von {of} Tagen sind nicht genutzt."
   }
 }

@@ -31,6 +31,7 @@
   "nav.membership": "Deine Mitgliedschaft",
   "nav.messages": "Nachrichten mit dem Team",
   "nav.newForYou": {
+    "one": "{n} neu für dich",
     "other": "{n} neu für dich"
   },
   "nav.notices": "Änderungen an deiner Mitgliedschaft",
@@ -47,8 +48,8 @@
   "person.former": "Ehemaliges Mitglied",
   "person.team": "Team",
   "post.answers": {
-    "other": "{n} Antworten",
-    "one": "1 Antwort"
+    "one": "{n} Antwort",
+    "other": "{n} Antworten"
   },
   "post.firstAnswer": "Schreib die erste Antwort",
   "post.like": "Gefällt mir",
@@ -71,6 +72,7 @@
   "signin.privacy": "Mit deiner Adresse melden wir dich an.",
   "signin.send": "Link schicken",
   "signin.sentSub": {
+    "one": "Wenn du dich hier mit {email} anmelden kannst, sind ein Link und ein Code unterwegs. Sie gelten {n} Minute.",
     "other": "Wenn du dich hier mit {email} anmelden kannst, sind ein Link und ein Code unterwegs. Sie gelten {n} Minuten."
   },
   "signin.sentTitle": "Schau in deine E-Mails",

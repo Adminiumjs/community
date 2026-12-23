@@ -31,7 +31,10 @@
   "nav.membership": "Vaše členství",
   "nav.messages": "Zprávy s týmem",
   "nav.newForYou": {
-    "other": "Nové pro vás: {n}"
+    "one": "{n} novinka pro vás",
+    "few": "{n} novinky pro vás",
+    "many": "{n} novinky pro vás",
+    "other": "{n} novinek pro vás"
   },
   "nav.notices": "Změny vašeho členství",
   "nav.pay": "Zkontrolovat a zaplatit",
@@ -47,8 +50,10 @@
   "person.former": "Bývalý člen",
   "person.team": "Tým",
   "post.answers": {
-    "other": "Odpovědi: {n}",
-    "one": "1 odpověď"
+    "one": "{n} odpověď",
+    "few": "{n} odpovědi",
+    "many": "{n} odpovědi",
+    "other": "{n} odpovědí"
   },
   "post.firstAnswer": "Napište první odpověď",
   "post.like": "To se mi líbí",
@@ -71,7 +76,10 @@
   "signin.privacy": "Vaši adresu používáme k přihlášení.",
   "signin.send": "Poslat odkaz",
   "signin.sentSub": {
-    "other": "Pokud lze {email} použít zde, odkaz a kód jsou na cestě. Platnost v minutách: {n}."
+    "one": "Pokud lze {email} použít zde, odkaz a kód jsou na cestě. Platí {n} minutu.",
+    "few": "Pokud lze {email} použít zde, odkaz a kód jsou na cestě. Platí {n} minuty.",
+    "many": "Pokud lze {email} použít zde, odkaz a kód jsou na cestě. Platí {n} minuty.",
+    "other": "Pokud lze {email} použít zde, odkaz a kód jsou na cestě. Platí {n} minut."
   },
   "signin.sentTitle": "Podívejte se do e-mailu",
   "signin.sub": "Žádné heslo. Pošleme vám odkaz, i napoprvé.",
