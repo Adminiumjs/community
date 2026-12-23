@@ -17115,6 +17115,12 @@
           "via": "person_id"
         },
         {
+          "table": "withdrawals",
+          "column": "email",
+          "holds": "email",
+          "via": "person_id"
+        },
+        {
           "table": "invite_list",
           "column": "email",
           "holds": "email",

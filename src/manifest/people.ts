@@ -20,6 +20,7 @@ export const PEOPLE = [
       { table: "sign_ups", column: "email", holds: "email", via: "person_id" },
       { table: "outbox", column: "to_address", holds: "email", via: "person_id" },
       { table: "memberships", column: "email", holds: "email", via: "person_id" },
+      { table: "withdrawals", column: "email", holds: "email", via: "person_id" },
       { table: "invite_list", column: "email", holds: "email", via: "person_id" },
       { table: "invite_list", column: "name", holds: "name", via: "person_id" },
       // What the team wrote about them, and what they and the team wrote to each other.
