@@ -46,9 +46,9 @@ export default function Account({ port, community, me }: MemberScreenProps) {
     <You me={me} on="account" aside={<><Speaks port={port} me={me} community={community} />{inside ? <HiddenPeople port={port} /> : null}<SignedIn /></>}>
       <div className="only-phone"><div className="row" style={{ gap: 16 }}>
         <Face port={port} me={me} size={84} />
-        <div><h1 className="h1 jn-mid" dir="auto">{card?.name ?? me.name ?? t("nav.you")}</h1>{card === null || card.place === "" ? null : <p className="mu" dir="auto">{card.place}</p>}</div>
+        <div><p className="h1 jn-mid jn-name" dir="auto">{card?.name ?? me.name ?? t("nav.you")}</p>{card === null || card.place === "" ? null : <p className="mu" dir="auto">{card.place}</p>}</div>
       </div></div>
-      <h1 className="h1 not-phone">{t("jn.account")}</h1>
+      <h1 className="h1 jn-wide">{t("jn.account")}</h1>
       <Hub me={me} level={level ?? (inside && community.freeJoining ? t("jn.free") : null)} />
       {read.status === "error" ? <Offline onRetry={read.reload} /> : read.status === "loading" ? <Loading /> : (
         <>

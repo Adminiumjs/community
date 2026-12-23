@@ -31,7 +31,7 @@ export default function Message({ port, me, rest }: MemberScreenProps) {
   if (read.status === "error") return <You me={me} on="messages" inside>{back}<Offline onRetry={read.reload} /></You>;
   if (read.status === "loading") return <You me={me} on="messages" inside>{back}<h1 className="vh">{t("nav.messages")}</h1><Loading /></You>;
   const { found, cards } = read.value;
-  if (found === null) return <You me={me} on="messages" inside>{back}<Nothing title={t("state.notFound")}>{t("state.notFoundSub")}</Nothing></You>;
+  if (found === null) return <You me={me} on="messages" inside>{back}<h1 className="vh">{t("nav.messages")}</h1><Nothing title={t("state.notFound")}>{t("state.notFoundSub")}</Nothing></You>;
   const { thread, messages } = found;
   const send = async (e: FormEvent) => {
     e.preventDefault();

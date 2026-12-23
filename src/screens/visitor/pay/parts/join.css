@@ -75,6 +75,10 @@
   .com .of-parts article, .com .of-mara { gap: 40px; }
 }
 @media (max-width: 900px) { .com .jn-pay > .jn-keep { padding-top: 0; } .com .jn { grid-template-columns: minmax(0, 1fr); gap: 26px; } .com .jn-side:not(.jn-keep) { display: none; } }
+/* A name that stands where a headline would. */
+.com .jn-name { font-family: var(--font-heading); font-weight: 700; text-wrap: balance; }
+/* On a phone somebody's name stands there; the headline is still read out. */
+@media (max-width: 767px) { .com .jn-wide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
 @media (max-width: 767px) {
   .com .of section { padding-top: 56px; }
   .com .of .of-hero { padding: 8px 0 26px; }

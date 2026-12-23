@@ -37,7 +37,8 @@ export const inOrder = (all: readonly PublicMembership[]): PublicMembership[] =>
 export const stands = (m: PublicMembership): boolean => m.status !== "pending" && m.status !== "ended";
 
 export async function readMine(port: MemberPort): Promise<PublicMembership[]> {
-  return inOrder((await port.memberships.mine()).memberships.filter((m) => m.paidByOther !== true));
+  // Without its list of actions, a membership is shown and nothing is offered on it.
+  return inOrder((await port.memberships.mine()).memberships.filter((m) => m.paidByOther !== true).map((m) => ({ ...m, actions: (m.actions as typeof m.actions | undefined) ?? [] })));
 }
 /** Everything of theirs, the most wanted first. */
 export async function readHeld(port: MemberPort): Promise<Held[]> {
