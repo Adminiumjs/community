@@ -14,7 +14,7 @@ describe.skipIf(why !== null)(`what e-mail says${why === null ? "" : `, skipped:
   for (const [engine, available] of ENGINES)
     describe.skipIf(!available)(`on ${engine}`, () => {
       const at = communityOn(engine, "mails");
-      const who = {} as Record<"free" | "paying" | "listed" | "struck" | "silent" | "scheduled", Person>;
+      const who = {} as Record<"free" | "paying" | "listed" | "struck" | "silent" | "scheduled" | "trying", Person>;
       let [paid, invited]: string[] = [];
       let team_id: unknown;
       let [event, level]: Row[] = [];
@@ -30,6 +30,9 @@ describe.skipIf(why !== null)(`what e-mail says${why === null ? "" : `, skipped:
         await new Promise((r) => setTimeout(r, 2500));
       };
 
+      /** The last of these as it went out: the bench's mail server may let one wait for its second try. */
+      const letter = (subject: RegExp) => until(async () => (await at.letters(subject)).at(-1), String(subject), 60_000, 1000);
+
       beforeAll(async () => {
         level = await at.level("Harbour");
         paid = await at.space("Paid", {}, level);
@@ -38,6 +41,13 @@ describe.skipIf(why !== null)(`what e-mail says${why === null ? "" : `, skipped:
         for (const key of ["free", "listed", "struck", "silent"] as const) who[key] = await at.member(key);
         who.paying = await at.member("paying", level);
         who.scheduled = await at.member("scheduled", level, false);
+        // Free days without a card: a contract nobody rehearses. Outside its own e-mails, a rehearsed one opens nothing.
+        const { settings } = ok(await at.owner.caller.get<{ data: { tables: { settings: { id: string; version: number; appKey: string } }[] } }>("/api/v1/payments/memberships")).data.tables.find((t) => t.settings.appKey === "community")!;
+        ok(await at.owner.caller.patch("/api/v1/payments/memberships/settings", { id: settings.id, version: settings.version, change: { trialsNeedCard: false } }));
+        const free = await at.level("Free days", { trial_days: 30 });
+        await at.make("level_spaces", { level_id: free["id"], space_id: paid });
+        who.trying = await at.member("trying");
+        await who.trying.port.memberships.start({ plan: String(free["id"]), way: "trial", locale: "en-US", legal: { version: "1", earlyStart: true } } as never);
         for (const key of ["listed", "struck"] as const) await at.make("space_people", { space_id: invited, person_id: who[key].id, role: "member" });
         await at.edit(who.silent, "me", who.silent.id, { announce_mails: false });
         const starts = at.now() + 5 * HOUR;
@@ -50,30 +60,31 @@ describe.skipIf(why !== null)(`what e-mail says${why === null ? "" : `, skipped:
         const hello = await at.space("Hello");
         await at.make("posts", { space_id: hello, by_team: true, team_id, title: "Quiet harbour", body: "Hidden words", tell_all: true });
         await wait("free", "news", 1);
-        expect(await told("news")).toEqual({ free: 1, paying: 1, listed: 1, struck: 1, silent: 0, scheduled: 1 });
+        expect(await told("news")).toEqual({ free: 1, paying: 1, listed: 1, struck: 1, silent: 0, scheduled: 1, trying: 1 });
       });
       it("news of a paid space go to those whose level is open, and to nobody else", async () => {
         await at.make("posts", { space_id: paid, by_team: true, team_id, title: "Quiet harbour", body: "Hidden words", tell_all: true });
-        await wait("paying", "news", 2);
-        expect(await told("news")).toEqual({ free: 1, paying: 2, listed: 1, struck: 1, silent: 0, scheduled: 1 });
+        await wait("trying", "news", 2);
+        expect(await told("news")).toEqual({ free: 1, paying: 1, listed: 1, struck: 1, silent: 0, scheduled: 1, trying: 2 });
       });
       it("news of an invited space go to those on its list today", async () => {
         const [row] = (await at.rows("space_people")).filter((r) => String(r["person_id"]) === who.struck.id);
         await at.set("space_people", row!["id"], { left_at: at.iso(at.now()) });
         await at.make("posts", { space_id: invited, by_team: true, team_id, title: "Quiet harbour", body: "Hidden words", tell_all: true });
         await wait("listed", "news", 2);
-        expect(await told("news")).toEqual({ free: 1, paying: 2, listed: 2, struck: 1, silent: 0, scheduled: 1 });
+        expect(await told("news")).toEqual({ free: 1, paying: 1, listed: 2, struck: 1, silent: 0, scheduled: 1, trying: 2 });
       });
       it("an answer is told to the post's author, and never to whoever wrote it", async () => {
         const post = (await at.write(who.paying, "write_post", { space_id: paid, kind: "question", title: "Quiet harbour", body: "Hidden words" })).body.data;
         await at.write(who.paying, "write_answer", { space_id: paid, post_id: post["id"], body: "Words to myself" });
         await at.make("comments", { space_id: paid, post_id: post["id"], by_team: true, team_id, body: "Answer of gold" });
         await wait("paying", "reply", 1, 20);
-        expect(await told("reply")).toEqual({ free: 0, paying: 1, listed: 0, struck: 0, silent: 0, scheduled: 0 });
-        expect((await at.letters(/answered your post/)).at(-1)!.text).toContain("Answer of gold");
+        expect(await told("reply")).toEqual({ free: 0, paying: 1, listed: 0, struck: 0, silent: 0, scheduled: 0, trying: 0 });
+        expect((await letter(/answered your post/)).text).toContain("Answer of gold");
       });
       it("whoever follows a post hears of an answer once, with its words; its writer does not, nor who hid the writer", async () => {
         const space = String((await at.rows("spaces")).find((r) => r["name"] === "Hello")!["id"]);
+        for (const key of ["free", "listed", "struck", "silent"] as const) await at.again(who[key]);
         const post = (await at.write(who.free, "write_post", { space_id: space, kind: "question", title: "Which pen?", body: "I have none." })).body.data;
         for (const key of ["listed", "struck", "silent"] as const) expect((await at.write(who[key], "follows", { space_id: space, post_id: post["id"] })).status).toBeLessThan(300);
         const card = (await at.rows("profiles")).find((c) => String(c["person_id"]) === who.listed.id)!["id"];
@@ -82,21 +93,22 @@ describe.skipIf(why !== null)(`what e-mail says${why === null ? "" : `, skipped:
         expect((await at.write(who.listed, "write_answer", { space_id: space, post_id: post["id"], body: "The green one" })).status).toBeLessThan(300);
         await wait("silent", "follow", 1, 20);
         await wait("free", "reply", 1, 1);
-        expect(await told("follow")).toEqual({ free: 0, paying: 0, listed: 0, struck: 0, silent: 1, scheduled: 0 });
-        expect((await at.letters(/post you follow/)).at(-1)!.text).toContain("The green one");
+        expect(await told("follow")).toEqual({ free: 0, paying: 0, listed: 0, struck: 0, silent: 1, scheduled: 0, trying: 0 });
+        expect((await letter(/post you follow/)).text).toContain("The green one");
       });
       it("an event that is off is told to whoever said yes and still has the space, with its name and the team's words", async () => {
         await at.set("events", event!["id"], { state: "cancelled", cancel_note: "The ink is dry" });
         await wait("listed", "event_cancelled", 1);
         const heard = await told("event_cancelled");
         expect([heard.free, heard.struck]).toEqual([0, 0]);
-        expect((await at.letters(/does not take place/)).at(-1)!.text).toMatch(/Evening of ink[\s\S]*The ink is dry/);
+        expect((await letter(/does not take place/)).text).toMatch(/Evening of ink[\s\S]*The ink is dry/);
       });
       it("the weekly e-mail goes to whoever asked for it, and to nobody else", async () => {
         const [settings] = await at.rows("settings");
-        for (const key of ["free", "paying"] as const) expect((await at.edit(who[key], "me", who[key].id, { weekly_ok: true })).status).toBeLessThan(300);
+        for (const key of ["free", "trying"] as const) await at.again(who[key]);
+        for (const key of ["free", "trying"] as const) expect((await at.edit(who[key], "me", who[key].id, { weekly_ok: true })).status).toBeLessThan(300);
         await at.set("settings", settings!["id"], { weekly_on: true, weekly_day: "wednesday", weekly_at: "18:00", postal_address: "Quay 1, 24103 Kiel" });
-        const names = new Map([[who.free.id, "free"], [who.paying.id, "paying"]]);
+        const names = new Map([[who.free.id, "free"], [who.trying.id, "trying"]]);
         const queued = async () => (await at.rows("outbox")).filter((m) => m["kind"] === "weekly").map((m) => names.get(String(m["person_id"])) ?? "somebody").sort();
         const day = at.now();
         for (let n = 1; n <= 8 && (await queued()).length === 0; n += 1) {
@@ -104,7 +116,7 @@ describe.skipIf(why !== null)(`what e-mail says${why === null ? "" : `, skipped:
           await new Promise((r) => setTimeout(r, 5000));
         }
         console.info(engine, "weekly:", JSON.stringify((await at.rows("outbox")).filter((m) => m["kind"] === "weekly").map((m) => [m["status"], m["skip_reason"], m["error"]])));
-        expect(await queued()).toEqual(["free", "paying"]);
+        expect(await queued()).toEqual(["free", "trying"]);
       });
       it("nobody is charged more unannounced: a price that moves without a yes is told, and one that waits for a yes is not told as moved", async () => {
         const about = async (key: "paying" | "scheduled") => {
