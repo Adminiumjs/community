@@ -3,7 +3,7 @@
  * what comes back is fixed here, so neither waits for the other.
  * What only the team opens is in `staff/pieces.tsx`: a build makes a file of every piece named here.
  */
-import { Suspense, type ComponentType } from "react";
+import { Suspense, type ComponentType, type ReactNode } from "react";
 
 import { Loading } from "../components/States.tsx";
 import type { Community, Me } from "../data/core/community.ts";
@@ -42,7 +42,7 @@ export interface EventViewProps {
   callLink: string | null;
 }
 
-export function held<P extends object>(load: () => Promise<{ default: ComponentType<P> }>): ComponentType<P> {
+export function held<P extends object>(load: () => Promise<{ default: ComponentType<P> }>): (props: P) => ReactNode {
   const Piece = piece(load);
   return (props: P) => (
     <CaughtHere>

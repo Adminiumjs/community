@@ -97,6 +97,8 @@ export interface Readiness {
   legal: { kind: LegalKind; published: boolean }[];
   /** Memberships are switched on in Adminium. */
   selling: boolean;
+  /** Free days are switched on there too: until then a level's free days do nothing. */
+  trials: boolean;
 }
 
 export interface TeamPort {

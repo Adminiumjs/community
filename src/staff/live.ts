@@ -155,16 +155,18 @@ export function liveTeam(config: StaffConfig, refreshToken: () => Promise<string
     },
     payments: () => ({ on: config.payments?.on ?? false, online: config.payments?.online ?? false, services: Object.keys(config.addOns ?? {}).filter((k) => k.startsWith("payments-")).map((k) => k.slice("payments-".length)) }),
     readiness: async () => {
-      interface Sold { settings: { connectionId: string; appKey: string; membersTable: string; enabled: boolean } }
+      interface Sold { settings: { connectionId: string; appKey: string; membersTable: string; enabled: boolean; trialsOn: boolean } }
       const connection = await transport.connection();
       try {
         const [{ data: texts }, { data: sold }] = await Promise.all([
           transport.get<{ data: { kinds: { kind: LegalKind; published: string | null }[] } }>(`/api/v1/legal/apps/${APP_KEY}`),
           transport.get<{ data: { tables: Sold[] } }>("/api/v1/payments/memberships"),
         ]);
+        const ours = sold.tables.map((t) => t.settings).find((s) => s.connectionId === connection && s.appKey === APP_KEY && s.enabled);
         return {
           legal: texts.kinds.map((k) => ({ kind: k.kind, published: k.published !== null })),
-          selling: sold.tables.some(({ settings: s }) => s.connectionId === connection && s.appKey === APP_KEY && s.enabled),
+          selling: ours !== undefined,
+          trials: ours?.trialsOn === true,
         };
       } catch (error) {
         if ((error as { status?: number }).status === 403) return null;
