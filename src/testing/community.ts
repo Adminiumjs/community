@@ -11,6 +11,7 @@ import { afterAll, beforeAll, expect, vi } from "vitest";
 import { parseStaffConfig } from "@adminiumjs/app-kit/staff";
 import { createPublicClient, type PublicClient } from "@adminiumjs/public-client";
 
+import PICTURES from "../data/core/door-pictures.json" with { type: "json" };
 import DOORS from "../data/core/doors.json" with { type: "json" };
 import { livePort } from "../data/core/live.ts";
 import { Refused, type Door, type MemberPort } from "../data/core/port.ts";
@@ -238,8 +239,7 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}, 
   };
   /** Whether they get to see a member picture, by the address Adminium gives them; null where the column is a file. */
   const shot = async (person: Person, name: Door, id: string, column: string): Promise<boolean | null> => {
-    const { refs } = await person.client.config();
-    if (refs[DOORS[name]]?.memberPictures?.includes(column) !== true) return null;
+    if (!((PICTURES as Record<string, string[]>)[DOORS[name]] ?? []).includes(column)) return null;
     for (let n = 0; ; n += 1)
       try {
         const [link] = await person.client.pictureLinks(DOORS[name], column, [id]);

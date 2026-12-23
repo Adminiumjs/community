@@ -2,6 +2,7 @@
 import { PublicApiError, pictureUrl, type PublicClient, type PublicConfig } from "@adminiumjs/public-client";
 
 import MOST from "./door-pages.json" with { type: "json" };
+import PICTURES from "./door-pictures.json" with { type: "json" };
 import DOORS from "./doors.json" with { type: "json" };
 import { Refused, type Door, type LegalKind, type LegalShelf, type MemberPort } from "./port.ts";
 import { hurried } from "./pace.ts";
@@ -74,7 +75,7 @@ export function livePort(client: PublicClient, raw: Raw, config: PublicConfig, c
     },
     change: (door, id, values) => client.update<Row>(ref(door), id, values).catch(said),
     shot: async (door, id, column, { n = 0, file, small = false, anew = false } = {}) => {
-      if (config.refs?.[ref(door)]?.memberPictures?.includes(column) === true) return shots.of(ref(door), column, id, n, small, anew);
+      if ((PICTURES as Record<string, string[]>)[ref(door)]?.includes(column) === true) return shots.of(ref(door), column, id, n, small, anew);
       return port.file(door, id, column, file);
     },
     file: async (door, id, column, file) => URL.createObjectURL(await raw.bytes(`/public/files/${ref(door)}/${encodeURIComponent(id)}/${column}${file === undefined ? "" : `?file=${encodeURIComponent(file)}`}`)),
