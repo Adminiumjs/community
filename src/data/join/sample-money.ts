@@ -120,7 +120,7 @@ export function sampleMemberships({ world, me, offline = false, stops = false, w
       if (offline) return Promise.reject(new Error("offline"));
       const shop = rowsOf("levels").filter((l) => yes(l["on_shop"]) && yes(l["active"]));
       return Promise.resolve({
-        plans: shop.map((l) => ({ key: String(l["id"]), name: str(l["name"]) ?? "", amount: (num(l["price"]) ?? 0).toFixed(2), currency: "EUR", period: l["period"] as "month", periodCount: num(l["period_count"]) ?? 1, trialDays: num(l["trial_days"]) ?? 0, joiningFee: null, minimumPeriods: num(l["minimum_periods"]), maxPeriods: null, maxQuantity: 1, minimumTotal: (num(l["price"]) ?? 0).toFixed(2), reminderDays: 7 })),
+        plans: shop.map((l) => ({ key: String(l["id"]), name: str(l["name"]) ?? "", amount: (num(l["price"]) ?? 0).toFixed(2), currency: "EUR", period: l["period"] as "month", periodCount: num(l["period_count"]) ?? 1, trialDays: num(l["trial_days"]) ?? 0, joiningFee: num(l["joining_fee"])?.toFixed(2) ?? null, minimumPeriods: num(l["minimum_periods"]), maxPeriods: null, maxQuantity: 1, minimumTotal: (num(l["price"]) ?? 0).toFixed(2), reminderDays: 7 })),
         ways: { provider: way === "provider", trial: false, trialWithCard: way === "provider", link: false, trialCredits: false }, ukRules: false,
       });
     },

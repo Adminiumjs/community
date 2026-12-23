@@ -291,7 +291,7 @@ describe("check and pay", () => {
   });
   it("says when a joining fee is charged: with free days at once, before a later start perhaps", async () => {
     const w = new World();
-    for (const l of w.list("levels")) w.patch("levels", l, { joining_fee: "10.00" });
+    for (const l of w.list("levels")) w.patch("levels", l, { joining_fee: 10 });
     await open("pay", { as: "lucia", w, rest: harbour(w) });
     says("Then €19.00 on Tue 19 Jan 2027");
     says("The joining fee of €10.00 is charged today, once.");
@@ -299,7 +299,7 @@ describe("check and pay", () => {
     says("Then €19.00 on Tue 19 Jan 2027");
     says("The joining fee of €10.00 is charged with your order.");
     await clean();
-    await open("pay", { as: "lucia", w: (() => { const fresh = new World(); for (const l of fresh.list("levels")) fresh.patch("levels", l, { joining_fee: "10.00" }); return fresh; })(), rest: studio(w) });
+    await open("pay", { as: "lucia", w: (() => { const fresh = new World(); for (const l of fresh.list("levels")) fresh.patch("levels", l, { joining_fee: 10 }); return fresh; })(), rest: studio(w) });
     says("€59.00 on");
     says("Some payment services charge that part today already.");
     await press(main().querySelector<HTMLInputElement>("input[type=checkbox]")!);

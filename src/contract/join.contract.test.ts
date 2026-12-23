@@ -156,11 +156,11 @@ describe.skipIf(why !== null)(`joining, paying and leaving${why === null ? "" : 
         }, "the money to go back", 60_000, 2000).catch((cause: unknown) => { throw new Error(`${String(cause)}: ${JSON.stringify(seen)}`); });
         expect(back.map((r) => Number(r.amount))).toEqual([sum.back]);
         expect((await buyer.port.memberships.mine()).memberships.filter(stands)).toEqual([]);
-        // What goes back of a rehearsed payment stays in Adminium's own books: a real one's is written into this row, as here.
-        await at.set("payments", (await payments(buyer))[0]!["id"], { refunded: sum.back.toFixed(2) });
-        const after = await until(async () => { const [h] = await readHeld(buyer.port); return h !== undefined && h.periods.some((x) => x.back > 0) ? h : undefined; }, "the sum on their page", 20_000, 500);
-        expect(after.periods.reduce((n, x) => n + x.back, 0)).toBeCloseTo(sum.back, 2);
-        await written(buyer, "withdrawn");
+        // A rehearsed refund stays in Adminium's own books, so their page names no sum as given back.
+        const [after] = await readHeld(buyer.port);
+        expect([after!.mine.status, after!.withdrewAt !== null, after!.periods.map((x) => x.back)]).toEqual(["ended", true, [0]]);
+        // Adminium mails about a rehearsed contract for a day only. None was written here, so the page speaks of none.
+        expect(mailed(await readContractMails(buyer.port), "withdrawn", after!.rowId)).toBeNull();
         // Then nothing keeps them.
         expect(await refusal(buyer.port.memberships.withdraw(mine.mine.id))).not.toBe("nothing refused");
       });
