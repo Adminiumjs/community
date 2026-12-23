@@ -122,7 +122,9 @@ export interface Format {
 export function formatFor(locale: string, zone: string, currency: string): Format {
   const dayOf = (at: string) => dayIn(at, zone);
   const time = (at: string) => timeIn(at, zone);
-  const day = (at: string) => dayText(locale, dayOf(at));
+  // A Czech day is two numbers, "28. 12.": they stay on one line.
+  const whole = (s: string) => s.replace(/(\d\.) (?=\d)/g, "$1\u00a0");
+  const day = (at: string) => whole(dayText(locale, dayOf(at)));
   // A Chinese day ends in a character of its own, and a space is enough.
   const comma = arabic(locale) ? "،" : locale.toLowerCase().startsWith("zh") ? "" : ",";
   return {
@@ -130,8 +132,8 @@ export function formatFor(locale: string, zone: string, currency: string): Forma
     dayOf,
     time,
     day,
-    date: (at) => dateText(locale, dayOf(at)),
-    dayYear: (at) => dayYearText(locale, dayOf(at)),
+    date: (at) => whole(dateText(locale, dayOf(at))),
+    dayYear: (at) => whole(dayYearText(locale, dayOf(at))),
     month: (at) => monthText(locale, dayOf(at)),
     when: (at) => `${day(at)}${comma} ${time(at)}`,
     slot: (from, to) => `${day(from)}${comma} ${time(from)}–${time(to)}`,

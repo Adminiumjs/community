@@ -290,7 +290,7 @@ function Places({ now }: { now: StartNow }) {
   return (
     <section className="col">
       <h2 className="h3">{t("rn.yourPlaces")}</h2>
-      <ul>{now.spaces.map((s) => <li key={s.id} className="rn-line" style={{ padding: "12px 0" }}><Go href={teamHref("space", s.id)} onGo={() => goTeam("space", s.id)} className="b plain" style={{ fontSize: 18 }}>{s.name}</Go><p className="s mu">{s.about}{s.open ? null : ` ${t("rn.notOpenYet")}`}</p></li>)}</ul>
+      <ul>{now.spaces.map((s) => <li key={s.id} className="rn-line" style={{ padding: "12px 0" }}><Go href={teamHref("space", s.id)} onGo={() => goTeam("space", s.id)} className="b plain" style={{ fontSize: 18 }}>{s.name}</Go><p className="s mu"><bdi>{s.about}</bdi>{s.open ? null : ` ${t("rn.notOpenYet")}`}</p></li>)}</ul>
       {open.length === 3 ? <p className="mu">{t("rn.threeEnough")}</p> : null}
       <div className="row wrap" style={{ gap: 8 }}>
         <Btn onClick={() => goTeam("spaces")}>{t("rn.changeSpaces")}</Btn>

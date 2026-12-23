@@ -105,9 +105,5 @@
 .com .tk-shelf[data-tiles="true"] { gap: 0; } .com .tk-tiles { padding-bottom: 20px; }
   .com .tk-tiles:not(:has([data-wide="true"])) > :nth-child(3) { grid-column: 1 / -1; } .com .tk-tiles:not(:has([data-wide="true"])) > :nth-child(3) p { margin-inline-start: 106px; } .com .tk-item { display: flex; flex-direction: column; gap: 28px; } .com .tk-edge figcaption { padding-inline: 16px; } .com .tk-tiles:not(:has([data-wide="true"])) > :nth-child(3) a { display: flex; align-items: center; gap: 14px; } .com .tk-tiles:not(:has([data-wide="true"])) > :nth-child(3) .tk-tile-pic { width: 92px; margin: 0; }
 }
-/* A name or a title in another script keeps to the page's own side; longer texts read from theirs. */
-.com[dir="rtl"] :is(h1, h2, h3, .b, .s, .mu, .rn-name, .jn-lead, .tk-quote)[dir="auto"] { text-align: right; } .com[dir="ltr"] :is(h1, h2, h3, .b, .s, .mu, .rn-name, .jn-lead, .tk-quote)[dir="auto"] { text-align: left; }
-/* An empty box has no words to take its direction from: its hint runs the page's way. */
-.com[dir="rtl"] .in[dir="auto"]:placeholder-shown { direction: rtl; }
 /* A name without a gap in it breaks rather than push the page wide. */
 .com .grow > .row.wrap > *, .com .tk-who .row.wrap > *, .com .tk-question .row.wrap > * { min-width: 0; overflow-wrap: anywhere; }

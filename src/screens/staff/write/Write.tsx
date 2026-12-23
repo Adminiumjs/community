@@ -147,7 +147,7 @@ function Written({ port, places, editing, onEdit }: { port: TeamPort; places: Pl
             <ul>
               {posts.map((p) => (
                 <li key={p.id} {...(p.id === editing ? { "aria-current": "true" as const } : {})}>
-                  <p className="b clamp1"><bdi>{p.title === "" ? p.body : p.title}</bdi></p>
+                  <p className="b clamp1" dir="auto">{p.title === "" ? p.body : p.title}</p>
                   <p className="s mu">{places.find((s) => s.id === p.spaceId)?.name ?? ""} · {when(p.at)}{p.by === null ? "" : ` · ${p.by}`}{p.told ? ` · ${t("pe.wr.told")}` : ""}{p.pinned ? <> <Tag>{t("pe.wr.pinned")}</Tag></> : null}</p>
                   {p.mine ? <div className="row wrap" style={{ gap: 4 }}><Btn kind="quiet" onClick={() => onEdit(p)} aria-label={t("pe.editNamed", { title: p.title || p.body.slice(0, 60) })}>{t("pe.edit")}</Btn><Btn kind="quiet" busy={busy} onClick={() => void run(() => pinPost(port, p.id, !p.pinned))}>{t(p.pinned ? "pe.wr.unpin" : "pe.wr.pinIt")}</Btn><Btn kind="quiet" onClick={() => { setHeld(false); setGone(p); }}>{t("pe.wr.takeBack")}</Btn></div> : null}
                 </li>

@@ -15,6 +15,7 @@ import { WITHDRAW_DAYS } from "../../../../data/join/withdraw.ts";
 import { mayHaveArrived, troubleOf } from "../../../../data/talk/trouble.ts";
 import type { MessageKey } from "../../../../i18n/en.ts";
 import { useI18n } from "../../../../i18n/index.tsx";
+import { apart } from "../../../../i18n/word.ts";
 import { useFormat } from "../../../../i18n/useFormat.tsx";
 import { app, go, refresh, refreshMe, useApp } from "../../../../state/app.ts";
 import { useTrouble } from "../../../member/post/parts/trouble-words.ts";
@@ -109,7 +110,7 @@ export function StartBox({ port, state, had }: { port: MemberPort; state: OrderS
   );
 }
 export function MoneyPanel({ port, community, state, had }: { port: MemberPort; community: Community; state: OrderState; had: boolean }) {
-  const { t, rich, comma } = useI18n();
+  const { t, rich, comma, locale } = useI18n();
   const f = useFormat();
   const money = useMoney();
   const { level, startNow } = state;
@@ -135,7 +136,7 @@ export function MoneyPanel({ port, community, state, had }: { port: MemberPort; 
       )}
       {level.joiningFee > 0 ? <p>{t(free ? "jn.feeToday" : now ? "jn.withFee" : "jn.withFeeMaybe", { price: f.money(level.joiningFee) })}</p> : null}
       <p>{money.terms({ ...level, joiningFee: 0 }).slice(0, -1).join(" ")}</p>
-      <p className="s">{t(community.vatRate > 0 ? "jn.taxSeller" : "jn.noTaxSeller", { seller: [community.seller.name ?? community.name, community.seller.address].filter((x) => x !== null).join(comma) })}</p>
+      <p className="s">{t(community.vatRate > 0 ? "jn.taxSeller" : "jn.noTaxSeller", { seller: [community.seller.name ?? community.name, community.seller.address].filter((x) => x !== null).map((x) => apart(locale, x)).join(comma) })}</p>
     </section>
   );
 }

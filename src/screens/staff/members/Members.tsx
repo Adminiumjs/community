@@ -76,7 +76,7 @@ function Faces({ port }: { port: TeamPort }) {
 const CHIP: Record<Filter, MessageKey> = { all: "pe.f.all", new: "pe.f.new", quiet: "pe.f.quiet", late: "pe.f.late", paused: "pe.f.paused", banned: "pe.f.banned", helpers: "pe.f.helpers" };
 
 function Everybody({ port, head }: { port: TeamPort; head: Head }) {
-  const { t, locale } = useI18n();
+  const { t, locale, comma } = useI18n();
   const f = useFormat();
   const when = useMoment(port);
   const named = useNamed();
@@ -123,7 +123,7 @@ function Everybody({ port, head }: { port: TeamPort; head: Head }) {
   return (
     <>
       <div className="col" style={{ gap: 14 }}>
-        <Chips label={t("pe.show")} value={filter} onPick={(v) => { setFilter(v); setPages(1); }} options={FILTERS.filter((v) => v === "all" || v === filter || head.counts[v] > 0).map((v) => ({ value: v, label: <span className="num">{t(CHIP[v])}, {count(head.counts[v])}</span> }))} />
+        <Chips label={t("pe.show")} value={filter} onPick={(v) => { setFilter(v); setPages(1); }} options={FILTERS.filter((v) => v === "all" || v === filter || head.counts[v] > 0).map((v) => ({ value: v, label: <span className="num">{t(CHIP[v])}{comma}{count(head.counts[v])}</span> }))} />
         <div className="row wrap">
           <div className="pe-find"><Find label={t("pe.search")} value={typed} onChange={setTyped} /></div>
           <span className="grow not-phone" />

@@ -25,6 +25,9 @@ describe("a moment", () => {
     const de = formatFor("de-DE", ZONE, "EUR");
     expect(de.day("2026-10-29")).toBe("Do., 29. Okt.");
     expect(de.money(119).replace(/\s/g, " ")).toBe("119,00 €");
+    const cs = formatFor("cs-CZ", ZONE, "EUR");
+    // Day and month of a number each stay on one line.
+    expect(cs.when(six)).toBe("čt 15.\u00a010., 18:00");
     const ar = formatFor("ar-EG", ZONE, "EUR");
     expect(ar.when(six)).toBe("الخميس 15 أكتوبر، 18:00");
     expect(ar.day("2026-10-17")).toBe("السبت 17 أكتوبر");

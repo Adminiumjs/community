@@ -66,6 +66,14 @@ html[data-theme="dark"] body { background: #101413; }
 
 /* laying out */
 .com .row { display: flex; align-items: center; gap: 12px; }
+/* A name or a title in another script keeps to the page's own side; longer texts read from theirs. */
+.com[dir="rtl"] :is(h1, h2, h3, p:not(.p), span, .b, .mu, .tk-quote)[dir="auto"]:not(.clamp, .clamp1) { text-align: right; } .com[dir="ltr"] :is(h1, h2, h3, p:not(.p), span, .b, .mu, .tk-quote)[dir="auto"]:not(.clamp, .clamp1) { text-align: left; }
+/* A text cut short ends in its own direction, so the box is what stands on the page's side. */
+.com :is(.clamp, .clamp1)[dir="auto"] { width: fit-content; max-width: 100%; }
+/* An empty box has no words to take its direction from: its hint runs the page's way. */
+.com[dir="rtl"] .in[dir="auto"]:placeholder-shown { direction: rtl; }
+/* What is typed reads in its own direction, a full stop included, and stands on the page's side. */
+.com[dir="rtl"] input.in:not([dir]) { unicode-bidi: plaintext; text-align: right; }
 .com .col { display: flex; flex-direction: column; gap: 12px; }
 .com .grow { flex: 1; min-width: 0; }
 .com .wrap { flex-wrap: wrap; }
@@ -128,7 +136,7 @@ html[data-theme="dark"] body { background: #101413; }
 .com .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); overflow: hidden; }
 .com .card.pad { padding: 20px 24px; }
 .com .yellow { background: var(--accent-2); color: var(--accent-2-fg); border-radius: var(--radius-card); padding: 20px 24px; }
-.com .yellow :is(.mu, .su, a) { color: var(--accent-2-fg); }
+.com .yellow :is(.mu, .su, a:not(.btn)) { color: var(--accent-2-fg); }
 .com .note { display: flex; gap: 12px; align-items: flex-start; padding: 16px; border-radius: var(--radius-card); background: var(--surface-3); }
 .com .note.warn, .com .note.danger, .com .note.pos { background: var(--surface); color: var(--fg); }
 .com .note.warn { border: 2px solid var(--warn); } .com .note.danger { border: 2px solid var(--danger); } .com .note.pos { border: 2px solid var(--pos); }

@@ -31,7 +31,7 @@ export function Change({ port, community, held, levels, first, onDone }: { port:
       <h1 className="h1 jn-mid">{t("jn.change")}</h1>
       <fieldset className="col" style={{ gap: 10 }}>
         <legend className="vh">{t("jn.change")}</legend>
-        {others.map((l) => <Radio key={l.id} boxed name="level" checked={picked === l.id} onChange={() => setPicked(l.id)} label={`${l.name}${comma}${money.per(l.price, l.period, l.every)}`} sub={l.about ?? undefined} />)}
+        {others.map((l) => <Radio key={l.id} boxed name="level" checked={picked === l.id} onChange={() => setPicked(l.id)} label={`${l.name}${comma}${money.per(l.price, l.period, l.every)}`} sub={l.about === null ? undefined : <bdi>{l.about}</bdi>} />)}
       </fieldset>
       <Btn kind="primary" large wide disabled={level === undefined} onClick={() => setSure(true)}>{t("jn.goOn")}</Btn>
       {stay}

@@ -37,7 +37,7 @@ function Sub({ item }: { item: Row }) {
   const until = str(item["until"]);
   return (
     <>
-      <p className="s mu">{kindOf(t, item)}{about !== null && about.length < 40 ? <> · <bdi>{about}</bdi></> : null}</p>
+      <p className="s mu">{kindOf(t, item)}{about !== null && about.length < 40 ? <> · <bdi>{about.replace(/^(\S+) (\S+)$/, "$1\u00a0$2")}</bdi></> : null}</p>
       {until !== null ? <p className="s b">{t("li.until", { day: f.day(until) })}</p> : null}
     </>
   );

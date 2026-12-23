@@ -73,7 +73,7 @@ function One({ port, one }: { port: TeamPort; one: OneMember }) {
         <FacePic port={port} name={one.name} picture={one.picture} size={112} />
         <div style={{ minWidth: 0 }}>
           <h1 className="h1">{full}</h1>
-          <p className="mu" style={{ fontSize: 18, marginTop: 4 }}>{facts.map((x, i) => <span key={i}>{i === 0 ? null : " · "}{x}</span>)}</p>
+          <p className="mu" style={{ fontSize: 18, marginTop: 4 }}>{facts.map((x, i) => <span key={i}>{i === 0 ? null : " · "}<bdi>{x}</bdi></span>)}</p>
         </div>
       </div>
       {one.namesake === null ? null : <Note tone="warn" icon="triangle-alert" title={t("pe.namesake", { name: one.namesake })}>{t("pe.namesakeSub")}</Note>}
@@ -191,7 +191,7 @@ function DecidedBlock({ one, when }: { one: OneMember; when: (at: string) => str
   return (
     <Block title={t("pe.decided")}>
       {one.decided.length === 0 ? <p className="mu">{t("pe.decidedNothing")}</p> : (
-        <ul>{one.decided.map((d) => <li key={d.id} className="pe-decided"><span className="mu num">{when(d.at)}</span><span><b className="b">{t("common.sentence", { words: `${t(DECIDED[d.state] ?? "pe.d.no_action")}${d.until === null ? "" : ` ${t("pe.s.until", { day: f.day(d.until) })}`}` })}</b> {d.rule === null ? null : <bdi>{d.rule} </bdi>}{d.reason === null ? null : <span dir="auto">{d.reason}</span>}{d.by === null ? null : <span className="mu"> {t("pe.byWhom", { name: d.by })}</span>}</span></li>)}</ul>
+        <ul>{one.decided.map((d) => <li key={d.id} className="pe-decided"><span className="mu num">{when(d.at)}</span><span><b className="b">{t("common.sentence", { words: `${t(DECIDED[d.state] ?? "pe.d.no_action")}${d.until === null ? "" : ` ${t("pe.s.until", { day: f.day(d.until) })}`}` })}</b> {d.rule === null ? null : <><bdi>{d.rule}</bdi> </>}{d.reason === null ? null : <bdi>{d.reason}</bdi>}{d.by === null ? null : <span className="mu"> {t("pe.byWhom", { name: d.by })}</span>}</span></li>)}</ul>
       )}
     </Block>
   );

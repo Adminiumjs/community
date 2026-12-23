@@ -13,7 +13,7 @@ import { CARD_MESSAGES, DEMO_CARD, DEMO_DIR, PERSONAS } from "./card.ts";
 import { keepUp } from "./clock.ts";
 import { nameOf, stage, startOver, theWorld } from "./stage.ts";
 import { STORIES } from "./stories.ts";
-import { DEMO_WORDS, demoWord, type DemoWord } from "./words.ts";
+import { demoWord, LISTS, type DemoWord } from "./words.ts";
 
 const TODAY = "2027-06-16";
 const out = vi.fn(() => Promise.reject(new Error("the demo asked another machine")));
@@ -71,10 +71,10 @@ describe("the stories", () => {
       expect(textOf(document.querySelector(".dm-strip"))).toContain(demoWord("en-US", wordOf(STORIES.find((s) => s.id === id)!, n === 0 ? "a" : "b")));
     }
   });
-  it("are told in both written languages", () => {
+  it("are told in every language", () => {
     expect(Object.keys(SEEN)).toEqual(STORIES.map((s) => s.id));
-    expect(Object.keys(DEMO_WORDS["de-DE"]!).sort()).toEqual(Object.keys(DEMO_WORDS["en-US"]!).sort());
-    for (const tag of ["en-US", "de-DE"]) for (const s of STORIES) for (const part of ["title", "a", "b"]) expect(DEMO_WORDS[tag]![wordOf(s, part)], `${tag} ${s.id}`).toBeTruthy();
+    for (const [tag, words] of Object.entries(LISTS)) expect(Object.keys(words).sort(), tag).toEqual(Object.keys(LISTS["en-US"]!).sort());
+    for (const tag of Object.keys(LISTS)) for (const s of STORIES) for (const part of ["title", "a", "b"]) expect(LISTS[tag]![wordOf(s, part)], `${tag} ${s.id}`).toBeTruthy();
   });
 });
 

@@ -45,7 +45,8 @@ export default function Today({ port }: TeamScreenProps) {
   const today = f.dayOf(new Date(port.now()).toISOString());
   const noon = new Date(`${today}T12:00:00Z`);
   // English as everywhere here: the day before the month, whatever kind of English.
-  const title = locale.startsWith("en") ? `${weekdayText(locale, today, "long")}, ${new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }).format(noon)}` : new Intl.DateTimeFormat(`${locale}-u-nu-latn`, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(noon);
+  const said = locale.startsWith("en") ? `${weekdayText(locale, today, "long")}, ${new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }).format(noon)}` : new Intl.DateTimeFormat(`${locale}-u-nu-latn`, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(noon);
+  const title = said.charAt(0).toLocaleUpperCase(locale) + said.slice(1);
   if (held.status !== "ready" || first.status !== "ready") return <Page title={title}>{held.status === "error" ? <Offline onRetry={held.reload} /> : <Loading />}</Page>;
   const [now, owners] = [held.value, first.value];
   if (allFailed(now)) return <Page title={title}><Offline onRetry={held.reload} /></Page>;

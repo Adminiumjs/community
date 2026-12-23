@@ -250,9 +250,9 @@ function LevelColumn({ shop, month, year, other, door, held, main }: { shop: Sho
 }
 
 function GoodToKnow({ community, sells, years }: { community: Community; sells: boolean; years: boolean }) {
-  const { t, comma } = useI18n();
+  const { t, comma, locale } = useI18n();
   const { seller } = community;
-  const who = [seller.name ?? community.name, seller.address].filter((x) => x !== null).join(comma);
+  const who = [seller.name ?? community.name, seller.address].filter((x) => x !== null).map((x) => apart(locale, x)).join(comma);
   const items: [string, ReactNode][] = [
     [t(sells ? "jn.whoSells" : "jn.whoRuns"), sells ? <>{t("common.sentence", { words: who })} {t("jn.payElsewhere")}</> : who],
     [t("jn.adults"), t("jn.adultsSub")],

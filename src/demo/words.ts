@@ -14,6 +14,6 @@ import zhTw from "../../translations/demo/zh-TW.json" with { type: "json" };
 
 export type DemoWord = keyof typeof en;
 type Words = Record<DemoWord, string>;
-const LISTS = { "en-US": en, "de-DE": de, "fr-FR": fr, "da-DK": da, "cs-CZ": cs, "ar-EG": ar, "zh-CN": zhCn, "zh-TW": zhTw } as Record<string, Partial<Words>>;
+export const LISTS = { "en-US": en, "de-DE": de, "fr-FR": fr, "da-DK": da, "cs-CZ": cs, "ar-EG": ar, "zh-CN": zhCn, "zh-TW": zhTw } as Record<string, Partial<Words>>;
 export const DEMO_WORDS: Record<string, Words> = Object.fromEntries(Object.entries(LISTS).map(([tag, words]) => [tag, { ...en, ...words }]));
 export const demoWord = (locale: string, key: DemoWord, values: Record<string, string> = {}): string => (DEMO_WORDS[locale] ?? en)[key].replace(/\{(\w+)\}/g, (mark, name: string) => values[name] === undefined ? mark : apart(locale, values[name]));

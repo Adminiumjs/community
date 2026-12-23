@@ -718,14 +718,14 @@
   {"collection":"Sheets to print","kind":"link","title":"A museum with free scans of drawings","size":"Link","space":"recordings"},
   {"collection":"Sheets to print","kind":"link","title":"Paper sample pack, how to order it","size":"Link","space":"recordings"},
   {"collection":"Sheets to print","kind":"link","title":"Print shops that do forty copies","size":"Link","space":"recordings"},
-  {"collection":"Best of Feedback","kind":"post","title":"Where should I stop with the shading?","size":"Post","space":"recordings"},
-  {"collection":"Best of Feedback","kind":"post","title":"Can a wash go over pencil without smearing?","size":"Post","space":"recordings"},
-  {"collection":"Best of Feedback","kind":"post","title":"How do you draw glass?","size":"Post","space":"recordings"},
-  {"collection":"Best of Feedback","kind":"post","title":"Ellipses. Is there a trick?","size":"Post","space":"recordings"},
-  {"collection":"Best of Feedback","kind":"post","title":"Which line should be the thick one?","size":"Post","space":"recordings"},
-  {"collection":"Best of Feedback","kind":"post","title":"How do folds work?","size":"Post","space":"recordings"},
-  {"collection":"Best of Feedback","kind":"post","title":"How do I letter a map so it doesn't shout?","size":"Post","space":"recordings"},
-  {"collection":"Best of Feedback","kind":"post","title":"How do I light a room that has one bulb?","size":"Post","space":"recordings"}
+  {"collection":"Best of Feedback","kind":"post","title":"Where should I stop with the shading?","space":"recordings"},
+  {"collection":"Best of Feedback","kind":"post","title":"Can a wash go over pencil without smearing?","space":"recordings"},
+  {"collection":"Best of Feedback","kind":"post","title":"How do you draw glass?","space":"recordings"},
+  {"collection":"Best of Feedback","kind":"post","title":"Ellipses. Is there a trick?","space":"recordings"},
+  {"collection":"Best of Feedback","kind":"post","title":"Which line should be the thick one?","space":"recordings"},
+  {"collection":"Best of Feedback","kind":"post","title":"How do folds work?","space":"recordings"},
+  {"collection":"Best of Feedback","kind":"post","title":"How do I letter a map so it doesn't shout?","space":"recordings"},
+  {"collection":"Best of Feedback","kind":"post","title":"How do I light a room that has one bulb?","space":"recordings"}
 ],
 "reports": [
   {"id":"R1","at":"2027-01-12 17:05","target":"an answer in The Pier","reason":"rude","due":"2027-01-19 17:05","state":"open","source":"member","comment":"c212"},

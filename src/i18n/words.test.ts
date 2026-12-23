@@ -4,10 +4,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
 import { EN } from "./en.ts";
-import { addWords, fill, richly, speak, translator } from "./index.tsx";
+import { addWords, fill, listText, richly, speak, translator } from "./index.tsx";
 import { LANGUAGES } from "./locale.ts";
 import { MESSAGES, PARTS, type Part } from "./messages.ts";
-import { formsOf, type Form, type Word } from "./word.ts";
+import { apart, formsOf, type Form, type Word } from "./word.ts";
 
 const holes = (s: string) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort();
 const stars = (s: string) => s.match(/\*/g)?.length ?? 0;
@@ -79,5 +79,20 @@ describe("the words", () => {
     expect(fill("Bis {day}. Dann {day}, und {b}.", { day: "27. Jan." })).toBe("Bis 27. Jan. Dann 27. Jan., und {b}.");
     expect(fill("Until {day}.", { day: "27 Jan" })).toBe("Until 27 Jan.");
     expect(renderToStaticMarkup(richly("Dann am {day}. *Ja {day}.*", { day: "27. Jan." }))).toBe('Dann am <bdi class="num">27. Jan.</bdi> <b>Ja <bdi class="num">27. Jan.</bdi></b>');
+  });
+});
+
+describe("somebody's words in a sentence of the page", () => {
+  it("are held apart where the two run in different directions", () => {
+    expect(apart("ar-EG", "Mara")).toBe("\u2068Mara\u2069");
+    expect(apart("en-US", "مارا")).toBe("\u2068مارا\u2069");
+    expect(apart("en-US", "Mara")).toBe("Mara");
+    // What holds such words already runs the page's way.
+    expect(apart("ar-EG", "\u2068Mara\u2069 و\u2068Ben\u2069")).toBe("\u2067\u2068Mara\u2069 و\u2068Ben\u2069\u2069");
+  });
+  it("stand in a list as the language writes one", () => {
+    expect(listText("de-DE", ["Hallo", "Atelier"])).toBe("Hallo, Atelier");
+    expect(listText("zh-CN", ["甲", "乙", "丙"])).toBe("甲、乙和丙");
+    expect(listText("ar-EG", ["Hello", "The Pier"])).toContain("\u2068Hello\u2069");
   });
 });

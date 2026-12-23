@@ -65,7 +65,7 @@ function Line({ port, line, on }: { port: TeamPort; line: ThreadLine; on: boolea
     <li>
       <Go className="pe-pick" href={teamHref("message", line.id)} onGo={() => goTeam("message", line.id)} {...(on ? { "aria-current": "true" as const } : {})}>
         <FacePic port={port} name={line.person.name} picture={line.person.picture} size={40} />
-        <span className="grow" style={{ minWidth: 0 }}><span className="pe-who">{named(line.person.name)}</span> <span className="s mu num">{when(line.at)}</span><span className="clamp1"><bdi>{line.last === "" ? line.subject : line.last}</bdi></span></span>
+        <span className="grow" style={{ minWidth: 0 }}><span className="pe-who">{named(line.person.name)}</span> <span className="s mu num">{when(line.at)}</span><span className="clamp1 s" dir="auto">{line.last === "" ? line.subject : line.last}</span></span>
         <span className={line.state === "open" ? "new" : "s mu"}>{t(`pe.t.${line.state}`)}</span>
       </Go>
     </li>

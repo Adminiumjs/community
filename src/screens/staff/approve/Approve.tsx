@@ -95,7 +95,7 @@ function Waiting({ port, door, onMore }: { port: TeamPort; door: Door; onMore: (
           <ul>
             {list.map((a) => (
               <li key={a.id} style={{ borderTop: "1px solid var(--border-strong)", paddingBlock: 8 }}>
-                <Check checked={several.has(a.id)} onChange={() => toggle(a.id)} label={named(a.name)} sub={<>{t("pe.since", { when: when(a.at) })}{a.answers.map((x, i) => <span key={i} className="clamp" style={{ color: "var(--fg)", marginTop: 4 }}>{t("pe.quote", { text: x.answer })}</span>)}</>} />
+                <Check checked={several.has(a.id)} onChange={() => toggle(a.id)} label={named(a.name)} sub={<>{t("pe.since", { when: when(a.at) })}{a.answers.map((x, i) => <span key={i} className="clamp" dir="auto" style={{ color: "var(--fg)", marginTop: 4 }}>{t("pe.quote", { text: x.answer })}</span>)}</>} />
               </li>
             ))}
           </ul>
@@ -170,7 +170,7 @@ function Request({ port, one, first, onDone }: { port: TeamPort; one: Asking; fi
       </div>
       {one.answers.length === 0 ? <p>{t("pe.noAnswer")}</p> : one.answers.map((a, i) => (
         <div key={i}>
-          <p className="s">{a.question}</p>
+          <p className="s"><bdi>{a.question}</bdi></p>
           <blockquote dir="auto" className={a.answer.length > 160 ? "long" : undefined}>{t("pe.quote", { text: a.answer })}</blockquote>
         </div>
       ))}

@@ -85,7 +85,7 @@ function Questions({ port, now }: PartProps & { now: JoiningNow }) {
   const save = useSave();
   const row = (q: Question) => (
     <li key={q.id} className="rn-line row" style={{ padding: "12px 0" }}>
-      <div className="grow"><p dir="auto">{q.question}</p><p className="s mu">{t(!q.active ? "rn.notAsked" : q.required ? "rn.mustAnswer" : "rn.mayAnswerQ")}</p></div>
+      <div className="grow"><p><bdi>{q.question}</bdi></p><p className="s mu">{t(!q.active ? "rn.notAsked" : q.required ? "rn.mustAnswer" : "rn.mayAnswerQ")}</p></div>
       <Btn kind="quiet" aria-label={t("rn.changeNamed", { name: q.question })} onClick={() => setOpen(q)}>{t("rn.change")}</Btn>
     </li>
   );
@@ -137,7 +137,7 @@ function Invitations({ port, now, links }: PartProps & { now: JoiningNow; links:
         {now.invitations.map((i) => (
           <li key={i.id} className="rn-line col" style={{ padding: "12px 0", gap: 6 }}>
             <p className="row between wrap"><b className="b" dir="auto">{i.label}</b>{i.works ? null : <Tag>{t("rn.over")}</Tag>}</p>
-            {i.works && links !== null ? <p className="s" dir="ltr" style={{ overflowWrap: "anywhere" }}>{address(i.code)}</p> : null}
+            {i.works && links !== null ? <p className="s" style={{ overflowWrap: "anywhere" }}><bdi>{address(i.code)}</bdi></p> : null}
             <p className="s mu">{[t(i.used === 0 ? "rn.usedNone" : "rn.used", { n: i.used }), ...(i.most === null ? [] : [t("rn.atMost", { n: i.most })]), ...(i.endsOn === null ? [] : [t("rn.until", { day: f.dayYear(i.endsOn) })]), ...(level(i.levelId) === null ? [] : [t("rn.suggests", { level: level(i.levelId)! })])].join(" ")}</p>
             <div className="row wrap" style={{ gap: 6 }}>
               {i.works ? <>{links === null ? null : <Btn icon="copy" onClick={() => copy(i.code)}>{t("rn.copyLink")}</Btn>}<Btn kind="quiet" onClick={() => setOff(i)}>{t("rn.switchOff")}</Btn></> : i.over ? <Btn busy={save.busy} onClick={() => void save.run(() => endInvitation(port, i.id, false))}>{t("rn.switchOn")}</Btn> : null}

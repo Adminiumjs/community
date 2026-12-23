@@ -183,7 +183,7 @@ function Look({ now }: { now: LevelsNow }) {
           <article key={l.id} className="rn-level" aria-label={l.name}>
             <div className="row between wrap" style={{ minHeight: 44 }}><h2>{l.name}</h2><span className="mu">{people(l.members.length + (year?.members.length ?? 0))}</span></div>
             {l.onShop ? null : <p><Tag>{t("rn.offOffer")}</Tag></p>}
-            <p style={{ fontSize: 18 }}>{l.about}</p>
+            <p dir="auto" style={{ fontSize: 18 }}>{l.about}</p>
             <div className="rn-pair">
               <div><p className="s mu">{l.every === 1 ? t(PER[l.period]) : t("rn.every", { time: length(l, 1) })}</p><p className="b num" style={{ fontSize: 19 }}>{f.money(l.price)}</p></div>
               {year === null ? null : <div><p className="s mu">{t("rn.aYear")}</p><p className="b num" style={{ fontSize: 19 }}>{f.money(year.price)}</p></div>}
