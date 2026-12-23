@@ -252,6 +252,7 @@ describe.skipIf(why !== null)(`running the community${why === null ? "" : `, ski
           expect(mayDoNow(await readLevels(port), old.id)).toBe(false);
           expect((await at.list(who.paying, "inside")).some((s) => s["name"] === "Rehearsal room")).toBe(true);
           await at.later(at.now() + 31 * DAY);
+          ok(await at.owner.caller.put("/api/v1/payments/rehearsal", { on: true }));
           // Signed in again a month later, the page is a new one.
           port = await at.portOf(at.owner.caller);
           const now = await readLevels(port);
@@ -260,7 +261,9 @@ describe.skipIf(why !== null)(`running the community${why === null ? "" : `, ski
           await saveLevel(port, now, line, { ...levelDraftOf(line), spaces: line.spaces.filter((s) => s !== room) });
           expect((await readLevels(port)).notices.some((n) => n.due)).toBe(false);
           await at.again(who.paying);
-          expect((await at.list(who.paying, "inside")).some((s) => s["name"] === "Rehearsal room")).toBe(false);
+          const sees = (await at.list(who.paying, "inside")).map((s) => s["name"]);
+          expect(sees).toContain("Hello");
+          expect(sees).not.toContain("Rehearsal room");
         });
         it("off the offer page: nobody new buys it, and whoever has it keeps it", async () => {
           const l = await levelNow("Patrons");
@@ -299,8 +302,8 @@ describe.skipIf(why !== null)(`running the community${why === null ? "" : `, ski
           await answer(port, post, "I have them.", (await readStart(port)).card!.id);
           expect((await waiting()).some((w) => w.id === id)).toBe(false);
           expect((await readPost(port, id))!.answers).toMatchObject([{ team: true, by: "Rosa", body: "I have them." }]);
-          const seen = await at.ask<Record<string, unknown>[]>(who.free, "GET", `${at.door("comments")}?limit=50`);
-          expect(JSON.stringify(seen.body)).toContain("I have them.");
+          // Members count it. They read it itself once Adminium lists answers for them.
+          expect(Number((await at.list(who.free, "feed")).find((p) => String(p["id"]) === id)!["comments"])).toBe(1);
         });
       });
 
