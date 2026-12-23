@@ -8,7 +8,7 @@ export const PARTS = ["name", "looks", "joining", "talking", "rules", "mail", "m
 export type SettingsPart = (typeof PARTS)[number];
 export const isPart = (rest: string | null): rest is SettingsPart => PARTS.includes(rest as SettingsPart);
 
-export type FieldKind = "text" | "long" | "email" | "country" | "currency" | "number" | "percent" | "yes" | "time" | "choice";
+export type FieldKind = "text" | "long" | "email" | "country" | "currency" | "number" | "percent" | "yes" | "maybe" | "time" | "choice";
 export interface FieldRule { kind: FieldKind; min?: number; max?: number; options?: readonly string[]; /** May not be left empty. */ needed?: true }
 export const FIELDS: Record<string, FieldRule> = {
   name: { kind: "text", max: 80, needed: true }, tagline: { kind: "text", max: 160 }, about: { kind: "long", max: 5000 },
@@ -19,13 +19,13 @@ export const FIELDS: Record<string, FieldRule> = {
   mails_on: { kind: "yes" }, event_reminder_hours: { kind: "number", min: 1, max: 72, needed: true }, quiet_from: { kind: "time" }, quiet_to: { kind: "time" },
   weekly_on: { kind: "yes" }, weekly_day: { kind: "choice", options: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] }, weekly_at: { kind: "time" }, postal_address: { kind: "text", max: 200 },
   currency: { kind: "currency", max: 3, needed: true }, vat_rate: { kind: "percent", min: 0, max: 50 },
-  legal_profile: { kind: "choice", options: ["de", "uk", "us", "other"] }, sells_eu: { kind: "yes" },
+  legal_profile: { kind: "choice", options: ["de", "uk", "us", "other"] }, sells_eu: { kind: "maybe" },
   look: { kind: "choice", options: ["sketchbook", "soft", "editorial"] }, accent: { kind: "text", max: 7 },
 };
 export type Draft = Record<string, string | boolean>;
 /** The row as its fields show it. */
 export const settingsDraft = (row: Row, columns: readonly string[]): Draft =>
-  Object.fromEntries(columns.map((c) => [c, FIELDS[c]!.kind === "yes" ? yes(row[c]) : FIELDS[c]!.kind === "time" ? (str(row[c]) ?? "").slice(0, 5) : (str(row[c]) ?? "")]));
+  Object.fromEntries(columns.map((c) => [c, FIELDS[c]!.kind === "yes" ? yes(row[c]) : FIELDS[c]!.kind === "maybe" ? (row[c] == null ? "" : yes(row[c]) ? "yes" : "no") : FIELDS[c]!.kind === "time" ? (str(row[c]) ?? "").slice(0, 5) : (str(row[c]) ?? "")]));
 
 export type FieldProblem = "needed" | "number" | "email" | "country" | "currency";
 export function fieldProblem(column: string, value: string | boolean): FieldProblem | null {
@@ -49,7 +49,7 @@ export function settingsPatch(row: Row, draft: Draft): Row {
     if (v === before[c]) continue;
     const { kind } = FIELDS[c]!;
     const text = typeof v === "string" ? v.trim() : "";
-    out[c] = kind === "yes" ? v : text === "" ? null : kind === "number" ? Number(text) : kind === "percent" ? Number(text.replace(",", ".")) : kind === "country" || kind === "currency" ? text.toUpperCase() : text;
+    out[c] = kind === "yes" ? v : text === "" ? null : kind === "maybe" ? text === "yes" : kind === "number" ? Number(text) : kind === "percent" ? Number(text.replace(",", ".")) : kind === "country" || kind === "currency" ? text.toUpperCase() : text;
   }
   return out;
 }
@@ -108,6 +108,9 @@ export async function publishRules(port: TeamPort, now: RulesNow, body: string, 
 }
 
 export const readCards = async (port: TeamPort): Promise<Card[]> => (await port.rows("team")).map(cardOf);
+export interface Account { id: string; name: string; email: string }
+/** Who may sign in to the team's side, for the cards; nobody where that cannot be read. */
+export const readAccounts = async (port: TeamPort & { staff?: () => Promise<Account[]> }): Promise<Account[]> => (await port.staff?.()) ?? [];
 export const showCard = async (port: TeamPort, id: string, active: boolean): Promise<void> => void (await port.update("team", id, { active }));
 
 /** The three things to read once before selling, and when somebody did. */
