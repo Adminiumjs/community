@@ -3,4 +3,4 @@
  * named here reads English wherever its own word is missing, and the tests let it. Taking its name out of this list makes
  * every missing word of it an error: that is how a language is finished.
  */
-export const OPEN_LANGUAGES: readonly string[] = ["fr-FR", "da-DK", "cs-CZ", "ar-EG", "zh-CN", "zh-TW"];
+export const OPEN_LANGUAGES: readonly string[] = ["ar-EG", "zh-CN", "zh-TW"];

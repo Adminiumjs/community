@@ -114,10 +114,10 @@ export function MailSheet({ who, community, kind, state, ground, more, busy, onS
   const name = useWho()(who.name);
   const mail = useAsync(async () => {
     const [{ MAIL_WORDS }, { DECISION_STATES }] = await Promise.all([import("../../../manifest/mail-words/index.ts"), import("../../../manifest/tables/order.ts")]);
-    const tag = who.language !== null && who.language in MAIL_WORDS ? (who.language as "en-US" | "de-DE") : "en-US";
+    const tag = who.language !== null && who.language in MAIL_WORDS ? (who.language as keyof typeof MAIL_WORDS) : "en-US";
     const word = DECISION_STATES[state as keyof typeof DECISION_STATES] ?? "";
-    const german = tag === "de-DE" ? ((await import("../../../../translations/manifest/de-DE.json")).default as Record<string, string>) : {};
-    return { tag, words: MAIL_WORDS[tag]!, answer: german[word] ?? word };
+    const labels = tag === "en-US" ? {} : ((await import(`../../../../translations/manifest/${tag}.json`)) as { default: Record<string, string> }).default;
+    return { tag, words: MAIL_WORDS[tag]!, answer: labels[word] ?? word };
   }, [who.language, state]);
   const put = (text: string) => text.replaceAll("{COMMUNITY}", community);
   return (
