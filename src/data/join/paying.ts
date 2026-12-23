@@ -57,23 +57,31 @@ async function place(port: MemberPort, { level, startNow, legalVersion, locale, 
   const way = wayOf(selling.ways);
   // Without terms there is nothing to agree to, so nothing is sold.
   if (way === null || legalVersion === null) return { to: "away" };
-  try {
-    const started = await port.memberships.start({ plan: level.id, way, locale, legal: { version: legalVersion, earlyStart: startNow } });
-    remember({ id: started.id, levelId: level.id, at: port.now() });
-    return started.url === null ? { to: "membership" } : { to: "page", url: started.url };
-  } catch (error) {
-    const why = refusedOf(error);
-    if (!(why instanceof Refused)) throw why;
-    if (reasonOf(why) === "already-a-member") {
-      const there = (await readMine(port)).find((m) => m.plan === level.id && m.status !== "ended");
-      if (there !== undefined) return { to: "have", mine: there };
+  const start = async (tries: number): Promise<Ordered> => {
+    try {
+      const started = await port.memberships.start({ plan: level.id, way, locale, legal: { version: legalVersion, earlyStart: startNow } });
+      remember({ id: started.id, levelId: level.id, at: port.now() });
+      return started.url === null ? { to: "membership" } : { to: "page", url: started.url };
+    } catch (error) {
+      const why = refusedOf(error);
+      if (!(why instanceof Refused)) throw why;
+      if (reasonOf(why) === "already-a-member") {
+        const there = (await readMine(port)).find((m) => m.plan === level.id && m.status !== "ended");
+        if (there !== undefined && there.status !== "pending") return { to: "have", mine: there };
+        // Another tab has asked a moment ago, and its payment page is still being made: a moment later it is this one's page too.
+        if (tries < 4) {
+          await new Promise((r) => setTimeout(r, 700 * tries));
+          return start(tries + 1);
+        }
+      }
+      if (why.code === "PUBLIC_MEMBERSHIP_REFUSED") return { to: "away" };
+      if (why.code.startsWith("LEGAL_VERSION")) return { to: "terms" };
+      if (why.status === 429) return { to: "tooMany" };
+      if (why.status === 404) return { to: "gone" };
+      throw why;
     }
-    if (why.code === "PUBLIC_MEMBERSHIP_REFUSED") return { to: "away" };
-    if (why.code.startsWith("LEGAL_VERSION")) return { to: "terms" };
-    if (why.status === 429) return { to: "tooMany" };
-    if (why.status === 404) return { to: "gone" };
-    throw why;
-  }
+  };
+  return start(1);
 }
 /** Adminium's own client throws its own kind of error from `memberships`; a page knows one kind. */
 export function refusedOf(error: unknown): unknown {

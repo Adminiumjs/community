@@ -197,6 +197,11 @@ describe("ordering", () => {
     const theirs = { id: "7", plan: what.level.id, status: "active", startedAt: "2027-01-12T10:00:00Z" } as PublicMembership;
     port.memberships.mine = async () => (asked++ === 0 ? mine() : { member: true, memberships: [theirs] });
     expect(await says(409, "PUBLIC_MEMBERSHIP_REFUSED", { reason: "already-a-member" })).toBe("have");
+    // Or it has only just asked, and its payment page is being made: the same page a moment later, never "you have this".
+    port.memberships.mine = async () => ({ member: true, memberships: [{ ...theirs, status: "pending" }] });
+    let starts = 0;
+    port.memberships.start = () => (starts++ === 0 ? Promise.reject(new Refused(409, "PUBLIC_MEMBERSHIP_REFUSED", "x", { reason: "already-a-member" })) : Promise.resolve({ id: "7", next: "page" as const, url: "https://pay.example/7", startsAt: null }));
+    expect([await order(port, what), starts]).toEqual([{ to: "page", url: "https://pay.example/7" }, 2]);
   });
   it("knows the reason of a refusal, and leaves other errors as they are", () => {
     expect(reasonOf({ status: 409, code: "X", params: { reason: "not-now" } })).toBe("not-now");
