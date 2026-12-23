@@ -140,9 +140,9 @@ describe("Pencil Harbour in memory", () => {
     await expect(owner.act(id, { action: "move-price" })).rejects.toThrow();
     await owner.update("levels", String(held!["level_id"]), { price: 99 });
     await expect(ben.act(id, { action: "move-price" })).rejects.toThrow();
-    expect(await owner.act(id, { action: "move-price" })).toEqual({ offered: true });
+    expect(await owner.act(id, { action: "move-price" })).toEqual({ offered: true, refunded: null });
     expect(await owner.money(id)).toMatchObject({ priceConsent: true, priceOffer: { amount: 99, accepted: false } });
-    expect(await ben.act(id, { action: "cancel" })).toEqual({ offered: false });
+    expect(await ben.act(id, { action: "cancel" })).toEqual({ offered: false, refunded: null });
     expect(await ben.money(id)).toMatchObject({ status: "cancelling", actions: ["undo-cancel"] });
     expect([await ben.readiness(), (await owner.readiness())?.selling]).toEqual([null, true]);
   });
@@ -174,6 +174,29 @@ describe("Pencil Harbour in memory", () => {
     const [seen, not] = [await port.page("memberships", { where: [{ column: "ends_at", op: "is_null" }] }), await port.page("memberships", { where: [{ column: "ends_at", op: "not_null" }] })];
     expect(seen.total + not.total).toBe((await port.rows("memberships")).length);
     expect(not.total).toBeGreaterThan(0);
+  });
+  it("a decision moves what it is about, an admission moves by nothing else, and it says who decided", async () => {
+    const w = new World();
+    const [mara, ben] = [sampleTeam({ world: w }), sampleTeam({ world: w, as: "ben" })];
+    const jonas = w.idOf("admission:jonas");
+    const state = async () => (await mara.rows("admissions", { where: [{ column: "id", op: "eq", value: jonas }] }))[0]!["state"];
+    for (const to of ["paused", "banned", "refused"]) for (const who of [mara, ben]) await expect(who.update("admissions", jonas, { state: to })).rejects.toMatchObject({ status: 409 });
+    const draft = await ben.create("decisions", { person_id: w.idOf("person:jonas"), admission_id: jonas, days: 3 });
+    await expect(ben.update("decisions", String(draft["id"]), { state: "paused" })).rejects.toMatchObject({ status: 409 });
+    expect(await ben.update("decisions", String(draft["id"]), { state: "paused", reason: "Rude twice" })).toMatchObject({ state: "paused", by_user: "ben" });
+    expect(await state()).toBe("paused");
+    await expect(mara.update("decisions", String(draft["id"]), { reason: "Something else" })).rejects.toMatchObject({ status: 409 });
+    await expect(mara.update("admissions", jonas, { state: "active" })).rejects.toMatchObject({ status: 409 });
+    const back = await mara.create("decisions", { person_id: w.idOf("person:jonas"), admission_id: jonas, reason: "Said sorry" });
+    expect(await mara.update("decisions", String(back["id"]), { state: "lifted" })).toMatchObject({ by_user: "mara" });
+    expect(await state()).toBe("active");
+    const [post] = await mara.rows("posts", { where: [{ column: "state", op: "eq", value: "shown" }], most: 1 });
+    expect(await ben.create("hides", { space_id: post!["space_id"], target: "post", post_id: post!["id"], reason: "Advertising" })).toMatchObject({ by_user: "ben" });
+    expect((await mara.rows("posts", { where: [{ column: "id", op: "eq", value: post!["id"] }] }))[0]!["state"]).toBe("hidden");
+  });
+  it("four people wrote to the team: two wait, two have their answer", async () => {
+    const threads = await sampleTeam({ world }).rows("threads", { order: "created_at.desc" });
+    expect(threads.map((t) => t["state"])).toEqual(["open", "open", "answered", "answered"]);
   });
   it("the desk pauses, changes and marks as paid what Adminium would let it", async () => {
     const w = new World();

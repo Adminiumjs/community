@@ -8,7 +8,9 @@ import type { PublicPayments, PublicTexts } from "@adminiumjs/public-client";
 import type { Column } from "../../manifest/columns.ts";
 import { LATER } from "../../manifest/later.ts";
 import { PUBLIC_ACCESS } from "../../manifest/public.ts";
+import { NOBODY } from "../../manifest/role-keys.ts";
 import { ROLES } from "../../manifest/roles.ts";
+import { STATES } from "../../manifest/states.ts";
 import { TABLES } from "../../manifest/tables.ts";
 import { sampleMemberships, type SampleMoney } from "../join/sample-money.ts";
 import type { Condition, RowsQuery, TeamPort } from "../../staff/port.ts";
@@ -22,6 +24,15 @@ import { link, linked, workOut, type Cell, type Row, type Rows } from "./worked.
 
 type Loose = Record<string, unknown>;
 type Entry = (typeof PUBLIC_ACCESS)[number];
+interface Meets { column: string; eq?: Cell; in?: Cell[]; isNull?: boolean }
+interface Life {
+  initial: string;
+  moves: Record<string, (string | { to: string; roles?: string[]; requires?: { where?: Meets[] } })[]>;
+  lock?: { when: string[]; except?: string[] };
+  children?: Record<string, { via: string; moveOnCreate?: string }>;
+  effects?: { on: { to: string }; via: string; set: { state: string } }[];
+}
+const LIVES = STATES as unknown as Record<string, Life>;
 interface Where { column: string; in?: unknown[]; empty?: boolean }
 interface HeldRow { table: string; by: string; where?: Where[]; match?: { column: string; row: string; through?: { table: string; from: string; to: string }[] } }
 interface Holds { membership?: { table: string; cover: { table: string; plan: string; column: string; row: string } }; rows?: HeldRow[]; requires?: { table: string; column: string; row: string; needs: string; done: { table: string; by: string; column: string; where: Where[] } }[] }
@@ -49,6 +60,8 @@ export class World {
   /** The rows the sample put in, and nothing somebody made since. */
   private sampled: Row[] = [];
   now = SAMPLE_MOMENT;
+  /** Who of the team writes just now; null: a member, or the clock. */
+  hand: string | null = null;
   private ids = new Map<string, string>();
   private labels = new Map<string, string>();
   /** `empty`: as on the first evening, before anybody did anything. */
@@ -120,12 +133,48 @@ export class World {
   /** As Adminium stamps: one that follows other columns is set when the row is made, too. "Changed" is later than "made", or it was not changed. */
   private stamp(table: string, row: Row, patch: Row): void {
     for (const c of TABLES.find((t) => t.ref === table)!.columns) {
-      const stamp = c.rules?.["stamp"] as { set: string; on?: { column?: string; values?: unknown[]; columns?: string[] }; offset?: unknown } | undefined;
-      if (stamp?.set !== "now" || stamp.offset !== undefined) continue;
+      const stamp = c.rules?.["stamp"] as { set: string | { byOrigin?: { public: string; staff: string } }; on?: "create" | { column?: string; values?: unknown[]; columns?: string[] }; offset?: unknown } | undefined;
+      if (stamp === undefined || stamp.offset !== undefined) continue;
+      const origin = typeof stamp.set === "object" ? stamp.set.byOrigin : undefined;
+      const value = stamp.set === "now" ? new Date(this.now).toISOString() : stamp.set === "user-id" ? this.hand : origin === undefined ? null : this.hand === null ? origin.public : origin.staff;
+      if (value === null) continue;
       const { on } = stamp;
-      const hit = on === undefined ? row[c.ref] == null : on.columns !== undefined ? on.columns.some((x) => x in patch) : on.column !== undefined && on.column in patch && (on.values ?? []).includes(row[on.column]);
-      if (hit) row[c.ref] = new Date(this.now).toISOString();
+      const hit = on === "create" ? patch === row : on === undefined ? row[c.ref] == null : on.columns !== undefined ? on.columns.some((x) => x in patch) : on.column !== undefined && on.column in patch && (on.values ?? []).includes(row[on.column]);
+      if (hit) row[c.ref] = value;
     }
+  }
+  private pointed(table: string, row: Row, via: string): { table: string; row: Row } | null {
+    const to = TABLES.find((t) => t.ref === table)!.columns.find((c) => c.ref === via)?.references;
+    const found = to === undefined ? undefined : this.list(to).find((r) => link(r["@label"]!) === row[via]);
+    return to === undefined || found === undefined ? null : { table: to, row: found };
+  }
+  /** What a new row does to the one it belongs to: a hiding hides, a message opens its conversation again. */
+  private moves(table: string, row: Row): void {
+    for (const [parent, life] of Object.entries(LIVES)) {
+      const child = life.children?.[table];
+      const over = child?.moveOnCreate === undefined ? null : this.pointed(table, row, child.via);
+      if (over !== null && over.table === parent && over.row["state"] !== child!.moveOnCreate) this.patch(parent, over.row, { state: child!.moveOnCreate });
+    }
+  }
+  /** Whether Adminium would take this change of a row that has a life (`states.ts`): a move it does not list is nobody's. */
+  mayMove(table: string, row: Row, values: Loose): boolean {
+    const life = LIVES[table];
+    if (life === undefined) return true;
+    const after: Row = { ...row, ...this.taken(table, values) };
+    const changed = Object.keys(values).filter((k) => String(after[k] ?? "") !== String(row[k] ?? ""));
+    const from = String(row["state"] ?? life.initial);
+    if (changed.includes("state")) {
+      const move = (life.moves[from] ?? []).find((m) => (typeof m === "string" ? m : m.to) === after["state"]);
+      if (move === undefined || (typeof move === "object" && (move.roles?.includes(NOBODY) === true || !this.fulfils(after, move.requires?.where)))) return false;
+    }
+    return life.lock?.when.includes(from) !== true || changed.every((k) => k === "state" || life.lock!.except?.includes(k) === true);
+  }
+  private fulfils(row: Row, where: readonly Meets[] = []): boolean {
+    return where.every((w) => {
+      const v = row[w.column] ?? null;
+      if (w.isNull !== undefined) return (v === null) === w.isNull;
+      return (w.in ?? [w.eq ?? null]).some((x) => (typeof v === "boolean" ? Number(v) : v) === (typeof x === "boolean" ? Number(x) : x));
+    });
   }
   /** A code somebody typed finds its row, however they wrote it, or the whole wish is refused. */
   private lookUp(table: string, row: Row): void {
@@ -171,13 +220,19 @@ export class World {
     this.stamp(table, row, row);
     this.name(table, row);
     this.list(table).push(row);
+    this.moves(table, row);
     this.settle();
     return row;
   }
   patch(table: string, row: Row, values: Loose): Row {
     const patch = this.taken(table, values);
+    const was = row["state"];
     Object.assign(row, patch);
     this.stamp(table, row, patch);
+    for (const effect of row["state"] === was ? [] : (LIVES[table]?.effects ?? [])) {
+      const other = effect.on.to === row["state"] ? this.pointed(table, row, effect.via) : null;
+      if (other !== null && other.row["state"] !== effect.set.state) this.patch(other.table, other.row, effect.set);
+    }
     this.settle();
     return row;
   }
@@ -442,6 +497,15 @@ export function sampleTeam({ world = new World(), as = "mara", offline = false, 
     return rows.sort((a, b) => keys.reduce((so, [column = "id", way]) => (so !== 0 ? so : by(a[column], b[column]) * (way === "desc" ? -1 : 1)), 0));
   };
   const one = (table: string, id: string, action: string): Row => reached(table, action).find((r) => world.idOf(r["@label"]!) === id) ?? never("NOT_FOUND", 404);
+  /** What is written meanwhile is this person's doing. */
+  const byHand = <T,>(work: () => T): T => {
+    world.hand = as;
+    try {
+      return work();
+    } finally {
+      world.hand = null;
+    }
+  };
   const money = sampleTeamMoney(world, role === "owner");
   return {
     world,
@@ -455,8 +519,11 @@ export function sampleTeam({ world = new World(), as = "mara", offline = false, 
       const rows = chosen(table, query);
       return { rows: rows.slice(offset, offset + Math.min(limit, 200)), total: rows.length };
     },
-    create: async (table, values) => (Object.keys(values).length === 0 ? never("VALIDATION_FAILED", 400) : can(table, "create") ? world.open(table, world.insert(table, values)) : never("FORBIDDEN")),
-    update: async (table, id, patch) => world.open(table, world.patch(table, one(table, id, "update"), patch)),
+    create: async (table, values) => (Object.keys(values).length === 0 ? never("VALIDATION_FAILED", 400) : can(table, "create") ? byHand(() => world.open(table, world.insert(table, values))) : never("FORBIDDEN")),
+    update: async (table, id, patch) => {
+      const row = one(table, id, "update");
+      return world.mayMove(table, row, patch) ? byHand(() => world.open(table, world.patch(table, row, patch))) : never("STATE_MOVE_REFUSED", 409);
+    },
     remove: async (table, id) => world.drop(table, one(table, id, "delete")),
     upload: async (_table, _column, file) => dataUrl(file),
     file: async (id) => pictures[drawingOf(id) ?? ""] ?? (id.startsWith("data:") ? id : never("NOT_FOUND", 404)),
