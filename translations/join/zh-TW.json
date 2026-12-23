@@ -512,6 +512,6 @@
   "jn.withdrawnPending": "還有一筆付款在途中。入帳後會退還。",
   "jn.cancelFreeFee": "{level} 將於{day}結束，不再扣款。入會費不屬於免費天數。",
   "jn.cancelBack": "你會拿回之後那段時間的 {sum}。",
-  "jn.cancelNow": "{level}會立即結束。",
+  "jn.cancelNow": "{level} 會立即結束。",
   "jn.freeTitle": "免費至{day}"
 }
