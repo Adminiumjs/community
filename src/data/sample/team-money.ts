@@ -22,6 +22,14 @@ export function sampleTeamMoney(world: World, owner: boolean): Pick<TeamPort, "m
     const copy = m["offer_id"] === null ? undefined : world.find("offer_copies", m["offer_id"]);
     return copy === undefined ? priceNow(m) : (num(copy["price"]) ?? 0);
   };
+  /** The part of the last paid period from tomorrow on, by whole days. */
+  const unusedOf = (m: Open): number | null => {
+    if (m["status"] === "ended") return null;
+    const day = (at: unknown) => Date.parse(String(at).slice(0, 10));
+    const last = world.list("membership_periods").map((p) => world.open("membership_periods", p)).filter((p) => p["membership_id"] === m["id"] && p["kind"] === "period" && p["state"] === "paid").at(-1);
+    const left = last === undefined ? 0 : day(last["ends_on"]) - day(new Date(world.now).toISOString());
+    return last === undefined || left <= 0 ? null : Math.round(((num(last["amount"]) ?? 0) * 100 * left) / (day(last["ends_on"]) - day(last["starts_on"]))) / 100;
+  };
   const actionsOf = (m: Open): string[] => {
     const status = String(m["status"]);
     if (status === "ended" || status === "pending") return [];
@@ -34,7 +42,7 @@ export function sampleTeamMoney(world: World, owner: boolean): Pick<TeamPort, "m
       const m = held(id);
       if (m === null) return null;
       const status = String(m["status"]);
-      return { id, status: STATUS[status] ?? status, endsAt: str(m["ends_at"]), actions: actionsOf(m), unused: null, priceConsent: true, priceOffer: offers.get(id) ?? null };
+      return { id, status: STATUS[status] ?? status, endsAt: str(m["ends_at"]), actions: actionsOf(m), unused: unusedOf(m), priceConsent: true, priceOffer: offers.get(id) ?? null };
     },
     act: async (id, { action }) => {
       const m = held(id) ?? no("NOT_FOUND", 404, "not-found");

@@ -84,5 +84,6 @@ export const SURFACE_PARAMS = [
   { id: "t-report", path: "reports", view: "report", side: "staff", rest: ID },
   { id: "t-level", path: "levels", view: "level", side: "staff", rest: ID },
   { id: "t-settings", path: "settings", view: "settings", side: "staff", rest: ID },
+  { id: "t-write-in", path: "write", view: "write", side: "staff", rest: ID },
   { id: "t-message", path: "messages", view: "message", side: "staff", rest: ID },
 ] as const satisfies readonly SurfaceParamEntry<View>[];

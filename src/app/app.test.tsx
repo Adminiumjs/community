@@ -58,7 +58,7 @@ describe("the team's side", () => {
     expect(menu).toEqual(["Today", "Spaces", "Members", "Events", "Library", "Reports", "Levels"]);
     expect(TEAM_MENU).toHaveLength(8);
     expect(textOf((await openTeam("levels", { as: "ben" })).page.querySelector("h1"))).toBe("Levels");
-    for (const view of ["settings", "start"] as const) expect(textOf((await openTeam(view, { as: "ben" })).page.querySelector("h1"))).toBe("Today");
+    for (const view of ["settings", "start"] as const) expect(textOf((await openTeam(view, { as: "ben" })).page.querySelector("nav a[aria-current=page]"))).toBe("Today");
     expect(control(page.ownerDocument, "Today")).toBeDefined();
   });
 });

@@ -20,4 +20,4 @@ function world(ask: URLSearchParams): World {
   return made;
 }
 export const openSampleMember = (ask: URLSearchParams) => sampleMember({ world: world(ask), as: ask.get("as"), offline: ask.has("offline"), pictures: PICTURES });
-export const openSampleTeam = (ask: URLSearchParams) => sampleTeam({ world: world(ask), as: ask.get("as") ?? "mara", offline: ask.has("offline") });
+export const openSampleTeam = (ask: URLSearchParams) => sampleTeam({ world: world(ask), as: ask.get("as") ?? "mara", offline: ask.has("offline"), pictures: PICTURES });

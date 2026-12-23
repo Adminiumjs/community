@@ -146,4 +146,18 @@ describe("Pencil Harbour in memory", () => {
     expect(await ben.money(id)).toMatchObject({ status: "cancelling", actions: ["undo-cancel"] });
     expect([await ben.readiness(), (await owner.readiness())?.selling]).toEqual([null, true]);
   });
+  it("the team's side shows a drawing and a picture just handed in, and gives codes and numbers as Adminium does", async () => {
+    const port = sampleTeam({ world: new World(), pictures: { "av-mara": "/av-mara.jpg" } });
+    const cards = await port.rows("team");
+    expect(cards.map((c) => c["user_id"])).toEqual(["mara", "ben"]);
+    expect(await port.file(String(cards[0]!["picture"]))).toBe("/av-mara.jpg");
+    const kept = await port.upload("team", "picture", new Blob(["x"], { type: "image/png" }), "x.png");
+    expect(await port.file(kept)).toBe(kept);
+    await expect(port.file("#nobody")).rejects.toThrow();
+    const codes = [await port.create("invitations", { label: "One" }), await port.create("invitations", { label: "Two" })].map((i) => String(i["code"]));
+    expect(codes.every((c) => /^[A-Z2-9]{10}$/.test(c)) && codes[0] !== codes[1], codes.join()).toBe(true);
+    expect((await port.create("house_rules", { body: "Be kind." }))["version"]).toBe(2);
+    const [viktor] = await port.rows("memberships", { where: [{ column: "email", op: "eq", value: "viktor@example.com" }] });
+    expect((await port.money(String(viktor!["id"])))!.unused).toBe(9.81);
+  });
 });

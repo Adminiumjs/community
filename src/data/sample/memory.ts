@@ -62,6 +62,8 @@ export class World {
     if (this.hasSample) return;
     for (const [table, list] of sampleRows()) {
       list.forEach((row) => this.name(table, row));
+      // On a live install the owner says whose card it is.
+      if (table === "team") for (const row of list) row["user_id"] = row["@label"]!.replace("team:", "");
       this.rows.set(table, [...this.list(table), ...list]);
       this.sampled.push(...list);
     }
@@ -137,6 +139,21 @@ export class World {
       row[c.ref] = link(found["@label"]!);
     }
   }
+  /** The codes and numbers Adminium gives by itself. */
+  private handOut(table: string, row: Row): void {
+    for (const c of TABLES.find((t) => t.ref === table)!.columns) {
+      if (row[c.ref] !== undefined) continue;
+      const code = c.rules?.["code"] as { prefix?: string; length: number } | undefined;
+      const sequence = c.rules?.["sequence"] as { start: number } | undefined;
+      if (code !== undefined) {
+        const LETTERS = "ABCDEFGHJKMNPQRSTVWXYZ23456789";
+        // The same rows in the same order give the same code: a picture of the page stays as it is.
+        let seed = this.ids.size * 7919 + 104_729;
+        row[c.ref] = (code.prefix ?? "") + Array.from({ length: code.length }, () => LETTERS[(seed = (seed * 48_271) % 2_147_483_647) % LETTERS.length]!).join("");
+      }
+      if (sequence !== undefined) row[c.ref] = Math.max(sequence.start - 1, ...this.list(table).map((r) => num(r[c.ref]) ?? 0)) + 1;
+    }
+  }
   settle(): void {
     workOut(TABLES, this.rows);
   }
@@ -148,6 +165,7 @@ export class World {
       if (from !== undefined && row[c.ref] === undefined) row[c.ref] = this.list(from.table)[0]?.[from.column] ?? null;
       else if (row[c.ref] === undefined && c.default !== undefined && c.default !== "now" && c.rules?.["copy"] === undefined && c.rules?.["formula"] === undefined) row[c.ref] = c.default as Cell;
     }
+    this.handOut(table, row);
     this.lookUp(table, row);
     if (!this.rows.has(table)) this.rows.set(table, []);
     this.stamp(table, row, row);
@@ -390,7 +408,7 @@ export function sampleMember({ world = new World(), as = null, offline = false, 
 }
 
 /** The team's side of the same world, as the owner or as a member of the team (`ben`). */
-export function sampleTeam({ world = new World(), as = "mara", offline = false }: { world?: World; as?: string; offline?: boolean } = {}): TeamPort & { world: World } {
+export function sampleTeam({ world = new World(), as = "mara", offline = false, pictures = {} }: { world?: World; as?: string; offline?: boolean; pictures?: Record<string, string> } = {}): TeamPort & { world: World } {
   const person = samplePeople().find((p) => p.key === as);
   const role = person === undefined ? "owner" : "team";
   const may = new Set(ROLES.find((r) => r.key === "team")!.permissions);
@@ -434,7 +452,7 @@ export function sampleTeam({ world = new World(), as = "mara", offline = false }
     update: async (table, id, patch) => world.open(table, world.patch(table, one(table, id, "update"), patch)),
     remove: async (table, id) => world.drop(table, one(table, id, "delete")),
     upload: async (_table, _column, file) => dataUrl(file),
-    file: async () => never("NOT_IN_THE_SAMPLE", 501),
+    file: async (id) => pictures[drawingOf(id) ?? ""] ?? (id.startsWith("data:") ? id : never("NOT_FOUND", 404)),
     ...money,
     payments: () => ({ on: true, online: true, services: ["demo"] }),
     readiness: async () => (role === "owner" ? { legal: (["legal_notice", "privacy", "terms", "withdrawal_info", "accessibility"] as const).map((kind) => ({ kind, published: LEGAL.texts[kind] !== undefined })), selling: true } : null),
