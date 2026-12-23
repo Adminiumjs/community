@@ -85,7 +85,10 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}, 
     await up().setClock(at);
     [clock, setAt] = [at, Date.now()];
     // A day's sign-in is over by then. Whoever else is needed after a long way signs in again themselves (`again`).
-    if (far) await owner.caller.signIn(ADMIN.email, ADMIN.password);
+    if (!far) return;
+    await owner.caller.signIn(ADMIN.email, ADMIN.password);
+    // Signed in anew, their page is a new one too.
+    if ((owner.port as TeamPort | null) !== null) owner.port = await portOf(owner.caller);
   };
 
   // ── rows, as the owner unless said otherwise ──
