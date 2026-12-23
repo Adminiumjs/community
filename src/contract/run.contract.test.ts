@@ -12,7 +12,9 @@ import { changeOf, firstNoticeDay, forkLevel, levelDraftOf, makeLevel, mayDoNow,
 import { markRead, moveToLevels, publishRules, readJoining, readRules, saveQuestionRow, saveSettings } from "../data/run/settings.ts";
 import { draftOf, makeSpace, NEW_SPACE, putOnList, readSpaces, saveSpace, setOpen, takeOffList, type SpaceDraft } from "../data/run/spaces.ts";
 import { endInvitation, makeInvitation, readStart, saveCard, saveQuestion, saveWelcome, saveWho } from "../data/run/start.ts";
-import { answer, nothingWaits, readPost, readToday } from "../data/run/today.ts";
+import { findPeople } from "../data/run/crowd.ts";
+import { countHears } from "../data/run/hears.ts";
+import { answer, nothingWaits, readOut, readOwners, readPost, readToday, settleOut } from "../data/run/today.ts";
 import { mayAnswer, mayPost, sees } from "../data/run/who.ts";
 import type { TeamPort } from "../staff/port.ts";
 import { KEY } from "../manifest/build.ts";
@@ -40,7 +42,7 @@ describe.skipIf(why !== null)(`running the community${why === null ? "" : `, ski
       };
       /** What the page says of each person, against what the doors show them. */
       const agree = async () => {
-        const { spaces, people } = await readSpaces(port);
+        const { spaces, crowd: { known: people } } = await readSpaces(port);
         const says: Record<string, string[]> = {};
         const doors: Record<string, string[]> = {};
         for (const [key, person] of Object.entries(who)) {
@@ -53,7 +55,7 @@ describe.skipIf(why !== null)(`running the community${why === null ? "" : `, ski
       };
       /** The same for what each may write there: tried, and not only read. */
       const writesAgree = async (name: string) => {
-        const { spaces, people } = await readSpaces(port);
+        const { spaces, crowd: { known: people } } = await readSpaces(port);
         const space = spaces.find((s) => s.name === name)!;
         const post = await port.create("posts", { space_id: space.id, by_team: true, team_id: (await port.rows("team"))[0]!["id"], title: "To answer", kind: "post" });
         const says: Record<string, boolean[]> = {};
@@ -83,7 +85,10 @@ describe.skipIf(why !== null)(`running the community${why === null ? "" : `, ski
           await firstRun(port, FIRST);
           await firstRun(port, FIRST);
           expect((await readSpaces(port)).spaces.map((s) => s.name)).toEqual(["Hello", "Talk", "Announcements", "Members"]);
-          expect((await readStart(port)).done).toEqual({ who: false, welcome: false, question: false, invite: false });
+          const start = await readStart(port);
+          expect(start.done).toEqual({ reach: true, who: false, welcome: false, question: false, law: false, invite: false });
+          expect(start.reach).toEqual({ open: true, address: expect.stringMatching(/^https?:/), mails: true });
+          expect(await readOwners(port)).toEqual({ nobody: true, left: 5, sample: false });
           expect(nothingWaits(await readToday(port))).toBe(true);
         });
         it("a name, a word, a question and a link: and a first member comes in, reads and answers", async () => {
@@ -93,7 +98,7 @@ describe.skipIf(why !== null)(`running the community${why === null ? "" : `, ski
           const code = String((await makeInvitation(port, { label: "The first ones", levelId: null, most: "", endsOn: "" }))["code"]);
           expect(code.length).toBeGreaterThan(5);
           const start = await readStart(port);
-          expect(start.done).toEqual({ who: true, welcome: true, question: true, invite: false });
+          expect(start.done).toMatchObject({ who: true, welcome: true, question: true, invite: false });
           expect(start.card).toMatchObject({ name: "Rosa", userId: at.owner.port.me().id });
           // Only with a link, as somebody would begin who wants to know who comes.
           await saveSettings(port, await settings(), { joining: "invitation" });
@@ -162,6 +167,37 @@ describe.skipIf(why !== null)(`running the community${why === null ? "" : `, ski
             paying: ["Announcements", "Hello", "Members", "Rehearsal room", "Talk"], paused: ["Announcements", "Hello", "Members", "Rehearsal room", "Talk"],
             listed: [...all, "Tour crew"], helper: [...all, "Tour crew"],
           });
+        });
+        it("and how many hear of something new in each", async () => {
+          const { spaces, crowd } = await readSpaces(port);
+          const wants = new Set((await at.rows("admissions")).filter((a) => a["announce_mails"] === true || a["announce_mails"] === 1).map((a) => String(a["person_id"])));
+          await saveSettings(port, await settings(), { mails_on: true });
+          for (const s of spaces) expect(await countHears(port, s.id), s.name).toBe(crowd.known.filter((p) => sees(p, s.rules) && wants.has(p.id)).length);
+          expect(crowd.n).toBe(crowd.known.length);
+          const found = await findPeople(port, crowd.known.find((p) => p.id === who.helper.id)!.name!.slice(0, 4).toUpperCase());
+          expect(found.people.map((p) => p.id)).toContain(who.helper.id);
+        });
+        it("whoever is not in and has a level is on Today, until that is ended, or left as it is with a reason", async () => {
+          const settling = async () => { const { settle } = await readToday(port); if (!settle.ok) throw new Error("not read"); return settle.value; };
+          const find = async (p: Person) => (await settling()).out.find((o) => o.personId === p.id);
+          expect(await find(who.banned)).toMatchObject({ by: "banned", renews: true, level: "Friends", next: 5.5 });
+          expect((await settling()).out.some((o) => o.personId === who.paying.id || o.personId === who.paused.id)).toBe(false);
+          // Bought without ever asking to come in: Adminium sells to whoever signs in.
+          const early = await at.account("early", true);
+          await at.buys(early, { id: (await levelNow("Friends")).id });
+          const one = await until(() => find(early), "them to be listed", 60_000, 500);
+          expect(one).toMatchObject({ renews: true, level: "Friends" });
+          expect(["waiting", "young"]).toContain(one.by);
+          await settleOut(port, one, await readOut(port, one.membershipId), "stop", "");
+          await until(async () => ((await find(early))?.renews === false ? true : undefined), "the renewal to stop", 60_000, 500);
+          await settleOut(port, one, null, "leave", "Agreed on the phone.");
+          expect(await find(early)).toBeUndefined();
+          expect((await at.rows("memberships")).find((m) => String(m["id"]) === one.membershipId)).toMatchObject({ let_run: "ending", let_run_reason: "Agreed on the phone.", let_run_at: expect.anything() });
+          // They start it again: then it is a matter for the owner again.
+          await early.port.memberships.undoCancel((await early.port.memberships.mine()).memberships[0]!.id);
+          await until(async () => ((await find(early))?.renews === true ? true : undefined), "them to be listed again", 60_000, 500);
+          await settleOut(port, one, await readOut(port, one.membershipId), "refund", "");
+          await until(async () => ((await find(early)) === undefined ? true : undefined), "the end", 60_000, 500);
         });
         it("and for what they may write", async () => {
           expect(await writesAgree("Rehearsal room")).toMatchObject({ paying: [true, true], paused: [false, false], dearer: [false, false], free: [false, false] });
@@ -296,7 +332,7 @@ describe.skipIf(why !== null)(`running the community${why === null ? "" : `, ski
           const wrote = await at.write(who.free, "write_post", { space_id: (await spaceNow("Talk")).id, kind: "question", title: "Who has the notes?", body: "For Tuesday." });
           expect(wrote.status, JSON.stringify(wrote.body)).toBe(201);
           const id = String((wrote.body.data as Record<string, unknown>)["id"]);
-          const waiting = async () => { const t = await readToday(port); return t.waiting.ok ? t.waiting.value : []; };
+          const waiting = async () => { const t = await readToday(port, { answers: true }); if (!t.waiting.ok) throw new Error("not read"); return t.waiting.value.list; };
           const post = (await waiting()).find((w) => w.id === id)!;
           expect(post).toMatchObject({ title: "Who has the notes?", space: "Talk" });
           await answer(port, post, "I have them.", (await readStart(port)).card!.id);
@@ -315,11 +351,13 @@ describe.skipIf(why !== null)(`running the community${why === null ? "" : `, ski
           await putOnList(ben.port, id, who.free.id, "helper");
           expect((await at.list(who.free, "inside")).some((s) => s["name"] === "Ben's corner")).toBe(true);
           await endInvitation(ben.port, String((await makeInvitation(ben.port, { label: "By Ben", levelId: null, most: "3", endsOn: "" }))["id"]));
-          const [today, levels, spaces] = [await readToday(ben.port), await readLevels(ben.port), await readSpaces(ben.port)];
-          expect(Object.entries(today).filter(([, p]) => !p.ok).map(([k]) => k)).toEqual([]);
+          const [today, levels, spaces] = [await readToday(ben.port, { answers: true }), await readLevels(ben.port), await readSpaces(ben.port)];
+          expect((["decide", "settle", "waiting", "asking", "messages", "quiet", "week"] as const).map((k) => [k, today[k]] as const).filter(([, p]) => !p.ok).map(([k]) => k)).toEqual([]);
           expect(levels.levels.length).toBeGreaterThan(1);
+          expect(await ben.port.reach()).toBeNull();
+          expect(await readOwners(ben.port)).toBeNull();
           // Who sees what is the same answer for both of them.
-          const seen = (n: Awaited<ReturnType<typeof readSpaces>>) => n.spaces.map((s) => [s.name, n.people.filter((p) => sees(p, s.rules)).map((p) => p.id).sort()]);
+          const seen = (n: Awaited<ReturnType<typeof readSpaces>>) => n.spaces.map((s) => [s.name, n.crowd.known.filter((p) => sees(p, s.rules)).map((p) => p.id).sort()]);
           expect(seen(spaces)).toEqual(seen(await readSpaces(port)));
         });
         it("changes no setting, level, price, notice or house rule, and names nobody to the team", async () => {
@@ -335,6 +373,7 @@ describe.skipIf(why !== null)(`running the community${why === null ? "" : `, ski
             notice: () => ben.port.create("change_notices", { title: "x", body: "x", from_on: firstNoticeDay(port) }),
             rules: () => ben.port.create("house_rules", { body: "Ben rules." }),
             card: () => ben.port.create("team", { name: "A friend", active: true }),
+            letRun: async () => ben.port.update("memberships", String((await at.rows("memberships"))[0]!["id"]), { let_run: "active", let_run_reason: "x" }),
             staff: async () => { if ((await ben.port.staff()).length === 0) throw Object.assign(new Error("none"), { code: "NONE" }); },
           };
           const got: Record<string, string> = {};

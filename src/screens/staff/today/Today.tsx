@@ -2,9 +2,11 @@
  * What waits for somebody of the team, and nothing else: to decide, money to settle, somebody new to greet, questions without an
  * answer, people at the door. No figure here says who is better than whom. Each part is read by itself, and fails by itself.
  */
-import { lazy, Suspense, useState, type ReactNode } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 
 import type { TeamScreenProps } from "../../../app/screens.ts";
+import { Caught } from "../../../app/Caught.tsx";
+import { piece } from "../../../lib/pieces.tsx";
 import { teamHref } from "../../../app/address.ts";
 import { ANSWERS } from "../../../app/features.ts";
 import { Loading, Offline } from "../../../components/States.tsx";
@@ -26,7 +28,7 @@ import { TeamPicture } from "../settings/parts/shared.tsx";
 import { SampleBand } from "../start/Start.tsx";
 import { AnswerForm, OutSheet, PostSheet, WithdrawalSheet } from "./parts/sheets.tsx";
 
-const Start = lazy(() => import("../start/Start.tsx"));
+const Start = piece(() => import("../start/Start.tsx"));
 /** From this many on, the oldest come first and the rest is counted by space. */
 const BUSY = 13;
 const TEN = 10;
@@ -47,7 +49,7 @@ export default function Today({ port, rest }: TeamScreenProps) {
   const [now, owners] = [held.value, first.value];
   if (allFailed(now)) return <Page title={title}><Offline onRetry={held.reload} /></Page>;
   // The first evening: nobody ever knocked, and nothing waits. The start list is what there is to do today.
-  if (owners?.nobody === true && nothingWaits(now)) return <Suspense fallback={<Page title={title}><Loading /></Page>}><Start port={port} rest={rest} /></Suspense>;
+  if (owners?.nobody === true && nothingWaits(now)) return <Caught at="start" page={(said) => <Page title={title}>{said}</Page>}><Suspense fallback={<Page title={title}><Loading /></Page>}><Start port={port} rest={rest} /></Suspense></Caught>;
   return (
     <>
       <Police now={now} today={today} />
