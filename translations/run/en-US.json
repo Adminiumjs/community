@@ -816,5 +816,17 @@
   "rn.isTrial": "You tried out payments.",
   "rn.isTrialSub": "What you made meanwhile counts as a trial.",
   "rn.removeTrial": "Remove the trial?",
-  "rn.removeTrialSub": "Whatever you made while trying out payments goes: orders, and spaces, levels and posts too. What you changed since then stays."
+  "rn.removeTrialSub": "Whatever you made while trying out payments goes: orders, and spaces, levels and posts too. What you changed since then stays.",
+  "rn.withdrewLate": "{name} wants to withdraw from {level}, too late",
+  "rn.withdrewLateSub": "Declared on {day}. The last day to withdraw was {until}, so you don't have to give anything back.",
+  "rn.endGiveBack": "End it and give back {sum}",
+  "rn.endNothing": "End it",
+  "rn.declaredOn": "Declared",
+  "rn.partFee": "Joining fee",
+  "rn.partTime": "{from} to {to}",
+  "rn.partOf": "{sum} of {paid}",
+  "rn.goesBack": "Goes back",
+  "rn.withdrewHolds": "{name} was told this sum on the day of the withdrawal, so it stays, however late you end it.",
+  "rn.byHand": "{sum} of it was not paid through the payment service. Send it back yourself, the way it came.",
+  "rn.stillOwed": "It has ended. {sum} still has to go back: give it back in Adminium under Payments, or send it yourself."
 }

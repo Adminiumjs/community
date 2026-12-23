@@ -38,6 +38,33 @@ describe("today", () => {
     expect(textOf(page.querySelector('[role="alert"]'))).toContain("This part could not be loaded.");
     expect(heads(page)).toContain("Want to join, 2");
   });
+  it("settles a withdrawal the payment service could not end: one way, and the sum of that day", async () => {
+    const world = new World();
+    const noor = world.list("memberships").map((m) => world.open("memberships", m)).find((m) => m["status"] === "active" && Number(m["last_price"]) === 49 && String(m["joined_at"]) > "2027-01-01")!;
+    world.insert("withdrawals", { membership_id: noor["id"]!, person_id: noor["person_id"]! });
+    world.now += 4 * 86_400_000;
+    const { page, port } = await openTeam("today", { as: "mara", world });
+    const line = () => [...page.querySelectorAll("li, .rn-line")].find((l) => textOf(l).includes("withdrew from Studio"));
+    await press(control(line()!, "Settle"));
+    expect(textOf(dialog())).toContain("Goes back€37.93");
+    expect(textOf(dialog())).not.toMatch(/run out|Leave it/);
+    await press(control(dialog(), "End it and give back €37.93"));
+    expect(line()).toBeUndefined();
+    expect(await port.money(String(noor["id"]))).toMatchObject({ status: "ended" });
+  });
+  it("calls a withdrawal after the fourteen days late, and leaves the choice", async () => {
+    const world = new World();
+    const old = world.list("memberships").map((m) => world.open("memberships", m)).find((m) => m["status"] === "active" && String(m["joined_at"]) < "2026-12-01")!;
+    world.insert("withdrawals", { membership_id: old["id"]!, person_id: old["person_id"]! });
+    const { page } = await openTeam("today", { as: "mara", world });
+    const line = () => [...page.querySelectorAll("li, .rn-line")].find((l) => textOf(l).includes("too late"));
+    expect(textOf(line())).toContain("you don't have to give anything back");
+    await press(control(line()!, "Settle"));
+    await press(field(dialog(), /^Leave it as it is/));
+    await type(dialog().querySelector("textarea"), "Told by mail that it came too late.");
+    await press(control(dialog(), "Settle"));
+    expect(line()).toBeUndefined();
+  });
   it("settles the level of somebody who is not in, or leaves it with a reason", async () => {
     const world = new World();
     const level = world.list("levels").find((l) => Number(l["price"] ?? 0) > 0)!;

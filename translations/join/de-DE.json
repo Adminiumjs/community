@@ -496,7 +496,7 @@
   "jn.mailComes": "Du bekommst das auch per E-Mail.",
   "jn.backSum": "{price} zurückgegeben",
   "jn.declared": "Dein Widerruf ist festgehalten",
-  "jn.declaredSub": "Der Zahlungsdienst hat nicht geantwortet. Deine Mitgliedschaft ist deshalb noch nicht beendet, und es ist noch kein Geld unterwegs. Drück noch einmal. Klappt es weiter nicht, sieht das Team es und beendet sie für dich.",
+  "jn.declaredSub": "Der Zahlungsdienst hat nicht geantwortet, deshalb ist es noch nicht beendet. Das Team sieht es und beendet es für dich. Durch das Warten verlierst du nichts, und du musst nicht noch einmal drücken.",
   "jn.withdrewOn": "Du hast {level} am {day} widerrufen.",
   "jn.wentBack": "{price} sind auf dem Weg zurückgegangen, auf dem du bezahlt hast.",
   "jn.backSoon": "Was zurückkommt, steht hier, sobald es gebucht ist.",
@@ -505,5 +505,10 @@
   "jn.feeToday": "Einmalig {price} für die Aufnahme werden heute abgebucht.",
   "jn.withFeeMaybe": "Davon sind {price} für die Aufnahme, einmalig. Manche Zahlungsdienste buchen diesen Teil schon heute ab.",
   "jn.feeAtOrder": "Die {price} für die Aufnahme werden mit deiner Bestellung abgebucht.",
-  "jn.startsSubFee": "Dann werden {price} abgebucht."
+  "jn.startsSubFee": "Dann werden {price} abgebucht.",
+  "jn.declaredOn": "Du hast {level} am {day} widerrufen",
+  "jn.declaredBack": "Was dir zusteht, geht auf demselben Weg zurück.",
+  "jn.declaredLate": "Dein Widerruf vom {day} ist da",
+  "jn.declaredLateSub": "Er kam nach den 14 Tagen, in denen du widerrufen kannst. Das Team sieht ihn sich an und schreibt dir.",
+  "jn.withdrawnPending": "Eine Zahlung ist noch unterwegs. Sie geht zurück, sobald sie angekommen ist."
 }

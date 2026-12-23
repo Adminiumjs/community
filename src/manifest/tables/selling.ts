@@ -32,6 +32,9 @@ const after = (later: string, earlier: string, hours = 0) => ({ gt: [{ hoursBetw
 /** A payment of the time itself, not of joining or changing. */
 const PERIODS = { from: "membership_periods", via: "membership_id", where: { column: "kind", eq: "period" } };
 
+/** The running period's price for the days that are left whole, down to the cent. */
+const UNUSED = { floor: [{ div: [{ mul: ["last_price", "days_left"] }, { max: [1, { daysBetween: ["last_from", "last_to"] }] }] }, 2] };
+
 export const LEVELS: Table = table(
   "levels",
   "Level",
@@ -104,6 +107,8 @@ export const MEMBERSHIPS_TABLE: Table = table(
     money("agreed_price", "Price as agreed", { ...opt, rules: taken("level_id", "price") }),
     at("agreed_at", "Price agreed on", { ...opt, rules: { stamp: { set: "now", on: { columns: ["level_id"] } } } }),
     money("last_price", "Last charged for a period", { ...opt, rules: { rollup: { ...PERIODS, latest: { of: "amount", by: "created_at" } } } }),
+    date("last_from", "Last charged from", { ...opt, rules: { rollup: { ...PERIODS, latest: { of: "starts_on", by: "created_at" } } } }),
+    date("last_to", "Last charged to", { ...opt, rules: { rollup: { ...PERIODS, latest: { of: "ends_on", by: "created_at" } } } }),
     at("last_price_at", "Last charged on", { ...opt, rules: { rollup: { ...PERIODS, latest: { of: "created_at", by: "created_at" } } } }),
     at("price_moved_at", "A new price was agreed on", { ...opt, rules: { stamp: { set: "now", on: { column: "price_moves_at", filled: true } } } }),
     money("own_price", "Their price", { ...opt, rules: { formula: { if: [after("last_price_at", "agreed_at"), "last_price", "agreed_price"] } } }),
@@ -118,6 +123,18 @@ export const MEMBERSHIPS_TABLE: Table = table(
     int("unbegun_mark", "Has not begun", { ...opt, rules: { formula: { if: [{ and: [{ isNull: "paid_through" }, { isNull: "trial_ends_at" }] }, filled("starts_at", 1), NOTHING] } } }),
     // ── a withdrawal. Adminium ends the membership and does not say why; what the person declared does.
     at("withdrew_at", "Withdrawn on", { ...opt, rules: { rollup: { from: "withdrawals", via: "membership_id", latest: { of: "created_at", by: "created_at" } } } }),
+    money("paid_time", "Paid for the time", { default: 0, rules: { rollup: { ...PERIODS, sum: "paid_part" } } }),
+    money("paid_fee", "Joining fee paid", { default: 0, rules: { rollup: { ...PERIODS, where: { column: "kind", eq: "fee" }, sum: "paid_part" } } }),
+    money("paid_more", "Upgrades paid", { default: 0, rules: { rollup: { ...PERIODS, where: { column: "kind", eq: "difference" }, sum: "paid_part" } } }),
+    // Fourteen days from the order, and until a later start: a withdrawal after that is a wish.
+    int("late_mark", "Withdrew too late", { ...opt, rules: { formula: { if: [{ and: [{ gt: [{ hoursBetween: ["joined_at", "withdrew_at"] }, 14 * 24] }, { or: [{ isNull: "starts_at" }, { gt: [{ hoursBetween: ["starts_at", "withdrew_at"] }, 0] }] }] }, 1, NOTHING] } } }),
+    // Days that are left whole of the period that ran then: one that began is used up.
+    int("days_left", "Days left when they withdrew", { ...opt, rules: { formula: { max: [0, { sub: [{ daysBetween: ["last_from", "last_to"] }, { ceil: { div: [{ hoursBetween: ["last_price_at", "withdrew_at"] }, 24] } }] }] } } }),
+    // What a withdrawal gives back, fixed by the moment it was declared, however late it is settled: the page, the team's sheet
+    // and the e-mail all read this one. The fee goes back whole; the time too, unless they asked to start early. Empty: declared
+    // too late, or not to be said in one sum (an upgrade in between, a new period since).
+    money("owed_back", "Goes back after the withdrawal", { ...opt, rules: { formula: { if: [{ or: [{ isNull: "withdrew_at" }, { eq: ["late_mark", 1] }] }, NOTHING, { if: [{ or: [{ eq: ["early_start", false] }, { isNull: "last_price" }] }, { add: ["paid_time", "paid_fee", "paid_more"] }, { if: [{ gt: ["paid_more", 0] }, NOTHING, { add: [UNUSED, "paid_fee"] }] }] }] } } }),
+    int("owed_mark", "Money goes back", { ...opt, rules: { formula: { if: [{ gt: ["owed_back", 0] }, 1, NOTHING] } } }),
     money("given_back", "Given back", { default: 0, rules: { rollup: { from: "membership_periods", via: "membership_id", sum: "given_back" } } }),
     int("given_mark", "Money went back", { ...opt, rules: { formula: { if: [{ gt: ["given_back", 0] }, 1, NOTHING] } } }),
     // ── somebody shut out still pays, and the owner leaves it: at which status, and why ──
@@ -153,6 +170,7 @@ export const MEMBERSHIP_PERIODS: Table = table(
     money("amount", "Amount", { default: 0 }),
     money("due", "Still to pay", { default: 0 }),
     currency(),
+    money("paid_part", "Paid of it", { default: 0, rules: { formula: { if: [{ or: [{ eq: ["state", "paid"] }, { eq: ["state", "refunded"] }, { eq: ["state", "disputed"] }] }, "amount", 0] } } }),
     money("given_back", "Given back", { default: 0, rules: { rollup: { from: "payments", via: "period_id", sum: "refunded", where: { column: "voided", eq: false } } } }),
     choice("state", "Payment state", { due: "Payment due", paid: "Paid", refunded: "Refunded", disputed: "Disputed", void: "Void" }, { default: "due", tones: { due: "warn", paid: "pos", refunded: "neutral", disputed: "danger", void: "neutral" } }),
     text("holder_email", 254, "Payer's e-mail", { ...opt, semantic: "email", rules: { copy: { via: "membership_id", from: "email", mode: "always" } } }),
@@ -243,7 +261,8 @@ export const WITHDRAWALS: Table = table(
   "withdrawals",
   "Withdrawal",
   "Withdrawals",
-  [id, createdAt, fk("membership_id", "memberships", "Membership", false, { unique: true, rules: { linkable: { where: [{ column: "status", in: ["scheduled", "trial", "active", "past_due", "lapsed", "paused", "ending"] }], same: [{ column: "person_id", as: "person_id" }] } } }), fk("person_id", "people", "Member")],
+  [id, createdAt, fk("membership_id", "memberships", "Membership", false, { unique: true, rules: { linkable: { where: [{ column: "status", in: ["scheduled", "trial", "active", "past_due", "lapsed", "paused", "ending"] }], same: [{ column: "person_id", as: "person_id" }] } } }), fk("person_id", "people", "Member"),
+    fk("level_id", "levels", "Level", true, { rules: copied("membership_id", "level_id") }), text("email", 254, "E-mail", { ...opt, semantic: "email", rules: copied("membership_id", "email") }), text("language", 16, "Language", { ...opt, rules: copied("membership_id", "language") })],
   { keep: KEPT_FOR_CONTRACT },
 );
 

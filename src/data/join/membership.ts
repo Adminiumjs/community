@@ -29,6 +29,8 @@ export interface Held {
   rowId: string | null;
   /** When they declared that they withdraw. */
   withdrewAt: string | null;
+  /** The same, with what they were told goes back (null: not to be said in one sum), and whether it came after the last day. */
+  declared: { at: string; sum: number | null; late: boolean } | null;
   /** When it was cancelled. */
   endingAt: string | null;
   /** The e-mails about it. */
@@ -82,7 +84,7 @@ export async function readHeld(port: MemberPort): Promise<Held[]> {
     const sold: Sold | null = offer === undefined ? null : { name: str(offer["name"]) ?? "", text: str(offer["text"]), price: num(offer["price"]) ?? 0, period: levelOf(offer).period, noticeMonths: num(offer["notice_months"]) ?? 0, opens: (str(offer["opens"]) ?? "").split(",").map((s) => s.trim()).filter((s) => s !== "") };
     return {
       mine: m, level, next, name, periods: own, sold, soldAt: str(near?.["joined_at"]) ?? m.startedAt, earlyStart: yes(near?.["early_start"]), price,
-      rowId: near === undefined ? null : String(near["id"]), withdrewAt: str(near?.["withdrew_at"]), endingAt: str(near?.["ending_at"]), mails,
+      rowId: near === undefined ? null : String(near["id"]), withdrewAt: str(near?.["withdrew_at"]), declared: near === undefined || str(near["withdrew_at"]) === null ? null : { at: str(near["withdrew_at"])!, sum: num(near["owed_back"]), late: num(near["late_mark"]) === 1 }, endingAt: str(near?.["ending_at"]), mails,
       nextPrice: num(near?.["next_price"]) ?? next?.price ?? (moves !== null && level !== null && m.renewsAt !== null && Date.parse(moves) <= Date.parse(m.renewsAt) ? level.price : price),
       period: level?.period ?? sold?.period ?? "month",
     };

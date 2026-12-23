@@ -12,7 +12,7 @@ export const EN: MailWords = {
     earlyFree: "You asked to start at once. If you withdraw within 14 days, the free days cost nothing. After them you pay for the days until then.",
     afterTrial: "After that {LEVEL} costs {SUM}.", renewal: "{LEVEL} goes on, and {SUM} is charged on that day.", booked: "From that day you have {NEXTLEVEL}, and {NEXTPRICE} is charged.",
     runsTo: "{LEVEL} runs until {PAIDTO} and ends then.", freeTo: "Your free days run until {TRIALDAY}. Then it ends, and nothing more is charged.", neverBegan: "It had not begun, so it does not start, and nothing more is charged.",
-    wentBack: "{BACK} goes back the way it came.", goesBack: "If you paid something, what is due to you goes back the way it came, within 14 days." },
+    wentBack: "{BACK} goes back the way it came, within 14 days.", goesBack: "If you withdrew in time and paid something, what is due to you goes back the way it came, within 14 days.", inTime: "Your contract ends by it, and nothing more is charged.", tooLate: "It came after the 14 days in which you can withdraw. The team looks at it and writes to you." },
   mail: {
     invited: { s: "You are invited to {COMMUNITY}", p: "Your invitation is waiting", h: "You are invited", b: ["{COMMUNITY} invites you to join. Open the link and type your e-mail address: that is all it takes.", "We write to you about this once. If it is not for you, there is nothing to do."], button: "Look around" },
     asked: { s: "We have your request", p: "Somebody looks at it and writes to you", h: "We have your request", b: ["Somebody from the team looks at it and writes to you.", "You pay nothing until you are in."], button: "Open {COMMUNITY}" },
@@ -26,7 +26,7 @@ export const EN: MailWords = {
     failed: { s: "The payment did not work", p: "We try again, and you can help", h: "The payment did not work", b: ["The payment for {LEVEL} did not go through. We try again in the next days, and until then everything stays open.", "A new card, or money in the account, is usually all it needs."], button: "Pay now" },
     lapsed: { s: "{LEVEL} is on hold", p: "Pay, and it opens again at once", h: "{LEVEL} is on hold", b: ["The payment still did not go through, so the spaces of {LEVEL} are shut for you. What is open to everybody stays open.", "Pay, and they open again at once."], button: "Pay now" },
     ending: { s: "Your membership is cancelled", p: "Nothing more is charged", h: "Your membership is cancelled", b: ["We have your cancellation of {LEVEL}. Nothing more is charged."], button: "My membership" },
-    withdrawn: { s: "You withdrew from {LEVEL}", p: "Your contract has ended", h: "You withdrew from your contract", b: ["We have your withdrawal: {LEVEL}, declared on {WITHDREW}. The contract has ended, and nothing more is charged. Keep this e-mail."], button: "My membership" },
+    withdrawn: { s: "You withdrew from {LEVEL}", p: "Your withdrawal is here", h: "We have your withdrawal", b: ["{LEVEL}, declared on {WITHDREW}. Keep this e-mail."], button: "My membership" },
     change: { s: "Something changes in your membership", p: "{NOTICE}", h: "{NOTICE}", b: ["{NOTICETEXT}"], button: "Read it in full" },
     reply: { s: "Somebody answered your post", p: "Read the answer in {COMMUNITY}", h: "Somebody answered your post", b: ["There is a new answer under a post of yours."], button: "Read it" },
     mention: { s: "Somebody named you", p: "Read it in {COMMUNITY}", h: "Somebody named you", b: ["A member named you in {COMMUNITY}."], button: "Read it" },

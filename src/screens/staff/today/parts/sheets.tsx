@@ -8,6 +8,7 @@ import { Btn, Facts, Radio, TextBox } from "../../../../components/ui.tsx";
 import type { Card } from "../../../../data/run/start.ts";
 import { NotGivenBack } from "../../../../data/people/member.ts";
 import { answer, lookedAt, readOut, readPost, settleOut, type Out, type OutWish, type Settle } from "../../../../data/run/today.ts";
+import { endWithdrawn, readOwed } from "../../../../data/run/withdrew.ts";
 import { useI18n } from "../../../../i18n/index.tsx";
 import { useFormat } from "../../../../i18n/useFormat.tsx";
 import type { TeamPort } from "../../../../staff/port.ts";
@@ -63,6 +64,41 @@ export function WithdrawalSheet({ port, notice: w, onClose }: { port: TeamPort; 
     <Sheet title={t("rn.withdrew", { name: w.name })} onClose={onClose} foot={<><Btn kind="primary" large busy={save.busy} onClick={() => void save.run(() => lookedAt(port, w.id), () => { onClose(); tell(t("rn.saved")); })}>{t("rn.wasDone")}</Btn><Btn large onClick={onClose}>{t("rn.notNow")}</Btn></>}>
       <Facts rows={[[t("rn.cameIn"), f.when(w.at)], [t("rn.name"), <bdi key="n">{w.name}</bdi>], [t("rn.email"), <bdi key="e">{w.email}</bdi>], [t("rn.contract"), <bdi key="c">{w.contract}</bdi>], ...(w.which === null ? [] : [[t("rn.whatAbout"), <bdi key="w">{w.which}</bdi>] as const])]} />
       <p>{t("rn.withdrewDo")}</p>
+      {save.failed}
+    </Sheet>
+  );
+}
+
+/**
+ * Somebody withdrew, and the payment service was away. There is one way: it ends, and what they were told goes back, by the day
+ * they declared it. Only the owner gets here.
+ */
+export function WithdrewSheet({ port, of, name, onClose }: { port: TeamPort; of: Settle["withdrew"][number]; name: string; onClose: () => void }) {
+  const { t } = useI18n();
+  const f = useFormat();
+  const save = useSave();
+  /** It has ended, and so much could not be given back from here. */
+  const [left, setLeft] = useState<number | null>(null);
+  const held = useAsync(() => readOwed(port, of.membershipId), [of.membershipId]);
+  const now = held.status === "ready" ? held.value : null;
+  const press = () => {
+    if (now !== null)
+      void save.run(() => endWithdrawn(port, now), (done) => {
+        if (done.left > 0) return setLeft(done.left);
+        onClose();
+        tell(t("rn.outDone"));
+      });
+  };
+  const said = (sum: number) => (sum > 0 ? t("rn.endGiveBack", { sum: f.money(sum) }) : t("rn.endNothing"));
+  return (
+    <Sheet title={t("rn.outTitle", { name, level: of.level })} onClose={onClose} foot={left !== null || (held.status === "ready" && now === null) ? <Btn large onClick={onClose}>{t("common.close")}</Btn> : <><Btn kind="danger" large busy={save.busy} disabled={now === null} onClick={press}>{now === null ? t("rn.settleIt") : said(now.owed.sum)}</Btn><Btn large onClick={onClose}>{t("rn.notNow")}</Btn></>}>
+      {held.status === "loading" ? <Loading /> : held.status === "error" ? <Offline onRetry={held.reload} /> : now === null ? <Note tone="warn">{t("rn.outNoMoney")}</Note> : left !== null ? <Note tone="warn" alert>{t("rn.stillOwed", { sum: f.money(left) })}</Note> : (
+        <>
+          <Facts rows={[[t("rn.declaredOn"), f.when(now.owed.withdrewAt)], ...now.owed.parts.map((p) => [p.period.kind === "fee" ? t("rn.partFee") : t("rn.partTime", { from: f.day(p.period.startsAt), to: f.day(new Date(Date.parse(p.period.endsAt) - 1).toISOString()) }), t("rn.partOf", { sum: f.money(p.amount), paid: f.money(p.period.amount) })] as const), [t("rn.goesBack"), f.money(now.owed.sum)]]} />
+          <p>{t("rn.withdrewHolds", { name })}</p>
+          {now.owed.byHand > 0 ? <Note tone="warn">{t("rn.byHand", { sum: f.money(now.owed.byHand) })}</Note> : null}
+        </>
+      )}
       {save.failed}
     </Sheet>
   );

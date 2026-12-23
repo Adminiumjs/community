@@ -43,6 +43,14 @@ export function value(expr: Expr, row: Row): Cell {
     case "sub": return all(([a, b]) => cents(a! - b!));
     case "mul": return all((ns) => cents(ns.reduce((a, b) => a * b, 1)));
     case "div": return all(([a, b]) => (b === 0 ? null : cents(a! / b!)));
+    case "max": return all((ns) => Math.max(...ns));
+    case "min": return all((ns) => Math.min(...ns));
+    case "ceil": return all(([a]) => Math.ceil(a!));
+    case "floor": return all(([a, places]) => Math.floor(cents(a! * 10 ** (places ?? 0))) / 10 ** (places ?? 0));
+    case "daysBetween": {
+      const [a, b] = args.map((x) => row[x as string] ?? null);
+      return a === null || b === null ? null : Math.round((Date.parse(String(b).slice(0, 10)) - Date.parse(String(a).slice(0, 10))) / 86_400_000);
+    }
     case "hoursBetween": {
       const [a, b] = args.map((x) => row[x as string] ?? null);
       return a === null || b === null ? null : cents((instantOf(b!) - instantOf(a!)) / 3_600_000);

@@ -50,6 +50,16 @@ export function withdrawUntil(mine: Pick<PublicMembership, "startedAt" | "starts
   if (!mine.actions.includes("withdraw")) return null;
   return new Date(Math.max(ownUntil(mine), mine.coolingOffUntil == null ? 0 : Date.parse(mine.coolingOffUntil))).toISOString();
 }
+/** Declared, still running, and Adminium asked now would give back just what they were told: the page may ask it once more. */
+export function sameSumNow(held: Pick<Held, "mine" | "periods" | "earlyStart" | "declared">, now: number): boolean {
+  const { mine, declared } = held;
+  return declared !== null && !declared.late && declared.sum !== null && mine.status !== "ended" && mine.actions.includes("withdraw") && giveBack(mine, held.periods, held.earlyStart, now).back === declared.sum;
+}
+/** Withdraws, and says what goes back: Adminium's own sum where it names one. `pending`: a payment still on its way comes back later. */
+export async function withdrawNow(port: MemberPort, id: string, worked: number): Promise<{ url: string | null; back: number; pending: boolean }> {
+  const answer = (await port.memberships.withdraw(id)) as { url: string | null; refund?: string | null; pending?: boolean };
+  return { url: answer.url, back: answer.refund === undefined ? worked : Number(answer.refund ?? 0), pending: answer.pending === true };
+}
 /**
  * Their word, on record before Adminium is asked to end it: it stands even if the payment service is away, the team sees it, and
  * the e-mail with the sum goes by it. Once for each membership; one that is there already is as good.

@@ -66,6 +66,8 @@ export interface Reach {
 }
 
 /** A membership as Adminium itself knows it, never as the community's copy says. */
+/** A payment of a membership as Adminium keeps it, to the minute. */
+export interface PanelPeriod { id: string; kind: "period" | "difference" | "fee" | "trial"; state: string; amount: number; startsAt: string; endsAt: string; /** The payment it came by, for giving it back; null where it was paid by hand. */ attemptId: string | null }
 export interface MoneyPanel {
   id: string;
   status: string;
@@ -87,6 +89,7 @@ export interface MoneyPanel {
   due: { periodId: string; amount: number } | null;
   /** By which ways such a payment may be marked, in Adminium's names: `cash`, `card`, `bank-transfer`, `till-receipt`. */
   ways: string[];
+  periods: PanelPeriod[];
 }
 
 /** Somebody with an account in Adminium that opens the team's side. */
@@ -133,6 +136,8 @@ export interface TeamPort {
    * where none was to go. `false` is a membership that ended while its refund did not work.
    */
   act(moneyId: string, input: { action: string } & Row): Promise<{ offered: boolean; refunded: boolean | null }>;
+  /** Gives a payment back, or a part of it, the way it came. Asked again with the same key it does nothing more. False: the payment service refused. */
+  giveBack(attemptId: string, amount: number, key: string): Promise<boolean>;
   /** Whether payments are set up, and which services. */
   payments(): { on: boolean; online: boolean; services: string[] };
   /** Null for whoever may not know, as the team may not. */

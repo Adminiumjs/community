@@ -496,7 +496,7 @@
   "jn.mailComes": "You get this by mail as well.",
   "jn.backSum": "{price} given back",
   "jn.declared": "Your withdrawal is on record",
-  "jn.declaredSub": "The payment service didn't answer, so your membership has not ended yet and no money is on its way. Press again. If it keeps failing, the team sees it and ends it for you.",
+  "jn.declaredSub": "The payment service didn't answer, so it has not ended yet. The team sees it and ends it for you. Nothing is lost by the wait, and you need not press again.",
   "jn.withdrewOn": "You withdrew from {level} on {day}.",
   "jn.wentBack": "{price} went back the way it came.",
   "jn.backSoon": "What comes back stands here once it is booked.",
@@ -505,5 +505,10 @@
   "jn.feeToday": "The joining fee of {price} is charged today, once.",
   "jn.withFeeMaybe": "{price} of it is the joining fee, once. Some payment services charge that part today already.",
   "jn.feeAtOrder": "The joining fee of {price} is charged with your order.",
-  "jn.startsSubFee": "{price} is charged then."
+  "jn.startsSubFee": "{price} is charged then.",
+  "jn.declaredOn": "You withdrew from {level} on {day}",
+  "jn.declaredBack": "What is due to you goes back the way it came.",
+  "jn.declaredLate": "We have your withdrawal of {day}",
+  "jn.declaredLateSub": "It came after the 14 days in which you can withdraw. The team looks at it and writes to you.",
+  "jn.withdrawnPending": "A payment is still on its way. It goes back once it has arrived."
 }

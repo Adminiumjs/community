@@ -8,6 +8,8 @@ import { ban } from "../data/order/ban.ts";
 import { readHeld } from "../data/join/membership.ts";
 import { readShop } from "../data/join/offer.ts";
 import { order } from "../data/join/paying.ts";
+import { declare, giveBack } from "../data/join/withdraw.ts";
+import { endWithdrawn, readOwed } from "../data/run/withdrew.ts";
 import { readOut, readToday, settleOut } from "../data/run/today.ts";
 import { KEY } from "../manifest/build.ts";
 import { ENGINES, ok, until } from "../testing/contract-harness.ts";
@@ -81,24 +83,52 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
         // Nobody declares for somebody else, and nobody twice.
         const other = await at.account("oda");
         expect((await at.write(other, "withdrawals", { membership_id: row["id"] })).status).toBeGreaterThanOrEqual(400);
-        const mail = await letter(who, "withdrawn", /You withdrew from Harbour/, async () => {
+        const told = giveBack((await mine(who)), (await readHeld(who.port))[0]!.periods, true, at.now()).back;
+        const mail = await letter(who, "withdrawn", /We have your withdrawal/, async () => {
           await who.port.make("withdrawals", { membership_id: String(row["id"]) });
           expect(await refusal(who.port.make("withdrawals", { membership_id: String(row["id"]) }))).not.toBe("nothing refused");
-          await who.port.memberships.withdraw(id);
-          // What goes back of a rehearsed payment stays in Adminium's own books; a real one's is written on its payment. So the sum
-          // comes by a payment at the desk that was given back: the way from there to the contract and the mail is the same.
-          const [period] = (await at.rows("membership_periods")).filter((p) => String(p["membership_id"]) === String(row["id"]));
-          await at.make("payments", { period_id: period!["id"], amount: "18.39", method: "bank", paid_at: at.iso(at.now()), refunded: "18.39" });
         });
-        const now = await until(async () => { const c = await contract(who); return Number(c["given_back"]) > 0 ? c : undefined; }, "the sum to stand on the contract", 20_000, 500);
-        expect(now["status"]).toBe("ended");
+        // The word is enough: the mail does not wait for the payment service.
+        const now = await contract(who);
+        expect(now["status"]).not.toBe("ended");
         expect(now["withdrew_at"]).not.toBeNull();
-        const back = Number(now["given_back"]);
-        expect(back).toBe(18.39);
-        expect(flat(mail)).toContain(`€${back.toFixed(2)} goes back the way it came`);
+        expect(Number(now["owed_back"])).toBe(told);
+        expect(flat(mail)).toContain(`€${told.toFixed(2)} goes back the way it came`);
         expect(flat(mail)).toMatch(/Harbour, declared on [^{]*2027, \d/);
+        await who.port.memberships.withdraw(id);
+        expect(Number((await contract(who))["owed_back"])).toBe(told);
         // Only then may a page say so.
         expect((await who.port.all("my_mails")).filter((m) => m["kind"] === "withdrawn").map((m) => [String(m["membership_id"]), m["status"]])).toEqual([[String(row["id"]), "sent"]]);
+      });
+      it("a withdrawal the payment service could not end: days later the team gives back what they were told, the joining fee with it", async () => {
+        const dear = await at.level("Dear", { joining_fee: "10.00" });
+        const who = await at.member("wait", dear);
+        const held = await until(async () => { const h = (await readHeld(who.port))[0]; return h !== undefined && h.periods.filter((p) => p.state === "paid").length === 2 ? h : undefined; }, "both payments", 60_000, 500);
+        const told = giveBack(held.mine, held.periods, held.earlyStart, at.now()).back;
+        await declare(who.port, held);
+        await at.later(at.now() + 4 * 24 * HOUR);
+        await at.owner.caller.put("/api/v1/payments/rehearsal", { on: true });
+        const today = await readToday(at.owner.port);
+        expect(today.settle.ok && today.settle.value.withdrew.filter((w) => w.membershipId === held.rowId).map((w) => w.late)).toEqual([false]);
+        const owed = (await readOwed(at.owner.port, held.rowId!))!;
+        expect(owed.owed.sum).toBe(told);
+        expect((await readHeld(who.port))[0]!.declared).toMatchObject({ sum: told, late: false });
+        expect(await endWithdrawn(at.owner.port, owed)).toEqual({ left: 0 });
+        interface Line { kind: string; amount: string; group: string }
+        const given = async () => ok(await at.owner.caller.get<{ data: { rows: Line[] } }>("/api/v1/payments/activity")).data.rows.filter((r) => r.kind === "refund" && r.group !== "refundFailed").map((r) => Number(r.amount));
+        expect((await given()).slice(0, 2).reduce((a, b) => a + b, 0)).toBeCloseTo(told, 2);
+        // Pressed again, nothing is given twice.
+        const before = (await given()).length;
+        await endWithdrawn(at.owner.port, owed).catch(() => undefined);
+        expect((await given()).length).toBe(before);
+        expect((await contract(who))["status"]).toBe("ended");
+      });
+      it("in the free days the joining fee is what goes back, and the team is told so", async () => {
+        const who = await at.member("fee", await at.level("Short fee", { trial_days: 7, joining_fee: "10.00" }));
+        const held = await until(async () => { const h = (await readHeld(who.port))[0]; return h?.periods.some((p) => p.state === "paid") === true ? h : undefined; }, "the fee", 60_000, 500);
+        await declare(who.port, held);
+        expect(Number((await contract(who))["owed_back"])).toBe(10);
+        expect((await readOwed(at.owner.port, held.rowId!))!.owed.sum).toBe(10);
       });
       it("a contract that ended without a withdrawal is not called one", async () => {
         const who = await at.member("end", harbour);

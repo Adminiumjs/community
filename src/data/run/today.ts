@@ -49,8 +49,8 @@ export interface Settle {
   /** Banned, the membership has ended, and nobody has said yet what became of the money. */
   bans: { decisionId: string; personId: string; name: string | null; at: string; membershipId: string | null }[];
   out: Out[];
-  /** They declared that they withdraw, and the payment service did not answer: a person ends it. */
-  withdrew: { membershipId: string; personId: string; name: string | null; level: string; at: string }[];
+  /** They declared that they withdraw, and the payment service did not answer: a person ends it. `late`: it came after the last day (`until`), so it is a wish. */
+  withdrew: { membershipId: string; personId: string; name: string | null; level: string; at: string; late: boolean; until: string; ends: boolean }[];
   /** A renewal that did not go through. */
   late: { personId: string; name: string | null; level: string }[];
   /** Asked to end for a serious reason: Adminium keeps the list, and its time runs. */
@@ -155,7 +155,8 @@ export async function readToday(port: TeamPort, { answers = ANSWERS }: { answers
     }),
   });
   const settle = (): Settle => {
-    const withdrew = rowsOf(of("withdrew"));
+    // One that came too late may be left as it is, like anything else; one in time may not.
+    const withdrew = rowsOf(of("withdrew")).filter((m) => num(m["late_mark"]) !== 1 || str(m["let_run"]) === null);
     const out = rowsOf(of("out")).filter((m) => !withdrew.some((w) => w["id"] === m["id"])).flatMap((m): Out[] => {
       const id = String(m["person_id"]);
       const standing = str(people.get(id)?.["standing"]);
@@ -177,7 +178,7 @@ export async function readToday(port: TeamPort, { answers = ANSWERS }: { answers
     return {
       out,
       bans: rowsOf(of("bans")).filter((d) => !out.some((o) => o.decisionId === String(d["id"])) && !withdrew.some((w) => String(w["person_id"]) === String(d["person_id"]))).map((d) => ({ decisionId: String(d["id"]), personId: String(d["person_id"]), name: nameOf(d["person_id"]), at: String(d["given_at"] ?? d["created_at"]), membershipId: idOf(d["membership_id"]) })),
-      withdrew: withdrew.map((m) => ({ membershipId: String(m["id"]), personId: String(m["person_id"]), name: nameOf(m["person_id"]), level: levelOf(m), at: String(m["withdrew_at"]) })),
+      withdrew: withdrew.map((m) => ({ membershipId: String(m["id"]), personId: String(m["person_id"]), name: nameOf(m["person_id"]), level: levelOf(m), at: String(m["withdrew_at"]), late: num(m["late_mark"]) === 1, until: lastDayToWithdraw(m), ends: m["status"] === "ending" || str(m["ends_at"]) !== null })),
       late: rowsOf(of("late")).map((m) => ({ personId: String(m["person_id"]), name: nameOf(m["person_id"]), level: levelOf(m) })),
       serious: rowsOf(of("serious")).map((s) => ({ personId: idOf(s["person_id"]), name: nameOf(s["person_id"]), at: String(s["created_at"]) })),
       withdrawals: rowsOf(of("withdrawals")).map((w) => ({ id: String(w["id"]), name: str(w["name"]) ?? "", email: str(w["email"]) ?? "", contract: str(w["order_ref"]) ?? "", which: str(w["which"]), at: String(w["received_at"] ?? w["created_at"] ?? now) })),
@@ -214,6 +215,7 @@ export async function readOwners(port: TeamPort): Promise<{ nobody: boolean; lef
   return { nobody: countOf(a.anybody) === 0, left: tonightLeft(start), sample, start };
 }
 
+const lastDayToWithdraw = (m: Row): string => new Date(Math.max(Date.parse(String(m["joined_at"])) + 14 * DAY, Date.parse(str(m["starts_at"]) ?? "") || 0)).toISOString();
 /** What Adminium says may be done with a membership of somebody who is not in. */
 export const readOut = (port: TeamPort, membershipId: string): Promise<MoneyPanel | null> => port.money(membershipId);
 export type OutWish = "refund" | "end" | "stop" | "leave";

@@ -4938,6 +4938,64 @@
             }
           },
           {
+            "ref": "last_from",
+            "type": "date",
+            "label": {
+              "en-US": "Last charged from",
+              "de-DE": "Zuletzt berechnet ab",
+              "fr-FR": "Dernière période facturée, du",
+              "da-DK": "Senest opkrævet fra",
+              "cs-CZ": "Naposledy účtováno od",
+              "ar-EG": "آخر فترة محصّلة من",
+              "zh-CN": "上次收费起始日",
+              "zh-TW": "上次收費起始日"
+            },
+            "nullable": true,
+            "rules": {
+              "rollup": {
+                "from": "membership_periods",
+                "via": "membership_id",
+                "where": {
+                  "column": "kind",
+                  "eq": "period"
+                },
+                "latest": {
+                  "of": "starts_on",
+                  "by": "created_at"
+                }
+              }
+            }
+          },
+          {
+            "ref": "last_to",
+            "type": "date",
+            "label": {
+              "en-US": "Last charged to",
+              "de-DE": "Zuletzt berechnet bis",
+              "fr-FR": "Dernière période facturée, au",
+              "da-DK": "Senest opkrævet til",
+              "cs-CZ": "Naposledy účtováno do",
+              "ar-EG": "آخر فترة محصّلة إلى",
+              "zh-CN": "上次收费截止日",
+              "zh-TW": "上次收費截止日"
+            },
+            "nullable": true,
+            "rules": {
+              "rollup": {
+                "from": "membership_periods",
+                "via": "membership_id",
+                "where": {
+                  "column": "kind",
+                  "eq": "period"
+                },
+                "latest": {
+                  "of": "ends_on",
+                  "by": "created_at"
+                }
+              }
+            }
+          },
+          {
             "ref": "last_price_at",
             "type": "timestamptz",
             "label": {
@@ -5277,6 +5335,335 @@
                   "of": "created_at",
                   "by": "created_at"
                 }
+              }
+            }
+          },
+          {
+            "ref": "paid_time",
+            "type": "money",
+            "label": {
+              "en-US": "Paid for the time",
+              "de-DE": "Für die Zeit gezahlt",
+              "fr-FR": "Payé pour la durée",
+              "da-DK": "Betalt for tiden",
+              "cs-CZ": "Zaplaceno za období",
+              "ar-EG": "المدفوع عن المدة",
+              "zh-CN": "已付时段费用",
+              "zh-TW": "已付時段費用"
+            },
+            "default": 0,
+            "rules": {
+              "rollup": {
+                "from": "membership_periods",
+                "via": "membership_id",
+                "where": {
+                  "column": "kind",
+                  "eq": "period"
+                },
+                "sum": "paid_part"
+              }
+            }
+          },
+          {
+            "ref": "paid_fee",
+            "type": "money",
+            "label": {
+              "en-US": "Joining fee paid",
+              "de-DE": "Aufnahmegebühr gezahlt",
+              "fr-FR": "Frais d'adhésion payés",
+              "da-DK": "Indmeldelsesgebyr betalt",
+              "cs-CZ": "Zaplacený vstupní poplatek",
+              "ar-EG": "رسوم الانضمام المدفوعة",
+              "zh-CN": "已付入会费",
+              "zh-TW": "已付入會費"
+            },
+            "default": 0,
+            "rules": {
+              "rollup": {
+                "from": "membership_periods",
+                "via": "membership_id",
+                "where": {
+                  "column": "kind",
+                  "eq": "fee"
+                },
+                "sum": "paid_part"
+              }
+            }
+          },
+          {
+            "ref": "paid_more",
+            "type": "money",
+            "label": {
+              "en-US": "Upgrades paid",
+              "de-DE": "Gezahlte Stufenwechsel",
+              "fr-FR": "Changements de niveau payés",
+              "da-DK": "Betalte opgraderinger",
+              "cs-CZ": "Zaplacené přechody na vyšší úroveň",
+              "ar-EG": "الترقيات المدفوعة",
+              "zh-CN": "已付升级费用",
+              "zh-TW": "已付升級費用"
+            },
+            "default": 0,
+            "rules": {
+              "rollup": {
+                "from": "membership_periods",
+                "via": "membership_id",
+                "where": {
+                  "column": "kind",
+                  "eq": "difference"
+                },
+                "sum": "paid_part"
+              }
+            }
+          },
+          {
+            "ref": "late_mark",
+            "type": "int",
+            "label": {
+              "en-US": "Withdrew too late",
+              "de-DE": "Zu spät widerrufen",
+              "fr-FR": "Rétractation tardive",
+              "da-DK": "Fortrudt for sent",
+              "cs-CZ": "Odstoupení po lhůtě",
+              "ar-EG": "عدول بعد انتهاء المهلة",
+              "zh-CN": "撤回已逾期",
+              "zh-TW": "撤回已逾期"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "gt": [
+                          {
+                            "hoursBetween": [
+                              "joined_at",
+                              "withdrew_at"
+                            ]
+                          },
+                          336
+                        ]
+                      },
+                      {
+                        "or": [
+                          {
+                            "isNull": "starts_at"
+                          },
+                          {
+                            "gt": [
+                              {
+                                "hoursBetween": [
+                                  "starts_at",
+                                  "withdrew_at"
+                                ]
+                              },
+                              0
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  {
+                    "div": [
+                      1,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "days_left",
+            "type": "int",
+            "label": {
+              "en-US": "Days left when they withdrew",
+              "de-DE": "Übrige Tage beim Widerruf",
+              "fr-FR": "Jours restants lors de la rétractation",
+              "da-DK": "Dage tilbage ved fortrydelsen",
+              "cs-CZ": "Zbývající dny při odstoupení",
+              "ar-EG": "الأيام المتبقية عند العدول",
+              "zh-CN": "撤回时剩余天数",
+              "zh-TW": "撤回時剩餘天數"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "max": [
+                  0,
+                  {
+                    "sub": [
+                      {
+                        "daysBetween": [
+                          "last_from",
+                          "last_to"
+                        ]
+                      },
+                      {
+                        "ceil": {
+                          "div": [
+                            {
+                              "hoursBetween": [
+                                "last_price_at",
+                                "withdrew_at"
+                              ]
+                            },
+                            24
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "owed_back",
+            "type": "money",
+            "label": {
+              "en-US": "Goes back after the withdrawal",
+              "de-DE": "Geht nach dem Widerruf zurück",
+              "fr-FR": "Remboursé après la rétractation",
+              "da-DK": "Går tilbage efter fortrydelsen",
+              "cs-CZ": "Vrací se po odstoupení",
+              "ar-EG": "يُعاد بعد العدول",
+              "zh-CN": "撤回后退还",
+              "zh-TW": "撤回後退還"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "isNull": "withdrew_at"
+                      },
+                      {
+                        "eq": [
+                          "late_mark",
+                          1
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "div": [
+                      1,
+                      0
+                    ]
+                  },
+                  {
+                    "if": [
+                      {
+                        "or": [
+                          {
+                            "eq": [
+                              "early_start",
+                              false
+                            ]
+                          },
+                          {
+                            "isNull": "last_price"
+                          }
+                        ]
+                      },
+                      {
+                        "add": [
+                          "paid_time",
+                          "paid_fee",
+                          "paid_more"
+                        ]
+                      },
+                      {
+                        "if": [
+                          {
+                            "gt": [
+                              "paid_more",
+                              0
+                            ]
+                          },
+                          {
+                            "div": [
+                              1,
+                              0
+                            ]
+                          },
+                          {
+                            "add": [
+                              {
+                                "floor": [
+                                  {
+                                    "div": [
+                                      {
+                                        "mul": [
+                                          "last_price",
+                                          "days_left"
+                                        ]
+                                      },
+                                      {
+                                        "max": [
+                                          1,
+                                          {
+                                            "daysBetween": [
+                                              "last_from",
+                                              "last_to"
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  2
+                                ]
+                              },
+                              "paid_fee"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "owed_mark",
+            "type": "int",
+            "label": {
+              "en-US": "Money goes back",
+              "de-DE": "Geld geht zurück",
+              "fr-FR": "Un remboursement est dû",
+              "da-DK": "Der går penge tilbage",
+              "cs-CZ": "Peníze se vracejí",
+              "ar-EG": "يُعاد مبلغ",
+              "zh-CN": "有款项退还",
+              "zh-TW": "有款項退還"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "gt": [
+                      "owed_back",
+                      0
+                    ]
+                  },
+                  1,
+                  {
+                    "div": [
+                      1,
+                      0
+                    ]
+                  }
+                ]
               }
             }
           },
@@ -5751,6 +6138,51 @@
                   "table": "settings",
                   "column": "currency"
                 }
+              }
+            }
+          },
+          {
+            "ref": "paid_part",
+            "type": "money",
+            "label": {
+              "en-US": "Paid of it",
+              "de-DE": "Davon gezahlt",
+              "fr-FR": "Montant payé",
+              "da-DK": "Heraf betalt",
+              "cs-CZ": "Z toho zaplaceno",
+              "ar-EG": "المدفوع منه",
+              "zh-CN": "其中已付",
+              "zh-TW": "其中已付"
+            },
+            "default": 0,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "eq": [
+                          "state",
+                          "paid"
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "state",
+                          "refunded"
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "state",
+                          "disputed"
+                        ]
+                      }
+                    ]
+                  },
+                  "amount",
+                  0
+                ]
               }
             }
           },
@@ -6895,6 +7327,67 @@
               "ar-EG": "العضو",
               "zh-CN": "会员",
               "zh-TW": "會員"
+            }
+          },
+          {
+            "ref": "level_id",
+            "type": "fk",
+            "references": "levels",
+            "label": {
+              "en-US": "Level",
+              "de-DE": "Stufe"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "membership_id",
+                "from": "level_id"
+              }
+            }
+          },
+          {
+            "ref": "email",
+            "type": "text",
+            "maxLength": 254,
+            "label": {
+              "en-US": "E-mail",
+              "de-DE": "E-Mail",
+              "fr-FR": "E-mail",
+              "da-DK": "E-mail",
+              "cs-CZ": "E-mail",
+              "ar-EG": "البريد الإلكتروني",
+              "zh-CN": "电子邮箱",
+              "zh-TW": "電子郵件"
+            },
+            "nullable": true,
+            "semantic": "email",
+            "rules": {
+              "copy": {
+                "via": "membership_id",
+                "from": "email"
+              }
+            }
+          },
+          {
+            "ref": "language",
+            "type": "text",
+            "maxLength": 16,
+            "label": {
+              "en-US": "Language",
+              "de-DE": "Sprache",
+              "fr-FR": "Langue",
+              "da-DK": "Sprog",
+              "cs-CZ": "Jazyk",
+              "ar-EG": "اللغة",
+              "zh-CN": "语言",
+              "zh-TW": "語言"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "membership_id",
+                "from": "language"
+              }
             }
           }
         ],
@@ -14126,6 +14619,22 @@
             "nullable": true
           },
           {
+            "ref": "declared_id",
+            "type": "fk",
+            "references": "withdrawals",
+            "label": {
+              "en-US": "Withdrawal, signed in",
+              "de-DE": "Widerruf, angemeldet",
+              "fr-FR": "Rétractation, connecté",
+              "da-DK": "Fortrydelse, logget ind",
+              "cs-CZ": "Odstoupení po přihlášení",
+              "ar-EG": "عدول بعد تسجيل الدخول",
+              "zh-CN": "撤回（已登录）",
+              "zh-TW": "撤回（已登入）"
+            },
+            "nullable": true
+          },
+          {
             "ref": "withdrawal_id",
             "type": "fk",
             "references": "withdrawal_notices",
@@ -17715,6 +18224,8 @@
         "own_price",
         "next_price",
         "withdrew_at",
+        "late_mark",
+        "owed_back",
         "given_back"
       ],
       "claimedBy": {
@@ -21974,6 +22485,7 @@
       "invite": "invite_id",
       "message": "message_id",
       "mention": "mention_id",
+      "declared": "declared_id",
       "withdrawal": "withdrawal_id"
     },
     "recipient": {
@@ -22272,21 +22784,14 @@
       },
       {
         "kind": "withdrawn",
-        "link": "membership_id",
-        "onChange": {
-          "table": "memberships",
-          "column": "status",
-          "to": "ended",
-          "where": {
-            "column": "withdrew_at",
-            "isNull": false
-          }
+        "link": "declared_id",
+        "onCreate": {
+          "table": "withdrawals"
         },
         "recipient": {
           "column": "email",
           "language": "language"
-        },
-        "holdSeconds": 60
+        }
       },
       {
         "kind": "withdrawal",
@@ -25179,14 +25684,14 @@
       },
       "locales": {
         "en-US": {
-          "subject": "You withdrew from {{membership.level.name}}",
-          "preheader": "Your contract has ended",
+          "subject": "You withdrew from {{declared.level.name}}",
+          "preheader": "Your withdrawal is here",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "You withdrew from your contract"
+                "text": "We have your withdrawal"
               }
             },
             {
@@ -25194,22 +25699,35 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "We have your withdrawal: {{membership.level.name}}, declared on {{membership.withdrew_at.date}}, {{membership.withdrew_at.time}}. The contract has ended, and nothing more is charged. Keep this e-mail."
+                  "{{declared.level.name}}, declared on {{declared.created_at.date}}, {{declared.created_at.time}}. Keep this e-mail."
                 ]
               }
+            },
+            {
+              "block": "email.text",
+              "id": "late",
+              "data": {
+                "paras": [
+                  "It came after the 14 days in which you can withdraw. The team looks at it and writes to you."
+                ]
+              },
+              "showWhen": {
+                "var": "declared.membership.late_mark"
+              },
+              "otherwise": "Your contract ends by it, and nothing more is charged."
             },
             {
               "block": "email.text",
               "id": "back",
               "data": {
                 "paras": [
-                  "{{membership.given_back.money}} goes back the way it came."
+                  "{{declared.membership.owed_back.money}} goes back the way it came, within 14 days."
                 ]
               },
               "showWhen": {
-                "var": "membership.given_mark"
+                "var": "declared.membership.owed_mark"
               },
-              "otherwise": "If you paid something, what is due to you goes back the way it came, within 14 days."
+              "otherwise": "If you withdrew in time and paid something, what is due to you goes back the way it came, within 14 days."
             },
             {
               "block": "email.button",
@@ -25223,14 +25741,14 @@
           "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
-          "subject": "Du hast {{membership.level.name}} widerrufen",
-          "preheader": "Dein Vertrag ist beendet",
+          "subject": "Du hast {{declared.level.name}} widerrufen",
+          "preheader": "Dein Widerruf ist da",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "Du hast deinen Vertrag widerrufen"
+                "text": "Dein Widerruf ist da"
               }
             },
             {
@@ -25238,22 +25756,35 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Dein Widerruf ist da: {{membership.level.name}}, erklärt am {{membership.withdrew_at.date}}, {{membership.withdrew_at.time}}. Der Vertrag ist beendet, und es wird nichts mehr abgebucht. Heb diese E-Mail auf."
+                  "{{declared.level.name}}, erklärt am {{declared.created_at.date}}, {{declared.created_at.time}}. Heb diese E-Mail auf."
                 ]
               }
+            },
+            {
+              "block": "email.text",
+              "id": "late",
+              "data": {
+                "paras": [
+                  "Er kam nach den 14 Tagen, in denen du widerrufen kannst. Das Team sieht ihn sich an und schreibt dir."
+                ]
+              },
+              "showWhen": {
+                "var": "declared.membership.late_mark"
+              },
+              "otherwise": "Dein Vertrag endet damit, und es wird nichts mehr abgebucht."
             },
             {
               "block": "email.text",
               "id": "back",
               "data": {
                 "paras": [
-                  "{{membership.given_back.money}} gehen auf demselben Weg an dich zurück."
+                  "{{declared.membership.owed_back.money}} gehen innerhalb von 14 Tagen auf demselben Weg an dich zurück."
                 ]
               },
               "showWhen": {
-                "var": "membership.given_mark"
+                "var": "declared.membership.owed_mark"
               },
-              "otherwise": "Hast du etwas gezahlt, geht das, was dir zusteht, innerhalb von 14 Tagen auf demselben Weg an dich zurück."
+              "otherwise": "Hast du rechtzeitig widerrufen und etwas gezahlt, geht das, was dir zusteht, innerhalb von 14 Tagen auf demselben Weg an dich zurück."
             },
             {
               "block": "email.button",

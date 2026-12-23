@@ -816,5 +816,17 @@
   "rn.isTrial": "Du hast die Zahlungen ausprobiert.",
   "rn.isTrialSub": "Was du dabei angelegt hast, zählt als Probe.",
   "rn.removeTrial": "Die Probe entfernen?",
-  "rn.removeTrialSub": "Alles verschwindet, was du beim Ausprobieren der Zahlungen angelegt hast: Bestellungen, aber auch Räume, Stufen und Beiträge. Was du seitdem geändert hast, bleibt."
+  "rn.removeTrialSub": "Alles verschwindet, was du beim Ausprobieren der Zahlungen angelegt hast: Bestellungen, aber auch Räume, Stufen und Beiträge. Was du seitdem geändert hast, bleibt.",
+  "rn.withdrewLate": "{name} möchte {level} widerrufen, zu spät",
+  "rn.withdrewLateSub": "Erklärt am {day}. Der letzte Tag zum Widerrufen war {until}, du musst also nichts zurückzahlen.",
+  "rn.endGiveBack": "Beenden und {sum} zurückzahlen",
+  "rn.endNothing": "Beenden",
+  "rn.declaredOn": "Erklärt",
+  "rn.partFee": "Aufnahmegebühr",
+  "rn.partTime": "{from} bis {to}",
+  "rn.partOf": "{sum} von {paid}",
+  "rn.goesBack": "Geht zurück",
+  "rn.withdrewHolds": "Diese Summe hat {name} am Tag des Widerrufs gelesen. Sie bleibt, egal wie spät du es beendest.",
+  "rn.byHand": "{sum} davon kamen nicht über den Zahlungsdienst. Überweise sie selbst zurück.",
+  "rn.stillOwed": "Es ist beendet. {sum} müssen noch zurück: in Adminium unter Zahlungen, oder du überweist sie selbst."
 }

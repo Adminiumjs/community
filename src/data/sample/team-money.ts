@@ -1,5 +1,5 @@
 /** The team's side of a membership in the made-up community: what Adminium would answer and do, over the rows in memory. */
-import type { MoneyPanel, TeamPort } from "../../staff/port.ts";
+import type { MoneyPanel, PanelPeriod, TeamPort } from "../../staff/port.ts";
 import { Refused } from "../core/port.ts";
 import { num, str, yes, type Row as Open } from "../core/rows.ts";
 import { STATUS } from "../join/sample-money.ts";
@@ -10,7 +10,7 @@ const no = (code: string, status: number, reason: string): never => {
   throw new Refused(status, code, `the sample says ${reason}`, { reason });
 };
 
-export function sampleTeamMoney(world: World, owner: boolean): Pick<TeamPort, "money" | "act"> {
+export function sampleTeamMoney(world: World, owner: boolean): Pick<TeamPort, "money" | "act" | "giveBack"> {
   const offers = new Map<string, NonNullable<MoneyPanel["priceOffer"]>>();
   const held = (id: string): Open | null => {
     const row = world.find("memberships", id);
@@ -54,12 +54,20 @@ export function sampleTeamMoney(world: World, owner: boolean): Pick<TeamPort, "m
     ];
     return all;
   };
+  const noon = (day: unknown) => `${String(day).slice(0, 10)}T11:00:00.000Z`;
+  const periodsOf = (id: string): MoneyPanel["periods"] =>
+    world.list("membership_periods").map((p) => world.open("membership_periods", p)).filter((p) => p["membership_id"] === id).map((p) => ({ id: String(p["id"]), kind: String(p["kind"]) as PanelPeriod["kind"], state: String(p["state"]), amount: num(p["amount"]) ?? 0, startsAt: noon(p["starts_on"]), endsAt: noon(p["ends_on"]), attemptId: wayOf(id) === "link" ? null : String(p["id"]) }));
+  const wayOf = (id: string) => held(id)?.["way"];
   return {
+    giveBack: async (periodId, amount) => {
+      for (const p of world.list("payments")) if (String(world.open("payments", p)["period_id"]) === periodId) world.patch("payments", p, { refunded: amount });
+      return true;
+    },
     money: async (id) => {
       const m = held(id);
       if (m === null) return null;
       const status = String(m["status"]);
-      return { id, status: STATUS[status] ?? status, endsAt: str(m["ends_at"]), graceEndsAt: status !== "past_due" || m["paid_through"] === null ? null : new Date(Date.parse(`${String(m["paid_through"]).slice(0, 10)}T11:00:00Z`) + 7 * DAY).toISOString(), actions: actionsOf(m), unused: unusedOf(m), priceConsent: true, priceOffer: offers.get(id) ?? null, plans: plansOf(m), due: dueOf(m), ways: ["cash", "bank-transfer"] };
+      return { id, status: STATUS[status] ?? status, endsAt: str(m["ends_at"]), graceEndsAt: status !== "past_due" || m["paid_through"] === null ? null : new Date(Date.parse(`${String(m["paid_through"]).slice(0, 10)}T11:00:00Z`) + 7 * DAY).toISOString(), actions: actionsOf(m), unused: unusedOf(m), priceConsent: true, priceOffer: offers.get(id) ?? null, plans: plansOf(m), due: dueOf(m), ways: ["cash", "bank-transfer"], periods: periodsOf(id) };
     },
     act: async (id, { action, ...input }) => {
       const m = held(id) ?? no("NOT_FOUND", 404, "not-found");

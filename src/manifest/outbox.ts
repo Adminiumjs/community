@@ -54,9 +54,8 @@ export const PRODUCERS: Producer[] = [
   { kind: "failed", link: link("membership"), ...memberTo("past_due"), repeat: true },
   { kind: "lapsed", link: link("membership"), ...memberTo("lapsed"), repeat: true },
   { kind: "ending", link: link("membership"), ...memberTo("ending"), repeat: true },
-  // Declared by the person (`withdrawals`), then ended by Adminium, or by the team where the payment service was away. It waits a
-  // minute for what went back to be on record.
-  { kind: "withdrawn", link: link("membership"), onChange: { table: "memberships", column: "status", to: "ended", where: { column: "withdrew_at", isNull: false } }, recipient: { column: "email", language: "language" }, holdSeconds: 60 },
+  // The moment it is declared, whether or not the payment service answers: the day and the sum are fixed by then.
+  { kind: "withdrawn", link: link("declared"), onCreate: { table: "withdrawals" }, recipient: { column: "email", language: "language" } },
   { ...receiptProducer({ kind: "withdrawal", table: "withdrawal_notices" }), kind: "withdrawal", link: link("withdrawal") },
   { kind: "change", link: link("notice"), ...becomes("change_notices", "sent"), each: { from: "id", through: [{ table: "notice_levels", from: "notice_id", to: "level_id" }, { table: "memberships", from: "level_id", to: "person_id", where: [{ column: "status", in: [...RUNNING, "paused"] }] }] } },
   // ── talk ── Not to whoever wrote it. Those who follow a post wait: Adminium cannot leave the writer out yet.

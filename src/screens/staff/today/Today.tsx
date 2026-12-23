@@ -26,7 +26,7 @@ import { useAsync } from "../../../state/useAsync.ts";
 import { CardSheet } from "../settings/parts/CardSheet.tsx";
 import { TeamPicture } from "../settings/parts/shared.tsx";
 import { SampleBand } from "../start/parts/SampleBand.tsx";
-import { AnswerForm, OutSheet, PostSheet, WithdrawalSheet } from "./parts/sheets.tsx";
+import { AnswerForm, OutSheet, PostSheet, WithdrawalSheet, WithdrewSheet } from "./parts/sheets.tsx";
 
 const StartList = piece(async () => ({ default: (await import("../start/Start.tsx")).StartList }));
 /** From this many on, the oldest come first and the rest is counted by space. */
@@ -188,6 +188,7 @@ function useOut() {
 }
 function SettleBlock({ port, s, late }: { port: TeamPort; s: Settle; late: number }) {
   const [out, setOut] = useState<Pick<Out, "membershipId" | "level" | "name" | "until" | "renews"> | null>(null);
+  const [gone, setGone] = useState<Settle["withdrew"][number] | null>(null);
   const says = useOut();
   const { t } = useI18n();
   const f = useFormat();
@@ -202,13 +203,16 @@ function SettleBlock({ port, s, late }: { port: TeamPort; s: Settle; late: numbe
       <ul>
         {s.withdrawals.map((w) => <Line key={w.id} title={t("rn.withdrew", { name: w.name })} sub={t("rn.withdrewSub", { when: f.when(w.at) })} act={mine ? <Btn onClick={() => setNotice(w)}>{t("rn.look")}</Btn> : <p className="mu b">{t("rn.ownerSettles")}</p>} />)}
         {s.serious.map((x, i) => <Line key={`s${String(i)}`} title={t("rn.serious", { name: name(x.name) })} sub={t("rn.seriousSub", { day: f.day(x.at) })} act={member(x.personId, "rn.look")} />)}
-        {s.withdrew.map((w) => <Line key={w.membershipId} title={t("rn.outWithdrew", { name: name(w.name), level: w.level })} sub={t("rn.outWithdrewSub", { day: f.day(w.at) })} act={by({ ...w, until: null, renews: false })} />)}
+        {s.withdrew.map((w) =>
+          w.late ? <Line key={w.membershipId} title={t("rn.withdrewLate", { name: name(w.name), level: w.level })} sub={t("rn.withdrewLateSub", { day: f.day(w.at), until: f.day(w.until) })} act={by({ ...w, until: null, renews: !w.ends })} />
+            : <Line key={w.membershipId} title={t("rn.outWithdrew", { name: name(w.name), level: w.level })} sub={t("rn.outWithdrewSub", { day: f.day(w.at) })} act={mine ? <Btn onClick={() => setGone(w)}>{t("rn.settleIt")}</Btn> : <p className="mu b">{t("rn.ownerSettles")}</p>} />)}
         {s.out.map((o) => <Line key={o.membershipId} title={t(OUT[o.by], { name: name(o.name), level: o.level })} sub={says(o)} act={o.decisionId !== null ? member(o.personId, "rn.settleIt") : by(o)} />)}
         {s.bans.map((b) => <Line key={b.decisionId} title={t(f.dayOf(b.at) === f.dayOf(new Date(port.now()).toISOString()) ? "rn.bannedToday" : "rn.banned", { name: name(b.name), day: f.day(b.at) })} sub={mine && b.membershipId !== null ? <Unused port={port} id={b.membershipId} /> : t("rn.unusedOpen")} act={member(b.personId, "rn.settleIt")} />)}
         {s.late.map((l) => <Line key={l.personId} title={t("rn.late", { name: name(l.name), level: l.level })} sub={t("rn.lateSub")} act={member(l.personId, "rn.look")} />)}
         {late > s.late.length ? <Line title={t(late - s.late.length === 1 ? "rn.moreLateOne" : "rn.moreLate", { n: late - s.late.length })} act={<Go className="btn" href={teamHref("members")} onGo={() => goTeam("members")}>{t("rn.seeWho")}</Go>} /> : null}
         {s.due.map((n) => <Line key={n.id} title={t("rn.isDue", { title: n.title })} sub={t("rn.isDueSub", { day: f.day(n.from) })} act={<Btn onClick={() => (n.levels[0] === undefined ? goTeam("levels") : goTeam("level", n.levels[0]))}>{t("rn.makeChange")}</Btn>} />)}
       </ul>
+      {gone === null ? null : <WithdrewSheet port={port} of={gone} name={name(gone.name)} onClose={() => setGone(null)} />}
       {out === null ? null : <OutSheet port={port} out={out} name={name(out.name)} onClose={() => setOut(null)} />}
       {notice === null ? null : <WithdrawalSheet port={port} notice={notice} onClose={() => setNotice(null)} />}
     </Block>

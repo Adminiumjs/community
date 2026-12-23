@@ -26,7 +26,8 @@ export function Shut({ port, me, held, open, onWithdraw, onDone }: { port: Membe
   const read = useAsync(async () => (banned ? ((await readMine(port)).find((d) => d.kind === "decision" && d.state === "banned") ?? null) : null), [port, banned]);
   const mine = held?.mine;
   const day = mine?.endsAt == null ? null : f.day(lastDay(mine.endsAt, port.zone));
-  const until = mine === undefined ? null : withdrawUntil(mine);
+  const waits = held !== undefined && held.declared !== null && !held.declared.late;
+  const until = mine === undefined || waits ? null : withdrawUntil(mine);
   const back = held === undefined || until === null ? null : giveBack(held.mine, held.periods, held.earlyStart, port.now());
   const decision = read.status === "ready" ? read.value : null;
   const { money } = decision ?? { money: null };
@@ -40,7 +41,7 @@ export function Shut({ port, me, held, open, onWithdraw, onDone }: { port: Membe
         <section className="yellow col" style={{ gap: 8 }}>
           <h2 style={{ fontSize: 24 }}>{mine.status === "ended" ? t("jn.outEnded", { level: held.name, day: day ?? "" }) : day !== null ? t("jn.outEnds", { level: held.name, day }) : t("jn.shutRuns", { level: held.name })}</h2>
           {day !== null || mine.renewsAt === null ? null : <p className="jn-lead">{rich("jn.nextPayment", { price: f.money(held.nextPrice), day: f.day(mine.renewsAt) })}</p>}
-          {mine.actions.includes("cancel") ? <><p>{t("jn.shutCancel")}</p><div className="row" style={{ marginTop: 8 }}><Btn kind="line" onClick={() => setCancelling(true)}>{t("jn.cancelLevel", { level: held.name })}</Btn></div></> : null}
+          {mine.actions.includes("cancel") && !waits ? <><p>{t("jn.shutCancel")}</p><div className="row" style={{ marginTop: 8 }}><Btn kind="line" onClick={() => setCancelling(true)}>{t("jn.cancelLevel", { level: held.name })}</Btn></div></> : null}
         </section>
       )}
       {open === undefined ? null : <Note icon="credit-card" title={t("jn.openPage", { level: open.name })}>{t("jn.shutOpen")}</Note>}

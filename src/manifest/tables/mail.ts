@@ -56,6 +56,7 @@ export const MAIL_LINKS: Record<string, [column: string, table: string, label: s
   invite: ["invite_id", "invite_list", "Invited person"],
   message: ["message_id", "thread_messages", "Message in a conversation"],
   mention: ["mention_id", "mentions", "Mention"],
+  declared: ["declared_id", "withdrawals", "Withdrawal, signed in"],
   withdrawal: ["withdrawal_id", "withdrawal_notices", "Withdrawal sent by form"],
 };
 

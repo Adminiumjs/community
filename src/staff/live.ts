@@ -4,7 +4,7 @@ import { createSessionTransport, type StaffConfig } from "@adminiumjs/app-kit/st
 import { hurried } from "../data/core/pace.ts";
 import type { LegalKind } from "../data/core/port.ts";
 import { APP_KEY } from "../surface-nav.ts";
-import type { Answer, Colleague, Condition, MoneyPanel, Question, Row, RowsQuery, TableAction, TeamMe, TeamPort } from "./port.ts";
+import type { Answer, Colleague, Condition, MoneyPanel, PanelPeriod, Question, Row, RowsQuery, TableAction, TeamMe, TeamPort } from "./port.ts";
 
 /** Adminium's data route answers at most this many rows at once. */
 const PAGE = 200;
@@ -133,7 +133,7 @@ export function liveTeam(config: StaffConfig, refreshToken: () => Promise<string
     file: async (id) => URL.createObjectURL((await transport.bytes(`/api/v1/files/${encodeURIComponent(id)}/content`)).blob),
     money: async (id) => {
       const ask = new URLSearchParams({ connectionId: await transport.connection(), table: await transport.tableId(real("memberships")), memberKey: id });
-      interface Reply { membership: { id: string; status: string; cancelAtPeriodEnd: boolean; paidThrough: string | null; endedAt: string | null; graceEndsAt: string | null }; actions: string[]; unused: { amount: string } | null; priceConsent: boolean; priceOffer: { amount: string; acceptedAt: string | null } | null; plans: { key: string; name: string; amount: string }[]; periods: { id: string; state: string; amount: string; periodKey: string | null }[]; deskWays: string[] }
+      interface Reply { membership: { id: string; status: string; cancelAtPeriodEnd: boolean; paidThrough: string | null; endedAt: string | null; graceEndsAt: string | null }; actions: string[]; unused: { amount: string } | null; priceConsent: boolean; priceOffer: { amount: string; acceptedAt: string | null } | null; plans: { key: string; name: string; amount: string }[]; periods: { id: string; kind: PanelPeriod["kind"]; state: string; amount: string; startsAt: string; endsAt: string; attemptId: string | null; periodKey: string | null }[]; deskWays: string[] }
       let reply: Reply | null;
       try {
         reply = (await transport.get<{ data: Reply | null }>(`/api/v1/payments/memberships/member?${ask.toString()}`)).data;
@@ -152,11 +152,16 @@ export function liveTeam(config: StaffConfig, refreshToken: () => Promise<string
         plans: reply.plans.map((p) => ({ id: p.key, name: p.name, amount: Number(p.amount) })),
         due: due === undefined || !reply.actions.includes("desk-payment") ? null : { periodId: due.id, amount: Number(due.amount) },
         ways: reply.deskWays,
+        periods: reply.periods.map((p) => ({ id: p.id, kind: p.kind, state: p.state, amount: Number(p.amount), startsAt: p.startsAt, endsAt: p.endsAt, attemptId: p.attemptId })),
       } satisfies MoneyPanel;
     },
     act: async (id, input) => {
       const { data } = await send<{ data: { offered?: boolean; refunded: boolean | null } }>("/api/v1/payments/memberships/action", "POST", { id, ...input });
       return { offered: data.offered === true, refunded: data.refunded };
+    },
+    giveBack: async (attemptId, amount, key) => {
+      const { data } = await send<{ data: { refund: { state: string } } }>("/api/v1/payments/refunds", "POST", { attemptId, amount: amount.toFixed(2), reason: "requested_by_customer", note: null, key: key.padEnd(16, "x").slice(0, 64) });
+      return data.refund.state !== "failed" && data.refund.state !== "cancelled";
     },
     payments: () => ({ on: config.payments?.on ?? false, online: config.payments?.online ?? false, services: Object.keys(config.addOns ?? {}).filter((k) => k.startsWith("payments-")).map((k) => k.slice("payments-".length)) }),
     readiness: async () => {
