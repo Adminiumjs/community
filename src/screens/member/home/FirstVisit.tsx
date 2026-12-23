@@ -34,6 +34,7 @@ export function Letter({ port, row, talk }: { port: MemberPort; row: Row; talk: 
     <article className="card">
       <WholePictures port={port} door="feed" rowId={String(row["id"])} files={filesOf(row["pictures"]).slice(0, 1)} by={by.name ?? t("person.team")} words={pictureWords(row["picture_words"])} />
       <div className="post-body col" style={{ gap: 18 }}>
+        {str(row["title"]) === null ? null : <h2 className="h2" dir="auto">{str(row["title"])}</h2>}
         <Words text={str(row["body"]) ?? ""} named={talk.people.named} />
         <Byline port={port} person={by} sub={t("home.wrote", { when: f.dayOf(at) === f.dayOf(now) ? f.time(at) : f.date(at) })} />
       </div>
@@ -45,6 +46,8 @@ export function FirstThing({ port, me, spaces, row, talk, onDone }: { port: Memb
   const { t } = useI18n();
   const id = String(row?.["id"] ?? "");
   const answers = useAsync(async () => (ANSWERS && row !== undefined ? (await readAnswers(port, id, undefined, 3)).rows : []), [port, id]);
+  // Whoever has said hello is not asked to again.
+  const wrote = useAsync(async () => (await port.page("my_posts", { limit: 1 })).rows.length > 0, [port, me.id]);
   if (ANSWERS && row !== undefined) {
     const by = talk.people.of(row);
     const some = answers.status === "ready" ? answers.value.slice(0, 2) : [];
@@ -71,7 +74,7 @@ export function FirstThing({ port, me, spaces, row, talk, onDone }: { port: Memb
     );
   }
   const space = spaces.find((s) => s.mayPost);
-  if (space === undefined) return null;
+  if (space === undefined || wrote.status === "loading" || (wrote.status === "ready" && wrote.value)) return null;
   return (
     <section className="yellow col">
       <h2 className="h2">{t("home.sayHello")}</h2>
