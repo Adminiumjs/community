@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Refused } from "../core/port.ts";
 import { World } from "../sample/memory.ts";
-import { MAILS, readAccount, readNotices, readThread, readThreads, setMail, writeToTeam } from "./account.ts";
+import { MAILS, readAccount, readDevices, readNotices, readThread, readThreads, setMail, writeToTeam } from "./account.ts";
 import { sendCancel, sendWithdrawal } from "./forms.ts";
 import { hand, take } from "./handover.ts";
 import { join, nameProblem, readRequest } from "./joining.ts";
@@ -79,20 +79,24 @@ describe("joining", () => {
   });
   it("says so when a code lets nobody in", async () => {
     const { port, id } = await newcomer("invitation");
-    // Adminium takes no request with a code that is none; the sample takes it and lets nobody in.
-    const make = port.make;
-    port.make = async (door, values, children) => {
-      if (door === "ask" && values["invitation_code"] !== undefined) throw new Refused(400, "PUBLIC_WRITE_REFUSED", "no", { column: "invitation_code", reason: "unknown" });
-      return make(door, values, children);
-    };
     expect(await join(port, id, { ...FORM, code: "NOPE" }, "invitation", 0)).toBe("code");
     expect(await readRequest(port)).toBeNull();
     // Where the team decides, the request goes without it.
     expect(await join(port, id, { ...FORM, code: "NOPE" }, "approval", 0)).toBe("waiting");
   });
   it("says so when somebody else used the invitation up first", async () => {
+    const { port, id, w } = await newcomer("invitation");
+    const make = port.make;
+    port.make = async (door, values, children) => {
+      const row = await make(door, values, children);
+      if (door === "ask") w.patch("admissions", w.list("admissions").at(-1)!, { state: "applied" });
+      return row;
+    };
+    expect(await join(port, id, { ...FORM, code: "FERRYDRAWS" }, "invitation", 0)).toBe("held");
+  });
+  it("lets in at once with an invitation that works", async () => {
     const { port, id } = await newcomer("invitation");
-    expect(await join(port, id, { ...FORM, code: "LATE" }, "invitation", 0)).toBe("held");
+    expect(await join(port, id, { ...FORM, code: "FERRYDRAWS" }, "invitation", 0)).toBe("in");
   });
   it("lets go of a level that went off the shop meanwhile", async () => {
     const { port, id } = await newcomer("open");
@@ -297,6 +301,12 @@ describe("the account", () => {
     }
     expect((await readNotices(withMoney({ as: "jonas", world: w }))).map((n) => [n.title, n.worse, n.leaveUntil])).toEqual([["Two", true, "2027-03-31"], ["One", true, "2027-03-31"]]);
     expect(await readNotices(withMoney({ as: "lucia", world: w }))).toEqual([]);
+  });
+  it("lists the devices, this one first, where somebody can say", async () => {
+    const port = withMoney({ as: "jonas" });
+    expect(await readDevices(Object.assign({}, port, { devices: undefined }))).toEqual([]);
+    const devices = [{ id: "1", label: "Firefox on Windows", lastUsedAt: 5, current: false }, { id: "2", label: null, lastUsedAt: 9, current: false }, { id: "3", label: null, lastUsedAt: 1, current: true }];
+    expect((await readDevices(Object.assign({}, port, { devices: async () => devices }))).map((d) => d.id)).toEqual(["3", "2", "1"]);
   });
   it("never deletes posts somebody wants to leave there", async () => {
     const port = withMoney({ as: "lucia" });

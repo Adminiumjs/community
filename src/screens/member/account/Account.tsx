@@ -10,7 +10,7 @@ import { PersonPicture } from "../../../components/people.tsx";
 import { readCards } from "../../../data/core/cards.ts";
 import { isIn, type Community, type Me } from "../../../data/core/community.ts";
 import type { MemberPort } from "../../../data/core/port.ts";
-import { MAILS, readAccount, setMail, type MailKind, type Mine } from "../../../data/join/account.ts";
+import { endDevice, MAILS, readAccount, readDevices, setMail, type MailKind, type Mine } from "../../../data/join/account.ts";
 import { readHeld, stands } from "../../../data/join/membership.ts";
 import { readTeam } from "../../../data/join/offer.ts";
 import { readHidden, showPerson } from "../../../data/talk/hidden.ts";
@@ -43,7 +43,7 @@ export default function Account({ port, community, me }: MemberScreenProps) {
   const { mine, card, level } = read.status === "ready" ? read.value : { mine: null, card: null, level: null };
   const inside = isIn(me);
   return (
-    <You me={me} on="account" aside={<><Speaks port={port} me={me} community={community} />{inside ? <HiddenPeople port={port} /> : null}<SignedIn /></>}>
+    <You me={me} on="account" aside={<><Speaks port={port} me={me} community={community} />{inside ? <HiddenPeople port={port} /> : null}<SignedIn port={port} /></>}>
       <div className="only-phone"><div className="row" style={{ gap: 16 }}>
         <Face port={port} me={me} size={84} />
         <div><p className="h1 jn-mid jn-name" dir="auto">{card?.name ?? me.name ?? t("nav.you")}</p>{card === null || card.place === "" ? null : <p className="mu" dir="auto">{card.place}</p>}</div>
@@ -148,8 +148,13 @@ function HiddenPeople({ port }: { port: MemberPort }) {
     </Part>
   );
 }
-function SignedIn() {
+function SignedIn({ port }: { port: MemberPort }) {
   const { t } = useI18n();
+  const f = useFormat();
+  const words = useTrouble();
+  const read = useAsync(() => readDevices(port), [port]);
+  const devices = read.status === "ready" ? read.value : [];
+  const end = (id: string) => endDevice(port, id).then(read.reload, (cause: unknown) => say(words(troubleOf(cause, port.now()))));
   const [busy, setBusy] = useState(false);
   const everywhere = async () => {
     setBusy(true);
@@ -158,7 +163,19 @@ function SignedIn() {
   };
   return (
     <Part title={t("jn.signedIn")}>
-      <p>{t("jn.signedInSub")}</p>
+      {devices.length === 0 ? <p>{t("jn.signedInSub")}</p> : (
+        <ul className="jn-rows">
+          {devices.map((d) => {
+            const name = d.label ?? t("jn.someDevice");
+            return (
+              <li key={d.id} className="row">
+                <div className="grow"><p className="b">{d.current ? t("jn.thisDevice") : <bdi>{name}</bdi>}</p><p className="s mu">{d.current ? t("jn.now") : f.when(new Date(d.lastUsedAt).toISOString())}</p></div>
+                {d.current ? null : <Btn aria-label={t("jn.endDevice", { device: name })} onClick={() => void end(d.id)}>{t("jn.signOut")}</Btn>}
+              </li>
+            );
+          })}
+        </ul>
+      )}
       <div className="row wrap">
         <Btn busy={busy} onClick={() => void everywhere()}>{t("jn.signOutAll")}</Btn>
         <span className="not-phone"><Btn kind="quiet" icon="log-out" onClick={() => void signOut(false)}>{t("jn.signOut")}</Btn></span>

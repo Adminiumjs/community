@@ -24,13 +24,6 @@ async function open(view: MemberView, as: string | null, { rest = null, w = new 
   await draw(<MemberApp />);
   return { port, w };
 }
-/** Noor took Studio six days ago. */
-const noor = () => {
-  const w = new World();
-  w.patch("memberships", w.list("memberships").find((m) => m["@label"] === "membership:noor")!, { joined_at: "2027-01-06T11:00:00Z" });
-  w.patch("membership_periods", w.list("membership_periods").find((m) => m["@label"] === "period:noor:1")!, { state: "refunded" });
-  return w;
-};
 beforeEach(() => {
   localStorage.clear();
   window.history.replaceState(null, "", "/");
@@ -68,7 +61,7 @@ describe("one's membership", () => {
     expect(textOf(dialog())).toContain("The payment service doesn't answer just now. Nothing changed.");
   });
   it("shows the sum of a withdrawal first, and gives it back", async () => {
-    const { port } = await open("membership", "noor", { w: noor() });
+    const { port } = await open("membership", "noor");
     says("Change your mind: 14 days, until Wed 20 Jan");
     says("You would get €37.93 back today.");
     says("Next payment: €49.00 on Sat 6 Feb");
@@ -241,6 +234,16 @@ describe("one's account", () => {
     says("People you hid");
     await press(control(main(), /^Show Luc.a .* again$/));
     expect(textOf(main())).not.toContain("People you hid");
+  });
+  it("signs out another device", async () => {
+    const { port } = await open("account", "jonas");
+    let devices = [{ id: "1", label: "Firefox on Windows", lastUsedAt: port.now() - 86_400_000, current: false }, { id: "2", label: null, lastUsedAt: port.now(), current: true }];
+    Object.assign(port, { devices: async () => devices, endDevice: async (id: string) => void (devices = devices.filter((d) => d.id !== id)) });
+    await clean();
+    await draw(<MemberApp />);
+    says("This device");
+    await press(control(main(), "Sign out Firefox on Windows"));
+    expect(textOf(main())).not.toContain("Firefox");
   });
   it("signs out everywhere", async () => {
     const { port } = await open("account", "jonas");

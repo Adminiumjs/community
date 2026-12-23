@@ -43,3 +43,13 @@ export const readNotices = async (port: MemberPort): Promise<Notice[]> =>
   (await port.all("change_notices"))
     .map((r) => ({ id: String(r["id"]), title: str(r["title"]) ?? "", body: str(r["body"]) ?? "", worse: yes(r["worse"]), from: str(r["effective_on"]), leaveUntil: str(r["leave_until"]), sentAt: str(r["sent_at"]) }))
     .sort((a, b) => String(b.sentAt).localeCompare(String(a.sentAt)));
+
+// ── where they are signed in ──
+export interface Device { id: string; label: string | null; lastUsedAt: number; current: boolean }
+interface WithDevices { devices?: () => Promise<Device[]>; endDevice?: (id: string) => Promise<void> }
+/** The devices somebody is kept signed in on, this one first; empty where nobody can say. */
+export async function readDevices(port: MemberPort & WithDevices): Promise<Device[]> {
+  const all = (await port.devices?.()) ?? [];
+  return [...all].sort((a, b) => Number(b.current) - Number(a.current) || b.lastUsedAt - a.lastUsedAt);
+}
+export const endDevice = async (port: MemberPort & WithDevices, id: string): Promise<void> => port.endDevice?.(id);

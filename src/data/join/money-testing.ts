@@ -1,11 +1,6 @@
 /** The made-up community with a payment service that answers, for the tests of joining, paying and the membership. */
 import { sampleMember, World, type MemberOptions } from "../sample/memory.ts";
-import { TABLES } from "../../manifest/tables.ts";
 import { sampleMemberships, type SampleMoney } from "./sample-money.ts";
-
-// "Nothing" is written as a division by zero there, and the sample does no divisions: here it is a column nobody has.
-const mark = TABLES.find((t) => t.ref === "memberships")!.columns.find((c) => c.ref === "early_mark")!;
-mark.rules = { ...mark.rules, formula: { if: [{ eq: ["early_start", true] }, 1, "nothing"] } };
 
 export function withMoney({ stops, way, ...options }: MemberOptions & Pick<SampleMoney, "stops" | "way"> = {}) {
   const world = options.world ?? new World();

@@ -127,21 +127,14 @@ describe("joining", () => {
     says("Type the code from your invitation.");
   });
   it("lets them type the code again when it was not taken", async () => {
-    const { port, w } = await open("join", { w: settings({ joining: "invitation" }) });
+    await open("join", { w: settings({ joining: "invitation" }) });
     await type(field(main(), "Invitation code"), "WRONG");
     await signIn();
-    const make = port.make;
-    port.make = async (door, values, children) => {
-      if (values["invitation_code"] === "WRONG") throw new Refused(400, "PUBLIC_WRITE_REFUSED", "no", { column: "invitation_code", reason: "unknown" });
-      const row = await make(door, values, children);
-      if (door === "ask") w.patch("admissions", w.list("admissions").at(-1)!, { state: "active" });
-      return row;
-    };
     await type(field(main(), "Your name"), "Wanda Fisk");
     for (const box of [...main().querySelectorAll<HTMLInputElement>("input[type=checkbox]")]) await press(box);
     await press(control(main(), "Join"));
     says("This code doesn't work.");
-    await type(field(main(), "Invitation code"), "right");
+    await type(field(main(), "Invitation code"), "ferry-draws");
     expect(textOf(main())).not.toContain("This code doesn't work.");
     await press(control(main(), "Join"));
     says("You're in, Wanda.");
