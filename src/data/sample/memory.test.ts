@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { readMe, readSpaces } from "../core/community.ts";
 import { sampleMember, World } from "./memory.ts";
+import { link } from "./worked.ts";
 
 const world = new World();
 const insideOf = async (as: string | null) => {
@@ -69,6 +70,25 @@ describe("Pencil Harbour in memory", () => {
       expect(Object.keys(h).sort()).toEqual(["id", "profile_id", "role", "space_id"]);
       expect(h["role"] === "helper" && mine.has(h["space_id"]) && cards.has(h["profile_id"])).toBe(true);
     }
+  });
+  it("lets somebody in by an invitation, however they type its code, and takes no code that is none", async () => {
+    const joins = async (email: string, invitation_code: string) => {
+      const port = sampleMember();
+      await port.enter({ email, code: "123456" }, false);
+      return { port, asked: port.make("ask", { rules_version: 1, invitation_code }) };
+    };
+    const wrong = await joins("a@example.com", "NOSUCHCODE");
+    await expect(wrong.asked).rejects.toMatchObject({ status: 400, details: { column: "invitation_code" } });
+    expect(await wrong.port.all("my_admission")).toEqual([]);
+    const right = await joins("b@example.com", "ferry-draws ");
+    await right.asked;
+    expect((await right.port.all("my_admission"))[0]).toMatchObject({ state: "active" });
+  });
+  it("tells its own story: free days paid nothing, and one level is young enough to be sent back", () => {
+    const world = sampleMember().world;
+    const of = (id: string) => world.list("membership_periods").filter((p) => p["person_id"] === link(`person:${id}`)).map((p) => [p["kind"], p["starts_on"]]);
+    expect(of("elif")).toEqual([["trial", "2027-01-12"]]);
+    expect(of("noor")).toEqual([["period", "2027-01-06"]]);
   });
   it("finds words, and hands out a calendar link that ends when it is stopped", async () => {
     const port = sampleMember({ world, as: "jonas" });

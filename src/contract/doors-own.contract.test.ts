@@ -63,7 +63,7 @@ describe.skipIf(why !== null)(`what somebody might try${why === null ? "" : `, s
         const post = await port.make("write_post", { space_id: open, kind: "post", body: "Two of them", picture_words: words });
         expect(pictureWords((await port.one("one_post", String(post["id"])))!["picture_words"])).toEqual({ 1: "A heron" });
         await port.change("take_back_post", String(post["id"]), { state: "taken_back", title: null, body: null, picture_words: null });
-        expect((await port.all("cards")).length).toBeGreaterThanOrEqual(2);
+        expect((await port.all("feed")).length).toBeGreaterThanOrEqual(3);
         await expect(port.page("comments", { where: { post_id: String(teamPost!["id"]) } })).rejects.toMatchObject({ code: "PUBLIC_REF_NOT_FOUND" });
         await expect(port.film("1", "film")).rejects.toThrow();
       });
@@ -247,10 +247,12 @@ describe.skipIf(why !== null)(`what somebody might try${why === null ? "" : `, s
         // Back after half an hour is a new visit, counted once, and the one before is kept.
         const seen = async () => (await bo!.port.page("people")).rows[0]!;
         const last = Date.parse(String((await seen())["seen_at"]));
-        expect(await startVisit(bo!.port)).toBe(true);
+        // The test moves Adminium's clock, not this browser's.
+        const page = { ...bo!.port, now: at.now };
+        expect(await startVisit(page)).toBe(true);
         expect(Date.parse(String((await seen())["seen_before"]))).toBe(last);
         expect(Date.parse(String((await seen())["seen_at"]))).toBeGreaterThan(last);
-        expect(await startVisit(bo!.port)).toBe(false);
+        expect(await startVisit(page)).toBe(false);
         // Whoever only writes is still here.
         await at.later(at.now() + 20 * MINUTE);
         await bo!.port.stay();

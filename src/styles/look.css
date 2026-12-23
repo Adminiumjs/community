@@ -165,6 +165,8 @@ html[data-theme="dark"] body { background: #101413; }
 .com .shade { position: fixed; inset: 0; z-index: 40; background: rgba(16, 20, 19, .55); display: flex; align-items: flex-start; justify-content: center; padding: 60px 16px; overflow-y: auto; }
 .com .sheet { background: var(--bg); width: min(720px, 100%); border-radius: var(--radius-card); border: 1px solid var(--border-strong); box-shadow: var(--shadow-md); padding: 20px 32px 30px; display: flex; flex-direction: column; gap: 20px; }
 .com .sheet:focus { outline: none; }
+/* A sheet higher than the screen scrolls; what is in it keeps its height. */
+.com .sheet > * { flex-shrink: 0; }
 .com .sheet-head { display: flex; align-items: center; justify-content: space-between; margin-inline-end: -10px; }
 .com .toast { position: fixed; z-index: 60; inset-block-end: 24px; inset-inline: 16px; margin-inline: auto; width: fit-content; max-width: 560px; background: var(--fg); color: var(--bg); padding: 12px 18px; border-radius: var(--radius-card); font-weight: 600; box-shadow: var(--shadow-md); }
 .com .spin { animation: com-spin 1s linear infinite; }
