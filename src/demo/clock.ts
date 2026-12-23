@@ -6,6 +6,7 @@
  */
 import { SAMPLE_ZONE } from "../data/sample/harbour.ts";
 import type { World } from "../data/sample/memory.ts";
+import type { Row } from "../data/sample/worked.ts";
 import { dayIn } from "../i18n/format.ts";
 
 const dayOf = (at: number) => dayIn(new Date(at).toISOString(), SAMPLE_ZONE);
@@ -32,4 +33,12 @@ export function keepUp(world: World): void {
       world.patch("memberships", row, { status: "active", paid_through: to, renews_at: `${to} 12:00` });
     }
   }
+}
+/** The payment that did not go through does now: the days it was for are paid, and the next one is a month on. */
+export function payLate(world: World, row: Row): void {
+  const due = world.list("membership_periods").filter((p) => p["membership_id"] === `→${row["@label"]!}` && p["state"] === "due").at(-1);
+  if (due === undefined) return;
+  world.patch("membership_periods", due, { state: "paid", due: 0 });
+  world.insert("payments", { period_id: world.idOf(due["@label"]!), amount: due["amount"] ?? 0, currency: "EUR", vat_rate: 19, method: "online", paid_at: new Date(world.now).toISOString(), provider: "demo" });
+  world.patch("memberships", row, { status: "active", paid_through: due["ends_on"], renews_at: `${String(due["ends_on"])} 12:00` });
 }

@@ -42,7 +42,7 @@ export function DemoRoot() {
 }
 
 /** Nothing leaves the page: a link no screen took care of (an address, another site's) is not followed, and says so. */
-function keepLinksHere(): void {
+export function keepLinksHere(): void {
   window.addEventListener("click", (event) => {
     const link = (event.target as Element | null)?.closest?.("a[href]");
     if (link === null || link === undefined || event.defaultPrevented || link.hasAttribute("download") || link.getAttribute("href")!.startsWith("#")) return;

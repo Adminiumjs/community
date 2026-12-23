@@ -16,13 +16,13 @@ import { changed, goTeam, team } from "../staff/state.ts";
 import { app, EMPTY, go, refresh } from "../state/app.ts";
 import { createStore, useStore } from "../state/store.ts";
 import type { MemberView, StaffView } from "../surface-nav.ts";
-import { keepUp } from "./clock.ts";
+import { keepUp, payLate } from "./clock.ts";
 import { storyOf, type MemberId, type Side, type TeamId } from "./stories.ts";
 
 /** Whose side is on show. On the members' side it is whoever is signed in there, by the page's own sign-in too. */
 export type Eyes = { side: "member" } | { side: "team"; id: TeamId };
-/** What the made-up payment page is asked for. */
-export interface Paying { level: string; today: number; after: number; freeDays: number; period: string }
+/** What the made-up page of the payment service is asked for: an order, a late payment, or only a look at the card. */
+export type Paying = { what: "order"; level: string; today: number; after: number; freeDays: number } | { what: "late"; level: string; today: number } | { what: "card" };
 export interface Stage {
   eyes: Eyes;
   story: string | null;
@@ -50,26 +50,49 @@ export function answerPayment(yes: boolean): void {
   say?.(yes);
 }
 /** In the real app the payment service's own page opens here. In the demo a sheet says so and asks what would have happened. */
+const ask = (paying: Paying): Promise<boolean> => {
+  answerPayment(false);
+  return new Promise((resolve) => {
+    paid = resolve;
+    stage.set({ paying });
+  });
+};
 function withPaymentPage(port: MemberPort): MemberPort {
+  const { memberships } = port;
   return {
     ...port,
     memberships: {
-      ...port.memberships,
+      ...memberships,
+      // No service has a name in a made-up community.
+      mine: async () => {
+        const all = await memberships.mine();
+        return { ...all, memberships: all.memberships.map((m) => ({ ...m, service: null })) };
+      },
       start: async (input) => {
-        const plan = (await port.memberships.available()).plans.find((p) => p.key === input.plan);
+        const plan = (await memberships.available()).plans.find((p) => p.key === input.plan);
         // What cannot be ordered is said by the community itself, before anybody is asked for money.
-        const stands = (await port.memberships.mine()).memberships.some((m) => m.plan === input.plan && m.status !== "ended" && m.status !== "pending");
-        if (plan === undefined || stands) return port.memberships.start(input);
-        answerPayment(false);
-        const yes = await new Promise<boolean>((resolve) => {
-          paid = resolve;
-          const fee = Number(plan.joiningFee ?? 0);
-          stage.set({ paying: { level: plan.name, today: plan.trialDays > 0 ? fee : Number(plan.amount) + fee, after: Number(plan.amount), freeDays: plan.trialDays, period: plan.period } });
-        });
-        if (yes) return port.memberships.start(input);
+        const stands = (await memberships.mine()).memberships.some((m) => m.plan === input.plan && m.status !== "ended" && m.status !== "pending");
+        if (plan === undefined || stands) return memberships.start(input);
+        const fee = Number(plan.joiningFee ?? 0);
+        // Free days are free once, and what begins in fourteen days is not paid today.
+        const had = (await memberships.mine()).memberships.some((m) => m.trialEndsAt !== null);
+        const free = had ? 0 : plan.trialDays;
+        const today = free > 0 || input.legal?.earlyStart !== true ? fee : Number(plan.amount) + fee;
+        if (await ask({ what: "order", level: plan.name, today, after: Number(plan.amount), freeDays: free })) return memberships.start(input);
         const left = sampleMember({ world: theWorld(), pay: { stops: true } });
         await left.enter({ email: app.get().me?.email ?? "", code: "000000" }, false);
         return left.memberships.start(input);
+      },
+      manage: async (id, options) => {
+        const w = theWorld();
+        const row = w.find("memberships", id);
+        if (row?.["status"] !== "past_due") {
+          await ask({ what: "card" });
+          return memberships.manage(id, options);
+        }
+        const level = w.list("levels").find((l) => `→${l["@label"]!}` === row["level_id"])!;
+        if (await ask({ what: "late", level: String(level["name"]), today: Number(level["price"]) })) payLate(w, row);
+        return memberships.manage(id, options);
       },
     },
   };
@@ -135,10 +158,13 @@ export async function tellStory(id: string, n: 0 | 1 = 0): Promise<void> {
   if (side.as === null && newcomerName() !== null) return asNewcomer("membership");
   return asMember(side.as, side.view, rest);
 }
-/** Which side of the story on show this is. */
+/** Which side of the story on show this is, by whoever is looking. */
 export const sideNow = (id: string): 0 | 1 => {
-  const [first] = storyOf(id)!.sides;
-  return "team" in first === (stage.get().eyes.side === "team") ? 0 : 1;
+  const { eyes } = stage.get();
+  const { me } = app.get();
+  const [, second] = storyOf(id)!.sides;
+  if ("team" in second) return eyes.side === "team" ? 1 : 0;
+  return eyes.side === "member" && second.as !== null && me?.id === theWorld().idOf(`person:${second.as}`) ? 1 : 0;
 };
 /** The community's clock, on to the moment a story is worth seeing at. */
 export async function skipTo(moment: number): Promise<void> {

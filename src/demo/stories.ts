@@ -2,8 +2,9 @@
  * What a visitor can look at, from both sides: for each story two people of the community and the screen each of them sees it
  * on. Rows are found by their label in the sample, so it may grow around them.
  *
- * Demo build only (`card.ts` reads the ids for the website's card, so nothing here may touch the page).
+ * Demo build only (`card.ts` names the ids for the website's card).
  */
+import { ANSWERS } from "../app/features.ts";
 import type { World } from "../data/sample/memory.ts";
 import type { MemberView, StaffView } from "../surface-nav.ts";
 
@@ -16,6 +17,8 @@ type Rest = (world: World) => string | null;
 export type Side = { team: TeamId; view: StaffView; rest?: Rest } | { as: MemberId | null; view: MemberView; rest?: Rest };
 export interface Story {
   id: string;
+  /** The words that tell it (`demo.<words>.title`, `.a`, `.b`), where they are not under its own id. */
+  words?: string;
   icon: "user-plus" | "message-square" | "calendar-days" | "door-open" | "megaphone" | "log-out" | "undo-2" | "flag" | "eye-off" | "scale" | "inbox" | "credit-card";
   sides: readonly [Side, Side];
   /** A moment worth skipping to, on the community's own clock. */
@@ -26,7 +29,10 @@ const HOUR = 3_600_000;
 
 export const STORIES: readonly Story[] = [
   { id: "join", icon: "user-plus", sides: [{ as: null, view: "levels" }, { team: "mara", view: "members" }] },
-  { id: "talk", icon: "message-square", sides: [{ as: "jonas", view: "post", rest: row("post:p43") }, { team: "ben", view: "space", rest: row("space:feedback") }] },
+  // Answering once the app offers it; reading and writing until then.
+  ANSWERS
+    ? { id: "talk", words: "answer", icon: "message-square", sides: [{ as: "jonas", view: "post", rest: row("post:p43") }, { as: "noor", view: "post", rest: row("post:p43") }] }
+    : { id: "talk", icon: "message-square", sides: [{ as: "jonas", view: "space", rest: row("space:pier") }, { as: "noor", view: "home" }] },
   { id: "event", icon: "calendar-days", sides: [{ as: "tess", view: "event", rest: row("event:water") }, { team: "mara", view: "event", rest: row("event:water") }], later: (w) => w.instant(w.list("events").find((e) => e["@label"] === "event:water")!["starts_at"]!) - HOUR / 6 },
   { id: "letin", icon: "door-open", sides: [{ as: "malte", view: "home" }, { team: "ben", view: "approve" }] },
   { id: "write", icon: "megaphone", sides: [{ team: "ben", view: "write" }, { as: "jonas", view: "home" }] },

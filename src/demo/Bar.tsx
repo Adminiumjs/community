@@ -13,7 +13,7 @@ import { formatFor } from "../i18n/format.ts";
 import { SAMPLE_ZONE } from "../data/sample/harbour.ts";
 import { useTeam } from "../staff/state.ts";
 import { say, useApp } from "../state/app.ts";
-import { answerPayment, asMember, asNewcomer, asTeam, memberName, nameOf, newcomerName, sideNow, skipTo, stage, startOver, teamName, tellStory, theWorld, useStage, when } from "./stage.ts";
+import { answerPayment, asMember, asNewcomer, asTeam, memberName, nameOf, newcomerName, sideNow, skipTo, stage, startOver, teamName, tellStory, theWorld, useStage, when, type Paying } from "./stage.ts";
 import { MEMBERS, STORIES, storyOf, type MemberId, type Side, type Story, type TeamId } from "./stories.ts";
 import { demoWord, type DemoWord } from "./words.ts";
 
@@ -75,8 +75,8 @@ export function Bar() {
   );
 }
 
-const told = (story: Story, n: 0 | 1): DemoWord => `demo.${story.id}.${n === 0 ? "a" : "b"}` as DemoWord;
-const titled = (story: Story): DemoWord => `demo.${story.id}.title` as DemoWord;
+const told = (story: Story, n: 0 | 1): DemoWord => `demo.${story.words ?? story.id}.${n === 0 ? "a" : "b"}` as DemoWord;
+const titled = (story: Story): DemoWord => `demo.${story.words ?? story.id}.title` as DemoWord;
 const iconOf = (side: Side): IconName => ("team" in side ? "shield-check" : side.as === null ? "eye" : "user-round");
 /** The story on show, from the side it is seen, the way to the other side, and the moment worth skipping to. */
 function StoryStrip({ story }: { story: Story }) {
@@ -176,30 +176,37 @@ function StoriesSheet() {
   );
 }
 /** In the place of the payment service's own page. */
-function PaySheet() {
+function PaySheet({ paying }: { paying: Paying }) {
   const w = useDemoWords();
   const { locale } = useI18n();
-  const paying = useStage((s) => s.paying)!;
   const money = (n: number) => formatFor(locale, SAMPLE_ZONE, "EUR").money(n);
+  const no = () => answerPayment(false);
+  if (paying.what === "card")
+    return (
+      <Sheet title={w("demo.pay.title")} onClose={no} foot={<Btn kind="primary" onClick={no}>{w("demo.pay.back")}</Btn>}>
+        <p>{w("demo.pay.card")}</p>
+      </Sheet>
+    );
+  const then: [string, string][] = paying.what === "order" && paying.today < paying.after ? [[paying.freeDays > 0 ? w("demo.pay.then", { n: String(paying.freeDays) }) : w("demo.pay.later"), money(paying.after)]] : [];
   return (
     <Sheet
       title={w("demo.pay.title")}
-      onClose={() => answerPayment(false)}
+      onClose={no}
       foot={
         <>
           <Btn kind="primary" onClick={() => answerPayment(true)}>{w(paying.today === 0 ? "demo.pay.start" : "demo.pay.yes")}</Btn>
-          <Btn onClick={() => answerPayment(false)}>{w("demo.pay.no")}</Btn>
+          <Btn onClick={no}>{w("demo.pay.no")}</Btn>
         </>
       }
     >
       <p>{w("demo.pay.sub")}</p>
-      <Facts rows={[[w("demo.pay.level"), paying.level], [w("demo.pay.today"), money(paying.today)], ...(paying.freeDays > 0 ? [[w("demo.pay.then", { n: String(paying.freeDays) }), money(paying.after)] as const] : [])]} />
+      <Facts rows={[[w("demo.pay.level"), paying.level], [w("demo.pay.today"), money(paying.today)], ...then]} />
     </Sheet>
   );
 }
 export function Sheets() {
   const { open, paying } = useStage((s) => s);
   useTeam((s) => s.version);
-  if (paying !== null) return <PaySheet />;
+  if (paying !== null) return <PaySheet paying={paying} />;
   return open === "who" ? <WhoSheet /> : open === "stories" ? <StoriesSheet /> : null;
 }
