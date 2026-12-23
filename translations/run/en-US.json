@@ -126,7 +126,7 @@
   "rn.closeEmpty": "Nothing is in it yet. You can open it again.",
   "rn.closePosts": "{n} posts and their answers go out of sight for everybody but the team. Nothing is deleted. You can open it again.",
   "rn.closeOnePost": "1 post and its answers go out of sight for everybody but the team. Nothing is deleted. You can open it again.",
-  "rn.closeThings": "{n} posts and {things} things in the library go out of sight for everybody but the team. Nothing is deleted. You can open it again.",
+  "rn.closeThings": "What is in it goes out of sight for everybody but the team. Posts: {n}. Things in the library: {things}. Nothing is deleted. You can open it again.",
   "rn.closeOneEvent": "1 event is planned in it. Nobody can open its page or get to the call until the space is open again.",
   "rn.closeEvents": "{n} events are planned in it. Nobody can open their pages or get to the calls until the space is open again.",
   "rn.closePaid": "{people} have {levels}, and this space is part of it. Close it only if you have to, and for a short time. To take it away for good, announce it under Levels first.",

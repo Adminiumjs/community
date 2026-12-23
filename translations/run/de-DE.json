@@ -126,7 +126,7 @@
   "rn.closeEmpty": "Es ist noch nichts darin. Du kannst ihn wieder öffnen.",
   "rn.closePosts": "{n} Beiträge und ihre Antworten sieht dann nur noch das Team. Nichts wird gelöscht. Du kannst ihn wieder öffnen.",
   "rn.closeOnePost": "1 Beitrag und seine Antworten sieht dann nur noch das Team. Nichts wird gelöscht. Du kannst ihn wieder öffnen.",
-  "rn.closeThings": "{n} Beiträge und {things} Dinge in der Bibliothek sieht dann nur noch das Team. Nichts wird gelöscht. Du kannst ihn wieder öffnen.",
+  "rn.closeThings": "Was darin ist, sieht dann nur noch das Team. Beiträge: {n}. Dinge in der Bibliothek: {things}. Nichts wird gelöscht. Du kannst ihn wieder öffnen.",
   "rn.closeOneEvent": "1 Termin ist darin geplant. Seine Seite und der Anruf lassen sich nicht öffnen, bis der Raum wieder offen ist.",
   "rn.closeEvents": "{n} Termine sind darin geplant. Ihre Seiten und Anrufe lassen sich nicht öffnen, bis der Raum wieder offen ist.",
   "rn.closePaid": "{people} haben {levels}, und dieser Raum gehört dazu. Schließ ihn nur, wenn du musst, und nur für kurze Zeit. Willst du ihn für immer wegnehmen, kündige das zuerst unter Stufen an.",
