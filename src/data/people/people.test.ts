@@ -177,6 +177,9 @@ describe("events", () => {
     expect(total).toBeGreaterThan(2);
     expect(ahead.every((x) => ["draft", "coming", "on"].includes(x.standing))).toBe(true);
     expect(await readZones(port)).toHaveLength(3);
+    // A clock is any text a member's page sends: one that is none breaks no page of the team's.
+    for (const p of await port.rows("people")) await port.update("people", String(p["id"]), { time_zone: "Mars/Base" });
+    expect(await readZones(port)).toEqual([]);
     expect(cityOf("America/New_York")).toBe("New York");
   });
 });

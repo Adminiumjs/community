@@ -1,4 +1,5 @@
 /** The community itself, who is signed in, and what this person may do in a space: read once, and used by every page. */
+import { zoneOr } from "../../i18n/format.ts";
 import type { MemberPort } from "./port.ts";
 import { idOf, num, str, yes, type Row } from "./rows.ts";
 
@@ -83,7 +84,7 @@ async function readPerson(port: MemberPort): Promise<Me | null> {
     name: str(person["name"]),
     email: str(person["email"]),
     language: str(person["language"]),
-    timeZone: str(person["time_zone"]),
+    timeZone: zoneOr(str(person["time_zone"])),
     adult: yes(person["adult"]),
     // An admission carries the moment they were let in only once Adminium stamped it: without it nothing opens.
     standing: STANDINGS.find((s) => s === admission?.["state"]) ?? "new",
