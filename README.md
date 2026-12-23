@@ -35,6 +35,10 @@ The page opens on a made-up community, Pencil Harbour, held in the browser.
 | `src/data/sample/` | Pencil Harbour; `npm run sample` writes the bundle an owner can add |
 | `translations/` | the words, in parts; an unfinished language reads English (`src/i18n/open.ts`) |
 
+## For whoever runs a community
+
+[`docs/`](docs/README.md) is their handbook: the first day, levels and money, order, events and e-mails, and what stays their own duty.
+
 ## Tests
 
 ```sh
