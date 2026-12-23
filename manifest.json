@@ -23997,7 +23997,7 @@
               "id": "starts",
               "data": {
                 "paras": [
-                  "It starts on {{membership.starts_at.date}}. Until then nothing is charged, and you can change your mind and pay nothing. {{membership.agreed_price.money}} is charged for the first time on that day."
+                  "It starts on {{membership.starts_at.date}}. {{membership.agreed_price.money}} is charged for the first time on that day. Until then you can withdraw and pay nothing."
                 ]
               },
               "showWhen": {
@@ -24034,7 +24034,7 @@
               "id": "fee",
               "data": {
                 "paras": [
-                  "Joining fee, once: {{membership.level.joining_fee.money}}"
+                  "Joining fee, once, charged with your order or with the first payment: {{membership.level.joining_fee.money}}"
                 ]
               },
               "showWhen": {
@@ -24202,7 +24202,7 @@
               "id": "starts",
               "data": {
                 "paras": [
-                  "Sie beginnt am {{membership.starts_at.date}}. Bis dahin wird nichts abgebucht, und du kannst es dir anders überlegen und zahlst nichts. An diesem Tag werden zum ersten Mal {{membership.agreed_price.money}} abgebucht."
+                  "Sie beginnt am {{membership.starts_at.date}}. An diesem Tag werden zum ersten Mal {{membership.agreed_price.money}} abgebucht. Bis dahin kannst du widerrufen und zahlst nichts."
                 ]
               },
               "showWhen": {
@@ -24239,7 +24239,7 @@
               "id": "fee",
               "data": {
                 "paras": [
-                  "Aufnahmegebühr, einmalig: {{membership.level.joining_fee.money}}"
+                  "Aufnahmegebühr, einmalig, abgebucht mit deiner Bestellung oder mit der ersten Zahlung: {{membership.level.joining_fee.money}}"
                 ]
               },
               "showWhen": {
@@ -24492,7 +24492,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "If you would rather stop, cancel before that day and you pay nothing."
+                  "If you would rather stop, cancel before that day, and nothing more is charged."
                 ]
               }
             },
@@ -24559,7 +24559,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Möchtest du lieber aufhören, kündige vor diesem Tag, dann zahlst du nichts."
+                  "Möchtest du lieber aufhören, kündige vor diesem Tag, dann wird nichts mehr abgebucht."
                 ]
               }
             },
@@ -25065,7 +25065,7 @@
               "id": "free",
               "data": {
                 "paras": [
-                  "Your free days run until {{membership.trial_ends_at.date}}. Then it ends, and you pay nothing."
+                  "Your free days run until {{membership.trial_ends_at.date}}. Then it ends, and nothing more is charged."
                 ]
               },
               "showWhen": {
@@ -25077,7 +25077,7 @@
               "id": "unbegun",
               "data": {
                 "paras": [
-                  "It had not begun, so it does not start, and you pay nothing."
+                  "It had not begun, so it does not start, and nothing more is charged."
                 ]
               },
               "showWhen": {
@@ -25132,7 +25132,7 @@
               "id": "free",
               "data": {
                 "paras": [
-                  "Deine kostenlosen Tage laufen bis zum {{membership.trial_ends_at.date}}. Dann endet die Mitgliedschaft, und du zahlst nichts."
+                  "Deine kostenlosen Tage laufen bis zum {{membership.trial_ends_at.date}}. Dann endet die Mitgliedschaft, und es wird nichts mehr abgebucht."
                 ]
               },
               "showWhen": {
@@ -25144,7 +25144,7 @@
               "id": "unbegun",
               "data": {
                 "paras": [
-                  "Sie hatte noch nicht begonnen. Darum fängt sie nicht an, und du zahlst nichts."
+                  "Sie hatte noch nicht begonnen. Darum fängt sie nicht an, und es wird nichts mehr abgebucht."
                 ]
               },
               "showWhen": {

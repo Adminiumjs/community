@@ -64,8 +64,8 @@ export function MemberApp() {
     return () => clearTimeout(id);
   }, [toast]);
   useEffect(() => {
-    if (community !== null) document.title = community.name;
-  }, [community]);
+    if (community !== null) document.title = community.name === "" ? t("app.name") : community.name;
+  }, [community, t]);
   useEffect(() => {
     document.documentElement.dataset["theme"] = theme;
   }, [theme]);

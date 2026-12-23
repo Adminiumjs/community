@@ -58,21 +58,21 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
       it("one that starts in fourteen days says so, and that nothing is charged until then", async () => {
         const who = await at.member("sam", undefined, true, true);
         const mail = await letter(who, "welcome", /Harbour/, () => at.buys(who, harbour, false));
-        expect(flat(mail)).toMatch(/It starts on [^{.]*\d{4}\. Until then nothing is charged/);
-        expect(flat(mail)).toContain("€19.00 is charged for the first time on that day");
+        expect(flat(mail)).toMatch(/It starts on [^{.]*\d{4}\. €19\.00 is charged for the first time on that day\. Until then you can withdraw and pay nothing/);
         expect(flat(mail)).not.toMatch(/open to you from today|You asked to start at once/);
         const ending = await letter(who, "ending", /cancelled/, async () => who.port.memberships.cancel((await mine(who)).id, { locale: "en-US" }));
-        expect(flat(ending)).toContain("It had not begun, so it does not start, and you pay nothing.");
+        expect(flat(ending)).toContain("It had not begun, so it does not start, and nothing more is charged.");
         expect(flat(ending)).not.toMatch(/runs until/);
       });
       it("free days: the day of the first charge stands in the confirmation, and the day they end in the cancellation", async () => {
-        const free = await at.level("Free days", { trial_days: 7 });
+        const free = await at.level("Free days", { trial_days: 7, joining_fee: "10.00" });
         const who = await at.member("tri", undefined, true, true);
         const mail = await letter(who, "welcome", /Free days/, () => at.buys(who, free));
         expect(flat(mail)).toMatch(/It is free until [^{.]*\d{4}\. €19\.00 is charged for the first time then/);
         expect(flat(mail)).toContain("the free days cost nothing");
+        expect(flat(mail)).toContain("Joining fee, once, charged with your order or with the first payment: €10.00");
         const ending = await letter(who, "ending", /cancelled/, async () => who.port.memberships.cancel((await mine(who)).id, { locale: "en-US" }));
-        expect(flat(ending)).toMatch(/Your free days run until [^{.]*\d{4}\. Then it ends, and you pay nothing/);
+        expect(flat(ending)).toMatch(/Your free days run until [^{.]*\d{4}\. Then it ends, and nothing more is charged/);
       });
       it("whoever withdraws while signed in has it on paper: what, when, and the sum that comes back", async () => {
         const who = await at.member("wil", harbour);
