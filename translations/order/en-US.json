@@ -307,6 +307,7 @@
   "or.b.noPanelSub": "The ban works all the same. The money stays under \"To settle\" on Today.",
   "or.b.money": "The money",
   "or.b.paid": "Paid {sum} on {day}. {left} of {days} days are unused.",
+  "or.b.counted": "The sum below is counted to the minute. If {name} withdraws, a day that has begun counts as used, so that sum can be a little smaller.",
   "or.b.endBack": "End now and pay back the unused days: {sum}",
   "or.b.endNow": "End now",
   "or.b.endNone": "End now, pay nothing back",
