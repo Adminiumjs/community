@@ -17,6 +17,8 @@ export type Trouble =
 export function troubleOf(error: unknown, now: number): Trouble {
   if (!(error instanceof Refused)) return { kind: "offline" };
   if (error.status === 429) return { kind: "limit", until: now + (error.retryAfter ?? 60) * 1000 };
+  // So many of these an hour, or a day: it says which.
+  if (error.code === "PUBLIC_LIMIT_REACHED") return { kind: "limit", until: now + (error.retryAfter ?? (error.details["per"] === "day" ? 86_400 : 3600)) * 1000 };
   if (error.status === 401 || error.code === "PUBLIC_CLAIM_REQUIRED") return { kind: "signin" };
   if (error.status === 404) return { kind: "gone" };
   if (error.status === 403) return { kind: "shut" };

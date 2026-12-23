@@ -89,6 +89,7 @@ async function place(port: MemberPort, { level, startNow, legalVersion, locale, 
           return start(tries + 1);
         }
       }
+      if (reasonOf(why) === "not-admitted") return { to: "out" };
       if (why.code === "PUBLIC_MEMBERSHIP_REFUSED") return { to: "away" };
       if (why.code.startsWith("LEGAL_VERSION")) return { to: "terms" };
       if (why.status === 429) return { to: "tooMany" };

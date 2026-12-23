@@ -258,8 +258,8 @@ export const LIBRARY_ITEMS: Table = table(
     choice("kind", "Kind", { film: "Film", film_link: "Film at YouTube or Vimeo", sound: "Sound", file: "File", link: "Link", post: "A post" }),
     // On the shelf, for a film above all; behind the gate with its item.
     picture("picture", "Picture"),
-    // More than 100 MB is not taken: a longer film stands better at YouTube or Vimeo.
-    oneFile("film", "Film", ["mp4", "webm"], 100),
+    // 1 GB is about an hour of good film: a longer one stands better at YouTube or Vimeo.
+    oneFile("film", "Film", ["mp4", "webm"], 1024),
     oneFile("captions", "Captions", ["vtt"], 5),
     oneFile("sound", "Sound", ["mp3", "m4a", "wav"], 100),
     text("film_link", 300, "Film (YouTube or Vimeo)", { ...opt, rules: { ...OPEN_WORDS, validation: { format: "url" } } }),

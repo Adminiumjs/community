@@ -44,7 +44,7 @@ export const EXPECTED = {
   paused: { open: "r", notices: "r", level: "r" },
   /** Banned, while a membership runs. */
   banned: {},
-  /** Pays, and was never let in. */
+  /** Wants to pay, and was never let in. */
   notin: {},
 } satisfies Record<string, Partial<Record<SpaceKey, May>>>;
 export type PersonKey = keyof typeof EXPECTED;
@@ -60,13 +60,14 @@ export const READS: { door: Door; column: string; of: keyof Things }[] = [
   { door: "feed", column: "id", of: "post" },
   { door: "one_post", column: "id", of: "post" },
   { door: "pinned", column: "id", of: "post" },
+  { door: "comments", column: "id", of: "comment" },
   { door: "helpers", column: "id", of: "helper" },
   { door: "events", column: "id", of: "event" },
   { door: "call", column: "id", of: "event" },
   { door: "collections", column: "id", of: "collection" },
   { door: "library_items", column: "id", of: "item" },
 ];
-/** The files behind the gate: a door, its row and the column that holds them. */
+/** The files behind the gate, and the pictures, which open by an address: a door, its row and the column that holds them. */
 export const FILES: { door: Door; of: keyof Things; column: string }[] = [
   { door: "inside", of: "space", column: "picture" },
   { door: "feed", of: "post", column: "pictures" },

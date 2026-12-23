@@ -477,7 +477,7 @@
   "pe.isPastSub": "Title and text can still be changed. The time and the place can’t.",
   "pe.tellLater": "Not now",
   "pe.k.film": "Film file",
-  "pe.k.filmSub": "up to 100 MB",
+  "pe.k.filmSub": "up to 1 GB",
   "pe.k.film_link": "YouTube or Vimeo",
   "pe.k.sound": "Sound",
   "pe.k.file": "File",

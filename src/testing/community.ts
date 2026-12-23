@@ -26,7 +26,7 @@ export const why = missing();
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the contract must run here, and cannot: ${why}`);
 /** Each file takes four ports an engine from its own place after `CONTRACT_PORT_BASE` (5681). */
 const PORT_BASE = Number(process.env["CONTRACT_PORT_BASE"] ?? 5681);
-const FILES = ["install", "spaces", "own", "ban", "team", "leaving", "join", "talk", "run", "people", "order", "sample", "mails", "sweep", "review", "first"] as const;
+const FILES = ["install", "spaces", "own", "ban", "team", "leaving", "join", "talk", "run", "people", "order", "sample", "mails", "sweep", "review", "first", "more"] as const;
 export type FileName = (typeof FILES)[number];
 const SUFFIX = process.env["CONTRACT_DB_SUFFIX"] ?? "";
 const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", password: process.env["E2E_ADMIN_PASSWORD"] ?? "adminium-e2e-password" };
@@ -236,6 +236,22 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}, 
     const reply = await ask<Row[]>(person, "GET", `${door(name)}?limit=50`);
     return reply.status === 200 ? reply.body.data : [];
   };
+  /** Whether they get to see a member picture, by the address Adminium gives them; null where the column is a file. */
+  const shot = async (person: Person, name: Door, id: string, column: string): Promise<boolean | null> => {
+    const { refs } = await person.client.config();
+    if (refs[DOORS[name]]?.memberPictures?.includes(column) !== true) return null;
+    for (let n = 0; ; n += 1)
+      try {
+        const [link] = await person.client.pictureLinks(DOORS[name], column, [id]);
+        if (link === undefined) return false;
+        const got = await fetch(new URL(link.small, base));
+        return got.status === 200 && (await got.arrayBuffer()).byteLength > 0;
+      } catch (error) {
+        if ((error as { status?: number }).status !== 429) return false;
+        if (n > 3) throw error;
+        await later(now() + 61_000);
+      }
+  };
   /** A decision about somebody, made as the team's screen makes it: written, then given. */
   const decide = async (about: Person, state: string, more: Row = {}, caller = owner.caller): Promise<Row> => {
     const admission = await admissionOf(about);
@@ -311,6 +327,6 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}, 
     await booted?.stop();
   });
 
-  return { base, owner, now, later, again, iso, url, rows, row, make, set, upload, mails, told, letters, lateMail, visitor, account, asks, admissionOf, member, buys, ask, door, write, edit, list, decide, space, level, hire, portOf, log: () => up().log() };
+  return { base, owner, now, later, again, iso, url, rows, row, make, set, upload, mails, told, letters, lateMail, visitor, account, asks, admissionOf, member, buys, ask, door, write, edit, list, shot, decide, space, level, hire, portOf, log: () => up().log() };
 }
 export type Community = ReturnType<typeof communityOn>;

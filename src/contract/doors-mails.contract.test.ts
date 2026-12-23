@@ -1,13 +1,14 @@
 /**
- * E-MAIL IS A DOOR TOO. Somebody hears of a thing only while they may open it, and no e-mail carries a word, a title, a time or a
- * link from inside a space: it can be read by whoever holds the inbox, long after the level is gone.
+ * E-MAIL IS A DOOR TOO. Somebody hears of a thing only while they may open it, and is told what their own page would show them at
+ * that moment, no more: never the link to a call, and never a word from a space they have not.
  */
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { ENGINES, ok, until } from "../testing/contract-harness.ts";
 import { communityOn, HOUR, MINUTE, why, type Person, type Row } from "../testing/community.ts";
 
-const SECRETS = /Quiet harbour|Hidden words|Evening of ink|call\.example|18:40|Answer of gold/;
+/** What no e-mail carries, whoever gets it. */
+const SECRETS = /call\.example|Words to myself/;
 
 describe.skipIf(why !== null)(`what e-mail says${why === null ? "" : `, skipped: ${why}`}`, () => {
   for (const [engine, available] of ENGINES)
@@ -65,15 +66,45 @@ describe.skipIf(why !== null)(`what e-mail says${why === null ? "" : `, skipped:
       });
       it("an answer is told to the post's author, and never to whoever wrote it", async () => {
         const post = (await at.write(who.paying, "write_post", { space_id: paid, kind: "question", title: "Quiet harbour", body: "Hidden words" })).body.data;
-        await at.write(who.paying, "write_answer", { space_id: paid, post_id: post["id"], body: "Answer of gold, by myself" });
+        await at.write(who.paying, "write_answer", { space_id: paid, post_id: post["id"], body: "Words to myself" });
         await at.make("comments", { space_id: paid, post_id: post["id"], by_team: true, team_id, body: "Answer of gold" });
         await wait("paying", "reply", 1, 20);
         expect(await told("reply")).toEqual({ free: 0, paying: 1, listed: 0, struck: 0, silent: 0, scheduled: 0 });
+        expect((await at.letters(/answered your post/)).at(-1)!.text).toContain("Answer of gold");
       });
-      it("an event that is off is told without its name: also somebody who lost the space since may hear", async () => {
-        await at.set("events", event!["id"], { state: "cancelled", cancel_note: "Hidden words" });
+      it("whoever follows a post hears of an answer once, with its words; its writer does not, nor who hid the writer", async () => {
+        const space = String((await at.rows("spaces")).find((r) => r["name"] === "Hello")!["id"]);
+        const post = (await at.write(who.free, "write_post", { space_id: space, kind: "question", title: "Which pen?", body: "I have none." })).body.data;
+        for (const key of ["listed", "struck", "silent"] as const) expect((await at.write(who[key], "follows", { space_id: space, post_id: post["id"] })).status).toBeLessThan(300);
+        const card = (await at.rows("profiles")).find((c) => String(c["person_id"]) === who.listed.id)!["id"];
+        // One hid whoever answers, and one answers.
+        expect((await at.write(who.struck, "hidden_people", { profile_id: card })).status).toBeLessThan(300);
+        expect((await at.write(who.listed, "write_answer", { space_id: space, post_id: post["id"], body: "The green one" })).status).toBeLessThan(300);
+        await wait("silent", "follow", 1, 20);
+        await wait("free", "reply", 1, 1);
+        expect(await told("follow")).toEqual({ free: 0, paying: 0, listed: 0, struck: 0, silent: 1, scheduled: 0 });
+        expect((await at.letters(/post you follow/)).at(-1)!.text).toContain("The green one");
+      });
+      it("an event that is off is told to whoever said yes and still has the space, with its name and the team's words", async () => {
+        await at.set("events", event!["id"], { state: "cancelled", cancel_note: "The ink is dry" });
         await wait("listed", "event_cancelled", 1);
-        expect((await told("event_cancelled")).free).toBe(0);
+        const heard = await told("event_cancelled");
+        expect([heard.free, heard.struck]).toEqual([0, 0]);
+        expect((await at.letters(/does not take place/)).at(-1)!.text).toMatch(/Evening of ink[\s\S]*The ink is dry/);
+      });
+      it("the weekly e-mail goes to whoever asked for it, and to nobody else", async () => {
+        const [settings] = await at.rows("settings");
+        for (const key of ["free", "paying"] as const) expect((await at.edit(who[key], "me", who[key].id, { weekly_ok: true })).status).toBeLessThan(300);
+        await at.set("settings", settings!["id"], { weekly_on: true, weekly_day: "wednesday", weekly_at: "18:00", postal_address: "Quay 1, 24103 Kiel" });
+        const names = new Map([[who.free.id, "free"], [who.paying.id, "paying"]]);
+        const queued = async () => (await at.rows("outbox")).filter((m) => m["kind"] === "weekly").map((m) => names.get(String(m["person_id"])) ?? "somebody").sort();
+        const day = at.now();
+        for (let n = 1; n <= 8 && (await queued()).length === 0; n += 1) {
+          await at.later(day + n * 24 * HOUR);
+          await new Promise((r) => setTimeout(r, 5000));
+        }
+        console.info(engine, "weekly:", JSON.stringify((await at.rows("outbox")).filter((m) => m["kind"] === "weekly").map((m) => [m["status"], m["skip_reason"], m["error"]])));
+        expect(await queued()).toEqual(["free", "paying"]);
       });
       it("nobody is charged more unannounced: a price that moves without a yes is told, and one that waits for a yes is not told as moved", async () => {
         const about = async (key: "paying" | "scheduled") => {
@@ -110,7 +141,7 @@ describe.skipIf(why !== null)(`what e-mail says${why === null ? "" : `, skipped:
         expect(letter.subject).toMatch(/Harbour costs €23\.00 from [^{]*\d{4}$/);
         expect(letter.text).toMatch(/cancel before that day/);
       });
-      it("no e-mail to anybody carries a word from inside, and every link leads to this community", async () => {
+      it("no e-mail carries the link of a call, and every link leads to this community", async () => {
         const all = await at.mails();
         expect(all.length).toBeGreaterThan(15);
         for (const mail of all) {

@@ -63,8 +63,7 @@ describe.skipIf(why !== null)(`what is kept, and for how long${why === null ? ""
         }
         expect(await at.row("admissions", row["after"]!["id"])).toMatchObject({ state: "active" });
       });
-      // Adminium refuses to delete a row an e-mail names, so these stay. The day it lets go of them, this test says so.
-      it.fails("ninety days on, the request itself is gone, and so is the address of whoever never came", async () => {
+      it("ninety days on, the request itself is gone, and so is the address of whoever never came", async () => {
         const gone = [(await at.rows("admissions")).some((a) => a["id"] === row["no"]!["id"]), (await at.rows("invite_list")).length];
         expect(gone).toEqual([false, 0]);
       });
@@ -73,7 +72,7 @@ describe.skipIf(why !== null)(`what is kept, and for how long${why === null ? ""
         expect(await at.row("posts", row["gone"]!["id"])).toMatchObject({ state: "removed", title: null, body: null });
         expect(await at.row("posts", row["back"]!["id"])).toMatchObject({ state: "shown", title: "back", body: "Words back" });
       });
-      it.fails("a year on, the decisions are gone too", async () => {
+      it("a year on, the decisions are gone too", async () => {
         expect(await at.rows("decisions")).toEqual([]);
       });
     });
