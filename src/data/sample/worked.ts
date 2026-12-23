@@ -31,6 +31,7 @@ export function value(expr: Expr, row: Row): Cell {
     case "add": return all((ns) => cents(ns.reduce((a, b) => a + b, 0)));
     case "sub": return all(([a, b]) => cents(a! - b!));
     case "mul": return all((ns) => cents(ns.reduce((a, b) => a * b, 1)));
+    case "div": return all(([a, b]) => (b === 0 ? null : cents(a! / b!)));
     case "coalesce": return value(args[0]!, row) ?? value(args[1]!, row);
     case "if": return holds(args[0] as Record<string, unknown>, row) ? value(args[1]!, row) : value(args[2]!, row);
     default: throw new Error(`the sample does not work out "${op}"`);

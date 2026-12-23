@@ -14,6 +14,7 @@ import type { MoneyPanel, RowsQuery, TeamPort } from "../../staff/port.ts";
 import { Refused, type Door, type MemberPort } from "../core/port.ts";
 import { num, yes, type Row as Open } from "../core/rows.ts";
 import { samplePeople, sampleRows, SAMPLE_MOMENT, SAMPLE_ZONE, toIso } from "./harbour.ts";
+import { LEGAL } from "./legal.ts";
 import { drawingOf } from "./pictures.ts";
 import { link, linked, workOut, type Cell, type Row, type Rows } from "./worked.ts";
 
@@ -29,8 +30,8 @@ const ENTRIES = new Map([...PUBLIC_ACCESS, ...LATER].map((e) => [e.name ?? e.tab
 const SEARCHED = ["title", "name", "body", "about"];
 /** Paid for, or on trial: what a level opens is open. */
 const RUNNING = new Set(["trial", "active", "past_due", "ending"]);
-const never = (code: string, status = 403): never => {
-  throw new Refused(status, code, `the sample says ${code}`);
+const never = (code: string, status = 403, details: Record<string, unknown> = {}): never => {
+  throw new Refused(status, code, `the sample says ${code}`, details);
 };
 
 /** A file handed in, as an address. In pieces: a photo has more bytes than one call takes arguments. */
@@ -101,6 +102,18 @@ export class World {
       if (hit) row[c.ref] = new Date(this.now).toISOString();
     }
   }
+  /** A code somebody typed finds its row, however they wrote it, or the whole wish is refused. */
+  private lookUp(table: string, row: Row): void {
+    for (const c of TABLES.find((t) => t.ref === table)!.columns) {
+      const rule = c.rules?.["lookup"] as { from: string; table: string; column: string; where?: { column: string; eq: Cell }[] } | undefined;
+      const typed = rule === undefined ? null : (row[rule.from] ?? null);
+      if (rule === undefined || typed === null) continue;
+      const plain = (code: Cell | undefined) => String(code ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      const found = this.list(rule.table).find((r) => plain(r[rule.column]) === plain(typed) && (rule.where ?? []).every((w) => r[w.column] === w.eq));
+      if (found === undefined) return never("PUBLIC_WRITE_REFUSED", 400, { column: rule.from, reason: "unknown" });
+      row[c.ref] = link(found["@label"]!);
+    }
+  }
   settle(): void {
     workOut(TABLES, this.rows);
   }
@@ -112,6 +125,7 @@ export class World {
       if (from !== undefined && row[c.ref] === undefined) row[c.ref] = this.list(from.table)[0]?.[from.column] ?? null;
       else if (row[c.ref] === undefined && c.default !== undefined && c.default !== "now" && c.rules?.["copy"] === undefined && c.rules?.["formula"] === undefined) row[c.ref] = c.default as Cell;
     }
+    this.lookUp(table, row);
     if (!this.rows.has(table)) this.rows.set(table, []);
     this.stamp(table, row, row);
     this.name(table, row);
@@ -279,7 +293,7 @@ export function sampleMember({ world = new World(), as = null, offline = false, 
       }
       for (const [table, rows] of Object.entries(children)) for (const r of rows) world.insert(table, r, { [(entry["children"] as Record<string, { via: string }>)[table]!.via]: link(row["@label"]!) });
       // What the community's own rule does at once while anybody may join.
-      if (door === "ask" && world.list("settings")[0]?.["joining"] === "open") world.patch("admissions", row, { state: "active" });
+      if (door === "ask" && (world.list("settings")[0]?.["joining"] === "open" || (row["invitation_id"] ?? null) !== null)) world.patch("admissions", row, { state: "active" });
       return shown(entry, row);
     },
     change: async (door, id, values) => {
@@ -347,7 +361,7 @@ export function sampleMember({ world = new World(), as = null, offline = false, 
     }) as unknown as PublicMemberships,
     payments: absent({}) as unknown as PublicPayments,
     texts: absent({}) as unknown as PublicTexts,
-    legal: async () => ({ version: "1", texts: {} }),
+    legal: async () => LEGAL,
   };
   return port;
 }

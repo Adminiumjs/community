@@ -65,6 +65,7 @@ export function sampleRows(): Rows {
     members_space_id: space("members"), quiet_from: "22:00", quiet_to: "07:00",
   }, "settings");
   add("house_rules", { created_at: `${data.house.from} 18:00`, version: 1, body: data.house.rules.join("\n"), state: "current", from_on: data.house.from }, "rules:1");
+  add("invitations", { created_at: `${data.house.from} 18:10`, label: "The evening class", code: "FERRYDRAWS", uses_most: 30, state: "active" }, "invitation:1");
   add("join_questions", { question: data.question, required: false, position: 1 }, "question:1");
 
   // ── levels ── The year's price is a level of its own, and waits for Adminium to know its notice.
@@ -111,12 +112,14 @@ export function sampleRows(): Rows {
     const level = LEVELS.find((l) => l.key === key)!;
     const money = (data.money as unknown as Record<string, Loose>)[id] ?? {};
     const trial = p["trial"] === true;
-    const began = trial ? String(p["joined"]) : String(p["joined"]) < "2026-11-21 12:00" ? "2026-11-21 12:00" : String(p["joined"]);
+    // Noor looked around for a month first: still within the days to change one's mind.
+    const began = id === "noor" ? `${data.money.noor.from} 19:10` : trial ? String(p["joined"]) : String(p["joined"]) < "2026-11-21 12:00" ? "2026-11-21 12:00" : String(p["joined"]);
     const step = year ? 12 : 1;
     const starts: string[] = [];
-    // The first paid day: noor's, viktor's and the others' as the sample says, else their own.
-    const first = String(money["paid"]?.[0] ?? (id === "viktor" ? "2026-11-28" : id === "noor" ? "2026-12-06" : (level.trial ?? 0) > 0 && !trial ? day(shift(began, 7 * 1440)) : day(began)));
-    for (let on = first, n = 1; on <= day(SAMPLE_NOW); on = months(first, step * n), n += 1) starts.push(on);
+    // The first paid day: viktor's and the others' as the sample says, else their own.
+    const first = String(money["paid"]?.[0] ?? (id === "viktor" ? "2026-11-28" : id === "noor" ? data.money.noor.from : (level.trial ?? 0) > 0 && !trial ? day(shift(began, 7 * 1440)) : day(began)));
+    // Free days have no paid ones yet.
+    if (!trial) for (let on = first, n = 1; on <= day(SAMPLE_NOW); on = months(first, step * n), n += 1) starts.push(on);
     const late = p["state"] === "late";
     if (late) starts.splice(0, starts.length, "2026-12-10", "2027-01-10");
     const status = trial ? "trial" : late ? "past_due" : p["state"] === "banned" ? "ending" : "active";
