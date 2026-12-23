@@ -725,5 +725,6 @@
   "rn.belongsHint": "Whoever signs in with this account writes under this name.",
   "rn.nobody": "Nobody",
   "rn.noAccount": "belongs to nobody",
-  "rn.nobodyJoined": "It is open to everybody who joins."
+  "rn.nobodyJoined": "It is open to everybody who joins.",
+  "rn.writeHere": "Write something here"
 }

@@ -87,7 +87,10 @@ export function SpaceEditor({ port, now, levels, line }: { port: TeamPort; now: 
 
   return (
     <section className="col" style={{ gap: 22 }} aria-label={line?.name ?? t("rn.aNewSpace")}>
-      <h2 style={{ fontSize: 32 }}>{line?.name ?? t("rn.aNewSpace")}</h2>
+      <div className="row between wrap" style={{ gap: 12 }}>
+        <h2 style={{ fontSize: 32 }}>{line?.name ?? t("rn.aNewSpace")}</h2>
+        {line === null || !open || members || line.kind === "library" || line.kind === "events" ? null : <Go href={teamHref("write", line.id)} onGo={() => goTeam("write", line.id)} className="b">{t("rn.writeHere")}</Go>}
+      </div>
       {line === null && now.spaces.filter((s) => s.rules.open && s.kind !== "members").length >= MANY_SPACES ? <Note title={t("rn.manySpaces", { n: now.spaces.filter((s) => s.rules.open && s.kind !== "members").length, people: people(now.people.length) })}>{t("rn.manySpacesSub")}</Note> : null}
       <div className="rn-pair" style={members ? { gridTemplateColumns: "1fr" } : undefined}>
         <TextField label={t("rn.name")} maxLength={60} value={draft.name} error={problem === "name" ? t("rn.errName") : null} onChange={(e) => put({ name: e.target.value })} />
