@@ -90,6 +90,18 @@ describe("one member", () => {
     await press(control(page, "Save the note"));
     expect((await port.rows("admissions")).some((a) => a["staff_note"] === "Likes tea.")).toBe(true);
   });
+  it("whoever is on the team is not paused or banned from here", async () => {
+    const world = new World();
+    const { port } = await openTeam("today", { as: "mara", world });
+    const [active] = await port.rows("admissions", { where: [{ column: "state", op: "eq", value: "active" }] });
+    const rest = String(active!["person_id"]);
+    expect(has((await openTeam("member", { as: "mara", world, rest })).page, "Pause or ban")).toBe(true);
+    const [crew] = await port.rows("team");
+    await port.update("team", String(crew!["id"]), { person_id: active!["person_id"] });
+    const { page } = await openTeam("member", { as: "mara", world, rest });
+    expect(has(page, "Pause or ban")).toBe(false);
+    expect(text(page)).toContain("is on the team, so there is no pause and no ban");
+  });
   it("somebody who is not there is said to be gone", async () => {
     const { page } = await openTeam("member", { rest: "999999" });
     expect(text(page)).toContain("Nothing here");

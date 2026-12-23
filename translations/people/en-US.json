@@ -318,6 +318,7 @@
   "pe.w.cash": "In cash",
   "pe.w.transfer": "By bank transfer",
   "pe.w.till": "With a receipt from the till",
+  "pe.onTeam": "{name} is on the team, so there is no pause and no ban. The owner changes that in Settings, Team.",
   "pe.newMessage": "New message",
   "pe.allMessages": "All messages",
   "pe.noThreads": "No messages yet.",

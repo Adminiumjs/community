@@ -42,7 +42,7 @@ export async function readEvents(port: TeamPort, most: number): Promise<EventsNo
 export interface Comer extends Face { replyId: string; since: string }
 export interface EventWhole extends EventLine {
   coming: Comer[];
-  /** In the order they asked. */
+  /** Whoever has waited longest first; a yes in between starts the wait anew. */
   waiting: Comer[];
   /** Places left; null: no limit. */
   free: number | null;
@@ -56,8 +56,8 @@ export async function readEvent(port: TeamPort, id: string): Promise<EventWhole 
   const faces = await readFaces(port, replies.map((r) => idOf(r["person_id"])));
   const of = (state: string) => replies.filter((r) => r["state"] === state).flatMap((r): Comer[] => {
     const face = faces.get(String(r["person_id"]));
-    return face === undefined ? [] : [{ id: face.id, name: face.name, email: face.email, picture: face.picture, replyId: String(r["id"]), since: String(r["created_at"]) }];
-  });
+    return face === undefined ? [] : [{ id: face.id, name: face.name, email: face.email, picture: face.picture, replyId: String(r["id"]), since: (state === "waiting" ? str(r["waiting_since"]) : null) ?? String(r["created_at"]) }];
+  }).sort((a, b) => Date.parse(a.since) - Date.parse(b.since));
   const most = num(row["places"]);
   return { id, row, standing: standingOf(row, port.now()), space: places.find((p) => p.id === idOf(row["space_id"])) ?? null, recorded: items.length > 0, coming: of("coming"), waiting: of("waiting"), free: most === null ? null : Math.max(0, most - (num(row["coming"]) ?? 0)) };
 }

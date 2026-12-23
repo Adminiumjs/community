@@ -99,7 +99,7 @@ function One({ port, one }: { port: TeamPort; one: OneMember }) {
             {acts.map((a) => <Btn key={a.act} onClick={() => setOpen(a.act)}>{t(a.label)}</Btn>)}
             {(state === "banned" || state === "paused") && me.can("decisions", "create") ? <Btn onClick={() => setOpen("lift")}>{t(state === "banned" ? "pe.a.lift" : "pe.a.liftPause")}</Btn> : null}
             {settle && money !== null && money.actions.includes("cancel-now") ? <><Btn onClick={() => setOpen("settle-other")}>{t("pe.a.otherSum")}</Btn><Btn onClick={() => setOpen("settle-none")}>{t("pe.a.endNone")}</Btn></> : null}
-            {inside && me.can("decisions", "create") ? <Btn icon="ban" onClick={() => setOpen("ban")}>{t("team.ban")}</Btn> : null}
+            {inside && me.can("decisions", "create") ? one.ofTeam ? <p className="s mu">{t("pe.onTeam", { name })}</p> : <Btn icon="ban" onClick={() => setOpen("ban")}>{t("team.ban")}</Btn> : null}
           </div>
           {one.money === "unknown" ? <Note tone="warn" icon="credit-card" action={<Btn onClick={changed}>{t("common.tryAgain")}</Btn>}>{t("pe.moneyUnknown")}</Note> : null}
           {one.asked.length === 0 ? null : <Block title={t("pe.whenJoining")}>{one.asked.map((a, i) => <div key={i}><p className="s mu">{a.question}</p><p dir="auto">{t("pe.quote", { text: a.answer })}</p></div>)}</Block>}

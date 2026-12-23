@@ -318,6 +318,7 @@
   "pe.w.cash": "Bar",
   "pe.w.transfer": "Per Überweisung",
   "pe.w.till": "Mit Beleg aus der Kasse",
+  "pe.onTeam": "{name} gehört zum Team, deshalb gibt es hier keine Pause und keine Sperre. Der Inhaber ändert das unter Einstellungen, Team.",
   "pe.newMessage": "Neue Nachricht",
   "pe.allMessages": "Alle Nachrichten",
   "pe.noThreads": "Noch keine Nachrichten.",
