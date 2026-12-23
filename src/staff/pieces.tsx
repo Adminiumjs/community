@@ -1,6 +1,4 @@
 /** The piece two groups of the team's pages share, kept out of the members' build (`app/pieces.tsx` holds the ones for both). */
-import { lazy } from "react";
-
 import { held } from "../app/pieces.tsx";
 import type { TeamPort } from "./port.ts";
 
@@ -13,4 +11,4 @@ export interface BanSheetProps {
   start: "pause" | "ban";
   onClose: (decisionId: string | null) => void;
 }
-export const BanSheet = held<BanSheetProps>(lazy(() => import("../screens/staff/order/BanSheet.tsx")));
+export const BanSheet = held<BanSheetProps>(() => import("../screens/staff/order/BanSheet.tsx"));

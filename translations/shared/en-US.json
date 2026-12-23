@@ -106,5 +106,12 @@
   "team.spaces": "Spaces",
   "team.start": "Getting started",
   "team.today": "Today",
-  "team.write": "Write to members"
+  "team.write": "Write to members",
+  "state.unloaded": "This part of the page did not load",
+  "state.broken": "Something went wrong on this page",
+  "state.unloadedSub": "What you saved is safe. Load it again; if that does not help, come back a little later.",
+  "state.loadAgain": "Load again",
+  "state.updated": "There is a new version",
+  "state.updatedSub": "This part needs the page loaded anew. What you typed here and have not saved goes with it, so copy it first.",
+  "state.loadPage": "Load the page anew"
 }

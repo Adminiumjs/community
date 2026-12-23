@@ -7,13 +7,15 @@
  */
 import "./demo.css";
 
-import { lazy, Suspense, useEffect } from "react";
+import { Suspense, useEffect } from "react";
 
 import { setBase } from "../app/address.ts";
 import { MemberApp } from "../app/MemberApp.tsx";
 import { Loading } from "../components/States.tsx";
 import { useI18n } from "../i18n/index.tsx";
 import { languageStore } from "../i18n/locale.ts";
+import { Caught } from "../app/Caught.tsx";
+import { piece } from "../lib/pieces.tsx";
 import { tell } from "../staff/state.ts";
 import { app, say } from "../state/app.ts";
 import { Bar, Own, Sheets, Strip } from "./Bar.tsx";
@@ -22,7 +24,7 @@ import { setTheme, stage, startOver, tellStory, useStage } from "./stage.ts";
 import { demoWord } from "./words.ts";
 
 /** The team's side comes when somebody first looks through the team's eyes. */
-const TeamApp = lazy(() => import("../app/TeamApp.tsx").then((m) => ({ default: m.TeamApp })));
+const TeamApp = piece(() => import("../app/TeamApp.tsx").then((m) => ({ default: m.TeamApp })));
 
 export function DemoRoot() {
   const { dir } = useI18n();
@@ -35,7 +37,7 @@ export function DemoRoot() {
     <div className="demo" dir={dir}>
       <Own className="dm-top"><Bar /></Own>
       <Own className="dm-under"><Strip /></Own>
-      {eyes.side === "team" ? <Suspense fallback={<Own className="dm-page"><Loading /></Own>}><TeamApp key={turn} /></Suspense> : <MemberApp key={turn} />}
+      {eyes.side === "team" ? <Caught at="team" page={(said) => <Own className="dm-page">{said}</Own>}><Suspense fallback={<Own className="dm-page"><Loading /></Own>}><TeamApp key={turn} /></Suspense></Caught> : <MemberApp key={turn} />}
       <Own className="dm-over"><Sheets /></Own>
     </div>
   );

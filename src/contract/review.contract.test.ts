@@ -1,0 +1,147 @@
+/**
+ * WHAT A PAGE PROMISES, KEPT: the contract confirmed on paper, a withdrawal and a cancellation told as they are, each price the
+ * one that person agreed to, and nobody sold what stays shut to them.
+ */
+import { beforeAll, describe, expect, it } from "vitest";
+
+import { ban } from "../data/order/ban.ts";
+import { readHeld } from "../data/join/membership.ts";
+import { ENGINES, ok, until } from "../testing/contract-harness.ts";
+import { communityOn, DAY, HOUR, MINUTE, refusal, why, type Mail, type Person, type Row } from "../testing/community.ts";
+
+describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${why}`}`, () => {
+  for (const [engine, available] of ENGINES)
+    describe.skipIf(!available)(`on ${engine}`, () => {
+      const at = communityOn(engine, "review");
+      let harbour: Row;
+      let open = "";
+      const mine = async (who: Person) => (await who.port.memberships.mine()).memberships[0]!;
+      const contract = async (who: Person) => (await at.rows("memberships")).find((m) => String(m["person_id"]) === who.id)!;
+      const queued = async (who: Person, kind: string) => (await at.rows("outbox")).filter((m) => m["kind"] === kind && String(m["person_id"]) === who.id);
+      /** The letter somebody got about something. While payments are rehearsed all go to the owner, so it is told by what is new. */
+      const letter = async (who: Person, kind: string, subject: RegExp, act: () => Promise<unknown>): Promise<Mail> => {
+        const before = (await at.letters(subject)).length;
+        await act();
+        const seen: string[] = [];
+        return until(async () => {
+          await at.later(at.now() + MINUTE);
+          const row = (await queued(who, kind)).at(-1);
+          seen.push(JSON.stringify([row?.["status"], row?.["skip_reason"], row?.["error"]]));
+          return row?.["status"] === "sent" ? (await at.letters(subject))[before] : undefined;
+        }, `the e-mail "${kind}"`, 60_000, 1000).catch((error: unknown) => {
+          throw new Error(`${String(error)} ${seen.at(-1) ?? ""}`);
+        });
+      };
+      /** Words and their sums, without the line breaks of a mail. */
+      const flat = (mail: Mail) => mail.text.replace(/\s+/g, " ");
+
+      beforeAll(async () => {
+        open = await at.space("Open");
+        harbour = await at.level("Harbour");
+        await at.space("Inside", {}, harbour);
+      }, 900_000);
+
+      it("a contract is confirmed the moment it is made: from today, with the price agreed and what to know about withdrawing", async () => {
+        const who = await at.member("nia");
+        const mail = await letter(who, "welcome", /Harbour/, () => at.buys(who, harbour));
+        expect(flat(mail)).toContain("open to you from today");
+        expect(flat(mail)).toContain("€19.00 · a month");
+        expect(flat(mail)).toContain("You asked to start at once");
+        expect(flat(mail)).toContain("What it gives: What Harbour opens");
+        expect(flat(mail)).toMatch(/14 days/);
+        expect(flat(mail)).not.toMatch(/\{\{|\{[A-Z]+\}|It starts on|It is free until/);
+      });
+      it("one that starts in fourteen days says so, and that nothing is charged until then", async () => {
+        const who = await at.member("sam");
+        const mail = await letter(who, "welcome", /Harbour/, () => at.buys(who, harbour, false));
+        expect(flat(mail)).toMatch(/It starts on [^{.]*\d{4}\. Until then nothing is charged/);
+        expect(flat(mail)).toContain("€19.00 is charged for the first time on that day");
+        expect(flat(mail)).not.toMatch(/open to you from today|You asked to start at once/);
+        const ending = await letter(who, "ending", /cancelled/, async () => who.port.memberships.cancel((await mine(who)).id, { locale: "en-US" }));
+        expect(flat(ending)).toContain("It had not begun, so it does not start, and you pay nothing.");
+        expect(flat(ending)).not.toMatch(/runs until/);
+      });
+      it("free days: the day of the first charge stands in the confirmation, and the day they end in the cancellation", async () => {
+        const free = await at.level("Free days", { trial_days: 7 });
+        const who = await at.member("tri");
+        const mail = await letter(who, "welcome", /Free days/, () => at.buys(who, free));
+        expect(flat(mail)).toMatch(/It is free until [^{.]*\d{4}\. €19\.00 is charged for the first time then/);
+        expect(flat(mail)).toContain("the free days cost nothing");
+        const ending = await letter(who, "ending", /cancelled/, async () => who.port.memberships.cancel((await mine(who)).id, { locale: "en-US" }));
+        expect(flat(ending)).toMatch(/Your free days run until [^{.]*\d{4}\. Then it ends, and you pay nothing/);
+      });
+      it("whoever withdraws while signed in has it on paper: what, when, and the sum that comes back", async () => {
+        const who = await at.member("wil", harbour);
+        const id = (await mine(who)).id;
+        const row = await contract(who);
+        // Nobody declares for somebody else, and nobody twice.
+        const other = await at.account("oda");
+        expect((await at.write(other, "withdrawals", { membership_id: row["id"] })).status).toBeGreaterThanOrEqual(400);
+        const mail = await letter(who, "withdrawn", /You withdrew from Harbour/, async () => {
+          await who.port.make("withdrawals", { membership_id: String(row["id"]) });
+          expect(await refusal(who.port.make("withdrawals", { membership_id: String(row["id"]) }))).not.toBe("nothing refused");
+          await who.port.memberships.withdraw(id);
+        });
+        const now = await contract(who);
+        expect(now["status"]).toBe("ended");
+        expect(now["withdrew_at"]).not.toBeNull();
+        const back = Number(now["given_back"]);
+        expect(back).toBeGreaterThan(0);
+        expect(flat(mail)).toContain(`€${back.toFixed(2)} goes back the way it came`);
+        expect(flat(mail)).toMatch(/Harbour, declared on [^{]*2027, \d/);
+        // Only then may a page say so.
+        expect((await who.port.all("my_mails")).filter((m) => m["kind"] === "withdrawn").map((m) => [String(m["membership_id"]), m["status"]])).toEqual([[String(row["id"]), "sent"]]);
+      });
+      it("a contract that ended without a withdrawal is not called one", async () => {
+        const who = await at.member("end", harbour);
+        await at.owner.port.act((await at.owner.port.money(String((await contract(who))["id"])))!.id, { action: "cancel-now", refund: "unused" });
+        await until(async () => ((await contract(who))["status"] === "ended" ? true : undefined), "the end", 30_000, 300);
+        await at.later(at.now() + 5 * MINUTE);
+        await new Promise((r) => setTimeout(r, 3000));
+        expect(await queued(who, "withdrawn")).toEqual([]);
+      });
+      it("a level that gets dearer does so for new people: the mail before the free days end names the price agreed", async () => {
+        const level = await at.level("Short", { trial_days: 3, trial_notice_hours: 60 });
+        const who = await at.member("ola", level);
+        await at.set("levels", level["id"], { price: "29.00" });
+        const mail = await letter(who, "trial_ends", /free trial|free days/i, async () => {
+          await at.later(at.now() + 12.5 * HOUR);
+          await at.owner.caller.put("/api/v1/payments/rehearsal", { on: true });
+        });
+        await at.again(who);
+        expect((await readHeld(who.port))[0]!.nextPrice).toBe(19);
+        expect(flat(mail)).toContain("After that Short costs €19.00.");
+        expect(flat(mail)).not.toContain("29.00");
+      });
+      it("what the next charge takes follows what was agreed: theirs, a new price they were told of, or another level's", async () => {
+        const [from, to] = [await at.level("From", { price: "10.00" }), await at.level("To", { price: "15.00" })];
+        const who = await at.member("pim", from);
+        const is = async () => {
+          const m = await contract(who);
+          return { own: Number(m["own_price"]), next: m["next_price"] === null ? null : Number(m["next_price"]), moves: m["price_moves"] };
+        };
+        expect(await is()).toEqual({ own: 10, next: 10, moves: null });
+        await at.set("levels", from["id"], { price: "12.00" });
+        expect(await is()).toEqual({ own: 10, next: 10, moves: null });
+        // The day the new price holds from is after the next renewal: that one still takes the old price.
+        const { id } = (await at.owner.port.money(String((await contract(who))["id"])))!;
+        const { settings } = ok(await at.owner.caller.get<{ data: { tables: { settings: { id: string; version: number; appKey: string } }[] } }>("/api/v1/payments/memberships")).data.tables.find((t) => t.settings.appKey === "community")!;
+        ok(await at.owner.caller.patch("/api/v1/payments/memberships/settings", { id: settings.id, version: settings.version, change: { priceConsent: "off" } }));
+        await at.owner.port.act(id, { action: "move-price" });
+        const row = await contract(who);
+        const soon = Date.parse(String(row["price_moves_at"])) - Date.parse(String(row["renews_at"])) <= DAY;
+        expect(await is()).toEqual({ own: 10, next: soon ? null : 10, moves: soon ? 1 : null });
+        await who.port.memberships.change((await mine(who)).id, String(to["id"]), "renewal");
+        expect(await is()).toEqual({ own: 10, next: null, moves: null });
+      });
+      it("whoever is banned gives back their place at an event to come", async () => {
+        const who = await at.member("eva");
+        const starts = at.now() + 2 * HOUR;
+        const event = await at.make("events", { space_id: open, title: "One seat", starts_at: at.iso(starts), ends_at: at.iso(starts + HOUR), places: 1 });
+        await at.set("events", event["id"], { state: "published" });
+        expect((await at.write(who, "event_replies", { space_id: open, event_id: event["id"], state: "coming" })).status).toBeLessThan(300);
+        await ban(at.owner.port, { id: who.id, admissionId: String((await at.admissionOf(who))["id"]) }, { one: null, reportId: null, removeWords: false }, { law: false, rule: "No advertising.", version: 1, reason: "For this test." }, null, null, "");
+        await until(async () => (Number((await at.row("events", event["id"]))["coming"]) === 0 ? true : undefined), "the place to be free", 20_000, 500);
+      });
+    });
+});

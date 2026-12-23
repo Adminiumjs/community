@@ -74,8 +74,8 @@ const TEAM_LIMITS: Record<string, Limit> = {
   team: { rows: { update: OWN }, writable: ["name", "picture", "about"] },
   // A yes or no reaches only somebody who asked: every other move of an admission is a decision's (`states.ts`).
   admissions: { writable: ["state", "refusal_note", "staff_note"], writableValues: { state: ["applied", "active", "refused"] } },
-  // A place for somebody who waits for one, or none. Nobody else's yes is the team's to say.
-  event_replies: { writable: ["state"], writableFrom: { state: ["waiting"] }, writableValues: { state: ["coming", "not_coming"] } },
+  // A place for somebody who waits for one, or none; and the place of somebody banned is free again. No other yes is the team's to say.
+  event_replies: { writable: ["state"], writableFrom: { state: ["waiting", "coming"] }, writableValues: { state: ["coming", "not_coming"] } },
   // How many reports are open counts orders by the police too, so the team reads that there is one, not how many.
   // Nobody's words are somebody else's to change, a member's or a colleague's: only the owner may. Their own they take back.
   posts: { rows: { update: OWN }, readable: allBut("posts", ["open_reports"]), creatable: ownWords("posts", ["person_id", "state", "helpful_id"]), ...BY_TEAM, writable: ["pinned_at", "helpful_id", "title", "body", "pictures", "picture_words", "files", "film_link", "tell_all", "state"], writableValues: TAKES_BACK },
