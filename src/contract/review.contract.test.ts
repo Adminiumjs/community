@@ -103,7 +103,7 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
       it("a withdrawal the payment service could not end: days later the team gives back what they were told, the joining fee with it", async () => {
         const dear = await at.level("Dear", { joining_fee: "10.00" });
         const who = await at.member("wait", dear);
-        const held = await until(async () => { const h = (await readHeld(who.port))[0]; return h !== undefined && h.periods.filter((p) => p.state === "paid").length === 2 ? h : undefined; }, "both payments", 60_000, 500);
+        const held = await until(async () => { const h = (await readHeld(who.port))[0]; return h !== undefined && h.periods.filter((p) => p.state === "paid").length === 2 ? h : undefined; }, "both payments", 60_000, 3_000);
         const told = giveBack(held.mine, held.periods, held.earlyStart, at.now()).back;
         await declare(who.port, held);
         await at.later(at.now() + 4 * 24 * HOUR);
@@ -125,7 +125,7 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
       });
       it("in the free days the joining fee is what goes back, and the team is told so", async () => {
         const who = await at.member("fee", await at.level("Short fee", { trial_days: 7, joining_fee: "10.00" }));
-        const held = await until(async () => { const h = (await readHeld(who.port))[0]; return h?.periods.some((p) => p.state === "paid") === true ? h : undefined; }, "the fee", 60_000, 500);
+        const held = await until(async () => { const h = (await readHeld(who.port))[0]; return h?.periods.some((p) => p.state === "paid") === true ? h : undefined; }, "the fee", 60_000, 3_000);
         await declare(who.port, held);
         expect(Number((await contract(who))["owed_back"])).toBe(10);
         expect((await readOwed(at.owner.port, held.rowId!))!.owed.sum).toBe(10);
