@@ -15,7 +15,7 @@ import { communityOn, HOUR, MINUTE, why, type Person, type Row } from "../testin
 
 /** Every file of a zip as one text, by its list at the end. */
 function unpacked(zip: Buffer): string {
-  let [out, at] = ["", zip.readUInt32LE(zip.lastIndexOf("PK\x05\x06", undefined, "latin1") + 16)];
+  let [out, at] = ["", zip.readUInt32LE(zip.lastIndexOf(Buffer.from([0x50, 0x4b, 5, 6])) + 16)];
   while (zip.readUInt32LE(at) === 0x02014b50) {
     const [method, size, local] = [zip.readUInt16LE(at + 10), zip.readUInt32LE(at + 20), zip.readUInt32LE(at + 42)];
     const from = local + 30 + zip.readUInt16LE(local + 26) + zip.readUInt16LE(local + 28);
