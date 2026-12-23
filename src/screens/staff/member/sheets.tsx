@@ -15,8 +15,7 @@ import { useAsync } from "../../../state/useAsync.ts";
 
 /** What a membership may do now, as far as this page offers it; Adminium says which of them for whom. */
 export type Act = "change" | "pause" | "resume" | "cancel" | "undo-cancel" | "end" | "paid";
-/** Until when a level stays open while a payment is late comes with a later part of the port. */
-export type Money = MoneyPanel & { graceEndsAt?: string | null };
+export type Money = MoneyPanel;
 
 type Fail = "line" | "refused" | "back" | null;
 function useDo() {

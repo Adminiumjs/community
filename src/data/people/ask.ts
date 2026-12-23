@@ -7,8 +7,8 @@ export const eq = (column: string, value: unknown): Condition => ({ column, op: 
 export const oneOf = (column: string, value: readonly unknown[]): Condition => ({ column, op: "in", value: [...value] });
 /** One page, always in an order that tells two rows apart. */
 export const askPage = (port: TeamPort, table: string, { order, ...query }: PageQuery = {}): Promise<{ rows: Row[]; total: number }> => port.page(table, { ...query, order: order === undefined ? "id.asc" : `${order},id.asc` });
-/** What somebody typed, as a pattern. A percent sign of theirs is no pattern. */
-export const like = (typed: string): string => `%${typed.trim().replaceAll("%", "")}%`;
+/** What somebody typed, as a pattern. The signs that mean something in one stand for any letter there. */
+export const like = (typed: string): string => `%${typed.trim().replace(/[%\\]/g, "_")}%`;
 
 /** Somebody as the team knows them: the name on their card, else the one they signed in with. */
 export interface Face { id: string; name: string | null; email: string | null; picture: string | null }

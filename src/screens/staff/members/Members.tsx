@@ -40,9 +40,9 @@ export default function Members({ port }: TeamScreenProps) {
     </Page>
   );
 }
-const BringIn = ({ port, primary = false }: { port: TeamPort; primary?: boolean }) => {
+const BringIn = ({ port, primary = false, more = false }: { port: TeamPort; primary?: boolean; more?: boolean }) => {
   const { t } = useI18n();
-  return port.me().can("invite_list", "create") ? <Go className={primary ? "btn btn-p" : "btn"} href={teamHref("import")} onGo={() => goTeam("import")}><Icon name="upload" size={18} /><span>{t(primary ? "pe.bringMore" : "pe.bringIn")}</span></Go> : null;
+  return port.me().can("invite_list", "create") ? <Go className={primary ? "btn btn-p" : "btn"} href={teamHref("import")} onGo={() => goTeam("import")}><Icon name="upload" size={18} /><span>{t(more ? "pe.bringMore" : "pe.bringIn")}</span></Go> : null;
 };
 
 function Faces({ port }: { port: TeamPort }) {
@@ -67,7 +67,7 @@ function Faces({ port }: { port: TeamPort }) {
           </li>
         ))}
       </ul>
-      <div className="row wrap"><BringIn port={port} primary /><Btn icon="mail" onClick={() => setWrite(true)}>{rows.length === 1 ? t("pe.writeTo", { name: named(rows[0]!.name) }) : t("pe.writeAll", { n: rows.length })}</Btn></div>
+      <div className="row wrap"><BringIn port={port} primary more /><Btn icon="mail" onClick={() => setWrite(true)}>{rows.length === 1 ? t("pe.writeTo", { name: named(rows[0]!.name) }) : t("pe.writeAll", { n: rows.length })}</Btn></div>
       {write ? <NewMessage port={port} to={rows} onClose={() => setWrite(false)} /> : null}
     </>
   );

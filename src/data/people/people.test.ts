@@ -112,8 +112,8 @@ describe("the members", () => {
     expect(new Set(seen).size).toBe(seen.length);
     expect(seen).toHaveLength((await readMembers(port)).total);
   });
-  it("looks for letters as they were typed", () => {
-    expect(like("50%_a\\")).toBe("%50\\%\\_a\\\\%");
+  it("a sign that means something in a pattern is any letter", () => {
+    expect(like("50%_a\\")).toBe("%50__a_%");
   });
   it("a sum that did not go back is said", async () => {
     const port = { act: async () => ({ offered: false, refunded: false }) } as unknown as TeamPort;
@@ -141,9 +141,9 @@ describe("messages", () => {
 
 describe("events", () => {
   const zone = "Europe/Berlin";
-  const day = { day: "2027-03-27", from: "22:00", until: "01:00" };
+  const day = { day: "2027-03-27", from: "22:00", until: "03:30" };
   it("an end before the beginning is after midnight, and a night the clocks change is as long as it is", () => {
-    expect(momentsOf(day, zone)).toEqual({ start: "2027-03-27T21:00:00.000Z", end: "2027-03-28T00:00:00.000Z" });
+    expect(momentsOf(day, zone)).toEqual({ start: "2027-03-27T21:00:00.000Z", end: "2027-03-28T01:30:00.000Z" });
     expect(momentsOf({ ...day, until: "04:00" }, zone)!.end).toBe("2027-03-28T02:00:00.000Z");
     expect(momentsOf({ ...day, until: "" }, zone)).toBeNull();
   });

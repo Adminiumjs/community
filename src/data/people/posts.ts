@@ -66,5 +66,5 @@ export async function changePost(port: TeamPort, post: TeamPost, d: PostDraft): 
   await port.update("posts", post.id, { ...valuesOf(d), ...(d.pinned === post.pinned ? {} : { pinned_at: d.pinned ? new Date(port.now()).toISOString() : null }) });
 }
 export const pinPost = async (port: TeamPort, id: string, on: boolean): Promise<void> => void (await port.update("posts", id, { pinned_at: on ? new Date(port.now()).toISOString() : null }));
-/** It is gone for members, with the answers under it. */
-export const takeBackPost = async (port: TeamPort, id: string): Promise<void> => void (await port.update("posts", id, { state: "taken_back" }));
+/** It is gone for members, with the answers under it, and its words are gone for good. Not while somebody reported it. */
+export const takeBackPost = async (port: TeamPort, id: string): Promise<void> => void (await port.update("posts", id, { state: "taken_back", title: null, body: null, pictures: null, picture_words: null, files: null, film_link: null, pinned_at: null }));

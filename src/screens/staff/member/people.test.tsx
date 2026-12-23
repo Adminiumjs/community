@@ -99,11 +99,9 @@ describe("messages", () => {
   it("answered, closed and opened again", async () => {
     const world = new World();
     const { port } = await openTeam("today", { as: "ben", world });
-    const [person] = await port.rows("people");
-    const thread = world.insert("threads", { person_id: person!["id"], subject: "A key", state: "open" });
-    world.insert("thread_messages", { thread_id: world.idOf(String(thread["@label"] ?? thread["id"])), person_id: person!["id"], from_team: false, body: "Where is it?" });
-    const { page } = await openTeam("threads", { as: "ben", world });
-    await press(control(page, /A key/));
+    const [open] = await port.rows("threads", { where: [{ column: "state", op: "eq", value: "open" }] });
+    const { page } = await openTeam("messages", { as: "ben", world });
+    await press(page.querySelector<HTMLElement>(`a[href*="${String(open!["id"])}"].pe-pick`)!);
     await type(field(page, /^Your answer/), "Under the mat.");
     await press(control(page, "Send"));
     expect(text(page)).toContain("Under the mat.");
@@ -145,11 +143,12 @@ describe("the library", () => {
     const now = document.querySelector<HTMLElement>("main")!;
     expect(textOf(now)).toContain("Start with one thing");
     expect(page).toBeDefined();
-    await press(control(now, /^Link/));
+    await press(control(now, "New collection"));
+    await type(field(dialog(), /^Name of the collection/), "Songs");
+    await press(control(dialog(), "Save"));
+    await press(control(now, "Link"));
     await type(field(dialog(), "Title"), "A song");
     await type(field(dialog(), "Address"), "https://example.com/song");
-    const shelf = [...dialog().querySelectorAll("label")].some((l) => textOf(l).startsWith("Name of the collection"));
-    if (shelf) await type(field(dialog(), /^Name of the collection/), "Songs");
     await press(control(dialog(), "Publish"));
     expect((await port.rows("library_items"))[0]).toMatchObject({ title: "A song", kind: "link" });
     expect((await port.rows("collections"))).toHaveLength(1);
@@ -172,9 +171,10 @@ describe("writing to members", () => {
     await press(control(page, "Edit Chairs"));
     await type(field(page, /^Title/), "Six chairs");
     await press(control(page, "Save"));
+    const id = String((await port.rows("posts")).find((p) => p["title"] === "Six chairs")!["id"]);
     await press(control(page, "Take it back"));
     await press(control(dialog(), "Take it back"));
-    expect((await port.rows("posts")).find((p) => p["title"] === "Six chairs")!["state"]).toBe("taken_back");
+    expect((await port.rows("posts")).find((p) => String(p["id"]) === id)).toMatchObject({ state: "taken_back", title: null, body: null });
   });
 });
 

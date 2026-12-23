@@ -132,8 +132,7 @@ describe.skipIf(why !== null)(`people${why === null ? "" : `, skipped: ${why}`}`
           expect((await readMembers(ben.port, { limit: 2 })).next).toBe(2);
           expect((await readMembers(ben.port, { search: "ADA" })).rows.map((r) => r.id)).toEqual([who.ada!.id]);
           expect((await readMembers(ben.port, { search: who.bo!.email.slice(0, 12) })).rows.map((r) => r.id)).toEqual([who.bo!.id]);
-          // What somebody types is looked for as it stands, and is no pattern.
-          expect((await readMembers(ben.port, { search: "%" })).total).toBe(0);
+          expect((await readMembers(ben.port, { search: "a%z\\" })).total).toBe(0);
           expect((await readHead(ben.port)).counts).toMatchObject({ all: 4, new: 4, banned: 0, late: 0 });
         });
         it("a note is the team's: the member's side has no door to it, and the copy of their data has it", async () => {

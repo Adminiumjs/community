@@ -57,7 +57,7 @@ async function quietDays(port: TeamPort): Promise<number> {
   const [settings] = await port.rows("settings", { most: 1 });
   return num(settings?.["quiet_after_days"]) ?? 30;
 }
-interface Question { where: Condition[]; any?: Condition[]; ids?: string[] }
+interface Question { where: Condition[]; ids?: string[]; /** Only whoever was not here since. */ unseen?: string }
 async function questionOf(port: TeamPort, filter: Filter): Promise<Question> {
   switch (filter) {
     case "all": return { where: [IN] };
@@ -65,25 +65,17 @@ async function questionOf(port: TeamPort, filter: Filter): Promise<Question> {
     case "paused": case "banned": return { where: [eq("state", filter)] };
     case "late": return { where: [IN], ids: await lateIds(port) };
     case "helpers": return { where: [oneOf("state", ["active", "paused"])], ids: await helperIds(port) };
-    case "quiet": {
-      const line = iso(port.now() - (await quietDays(port)) * DAY);
-      // Somebody who was let in and never came counts from the day they were let in.
-      return { where: [eq("state", "active"), { column: "let_in_at", op: "lt", value: line }], any: [{ column: "seen_at", op: "lt", value: line }, { column: "seen_at", op: "is_null" }] };
-    }
+    case "quiet": return { where: [], unseen: iso(port.now() - (await quietDays(port)) * DAY) };
   }
 }
-/** Until an admission says itself when its person was last here, it is looked up for each. */
 async function askAdmissions(port: TeamPort, q: Question, offset: number, limit: number): Promise<{ rows: Row[]; total: number }> {
-  const where = q.ids === undefined ? q.where : [...q.where, oneOf("person_id", q.ids)];
-  const order = "let_in_at.desc";
-  if (q.any === undefined) return askPage(port, "admissions", { where, order, offset, limit });
-  const [probe] = await port.rows("admissions", { most: 1 });
-  if (probe === undefined || "seen_at" in probe) return askPage(port, "admissions", { where, any: q.any, order, offset, limit });
-  const [rows, people] = await Promise.all([port.rows("admissions", { where, order }), port.rows("people")]);
-  const seen = new Map(people.map((p) => [String(p["id"]), str(p["seen_at"])]));
-  const line = String(q.any[0]!.value);
-  const fit = rows.filter((a) => (seen.get(String(a["person_id"])) ?? "") < line);
-  return { rows: fit.slice(offset, offset + limit), total: fit.length };
+  if (q.unseen !== undefined) {
+    // When somebody was last here stands with the person, whoever waits longest for a word first.
+    const { rows: people, total } = await askPage(port, "people", { where: [eq("standing", "active"), { column: "seen_at", op: "lt", value: q.unseen }, ...(q.ids === undefined ? [] : [oneOf("id", q.ids)])], order: "seen_at.asc", offset, limit });
+    const rows = await port.rows("admissions", { where: [oneOf("person_id", people.map((p) => p["id"])), eq("state", "active")] });
+    return { rows: people.flatMap((p) => rows.filter((a) => String(a["person_id"]) === String(p["id"]))), total };
+  }
+  return askPage(port, "admissions", { where: q.ids === undefined ? q.where : [...q.where, oneOf("person_id", q.ids)], order: "let_in_at.desc", offset, limit });
 }
 
 export async function readHead(port: TeamPort): Promise<Head> {
@@ -144,7 +136,7 @@ async function described(port: TeamPort, admissions: Row[]): Promise<Member[]> {
       helper: lists.some((l) => String(l["person_id"]) === id && (l["left_at"] ?? null) === null),
       level: str((m === undefined ? free : levels.find((l) => String(l["id"]) === idOf(m["level_id"])))?.["name"]),
       posts: num(person["posts_made"]) ?? 0, answers: num(person["answers_made"]) ?? 0,
-      standing: standingOf(a, m, { open: open.has(id), quiet: a["state"] === "active" && Date.parse(seen ?? since) < port.now() - days * DAY }),
+      standing: standingOf(a, m, { open: open.has(id), quiet: a["state"] === "active" && seen !== null && Date.parse(seen) < port.now() - days * DAY }),
     };
   });
 }

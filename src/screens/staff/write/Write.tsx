@@ -8,6 +8,7 @@ import { teamHref } from "../../../app/address.ts";
 import type { Door, MemberPort } from "../../../data/core/port.ts";
 import { filesOf, pictureWords } from "../../../data/core/rows.ts";
 import { NoCard } from "../../../data/people/threads.ts";
+import { refusedBy } from "../../../data/people/ask.ts";
 import { changePost, pinPost, POSTS_PAGE, readTeamPosts, takeBackPost, TEXT_MOST, TITLE_MOST, writePost, type PostDraft, type TeamPost } from "../../../data/people/posts.ts";
 import { countHears, readPlaces, type Place } from "../../../data/people/spaces.ts";
 import { keep, readKept } from "../../../data/talk/drafts.ts";
@@ -136,6 +137,7 @@ function Written({ port, places, editing, onEdit }: { port: TeamPort; places: Pl
   const { run, busy, failed } = useSave();
   const [most, setMost] = useState(POSTS_PAGE);
   const [gone, setGone] = useState<TeamPost | null>(null);
+  const [held, setHeld] = useState(false);
   return (
     <section className="pe-block" style={{ minWidth: 0 }}>
       <h2>{t("pe.wr.before")}</h2>
@@ -147,7 +149,7 @@ function Written({ port, places, editing, onEdit }: { port: TeamPort; places: Pl
                 <li key={p.id} {...(p.id === editing ? { "aria-current": "true" as const } : {})}>
                   <p className="b clamp1"><bdi>{p.title === "" ? p.body : p.title}</bdi></p>
                   <p className="s mu">{places.find((s) => s.id === p.spaceId)?.name ?? ""} · {when(p.at)}{p.by === null ? "" : ` · ${p.by}`}{p.told ? ` · ${t("pe.wr.told")}` : ""}{p.pinned ? <> <Tag>{t("pe.wr.pinned")}</Tag></> : null}</p>
-                  {p.mine ? <div className="row wrap" style={{ gap: 4 }}><Btn kind="quiet" onClick={() => onEdit(p)} aria-label={t("pe.editNamed", { title: p.title || p.body.slice(0, 60) })}>{t("pe.edit")}</Btn><Btn kind="quiet" busy={busy} onClick={() => void run(() => pinPost(port, p.id, !p.pinned))}>{t(p.pinned ? "pe.wr.unpin" : "pe.wr.pinIt")}</Btn><Btn kind="quiet" onClick={() => setGone(p)}>{t("pe.wr.takeBack")}</Btn></div> : null}
+                  {p.mine ? <div className="row wrap" style={{ gap: 4 }}><Btn kind="quiet" onClick={() => onEdit(p)} aria-label={t("pe.editNamed", { title: p.title || p.body.slice(0, 60) })}>{t("pe.edit")}</Btn><Btn kind="quiet" busy={busy} onClick={() => void run(() => pinPost(port, p.id, !p.pinned))}>{t(p.pinned ? "pe.wr.unpin" : "pe.wr.pinIt")}</Btn><Btn kind="quiet" onClick={() => { setHeld(false); setGone(p); }}>{t("pe.wr.takeBack")}</Btn></div> : null}
                 </li>
               ))}
             </ul>
@@ -156,7 +158,7 @@ function Written({ port, places, editing, onEdit }: { port: TeamPort; places: Pl
           </>
         ))}
       </Read>
-      {gone === null ? null : <Ask title={t("pe.wr.backTitle")} label={t("pe.wr.takeBack")} danger busy={busy} failed={failed} onClose={() => setGone(null)} onDo={() => void run(() => takeBackPost(port, gone.id), () => { setGone(null); tell(t("pe.wr.isBack")); })}><p>{t(gone.told ? "pe.wr.backTold" : "pe.wr.backSub")}</p></Ask>}
+      {gone === null ? null : <Ask title={t("pe.wr.backTitle")} label={t("pe.wr.takeBack")} danger busy={busy} failed={held ? <Note tone="warn" icon="flag" alert>{t("pe.wr.reported")}</Note> : failed} onClose={() => setGone(null)} onDo={() => void run(() => takeBackPost(port, gone.id).then(() => true, (error: unknown) => { if (refusedBy(error)) return false; throw error; }), (done) => { setHeld(!done); if (done) { setGone(null); tell(t("pe.wr.isBack")); } })}><p>{t(gone.told ? "pe.wr.backTold" : "pe.wr.backSub")}</p></Ask>}
     </section>
   );
 }

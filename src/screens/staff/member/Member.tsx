@@ -56,7 +56,7 @@ function One({ port, one }: { port: TeamPort; one: OneMember }) {
   const [open, setOpen] = useState<Open>(null);
   const close = () => setOpen(null);
   const { admission, membership } = one;
-  const money = one.money === "unknown" ? null : (one.money as Money | null);
+  const money = one.money === "unknown" ? null : one.money;
   const state = admission?.state ?? "";
   const inside = state === "active" || state === "paused";
   const me = port.me();
