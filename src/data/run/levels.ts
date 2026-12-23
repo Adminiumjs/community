@@ -104,8 +104,9 @@ export interface LevelDraft {
 const typed = (n: number | null) => (n === null ? "" : String(n));
 const cash = (n: number | null) => (n === null || n === 0 ? "" : n.toFixed(2));
 export const NEW_LEVEL: LevelDraft = { name: "", about: "", price: "", period: "month", every: "1", freeDays: "", joiningFee: "", minimum: "", endsAfter: "", breaks: { on: false, aYear: "2", shortest: "1", longest: "2", notice: "", movesTerm: false }, spaces: [], onShop: false };
-export const levelDraftOf = (l: LevelLine): LevelDraft => ({
-  name: l.name, about: l.about, price: cash(l.price), period: l.period, every: typed(l.every), freeDays: typed(l.freeDays), joiningFee: cash(l.joiningFee), minimum: typed(l.minimum), endsAfter: typed(l.endsAfter),
+/** What stands in the fields. `mark` is the decimal mark of whoever reads: `sumOf` takes either. */
+export const levelDraftOf = (l: LevelLine, mark = "."): LevelDraft => ({
+  name: l.name, about: l.about, price: cash(l.price).replace(".", mark), period: l.period, every: typed(l.every), freeDays: typed(l.freeDays), joiningFee: cash(l.joiningFee).replace(".", mark), minimum: typed(l.minimum), endsAfter: typed(l.endsAfter),
   breaks: { on: l.breaks.on, aYear: typed(l.breaks.aYear ?? 2), shortest: typed(l.breaks.shortest ?? 1), longest: typed(l.breaks.longest ?? 2), notice: typed(l.breaks.notice), movesTerm: l.breaks.movesTerm },
   spaces: l.spaces, onShop: l.onShop,
 });

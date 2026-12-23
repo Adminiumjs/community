@@ -17,7 +17,7 @@ import { Page } from "../../../staff/Frame.tsx";
 import type { Readiness, TeamPort } from "../../../staff/port.ts";
 import { goTeam, tell } from "../../../staff/state.ts";
 import { Read, useNames, usePeople, useSave } from "../settings/parts/shared.tsx";
-import { About, Opens, PER, Prices, Switches, useLength, type FieldsProps } from "./parts/fields.tsx";
+import { About, Opens, PER, Prices, Switches, useLength, type FieldsProps, useMark } from "./parts/fields.tsx";
 import { SaveLevel, type ToSave } from "./parts/SaveLevels.tsx";
 import { Announced, Missing, OnSale, ReadOnce } from "./parts/Selling.tsx";
 
@@ -42,6 +42,7 @@ export default function Levels({ port }: TeamScreenProps) {
 
 function Edit({ port, now, ready }: { port: TeamPort; now: LevelsNow; ready: Readiness | null }) {
   const { t } = useI18n();
+  const mark = useMark();
   const f = useFormat();
   const save = useSave();
   const whyNot = useWhyNot(now.settings);
@@ -52,7 +53,7 @@ function Edit({ port, now, ready }: { port: TeamPort; now: LevelsNow; ready: Rea
   const [queue, setQueue] = useState<ToSave[]>([]);
   const columns = columnsOf(now.levels);
   const onSale = now.levels.filter((l) => l.active && l.onShop && whyNot(levelDraftOf(l)) === null).length;
-  const draftFor = (l: LevelLine) => drafts[l.id] ?? levelDraftOf(l);
+  const draftFor = (l: LevelLine) => drafts[l.id] ?? levelDraftOf(l, mark);
   const yearFor = (l: LevelLine, year: LevelLine | null) => years[l.id] ?? (year === null ? "" : year.price.toFixed(2));
   const forget = (id: string) => {
     setDrafts(({ [id]: _, ...rest }) => rest);

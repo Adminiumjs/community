@@ -72,7 +72,9 @@ describe.skipIf(why !== null)(`running the community${why === null ? "" : `, ski
       beforeAll(async () => {
         port = at.owner.port;
         // The harness fills in what a test usually needs. Here the community begins as it comes: with nothing.
-        for (const table of ["house_rules", "settings"]) for (const row of await port.rows(table as "settings")) ok(await at.owner.caller.send("DELETE", `${at.url(table)}/${String(row["id"])}`));
+        // House rules that were in force are never deleted: put away, nobody reads them.
+        for (const row of await port.rows("house_rules")) await port.update("house_rules", String(row["id"]), { state: "replaced" });
+        for (const row of await port.rows("settings")) ok(await at.owner.caller.send("DELETE", `${at.url("settings")}/${String(row["id"])}`));
       }, 300_000);
 
       describe("from nothing", () => {
@@ -273,8 +275,8 @@ describe.skipIf(why !== null)(`running the community${why === null ? "" : `, ski
           await publishRules(port, await readRules(port), "Be kind.", "Written down for the first time.");
           await publishRules(port, await readRules(port), "Be kind. No advertising.", "No advertising.");
           const rules = await readRules(port);
-          expect(rules.current).toMatchObject({ version: 2, body: "Be kind. No advertising." });
-          expect((await port.rows("house_rules")).map((r) => r["state"]).sort()).toEqual(["current", "replaced"]);
+          expect(rules.current).toMatchObject({ version: 3, body: "Be kind. No advertising." });
+          expect((await port.rows("house_rules")).map((r) => r["state"]).sort()).toEqual(["current", "replaced", "replaced"]);
           await until(async () => (await at.told(who.free, "house_rules")) >= 1 || undefined, "the letter about the rules", 120_000, 500);
         });
         it("a question at the door and a word that was read once are kept", async () => {

@@ -11,6 +11,11 @@ export const PER: Record<Period, MessageKey> = { day: "rn.aDay", week: "rn.aWeek
 export interface FieldsProps { now: LevelsNow; line: LevelLine | null; draft: LevelDraft; wrong: readonly LevelField[]; put: (part: Partial<LevelDraft>) => void }
 
 /** "3 months": a level's periods, as its price counts them. */
+/** The decimal mark sums stand with in the fields. */
+export function useMark(): string {
+  const { locale } = useI18n();
+  return new Intl.NumberFormat(locale).format(1.5).includes(",") ? "," : ".";
+}
 export function useLength() {
   const f = useFormat();
   return (d: { period: Period; every: number | string }, n: number) => f.count(n * Number(d.every), d.period);

@@ -14,7 +14,7 @@ import type { TeamPort } from "../../../staff/port.ts";
 import { goTeam, tell } from "../../../staff/state.ts";
 import { Ask, Read, usePeople, useSave } from "../settings/parts/shared.tsx";
 import { useWhyNot } from "./Levels.tsx";
-import { About, Opens, Prices, Switches, useProblem, type FieldsProps } from "./parts/fields.tsx";
+import { About, Opens, Prices, Switches, useProblem, type FieldsProps, useMark } from "./parts/fields.tsx";
 import { AskPrice, SaveLevel } from "./parts/SaveLevels.tsx";
 import { Announced } from "./parts/Selling.tsx";
 
@@ -38,11 +38,12 @@ export default function Level({ port, rest }: TeamScreenProps) {
 
 function Form({ port, now, line }: { port: TeamPort; now: LevelsNow; line: LevelLine | null }) {
   const { t } = useI18n();
+  const mark = useMark();
   const people = usePeople();
   const problem = useProblem();
   const whyNot = useWhyNot(now.settings);
   const save = useSave();
-  const [draft, setDraft] = useState<LevelDraft>(() => (line === null ? NEW_LEVEL : levelDraftOf(line)));
+  const [draft, setDraft] = useState<LevelDraft>(() => (line === null ? NEW_LEVEL : levelDraftOf(line, mark)));
   const [tried, setTried] = useState(false);
   const [sheet, setSheet] = useState<"save" | "off" | "price" | null>(null);
   const put = (part: Partial<LevelDraft>) => setDraft((d) => ({ ...d, ...part }));
