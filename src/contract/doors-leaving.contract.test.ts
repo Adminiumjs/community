@@ -92,7 +92,9 @@ describe.skipIf(why !== null)(`starting and leaving${why === null ? "" : `, skip
         expect(await at.list(later!, "cards")).not.toContainEqual(expect.objectContaining({ name: `${person.key} Card` }));
         // Their pictures go either way, off the page and off the disk.
         expect(await at.shot(later!, "feed", String(drawn["id"]), "pictures")).toBe(false);
-        for (const id of files) expect((await at.owner.caller.get(`/api/v1/files/${id}`)).status, `file ${id}`).toBe(404);
+        // Adminium deletes them a few minutes after, by a job.
+        await at.later(at.now() + 6 * MINUTE);
+        await until(async () => ((await Promise.all(files.map(async (id) => (await at.owner.caller.get(`/api/v1/files/${id}`)).status))).every((status) => status === 404) ? true : undefined), `the files to go: ${files.join(", ")}`, 60_000, 2000);
         const feed = (await at.list(later!, "feed")).map((r) => String(r["id"]));
         return { drawn: await at.row("posts", drawn["id"]), talked: await at.row("posts", talked["id"]), answer: await at.row("comments", answered["id"]), feed: [drawn, talked].map((r) => feed.includes(String(r["id"]))) };
       };
