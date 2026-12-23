@@ -102,8 +102,8 @@ describe.skipIf(why !== null)(`what e-mail says${why === null ? "" : `, skipped:
         expect(is.money.priceConsent).toBe(false);
         expect(Date.parse(String(is.row["price_moves_at"])) - at.now()).toBeGreaterThan(29 * 24 * HOUR);
         expect(is.mails).toHaveLength(1);
-        const [letter] = await at.letters(/^Harbour costs/);
-        expect(letter!.subject).toMatch(/23\.00/);
+        const [letter] = await at.letters(/Harbour costs/);
+        expect(letter!.subject).toMatch(/Harbour costs €23\.00 from [^{]*\d{4}$/);
         expect(letter!.text).toMatch(/cancel before that day/);
       });
       it("no e-mail to anybody carries a word from inside, and every link leads to this community", async () => {
