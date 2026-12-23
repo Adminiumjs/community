@@ -110,6 +110,9 @@ describe.skipIf(why !== null)(`joining, paying and leaving${why === null ? "" : 
         expect((await order(buyer.port, what)).to).toBe("have");
         expect((await order(second.port, await wants(second, harbour!))).to).toBe("other");
         expect(await contracts(buyer)).toHaveLength(1);
+        // The payment is written a moment after the level opens.
+        await until(async () => ((await payments(buyer)).length > 0 ? true : undefined), "the payment", 60_000, 300);
+        await at.later(at.now() + 61_000);
         expect((await payments(buyer)).map((p) => Number(p["amount"]))).toEqual([49]);
       });
 
