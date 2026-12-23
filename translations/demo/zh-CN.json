@@ -30,7 +30,7 @@
   "demo.asVisitor": "以访客身份",
   "demo.see": "以 {name} 的身份查看",
   "demo.seeVisitor": "以访客身份查看",
-  "demo.skip": "跳到 {when}",
+  "demo.skip": "跳到{when}",
   "demo.next": "下一个故事",
   "demo.close": "关闭故事",
   "demo.join.title": "加入并付款",
