@@ -156,6 +156,7 @@ describe("from nothing", () => {
     // Somebody comes in and finds the welcome and the question.
     const member = sampleMember({ world });
     await member.enter({ email: "tomas@example.org", code: "123456" } as never, false);
+    await member.change("me", String((await member.all("people"))[0]!["id"]), { adult: true });
     await member.make("ask", { rules_version: 0 } as never);
     expect((await member.all("feed")).map((p) => p["title"]).sort()).toEqual(["Welcome", "Which song do you know by heart?"]);
     expect((await readStart(port)).people).toHaveLength(1);

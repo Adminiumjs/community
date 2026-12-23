@@ -1,0 +1,62 @@
+/* The demo's own parts: the bar on top, the story under it, the sheets. No other build carries them. */
+.demo { --demo-bar: 52px; display: flex; flex-direction: column; min-height: 100dvh; }
+.demo > .com { flex: 1; min-height: 0; }
+.demo > .com.dm { flex: none; }
+.demo > .com.dm.dm-page { flex: 1; }
+.demo > .com.dm:not(:has(> *)) { display: none; }
+/* The bar stays, and what the app keeps on top stays under it. */
+.demo > .com.dm-top { position: sticky; top: 0; z-index: 30; }
+.demo > .com.dm-over { position: static; }
+.demo > .com:not(.dm) > .top { top: var(--demo-bar); }
+.demo > .com:not(.dm) [id] { scroll-margin-top: calc(var(--demo-bar) + 72px); }
+
+/* The levels come into view by themselves; here the story above them would go out of it. */
+.demo > .com:not(.dm) #levels { scroll-margin-top: 100vh; }
+
+.dm-bar { display: flex; align-items: center; gap: 8px; height: var(--demo-bar); padding: 0 14px; background: #1c2321; color: #fff; }
+.com[data-theme="dark"] .dm-bar { background: #33403c; }
+/* Whose side it is shows in the bar's colour as well as in its words. */
+.dm-bar[data-side="team"], .com[data-theme="dark"] .dm-bar[data-side="team"] { background: #6a2c5f; }
+.dm-mark { padding: 5px 8px; border: 1px solid currentcolor; border-radius: 4px; font: 600 14px/1 var(--font-text); }
+.dm-bar button { display: flex; align-items: center; gap: 8px; min-width: 44px; height: 44px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: 600 15px/1.2 var(--font-text); cursor: pointer; }
+.dm-bar button:hover { background: rgba(255, 255, 255, .16); }
+.dm-bar button:focus-visible { outline: 3px solid currentcolor; outline-offset: -3px; }
+.dm-bar .av { width: 32px; height: 32px; background: #fff; color: #1c2321; }
+.dm-act { justify-content: center; }
+.dm-who { min-width: 0; }
+.dm-name { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; text-align: start; }
+.dm-name > * { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.dm-bar .dm-name > * { white-space: nowrap; }
+.dm-bar .dm-name > span { font-weight: 400; font-size: 14px; }
+
+.dm-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--border-strong); font-size: 16px; }
+.dm-code { flex-wrap: nowrap; }
+.dm-say { flex: 1 1 360px; min-width: 0; }
+.dm-say > b::after { content: ":"; }
+.dm-do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dm-no { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; border-radius: 999px; background: var(--accent); color: var(--accent-fg); font: 600 15px/1 var(--font-heading); }
+
+.dm-people, .dm-stories { display: flex; flex-direction: column; }
+.dm-people button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 8px; border: 0; border-radius: 6px; background: transparent; color: inherit; font: inherit; line-height: 1.3; text-align: start; cursor: pointer; }
+.dm-people button:hover, .dm-people button[aria-current] { background: var(--surface-3); }
+.dm-people .dm-name { flex: 1; }
+.dm-people .dm-name > span { color: var(--fg-muted); font-size: 15px; }
+.dm-people button[aria-current] .av { background: var(--surface); }
+.dm-stories li { display: flex; gap: 12px; padding: 14px 0; border-top: 1px solid var(--border); }
+.dm-stories p { margin: 2px 0 8px; }
+.dm-both { display: flex; flex-wrap: wrap; gap: 8px; }
+.dm-both .btn[aria-current] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+
+/* No room for all in one line: the way out stays beside the words, what to press comes under them. */
+@media (max-width: 1023px) {
+  .dm-strip:not(.dm-code) { align-items: flex-start; }
+  .dm-say { flex-basis: 0; }
+  .dm-do { order: 2; flex-basis: 100%; }
+}
+@media (max-width: 599px) {
+  .dm-bar { gap: 2px; padding: 0 6px; }
+  .dm-mark, .dm-again > span, .dm-strip > .dm-no { display: none; }
+  .dm-say { font-size: 15px; line-height: 1.4; }
+  .dm-strip { gap: 8px; }
+}
+@media print { .demo > .com.dm { display: none; } }

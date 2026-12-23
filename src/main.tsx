@@ -15,7 +15,7 @@ import type { MemberPort } from "./data/core/port.ts";
 import { LanguageRoot } from "./i18n/index.tsx";
 import { browserLanguages, keptLanguage, pickLanguage, setLanguage } from "./i18n/locale.ts";
 import { showStartupFailure } from "./startupFailure.ts";
-import { CONNECTED, HOSTED, SAMPLE, SURFACE_SIDE } from "./surface.ts";
+import { CONNECTED, DEMO, HOSTED, SAMPLE, SURFACE_SIDE } from "./surface.ts";
 import { APP_KEY, type StaffView } from "./surface-nav.ts";
 
 const container = document.getElementById("root");
@@ -112,11 +112,20 @@ async function bootTeam(): Promise<void> {
   render(<TeamApp />);
 }
 
+/** The demo of the website: both sides over one made-up community, with a bar of its own. */
+async function bootDemo(): Promise<void> {
+  const { startDemo, DemoRoot } = await import("./demo/boot.tsx");
+  await setLanguage(pickLanguage(keptLanguage(), ...browserLanguages()));
+  await startDemo(dark() ? "dark" : "light");
+  render(<DemoRoot />);
+}
+
 const failed = (error: unknown) => {
   console.error(error);
   showStartupFailure(mount, "startup.title", typeof (error as { code?: unknown } | null)?.code === "string" ? (error as { code: string }).code : null);
 };
 // The sample build holds both sides: `?side=team` opens the team's.
-if (SURFACE_SIDE === "staff") void bootTeam().catch(failed);
+if (DEMO) void bootDemo().catch(failed);
+else if (SURFACE_SIDE === "staff") void bootTeam().catch(failed);
 else if (SAMPLE && new URLSearchParams(location.search).get("side") === "team") void bootTeam().catch(failed);
 else if (HOSTED || CONNECTED || SAMPLE) void bootMember().catch(failed);

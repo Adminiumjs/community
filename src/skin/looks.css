@@ -149,3 +149,11 @@ html[data-theme="dark"] body:has(> * [data-look="editorial"]) { background: #121
 .com[data-look="editorial"] :is(.spaces .name, .of-price, .of-know dt, .of-said, .jn-big, .jn-say, .jn-name, .tk-day .n, .tk-title, .tk-who, .tk-quote, .tk-about) { font-weight: 500; }
 .com[data-look="editorial"][data-theme="light"] .yellow .danger { color: #ffc9c0; }
 .com[data-look="editorial"] .of-head { letter-spacing: -.025em; line-height: 1.02; }
+
+/* Under a finger: a name or a link that stands alone is as high to press as a button, and looks as it did. */
+@media (max-width: 1024px) {
+  .com a:is(.plain.b, .start, .b, .s.mu):not(.btn, .row, .tk-line), .com :is(div, section, aside, .col, .row, .between) > a:not([class]) { padding-block: 11px; margin-block: -11px; }
+  .com nav.col > a.s.mu { display: flex; align-items: center; min-height: 44px; padding-block: 0; margin-block: 0; }
+  .com .top-row > a.plain:not(.brand, .not-phone) { display: grid; place-items: center; min-width: 44px; min-height: 44px; }
+}
+@media (min-width: 768px) and (max-width: 1024px) { .com .top-row > a.not-phone { display: grid; place-items: center; min-width: 44px; min-height: 44px; } }

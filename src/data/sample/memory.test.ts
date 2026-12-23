@@ -75,6 +75,7 @@ describe("Pencil Harbour in memory", () => {
     const joins = async (email: string, invitation_code: string) => {
       const port = sampleMember();
       await port.enter({ email, code: "123456" }, false);
+      await port.change("me", String((await port.all("people"))[0]!["id"]), { adult: true });
       return { port, asked: port.make("ask", { rules_version: 1, invitation_code }) };
     };
     const wrong = await joins("a@example.com", "NOSUCHCODE");
@@ -180,7 +181,11 @@ describe("Pencil Harbour in memory", () => {
     const [mara, ben] = [sampleTeam({ world: w }), sampleTeam({ world: w, as: "ben" })];
     const jonas = w.idOf("admission:jonas");
     const state = async () => (await mara.rows("admissions", { where: [{ column: "id", op: "eq", value: jonas }] }))[0]!["state"];
-    for (const to of ["paused", "banned", "refused"]) for (const who of [mara, ben]) await expect(who.update("admissions", jonas, { state: to })).rejects.toMatchObject({ status: 409 });
+    for (const to of ["paused", "banned", "refused"]) {
+      await expect(mara.update("admissions", jonas, { state: to })).rejects.toMatchObject({ status: 409 });
+      // The first two are no words of his at all.
+      await expect(ben.update("admissions", jonas, { state: to })).rejects.toMatchObject({ status: to === "refused" ? 409 : 403 });
+    }
     const draft = await ben.create("decisions", { person_id: w.idOf("person:jonas"), admission_id: jonas, days: 3 });
     await expect(ben.update("decisions", String(draft["id"]), { state: "paused" })).rejects.toMatchObject({ status: 409 });
     expect(await ben.update("decisions", String(draft["id"]), { state: "paused", reason: "Rude twice" })).toMatchObject({ state: "paused", by_user: "ben" });
@@ -190,7 +195,7 @@ describe("Pencil Harbour in memory", () => {
     const back = await mara.create("decisions", { person_id: w.idOf("person:jonas"), admission_id: jonas, reason: "Said sorry" });
     expect(await mara.update("decisions", String(back["id"]), { state: "lifted" })).toMatchObject({ by_user: "mara" });
     expect(await state()).toBe("active");
-    const [post] = await mara.rows("posts", { where: [{ column: "state", op: "eq", value: "shown" }], most: 1 });
+    const [post] = await mara.rows("posts", { where: [{ column: "state", op: "eq", value: "shown" }, { column: "by_team", op: "eq", value: false }], most: 1 });
     expect(await ben.create("hides", { space_id: post!["space_id"], target: "post", post_id: post!["id"], reason: "Advertising" })).toMatchObject({ by_user: "ben" });
     expect((await mara.rows("posts", { where: [{ column: "id", op: "eq", value: post!["id"] }] }))[0]!["state"]).toBe("hidden");
   });
