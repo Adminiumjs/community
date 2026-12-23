@@ -5,7 +5,7 @@ import { Btn } from "../../../../components/ui.tsx";
 import type { Community, Space } from "../../../../data/core/community.ts";
 import type { MemberPort } from "../../../../data/core/port.ts";
 import { idOf, str } from "../../../../data/core/rows.ts";
-import { firstCharge, type Held } from "../../../../data/join/membership.ts";
+import { feeApart, firstCharge, type Held } from "../../../../data/join/membership.ts";
 import type { Going } from "../../../../data/join/paying.ts";
 import { useI18n } from "../../../../i18n/index.tsx";
 import { useFormat } from "../../../../i18n/useFormat.tsx";
@@ -44,6 +44,7 @@ export function Back({ port, community, spaces, going, left, held, current, onLo
   }, [opened]);
   const level = held?.name ?? "";
   const inIt = held?.level?.opens ?? [];
+  const unnamed = held?.level?.opensAny === true ? <p>{t("jn.opensUnnamed")}</p> : null;
   const event = useAsync(async () => {
     if (!opened || inIt.length === 0) return null;
     const now = port.now();
@@ -62,14 +63,17 @@ export function Back({ port, community, spaces, going, left, held, current, onLo
   const charge = held === undefined || first === null || held.mine.renewsAt === null || held.mine.way === "trial" ? null
     : (held.level?.endsAfter ?? 0) > 0 ? rich("jn.thenOnce", { price: f.money(first), day: f.dayYear(held.mine.renewsAt) })
     : rich("jn.then", { price: f.money(first), day: f.dayYear(held.mine.renewsAt), each: money.each(held.period, held.level?.every) });
+  /** Taken with the order, whatever else waits. */
+  const apart = held === undefined ? null : feeApart(held);
+  const fee = apart === null ? null : t("jn.feeAtOrder", { price: f.money(apart) });
   if (opened && held !== undefined)
     return (
       <>
         <YellowTitle large title={t("jn.isOpen", { level })} action={<Btn kind="ink" large onClick={on}>{target === undefined ? t("jn.comeIn") : t("jn.goTo", { space: target.name })}</Btn>}>
-          {inIt.length > 0 ? <p className="jn-lead">{t("jn.openNow", { spaces: inIt.map((s) => s.name).join(", ") })}</p> : null}
+          {inIt.length > 0 ? <p className="jn-lead">{t("jn.openNow", { spaces: inIt.map((s) => s.name).join(", ") })}</p> : unnamed}
         </YellowTitle>
         {event.status === "ready" && event.value !== null ? <p>{t("jn.nextEvent")} <b className="b" dir="auto">{str(event.value["title"])}</b>, {f.when(String(event.value["starts_at"]))}</p> : null}
-        {held.mine.status === "trialing" && held.mine.trialEndsAt !== null ? <p>{t("jn.freeUntil", { day: f.day(held.mine.trialEndsAt) })} {charge}</p> : null}
+        {held.mine.status === "trialing" && held.mine.trialEndsAt !== null ? <p>{t("jn.freeUntil", { day: f.day(held.mine.trialEndsAt) })} {charge} {fee}</p> : null}
         <p className="mu"><Mailed port={port} held={held} kind="welcome" says="jn.termsMailed" /></p>
         <Btn className="start" onClick={onDone}>{t("nav.membership")}</Btn>
       </>
@@ -77,8 +81,8 @@ export function Back({ port, community, spaces, going, left, held, current, onLo
   if (status === "scheduled" && held !== undefined)
     return (
       <>
-        <YellowTitle title={t("jn.startsOn", { level, day: f.day(held.mine.startsAt ?? held.mine.renewsAt ?? held.mine.startedAt) })}><p className="jn-lead">{t("jn.startsSub", { price: f.money(firstCharge(held) ?? held.nextPrice) })}</p></YellowTitle>
-        {inIt.length > 0 ? <p>{t("jn.thenOpens", { spaces: inIt.map((s) => s.name).join(", ") })}</p> : null}
+        <YellowTitle title={t("jn.startsOn", { level, day: f.day(held.mine.startsAt ?? held.mine.renewsAt ?? held.mine.startedAt) })}><p className="jn-lead">{t(apart === null ? "jn.startsSub" : "jn.startsSubFee", { price: f.money(firstCharge(held) ?? held.nextPrice) })} {fee}</p></YellowTitle>
+        {inIt.length > 0 ? <p>{t("jn.thenOpens", { spaces: inIt.map((s) => s.name).join(", ") })}</p> : unnamed}
         <p className="mu"><Mailed port={port} held={held} kind="welcome" says="jn.termsMailed" /></p>
         <Btn className="start" onClick={onDone}>{t("nav.membership")}</Btn>
       </>

@@ -114,7 +114,9 @@ export function MoneyPanel({ port, community, state, had }: { port: MemberPort; 
   const money = useMoney();
   const { level, startNow } = state;
   const days = useMemo(() => firstDays({ trial_days: level.trialDays }, startNow, port.now(), port.zone, had), [level, startNow, port, had]);
-  const first = f.money(level.price + level.joiningFee);
+  // With free days the joining fee does not wait for them. Before a later start, that is up to the payment service.
+  const free = days.freeUntil !== null;
+  const first = f.money(level.price + (free ? 0 : level.joiningFee));
   const each = level.endsAfter > 0 ? null : money.each(level.period, level.every);
   const now = days.charged === f.dayOf(new Date(port.now()).toISOString());
   return (
@@ -131,7 +133,7 @@ export function MoneyPanel({ port, community, state, had }: { port: MemberPort; 
           {had && level.trialDays > 0 ? <p>{t("jn.freeOnce")}</p> : null}
         </>
       )}
-      {level.joiningFee > 0 ? <p>{t("jn.withFee", { price: f.money(level.joiningFee) })}</p> : null}
+      {level.joiningFee > 0 ? <p>{t(free ? "jn.feeToday" : now ? "jn.withFee" : "jn.withFeeMaybe", { price: f.money(level.joiningFee) })}</p> : null}
       <p>{money.terms({ ...level, joiningFee: 0 }).slice(0, -1).join(" ")}</p>
       <p className="s">{t(community.vatRate > 0 ? "jn.taxSeller" : "jn.noTaxSeller", { seller: [community.seller.name ?? community.name, community.seller.address].filter((x) => x !== null).join(", ") })}</p>
     </section>

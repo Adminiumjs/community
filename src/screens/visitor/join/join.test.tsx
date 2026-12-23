@@ -96,6 +96,24 @@ describe("what it is, and what it costs", () => {
   });
 });
 
+describe("a community nobody can come into yet", () => {
+  for (const view of ["home", "levels", "join"] as const)
+    it(`${view}: says so before anybody types an address, and leaves no gap where the name would stand`, async () => {
+      await open(view, { w: new World({ empty: true }) });
+      says("You can't join just now");
+      says("There is nothing to join yet. Come back later.");
+      expect(textOf(main())).not.toMatch(/It costs nothing|What {1,2}keeps/);
+      expect(main().querySelector("input")).toBeNull();
+    });
+  it("says of a level that it opens something, where the team names none of its spaces to visitors", async () => {
+    const w = new World();
+    for (const s of w.list("spaces")) w.patch("spaces", s, { on_shop: false });
+    await open("levels", { w });
+    says("It opens spaces that only its members see.");
+    expect(has(main(), "Take Harbour")).toBe(true);
+  });
+});
+
 describe("joining", () => {
   const signIn = async () => {
     await type(field(main(), "Your e-mail address"), "wanda@example.com");
@@ -270,6 +288,23 @@ describe("check and pay", () => {
     says("First 7 days free.");
     says("Then €19.00 on Tue 19 Jan 2027, and each month until you cancel.");
     says("you get everything back");
+  });
+  it("says when a joining fee is charged: with free days at once, before a later start perhaps", async () => {
+    const w = new World();
+    for (const l of w.list("levels")) w.patch("levels", l, { joining_fee: "10.00" });
+    await open("pay", { as: "lucia", w, rest: harbour(w) });
+    says("Then €19.00 on Tue 19 Jan 2027");
+    says("The joining fee of €10.00 is charged today, once.");
+    await press(control(main(), "Order and pay"));
+    says("Then €19.00 on Tue 19 Jan 2027");
+    says("The joining fee of €10.00 is charged with your order.");
+    await clean();
+    await open("pay", { as: "lucia", w: (() => { const fresh = new World(); for (const l of fresh.list("levels")) fresh.patch("levels", l, { joining_fee: "10.00" }); return fresh; })(), rest: studio(w) });
+    says("€59.00 on");
+    says("Some payment services charge that part today already.");
+    await press(main().querySelector<HTMLInputElement>("input[type=checkbox]")!);
+    says("€59.00 today");
+    says("€10.00 of it is the joining fee, once.");
   });
   it("goes from the order to a level that is open, and takes the way back", async () => {
     const w = new World();

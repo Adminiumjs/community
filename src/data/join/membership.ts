@@ -65,7 +65,7 @@ export async function readHeld(port: MemberPort): Promise<Held[]> {
   const mine = await readMine(port);
   if (mine.length === 0) return [];
   const [mails, rows, periods, offers, levels, opens, spaces] = await Promise.all([readContractMails(port).catch(() => []), port.all("memberships"), port.all("membership_periods"), port.all("offer_copies").catch(() => []), port.all("levels"), port.all("level_spaces"), port.all("shop_spaces")]);
-  const shelf = new Map(levels.map((r) => [String(r["id"]), levelOf(r, spaces.filter((s) => s["access"] !== "all" && opens.some((o) => idOf(o["level_id"]) === String(r["id"]) && idOf(o["space_id"]) === String(s["id"]))).map((s) => ({ id: String(s["id"]), name: str(s["name"]) ?? "", about: str(s["about"]), kind: str(s["kind"]) ?? "talk", free: false, picture: null })))]));
+  const shelf = new Map(levels.map((r) => [String(r["id"]), levelOf(r, spaces.filter((s) => s["access"] !== "all" && opens.some((o) => idOf(o["level_id"]) === String(r["id"]) && idOf(o["space_id"]) === String(s["id"]))).map((s) => ({ id: String(s["id"]), name: str(s["name"]) ?? "", about: str(s["about"]), kind: str(s["kind"]) ?? "talk", free: false, picture: null })), opens.some((o) => idOf(o["level_id"]) === String(r["id"])))]));
   // The community's own copy of each: matched by its level and the day it was taken out, as neither names the other.
   const left = [...rows];
   return mine.map((m) => {
@@ -95,8 +95,14 @@ export function lastDay(moment: string, zone: string): string {
   const day = dayIn(moment, zone);
   return timeIn(moment, zone) === "00:00" && moment.length > 10 ? addDays(day, -1) : day;
 }
-/** What the first charge takes: the joining fee comes with it. Null once something was paid. */
-export const firstCharge = (held: Held): number | null => (held.periods.some((p) => p.amount > 0 && p.state !== "due" && p.state !== "void") ? null : held.nextPrice + (held.level?.joiningFee ?? 0));
+/**
+ * What the first charge of a period takes; null once one was paid. The joining fee comes with it, but not where it was charged on
+ * its own: with free days that is at the order, and some payment services do so before a later start as well.
+ */
+export const firstCharge = (held: Held): number | null =>
+  held.periods.some((p) => p.kind === "period" && p.amount > 0 && p.state !== "due" && p.state !== "void") ? null : held.nextPrice + (held.mine.status === "scheduled" && feeApart(held) === null ? (held.level?.joiningFee ?? 0) : 0);
+/** The joining fee, where it was charged on its own. */
+export const feeApart = (held: Held): number | null => held.periods.find((p) => p.kind === "fee" && p.amount > 0 && p.state !== "void")?.amount ?? null;
 /** What was paid, newest first: a trial that cost nothing is no receipt. */
 export const receiptsOf = (held: Held): PaidPeriod[] => [...held.periods].filter((p) => p.amount > 0 && ["paid", "refunded", "disputed"].includes(p.state)).reverse();
 /** Whether free days were had before: Adminium gives them once, and says nothing when it leaves them out. */

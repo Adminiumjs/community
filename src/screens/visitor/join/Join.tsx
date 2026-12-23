@@ -8,10 +8,13 @@ import { Note } from "../../../components/States.tsx";
 import { Btn, Go, TextField } from "../../../components/ui.tsx";
 import { isIn, type Community } from "../../../data/core/community.ts";
 import { Refused, type MemberPort } from "../../../data/core/port.ts";
+import { noOrder, readShop } from "../../../data/join/offer.ts";
 import { codeOf, want, wanted } from "../../../data/join/wanted.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
 import { go, refresh } from "../../../state/app.ts";
+import { useAsync } from "../../../state/useAsync.ts";
+import { doorOf, NotOpen } from "../offer/Offer.tsx";
 import { JoinForm } from "./parts/JoinForm.tsx";
 import { OneColumn, YellowTitle } from "./parts/Side.tsx";
 import { Stands } from "./parts/Stands.tsx";
@@ -62,6 +65,7 @@ function Address({ port, community }: { port: MemberPort; community: Community }
   const [until, setUntil] = useState<string | null>(null);
   const top = useRef<HTMLDivElement>(null);
   const needsCode = community.joining === "invitation";
+  const shop = useAsync(() => readShop(port), [port]);
   useEffect(() => {
     if (sent) top.current?.focus();
   }, [sent]);
@@ -105,6 +109,8 @@ function Address({ port, community }: { port: MemberPort; community: Community }
         <div className="row wrap"><Btn onClick={() => setUntil(null)}>{t("jn.gotIt")}</Btn></div>
       </>
     );
+  // Said before they type an address, not after they are in and find nothing.
+  if (!sent && shop.status === "ready" && doorOf(community, null, shop.value.levels.some((l) => noOrder(shop.value, l) === null), false) === "shut") return <NotOpen community={community} page />;
   if (sent)
     return (
       <div ref={top} tabIndex={-1} className="col" style={{ gap: 22, outline: "none" }}>
