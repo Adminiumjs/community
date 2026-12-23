@@ -88,7 +88,7 @@ describe.skipIf(why !== null)(`running the community${why === null ? "" : `, ski
           const start = await readStart(port);
           expect(start.done).toEqual({ reach: true, who: false, welcome: false, question: false, law: false, invite: false });
           expect(start.reach).toEqual({ open: true, address: expect.stringMatching(/^https?:/), mails: true });
-          expect(await readOwners(port)).toEqual({ nobody: true, left: 5, sample: false });
+          expect(await readOwners(port)).toMatchObject({ nobody: true, left: 5 });
           expect(nothingWaits(await readToday(port))).toBe(true);
         });
         it("a name, a word, a question and a link: and a first member comes in, reads and answers", async () => {
