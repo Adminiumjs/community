@@ -9,12 +9,6 @@
   "pe.save": "Uložit",
   "pe.saved": "Uloženo.",
   "pe.ifYouLike": "jen pokud chcete",
-  "pe.left": {
-    "one": "zbývá {n}",
-    "few": "zbývají {n}",
-    "many": "zbývá {n}",
-    "other": "zbývá {n}"
-  },
   "pe.quote": "„{text}“",
   "pe.refused": "Adminium to nepřijalo. Načtěte stránku znovu a podívejte se ještě jednou.",
   "pe.approve": "Chtějí se přidat",

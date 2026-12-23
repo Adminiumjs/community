@@ -9,10 +9,6 @@
   "pe.save": "Save",
   "pe.saved": "Saved.",
   "pe.ifYouLike": "only if you like",
-  "pe.left": {
-    "one": "{n} left",
-    "other": "{n} left"
-  },
   "pe.quote": "“{text}”",
   "pe.refused": "Adminium did not take it. Load the page again and look once more.",
   "pe.approve": "Want to join",

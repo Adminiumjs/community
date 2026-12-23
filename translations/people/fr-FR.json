@@ -9,10 +9,6 @@
   "pe.save": "Enregistrer",
   "pe.saved": "Enregistré.",
   "pe.ifYouLike": "seulement si vous voulez",
-  "pe.left": {
-    "one": "encore {n}",
-    "other": "encore {n}"
-  },
   "pe.quote": "« {text} »",
   "pe.refused": "Adminium ne l'a pas accepté. Rechargez la page et vérifiez à nouveau.",
   "pe.approve": "Veulent entrer",

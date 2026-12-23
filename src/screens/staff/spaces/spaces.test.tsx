@@ -22,7 +22,7 @@ describe("who can see this", () => {
     await press(field(page, "Everybody who joined"));
     expect(answer(page)).toMatch(/^59 people\./);
     await press(control(page, "Save"));
-    expect(textOf(dialog())).toMatch(/18 people will see it who couldn't before: .+ and 15 more\. They can also read the \d+ posts/);
+    expect(textOf(dialog())).toMatch(/18 people will see it who couldn't before: .+ and 15 more\. The \d+ posts that are in it already can be read too/);
     expect(textOf(dialog())).toContain("It was part of Harbour and Studio.");
     expect((await sampleMember({ world, as: "lucia" }).all("inside")).some((s) => s["name"] === "Feedback")).toBe(false);
     await press(control(dialog(), "Save"));

@@ -219,7 +219,7 @@ describe("bringing people along", () => {
     await press(field(page, "They asked to be told"));
     await press(control(page, "Send 2 invitations"));
     expect((await port.rows("invite_list")).filter((r) => ["ida@example.com", "jon@example.com"].includes(String(r["email"]))).map((r) => [r["state"], r["basis"]])).toEqual([["sent", "asked"], ["sent", "asked"]]);
-    expect(text(page)).toContain("2 sent, 0 joined");
+    expect(text(page)).toContain("2 sent · 0 joined");
     expect(team.get().toast).not.toBeNull();
   });
   it("while mails are off it cannot send", async () => {

@@ -2651,7 +2651,7 @@
             "label": {
               "en-US": "Which doors it opens",
               "de-DE": "Welche Türen es öffnet",
-              "fr-FR": "Portes ouvertes",
+              "fr-FR": "Les portes que cela ouvre",
               "da-DK": "Hvilke døre den åbner",
               "cs-CZ": "Které dveře otevírá",
               "ar-EG": "الأبواب التي يفتحها",
@@ -8470,7 +8470,7 @@
               "de-DE": "Ausgelöst von",
               "fr-FR": "À l'initiative de",
               "da-DK": "Udløst af",
-              "cs-CZ": "Provedl",
+              "cs-CZ": "Kdo zahájil",
               "ar-EG": "بمبادرة من",
               "zh-CN": "发起方",
               "zh-TW": "發起方"
@@ -15529,7 +15529,7 @@
             "label": {
               "en-US": "What it breaks",
               "de-DE": "Wogegen es verstößt",
-              "fr-FR": "Ce qui n'est pas respecté",
+              "fr-FR": "Ce qui est enfreint",
               "da-DK": "Hvad det strider mod",
               "cs-CZ": "Co porušuje",
               "ar-EG": "ما الذي يخالفه",
@@ -16583,9 +16583,9 @@
             ],
             "label": {
               "en-US": "Objects to",
-              "de-DE": "Widerspricht",
+              "de-DE": "Widerspruch gegen",
               "fr-FR": "Conteste",
-              "da-DK": "Gør indsigelse mod",
+              "da-DK": "Indsigelse mod",
               "cs-CZ": "Námitka proti",
               "ar-EG": "الاعتراض على",
               "zh-CN": "申诉对象",

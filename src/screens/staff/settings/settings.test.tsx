@@ -50,7 +50,7 @@ describe("the settings", () => {
     expect(await sees()).toContain("Hello");
     await press(field(page, /^People may join for free/));
     await press(control(page, "Save"));
-    expect(textOf(dialog())).toContain("18 people without a level can still read and write in them.");
+    expect(textOf(dialog())).toContain("18 people without a level can still read and write there.");
     await press(control(dialog(), "Move 3"));
     expect(await sees()).not.toContain("Hello");
     expect((await sampleMember({ world, as: "ines" }).all("inside")).map((s) => s["name"])).toContain("Hello");

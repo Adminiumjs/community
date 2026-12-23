@@ -9,10 +9,6 @@
   "pe.save": "Gem",
   "pe.saved": "Gemt.",
   "pe.ifYouLike": "kun hvis du har lyst",
-  "pe.left": {
-    "one": "{n} tilbage",
-    "other": "{n} tilbage"
-  },
   "pe.quote": "»{text}«",
   "pe.refused": "Adminium tog ikke imod det. Indlæs siden igen, og se efter en gang til.",
   "pe.approve": "Vil gerne være med",

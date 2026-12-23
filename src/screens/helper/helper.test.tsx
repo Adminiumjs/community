@@ -23,7 +23,7 @@ describe("reported in your spaces", () => {
     expect(world.list("comments").filter((c) => c["state"] === "hidden")).not.toHaveLength(0);
     expect(textOf(page)).toContain("Oskar was told why, not by whom.");
     expect(textOf(page)).toContain("Nothing else is reported.");
-    await press(control(page, "Was that the wrong one?"));
+    await press(control(page, "Hidden by mistake?"));
     await type(dialog().querySelector("textarea"), "Sorry, I meant another one.");
     await press(control(dialog(), "Tell the team"));
     // The team reads which one it was, too.

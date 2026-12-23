@@ -9,10 +9,6 @@
   "pe.save": "Speichern",
   "pe.saved": "Gespeichert.",
   "pe.ifYouLike": "nur wenn du magst",
-  "pe.left": {
-    "one": "noch {n}",
-    "other": "noch {n}"
-  },
   "pe.quote": "„{text}“",
   "pe.refused": "Adminium hat das nicht angenommen. Lade die Seite neu und sieh noch einmal nach.",
   "pe.approve": "Wollen dabei sein",

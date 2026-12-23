@@ -166,7 +166,7 @@ describe("writing", () => {
     await choose(10);
     expect(textOf(main())).toContain("Picture or file 1 of 1 is on its way");
     expect((control(main(), "Post") as HTMLButtonElement).disabled).toBe(true);
-    await press(control(main(), "Remove 1"));
+    await press(control(main(), "Remove picture 1"));
     await giveUp();
     expect(upload).not.toHaveBeenCalled();
     await choose(9 * 1024 * 1024);
