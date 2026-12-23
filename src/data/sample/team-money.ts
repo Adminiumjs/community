@@ -1,7 +1,7 @@
 /** The team's side of a membership in the made-up community: what Adminium would answer and do, over the rows in memory. */
 import type { MoneyPanel, TeamPort } from "../../staff/port.ts";
 import { Refused } from "../core/port.ts";
-import { num, str, type Row as Open } from "../core/rows.ts";
+import { num, str, yes, type Row as Open } from "../core/rows.ts";
 import { STATUS } from "../join/sample-money.ts";
 import type { World } from "./memory.ts";
 
@@ -30,11 +30,28 @@ export function sampleTeamMoney(world: World, owner: boolean): Pick<TeamPort, "m
     const left = last === undefined ? 0 : day(last["ends_on"]) - day(new Date(world.now).toISOString());
     return last === undefined || left <= 0 ? null : Math.round(((num(last["amount"]) ?? 0) * 100 * left) / (day(last["ends_on"]) - day(last["starts_on"]))) / 100;
   };
+  /** A break that is booked or runs. */
+  const breakOf = (m: Open) => world.list("membership_pauses").find((p) => world.open("membership_pauses", p)["membership_id"] === m["id"] && ["booked", "running"].includes(String(p["state"])));
+  const plansOf = (m: Open): MoneyPanel["plans"] =>
+    world.list("levels").map((l) => world.open("levels", l)).filter((l) => yes(l["active"]) && l["id"] !== m["level_id"]).map((l) => ({ id: String(l["id"]), name: str(l["name"]) ?? "", amount: num(l["price"]) ?? 0 }));
+  /** The oldest that waits for money, where it may be marked as paid by hand. */
+  const dueOf = (m: Open): MoneyPanel["due"] => {
+    const due = m["way"] !== "link" ? undefined : world.list("membership_periods").map((p) => world.open("membership_periods", p)).find((p) => p["membership_id"] === m["id"] && p["state"] === "due");
+    return due === undefined ? null : { periodId: String(due["id"]), amount: num(due["amount"]) ?? 0 };
+  };
   const actionsOf = (m: Open): string[] => {
     const status = String(m["status"]);
     if (status === "ended" || status === "pending") return [];
     const ending = m["ends_at"] !== null;
-    const all = [ending ? "undo-cancel" : "cancel", ...(!owner ? [] : ["cancel-now", ...(!ending && ["trial", "active", "past_due", "paused"].includes(status) ? ["move-price"] : [])])];
+    const pause = breakOf(m);
+    const all = [
+      ending ? "undo-cancel" : "cancel",
+      ...(status === "active" && !ending && pause === undefined ? ["pause"] : []),
+      ...(status === "paused" || pause !== undefined ? ["resume"] : []),
+      ...(["active", "trial"].includes(status) && !ending ? ["change"] : []),
+      ...(m["way"] === "link" ? ["desk-payment"] : []),
+      ...(!owner ? [] : ["cancel-now", ...(!ending && ["trial", "active", "past_due", "paused"].includes(status) ? ["move-price"] : [])]),
+    ];
     return all;
   };
   return {
@@ -42,9 +59,9 @@ export function sampleTeamMoney(world: World, owner: boolean): Pick<TeamPort, "m
       const m = held(id);
       if (m === null) return null;
       const status = String(m["status"]);
-      return { id, status: STATUS[status] ?? status, endsAt: str(m["ends_at"]), actions: actionsOf(m), unused: unusedOf(m), priceConsent: true, priceOffer: offers.get(id) ?? null };
+      return { id, status: STATUS[status] ?? status, endsAt: str(m["ends_at"]), actions: actionsOf(m), unused: unusedOf(m), priceConsent: true, priceOffer: offers.get(id) ?? null, plans: plansOf(m), due: dueOf(m), ways: ["cash", "transfer"] };
     },
-    act: async (id, { action }) => {
+    act: async (id, { action, ...input }) => {
       const m = held(id) ?? no("NOT_FOUND", 404, "not-found");
       if (!actionsOf(m).includes(action)) no("VALIDATION_FAILED", 400, "not-now");
       const set = (values: Open) => void world.patch("memberships", world.find("memberships", id)!, values);
@@ -57,6 +74,29 @@ export function sampleTeamMoney(world: World, owner: boolean): Pick<TeamPort, "m
         case "undo-cancel":
           set({ status: status === "trial" ? status : "active", ends_at: null, renews_at: m["ends_at"] });
           break;
+        // From the end of the paid period, until somebody ends it.
+        case "pause":
+          world.insert("membership_pauses", { membership_id: id, from_on: through.slice(0, 10), state: "booked" });
+          set({ pauses_at: `${through.slice(0, 10)}T11:00:00.000Z` });
+          break;
+        case "resume": {
+          const pause = breakOf(m);
+          if (pause !== undefined) world.patch("membership_pauses", pause, { state: pause["state"] === "running" ? "over" : "dropped" });
+          set({ pauses_at: null, ...(status === "paused" ? { status: "active" } : {}) });
+          break;
+        }
+        // With the next renewal, as the desk changes a level.
+        case "change":
+          if (!plansOf(m).some((p) => p.id === String(input["plan"]))) no("VALIDATION_FAILED", 400, "plan");
+          set({ next_level_id: input["plan"] });
+          break;
+        case "desk-payment": {
+          const due = dueOf(m);
+          if (due === null || due.periodId !== String(input["periodId"])) return no("VALIDATION_FAILED", 400, "not-now");
+          world.patch("membership_periods", world.find("membership_periods", due.periodId)!, { state: "paid", due: 0 });
+          if (status === "past_due") set({ status: "active" });
+          break;
+        }
         case "cancel-now":
           set({ status: "ended", ends_at: new Date(world.now).toISOString(), renews_at: null });
           break;

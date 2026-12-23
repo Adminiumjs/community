@@ -3,7 +3,7 @@ import { createSessionTransport, type StaffConfig } from "@adminiumjs/app-kit/st
 
 import type { LegalKind } from "../data/core/port.ts";
 import { APP_KEY } from "../surface-nav.ts";
-import type { Colleague, MoneyPanel, Row, RowsQuery, TableAction, TeamMe, TeamPort } from "./port.ts";
+import type { Colleague, Condition, MoneyPanel, Row, RowsQuery, TableAction, TeamMe, TeamPort } from "./port.ts";
 
 /** Adminium's data route answers at most this many rows at once. */
 const PAGE = 200;
@@ -49,11 +49,17 @@ export function liveTeam(config: StaffConfig, refreshToken: () => Promise<string
     role: roleOf((config.access?.roles ?? []).map((r) => r.slug), can("settings", "update")),
   };
 
-  const read = async (table: string, { where = [], order = "id.asc", most = Number.POSITIVE_INFINITY }: RowsQuery): Promise<Row[]> => {
+  const asked = (where: Condition[], any: Condition[]) => {
+    const all = [...where, ...(any.length === 0 ? [] : [{ or: any }])];
+    return all.length === 0 ? {} : { where: { and: all } };
+  };
+  /** Nothing is in an empty list, so nobody is asked. */
+  const askedForNone = (where: Condition[]) => where.some((w) => w.op === "in" && (w.value as unknown[]).length === 0);
+  const read = async (table: string, { where = [], any = [], order = "id.asc", most = Number.POSITIVE_INFINITY }: RowsQuery): Promise<Row[]> => {
     const out: Row[] = [];
     while (out.length < most) {
       const limit = Math.min(PAGE, most - out.length);
-      const { data } = await transport.port.list<Row>(table, { limit, offset: out.length, order, ...(where.length === 0 ? {} : { where: { and: where } }) });
+      const { data } = await transport.port.list<Row>(table, { limit, offset: out.length, order, ...asked(where, any) });
       out.push(...data.map(keyed));
       if (data.length < limit) break;
     }
@@ -69,7 +75,7 @@ export function liveTeam(config: StaffConfig, refreshToken: () => Promise<string
     currency: () => config.currency ?? "EUR",
     rows: async (table, query = {}) => {
       const where = query.where ?? [];
-      if (where.some((w) => w.op === "in" && (w.value as unknown[]).length === 0)) return [];
+      if (askedForNone(where)) return [];
       // A long list of keys is asked about in parts.
       const long = where.find((w) => w.op === "in" && (w.value as unknown[]).length > ASK);
       if (long === undefined) return read(table, query);
@@ -77,6 +83,11 @@ export function liveTeam(config: StaffConfig, refreshToken: () => Promise<string
       const parts: Row[][] = [];
       for (let i = 0; i < keys.length; i += ASK) parts.push(await read(table, { ...query, where: where.map((w) => (w === long ? { ...w, value: keys.slice(i, i + ASK) } : w)) }));
       return parts.flat();
+    },
+    page: async (table, { where = [], any = [], order = "id.asc", offset: from = 0, limit = 50 } = {}) => {
+      if (askedForNone(where)) return { rows: [], total: 0 };
+      const { data, total } = await transport.port.list<Row>(table, { limit: Math.min(limit, PAGE), offset: from, order, count: true, ...asked(where, any) });
+      return { rows: data.map(keyed), total: total ?? from + data.length };
     },
     create: async (table, values) => keyed((await send<{ data: Row }>(await path(table), "POST", { values })).data),
     update: async (table, id, patch) => keyed((await send<{ data: Row }>(`${await path(table)}/${encodeURIComponent(id)}`, "PATCH", { values: patch })).data),
@@ -87,7 +98,7 @@ export function liveTeam(config: StaffConfig, refreshToken: () => Promise<string
     file: async (id) => URL.createObjectURL((await transport.bytes(`/api/v1/files/${encodeURIComponent(id)}/content`)).blob),
     money: async (id) => {
       const ask = new URLSearchParams({ connectionId: await transport.connection(), table: await transport.tableId(real("memberships")), memberKey: id });
-      interface Reply { membership: { id: string; status: string; cancelAtPeriodEnd: boolean; paidThrough: string | null; endedAt: string | null }; actions: string[]; unused: { amount: string } | null; priceConsent: boolean; priceOffer: { amount: string; acceptedAt: string | null } | null }
+      interface Reply { membership: { id: string; status: string; cancelAtPeriodEnd: boolean; paidThrough: string | null; endedAt: string | null }; actions: string[]; unused: { amount: string } | null; priceConsent: boolean; priceOffer: { amount: string; acceptedAt: string | null } | null; plans: { key: string; name: string; amount: string }[]; periods: { id: string; state: string; amount: string; periodKey: string | null }[]; deskWays: string[] }
       let reply: Reply | null;
       try {
         reply = (await transport.get<{ data: Reply | null }>(`/api/v1/payments/memberships/member?${ask.toString()}`)).data;
@@ -98,9 +109,14 @@ export function liveTeam(config: StaffConfig, refreshToken: () => Promise<string
       if (reply === null) return null;
       const m = reply.membership;
       const { unused, priceOffer: offer } = reply;
+      // The oldest first, as anybody would settle them; they come newest first.
+      const due = reply.periods.filter((p) => p.state === "due" && p.periodKey !== null).at(-1);
       return {
         id: m.id, status: m.status, endsAt: m.endedAt ?? (m.cancelAtPeriodEnd ? m.paidThrough : null), actions: reply.actions, unused: unused === null ? null : Number(unused.amount),
         priceConsent: reply.priceConsent, priceOffer: offer === null ? null : { amount: Number(offer.amount), accepted: offer.acceptedAt !== null },
+        plans: reply.plans.map((p) => ({ id: p.key, name: p.name, amount: Number(p.amount) })),
+        due: due === undefined || !reply.actions.includes("desk-payment") ? null : { periodId: due.id, amount: Number(due.amount) },
+        ways: reply.deskWays,
       } satisfies MoneyPanel;
     },
     act: async (id, input) => ({ offered: (await send<{ data: { offered?: boolean } }>("/api/v1/payments/memberships/action", "POST", { id, ...input })).data.offered === true }),

@@ -81,6 +81,8 @@ export const SURFACE_PARAMS = [
   { id: "t-space", path: "spaces", view: "space", side: "staff", rest: ID },
   { id: "t-member", path: "members", view: "member", side: "staff", rest: ID },
   { id: "t-event", path: "events", view: "event", side: "staff", rest: ID },
+  // One collection of it.
+  { id: "t-shelf", path: "library", view: "library", side: "staff", rest: ID },
   { id: "t-report", path: "reports", view: "report", side: "staff", rest: ID },
   { id: "t-level", path: "levels", view: "level", side: "staff", rest: ID },
   { id: "t-settings", path: "settings", view: "settings", side: "staff", rest: ID },
