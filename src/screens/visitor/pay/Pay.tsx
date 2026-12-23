@@ -104,11 +104,12 @@ function Check({ port, community, level, had }: { port: MemberPort; community: C
     </div>
   );
 }
-export function Opens({ level }: { level: Pick<Level, "opens" | "about"> }) {
+export function Opens({ level }: { level: Pick<Level, "opens" | "opensAny" | "about"> }) {
+  const { t } = useI18n();
   return (
     <>
       {level.about === null ? null : <p className="jn-lead" dir="auto">{level.about}</p>}
-      {level.opens.length === 0 ? null : <ul className="jn-lines">{level.opens.map((s) => <li key={s.id}><p className="b" dir="auto">{s.name}</p>{s.about === null ? null : <p className="mu" dir="auto">{s.about}</p>}</li>)}</ul>}
+      {level.opens.length === 0 ? (level.opensAny ? <p>{t("jn.opensUnnamed")}</p> : null) : <ul className="jn-lines">{level.opens.map((s) => <li key={s.id}><p className="b" dir="auto">{s.name}</p>{s.about === null ? null : <p className="mu" dir="auto">{s.about}</p>}</li>)}</ul>}
     </>
   );
 }

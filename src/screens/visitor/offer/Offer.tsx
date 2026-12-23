@@ -47,6 +47,8 @@ export default function Offer({ port, community, me }: MemberScreenProps) {
   if (read.status === "loading") return <><h1 className="vh">{community.name}</h1><Loading /></>;
   const { shop, team, next, held } = read.value;
   const door = doorOf(community, me, shop.levels.some((l) => noOrder(shop, l) === null), wanted(port.now()).code !== null);
+  // A community without a name is not set up yet: nothing of it is there to be told.
+  if (door === "shut" && shop.levels.length === 0 && (onlyLevels || community.name === "")) return <div className="of"><NotOpen community={community} page /></div>;
   if (door === "in" || door === "out" || onlyLevels)
     return (
       <div className="of">
@@ -96,7 +98,13 @@ function ComeIn({ door, community, team }: { door: Door; community: Community; t
   if (door === "ask") return <Go href={hrefOf("join")} onGo={join} className="btn btn-p btn-l">{t("jn.ask")}</Go>;
   if (door === "invitation") return <div className="card pad"><p className="b">{t("jn.needInvite")}</p><p>{t("jn.needInviteSub")} <Go href={hrefOf("join")} onGo={() => go("join")}>{t("jn.typeCode")}</Go></p></div>;
   if (door === "waiting") return <Note title={t("jn.stillRead")}>{t("jn.stillReadSub", { names: names.or })}</Note>;
-  return <div><p className="h3">{t("jn.notOpen")}</p><p>{t("jn.notOpenSub", { name: community.name })}</p></div>;
+  return <NotOpen community={community} />;
+}
+/** Nobody can come in: nothing is free, and nothing is on sale. */
+export function NotOpen({ community, page = false }: { community: Community; page?: boolean }) {
+  const { t } = useI18n();
+  const Title = page ? "h1" : "p";
+  return <div className="col" style={{ gap: 8 }}><Title className={page ? "h1" : "h3"}>{t("jn.notOpen")}</Title><p>{community.name === "" ? t("jn.notOpenPlain") : t("jn.notOpenSub", { name: community.name })}</p></div>;
 }
 
 function What({ pictured, others, next }: { pictured: SpaceLine[]; others: SpaceLine[]; next: OpenEvening | null }) {
@@ -231,7 +239,7 @@ function LevelColumn({ shop, month, year, other, door, held, main }: { shop: Sho
             </div>
           ) : null}
           <p>{l.trialDays > 0 ? t("jn.trialThen", { days: f.count(l.trialDays, "day"), price: money.per(l.price, l.period, l.every) }) : l.endsAfter > 0 ? money.per(l.price, l.period, l.every) : t("jn.until", { price: money.per(l.price, l.period, l.every) })}</p>
-          {l.opens.length > 0 ? <p className="s mu">{t("jn.opens", { spaces: l.opens.map((s) => s.name).join(", ") })}</p> : null}
+          {l.opens.length > 0 ? <p className="s mu">{t("jn.opens", { spaces: l.opens.map((s) => s.name).join(", ") })}</p> : l.opensAny ? <p className="s mu">{t("jn.opensUnnamed")}</p> : null}
           <p className="s mu">{money.terms(l).join(" ")}</p>
         </>
       }

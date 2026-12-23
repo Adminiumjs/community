@@ -96,6 +96,24 @@ describe("what it is, and what it costs", () => {
   });
 });
 
+describe("a community nobody can come into yet", () => {
+  for (const view of ["home", "levels", "join"] as const)
+    it(`${view}: says so before anybody types an address, and leaves no gap where the name would stand`, async () => {
+      await open(view, { w: new World({ empty: true }) });
+      says("You can't join just now");
+      says("There is nothing to join yet. Come back later.");
+      expect(textOf(main())).not.toMatch(/It costs nothing|What {1,2}keeps/);
+      expect(main().querySelector("input")).toBeNull();
+    });
+  it("says of a level that it opens something, where the team names none of its spaces to visitors", async () => {
+    const w = new World();
+    for (const s of w.list("spaces")) w.patch("spaces", s, { on_shop: false });
+    await open("levels", { w });
+    says("It opens spaces that only its members see.");
+    expect(has(main(), "Take Harbour")).toBe(true);
+  });
+});
+
 describe("joining", () => {
   const signIn = async () => {
     await type(field(main(), "Your e-mail address"), "wanda@example.com");

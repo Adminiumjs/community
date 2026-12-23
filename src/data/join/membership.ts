@@ -65,7 +65,7 @@ export async function readHeld(port: MemberPort): Promise<Held[]> {
   const mine = await readMine(port);
   if (mine.length === 0) return [];
   const [mails, rows, periods, offers, levels, opens, spaces] = await Promise.all([readContractMails(port).catch(() => []), port.all("memberships"), port.all("membership_periods"), port.all("offer_copies").catch(() => []), port.all("levels"), port.all("level_spaces"), port.all("shop_spaces")]);
-  const shelf = new Map(levels.map((r) => [String(r["id"]), levelOf(r, spaces.filter((s) => s["access"] !== "all" && opens.some((o) => idOf(o["level_id"]) === String(r["id"]) && idOf(o["space_id"]) === String(s["id"]))).map((s) => ({ id: String(s["id"]), name: str(s["name"]) ?? "", about: str(s["about"]), kind: str(s["kind"]) ?? "talk", free: false, picture: null })))]));
+  const shelf = new Map(levels.map((r) => [String(r["id"]), levelOf(r, spaces.filter((s) => s["access"] !== "all" && opens.some((o) => idOf(o["level_id"]) === String(r["id"]) && idOf(o["space_id"]) === String(s["id"]))).map((s) => ({ id: String(s["id"]), name: str(s["name"]) ?? "", about: str(s["about"]), kind: str(s["kind"]) ?? "talk", free: false, picture: null })), opens.some((o) => idOf(o["level_id"]) === String(r["id"])))]));
   // The community's own copy of each: matched by its level and the day it was taken out, as neither names the other.
   const left = [...rows];
   return mine.map((m) => {

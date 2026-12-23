@@ -44,6 +44,7 @@ export function Back({ port, community, spaces, going, left, held, current, onLo
   }, [opened]);
   const level = held?.name ?? "";
   const inIt = held?.level?.opens ?? [];
+  const unnamed = held?.level?.opensAny === true ? <p>{t("jn.opensUnnamed")}</p> : null;
   const event = useAsync(async () => {
     if (!opened || inIt.length === 0) return null;
     const now = port.now();
@@ -66,7 +67,7 @@ export function Back({ port, community, spaces, going, left, held, current, onLo
     return (
       <>
         <YellowTitle large title={t("jn.isOpen", { level })} action={<Btn kind="ink" large onClick={on}>{target === undefined ? t("jn.comeIn") : t("jn.goTo", { space: target.name })}</Btn>}>
-          {inIt.length > 0 ? <p className="jn-lead">{t("jn.openNow", { spaces: inIt.map((s) => s.name).join(", ") })}</p> : null}
+          {inIt.length > 0 ? <p className="jn-lead">{t("jn.openNow", { spaces: inIt.map((s) => s.name).join(", ") })}</p> : unnamed}
         </YellowTitle>
         {event.status === "ready" && event.value !== null ? <p>{t("jn.nextEvent")} <b className="b" dir="auto">{str(event.value["title"])}</b>, {f.when(String(event.value["starts_at"]))}</p> : null}
         {held.mine.status === "trialing" && held.mine.trialEndsAt !== null ? <p>{t("jn.freeUntil", { day: f.day(held.mine.trialEndsAt) })} {charge}</p> : null}
@@ -78,7 +79,7 @@ export function Back({ port, community, spaces, going, left, held, current, onLo
     return (
       <>
         <YellowTitle title={t("jn.startsOn", { level, day: f.day(held.mine.startsAt ?? held.mine.renewsAt ?? held.mine.startedAt) })}><p className="jn-lead">{t("jn.startsSub", { price: f.money(firstCharge(held) ?? held.nextPrice) })}</p></YellowTitle>
-        {inIt.length > 0 ? <p>{t("jn.thenOpens", { spaces: inIt.map((s) => s.name).join(", ") })}</p> : null}
+        {inIt.length > 0 ? <p>{t("jn.thenOpens", { spaces: inIt.map((s) => s.name).join(", ") })}</p> : unnamed}
         <p className="mu"><Mailed port={port} held={held} kind="welcome" says="jn.termsMailed" /></p>
         <Btn className="start" onClick={onDone}>{t("nav.membership")}</Btn>
       </>

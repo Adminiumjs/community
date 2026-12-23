@@ -498,5 +498,7 @@
   "jn.declaredSub": "Der Zahlungsdienst hat nicht geantwortet. Deine Mitgliedschaft ist deshalb noch nicht beendet, und es ist noch kein Geld unterwegs. Drück noch einmal. Klappt es weiter nicht, sieht das Team es und beendet sie für dich.",
   "jn.withdrewOn": "Du hast {level} am {day} widerrufen.",
   "jn.wentBack": "{price} sind auf dem Weg zurückgegangen, auf dem du bezahlt hast.",
-  "jn.backSoon": "Was zurückkommt, steht hier, sobald es gebucht ist."
+  "jn.backSoon": "Was zurückkommt, steht hier, sobald es gebucht ist.",
+  "jn.notOpenPlain": "Hier ist noch nichts offen. Schau später wieder vorbei.",
+  "jn.opensUnnamed": "Sie öffnet Räume, die nur ihre Mitglieder sehen."
 }
