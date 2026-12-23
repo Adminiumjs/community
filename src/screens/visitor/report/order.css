@@ -6,6 +6,8 @@
 .com .or-outside { display: grid; grid-template-columns: minmax(0, 680px) minmax(0, 400px); gap: 32px 160px; align-items: start; }
 .com .or-outside > aside { position: sticky; top: 24px; }
 .com .or-form { display: flex; flex-direction: column; gap: 24px; }
+.com .or-box[rows="2"] { min-height: 76px; } .com .or-box[rows="3"] { min-height: 102px; } .com .or-box[rows="4"] { min-height: 128px; } .com .or-box[rows="5"] { min-height: 154px; }
+.com .or-live { display: flex; flex-direction: column; gap: 14px; } .com .or-live:empty { position: absolute; }
 .com .or-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
 .com .or-set { border: none; display: flex; flex-direction: column; }
 .com .or-set > legend { font-weight: 600; padding: 0; margin-bottom: 6px; }

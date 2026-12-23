@@ -74,7 +74,7 @@ export default function ReportSheet({ port, about, onClose }: ReportSheetProps) 
   return (
     <Sheet title={name === null ? t(plain) : t(named, { name: about.target === "card" ? name : first })} onClose={() => onClose(null)}>
       <OneOf name="reason" wide legend={t("or.in.what")} options={INSIDE.map((r) => ({ value: r, label: t(REASON[r]) }))} value={reason} onPick={setReason} />
-      <TextBox label={t("or.in.note")} aside={t("or.in.optional")} rows={2} maxLength={NOTE_MOST} value={note} onChange={(e) => setNote(e.target.value)} />
+      <TextBox className="or-box" label={t("or.in.note")} aside={t("or.in.optional")} rows={2} maxLength={NOTE_MOST} value={note} onChange={(e) => setNote(e.target.value)} />
       <p className="s mu">{t(names.length === 1 ? "or.in.seesOne" : "or.in.sees", { names: or(names, true) })}</p>
       {who?.team === true ? <p className="s mu">{t("or.in.team")}</p> : null}
       {error === null ? null : <Note tone="danger" icon="circle-alert" alert>{error}</Note>}

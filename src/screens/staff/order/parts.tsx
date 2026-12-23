@@ -69,7 +69,7 @@ export function LawOrRule({ value, rules, onChange }: { value: Draft; rules: Cas
 }
 export const Say = ({ label, value, onChange }: { label: ReactNode; value: string; onChange: (value: string) => void }) => {
   const { t } = useI18n();
-  return <TextBox label={label} rows={3} maxLength={REASON_MOST} placeholder={t("or.g.two")} value={value} onChange={(e) => onChange(e.target.value)} />;
+  return <TextBox className="or-box" label={label} rows={3} maxLength={REASON_MOST} placeholder={t("or.g.two")} value={value} onChange={(e) => onChange(e.target.value)} />;
 };
 
 export const Part = ({ title, children }: { title: ReactNode; children: ReactNode }) => (

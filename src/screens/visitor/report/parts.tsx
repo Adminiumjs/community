@@ -1,5 +1,5 @@
 /** Pieces of keeping order that more than one page draws. */
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 
 import { Radio } from "../../../components/ui.tsx";
 import type { Reason } from "../../../data/order/reporting.ts";
@@ -13,11 +13,13 @@ export const REASON: Record<Reason, MessageKey> = { illegal: "or.why.illegal", i
 /** One of a few, with the question over them. */
 export function OneOf<V extends string>({ name, legend, options, value, onPick, error = null, wide = false }: { name: string; legend: ReactNode; options: readonly { value: V; label: ReactNode; sub?: ReactNode }[]; value: V | null; onPick: (value: V) => void; error?: ReactNode; /** Two beside each other where there is room. */ wide?: boolean }) {
   const wrong = error !== null && error !== undefined;
+  // A sheet asks the same over a page that asks it too: each is a group of its own.
+  const group = `${name}${useId()}`;
   return (
     <fieldset className="or-set" aria-invalid={wrong ? true : undefined}>
       <legend>{legend}</legend>
       <div className={wide ? "or-reasons" : undefined}>
-        {options.map((o) => <Radio key={o.value} name={name} checked={o.value === value} onChange={() => onPick(o.value)} label={o.label} {...(o.sub === undefined ? {} : { sub: o.sub })} />)}
+        {options.map((o) => <Radio key={o.value} name={group} checked={o.value === value} onChange={() => onPick(o.value)} label={o.label} {...(o.sub === undefined ? {} : { sub: o.sub })} />)}
       </div>
       {wrong ? <p className="s b or-wrong" role="alert">{error}</p> : null}
     </fieldset>

@@ -97,7 +97,7 @@ function Order({ port, onClose }: { port: TeamPort; onClose: () => void }) {
     <Sheet title={t("or.l.order")} onClose={onClose} foot={<><Btn kind="primary" large busy={save.busy} disabled={link.trim() === "" && note.trim() === ""} onClick={() => void save.run(() => typeInOrder(port, { note, link }), (id) => goTeam("report", id))}>{t("or.p.start")}</Btn><Btn large onClick={onClose}>{t("rn.leaveIt")}</Btn></>}>
       <p className="or-big">{t("or.p.startSub")}</p>
       <TextField label={t("or.p.where")} value={link} maxLength={LINK_MOST} dir="auto" onChange={(e) => setLink(e.target.value)} />
-      <TextBox label={t("or.p.what")} rows={3} maxLength={NOTE_MOST} value={note} onChange={(e) => setNote(e.target.value)} />
+      <TextBox className="or-box" label={t("or.p.what")} rows={3} maxLength={NOTE_MOST} value={note} onChange={(e) => setNote(e.target.value)} />
       <p className="s mu">{t("or.p.real")}</p>
       {save.failed}
     </Sheet>

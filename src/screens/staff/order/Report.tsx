@@ -415,7 +415,7 @@ function Answer({ port, one }: { port: TeamPort; one: Case }) {
   const answered = text.trim() !== "";
   return (
     <>
-      <TextBox label={t("or.o.answer", { name })} rows={5} maxLength={REASON_MOST} placeholder={t("or.o.answerHint")} value={text} onChange={(e) => setText(e.target.value)} />
+      <TextBox className="or-box" label={t("or.o.answer", { name })} rows={5} maxLength={REASON_MOST} placeholder={t("or.o.answerHint")} value={text} onChange={(e) => setText(e.target.value)} />
       <div className="col" style={{ gap: 10 }}>
         <Btn kind="primary" large wide busy={busy === "right"} disabled={!answered || busy !== null} onClick={() => void run("right", () => answerObjection(port, one, true, text))}>{t(undo.what === "removed" || undo.what === "nothing" ? "or.o.rightOnly" : "or.o.right", { name })}</Btn>
         <Btn large wide busy={busy === "stays"} disabled={!answered || busy !== null} onClick={() => void run("stays", () => answerObjection(port, one, false, text))}>{t("or.o.stays")}</Btn>

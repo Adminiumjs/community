@@ -168,7 +168,7 @@ function Form({ port, standing, one, reportId, which, setWhich, start, name, onD
 function MoneyPart({ money, back, nothingPaid, wish, setWish, why, setWhy, name }: { money: Money; back: number | null; nothingPaid: boolean; wish: Wish; setWish: (wish: Wish) => void; why: string; setWhy: (why: string) => void; name: string }) {
   const { t } = useI18n();
   const f = useFormat();
-  const refund = <Radio name="money" checked={wish === "end_refund"} onChange={() => setWish("end_refund")} label={t("or.b.endBack", { sum: f.money(back ?? 0) })} />;
+  const refund = <Radio name="money" checked={wish === "end_refund"} onChange={() => setWish("end_refund")} label={<b className="b">{t("or.b.endBack", { sum: f.money(back ?? 0) })}</b>} />;
   return (
     <section className="col" style={{ gap: 12 }}>
       <h3 className="or-say">{t("or.b.money")}</h3>
@@ -176,9 +176,9 @@ function MoneyPart({ money, back, nothingPaid, wish, setWish, why, setWhy, name 
       <div className="col" style={{ gap: 4 }} role="radiogroup" aria-label={t("or.b.money")}>
         {nothingPaid ? null : wish === "end_refund" ? <div className="yellow" style={{ padding: "8px 16px" }}>{refund}</div> : refund}
         <Radio name="money" checked={wish === "end_no_refund"} onChange={() => setWish("end_no_refund")} label={t(nothingPaid ? "or.b.endNow" : "or.b.endNone")} sub={nothingPaid ? t("or.b.nothingPaid") : t("or.b.endNoneSub")} />
-        {wish === "end_no_refund" && !nothingPaid ? <div style={{ paddingInlineStart: 36 }}><TextBox label={t("or.b.whyNone")} rows={2} maxLength={500} value={why} hint={t("or.b.reads", { name })} onChange={(e) => setWhy(e.target.value)} /></div> : null}
+        {wish === "end_no_refund" && !nothingPaid ? <div style={{ paddingInlineStart: 36 }}><TextBox className="or-box" label={t("or.b.whyNone")} rows={2} maxLength={500} value={why} hint={t("or.b.reads", { name })} onChange={(e) => setWhy(e.target.value)} /></div> : null}
         <Radio name="money" checked={wish === "keep"} onChange={() => setWish("keep")} label={money.until === null ? t("or.b.runOut") : t("or.b.runOutOn", { day: f.day(money.until) })} sub={t("or.b.runOutSub", { name })} />
-        {wish === "keep" ? <div style={{ paddingInlineStart: 36 }}><TextBox label={t("or.b.whyKeep")} aside={t("or.in.optional")} rows={2} maxLength={500} value={why} hint={t("or.b.reads", { name })} onChange={(e) => setWhy(e.target.value)} /></div> : null}
+        {wish === "keep" ? <div style={{ paddingInlineStart: 36 }}><TextBox className="or-box" label={t("or.b.whyKeep")} aside={t("or.in.optional")} rows={2} maxLength={500} value={why} hint={t("or.b.reads", { name })} onChange={(e) => setWhy(e.target.value)} /></div> : null}
       </div>
     </section>
   );

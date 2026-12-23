@@ -51,7 +51,7 @@ export default function Reported({ port, me, spaces }: MemberScreenProps) {
         <p className="mu">{t("or.help.sub", { spaces: new Intl.ListFormat(undefined, { type: "conjunction" }).format(mine.map((s) => s.name)) })}</p>
       </div>
       {mine.length < 2 ? null : <Chips label={t("nav.spaces")} value={space} onPick={setSpace} options={[{ value: "", label: t("or.help.all") }, ...mine.map((s) => ({ value: s.id, label: s.name }))]} />}
-      <div className="col" role="status" style={{ gap: 14 }}>
+      <div className="or-live" role="status">
         {done.map(({ what, how }) =>
           how === "done" ? (
             <section key={what.id} className="yellow col" style={{ gap: 8 }}>
@@ -106,7 +106,7 @@ function Why({ port, what, onClose, onDone }: { port: MemberScreenProps["port"];
   return (
     <Sheet title={t("or.help.why")} onClose={onClose}>
       <OneOf name="quick" legend={what.by.name === null ? t("or.help.willRead") : t("or.help.reads", { name: firstOf(what) })} options={QUICK.map((q) => ({ value: q, label: t(WHY[q]) }))} value={quick} onPick={setQuick} />
-      <TextBox label={t(quick === null ? "or.help.own" : "or.help.more")} aside={t("or.in.optional")} rows={2} maxLength={WHY_MOST - 60} value={own} onChange={(e) => setOwn(e.target.value)} />
+      <TextBox className="or-box" label={t(quick === null ? "or.help.own" : "or.help.more")} aside={t("or.in.optional")} rows={2} maxLength={WHY_MOST - 60} value={own} onChange={(e) => setOwn(e.target.value)} />
       <p className="s mu">{t("or.help.notWho")}</p>
       {error === null ? null : <Note tone="danger" icon="circle-alert" alert>{error}</Note>}
       <Btn kind="primary" large wide busy={busy} disabled={why === ""} onClick={() => void send()}>{t("or.help.doHide")}</Btn>
@@ -136,7 +136,7 @@ function WrongOne({ port, what, names, onClose }: { port: MemberScreenProps["por
   return (
     <Sheet title={t("or.help.wrongTitle")} onClose={onClose}>
       <p className="or-big">{t("or.help.wrongSub")}</p>
-      <TextBox label={t("or.help.for", { names })} rows={2} maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} />
+      <TextBox className="or-box" label={t("or.help.for", { names })} rows={2} maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} />
       {error === null ? null : <Note tone="danger" icon="circle-alert" alert>{error}</Note>}
       <Btn kind="primary" large wide busy={busy} disabled={body.trim() === ""} onClick={() => void send()}>{t("or.help.tell")}</Btn>
     </Sheet>

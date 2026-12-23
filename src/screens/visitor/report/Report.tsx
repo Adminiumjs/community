@@ -79,7 +79,7 @@ export default function Report({ port, community, me }: MemberScreenProps) {
         <form className="or-form" noValidate onSubmit={(e) => void send(e)}>
           <TextField label={t("or.out.where")} hint={t("or.out.whereHint")} value={link} maxLength={LINK_MOST} dir="auto" error={error("link")} onChange={(e) => setLink(e.target.value)} />
           <OneOf name="kind" legend={t("or.out.what")} options={OUTSIDE.map((r) => ({ value: r, label: t(KIND[r]!) }))} value={reason} onPick={setReason} error={error("reason")} />
-          <TextBox label={t("or.out.happened")} rows={4} value={note} maxLength={NOTE_MOST} {...(intimate ? { aside: t("or.out.leaveOut"), hint: t("or.out.noDetails") } : {})} error={error("note")} onChange={(e) => setNote(e.target.value)} />
+          <TextBox className="or-box" label={t("or.out.happened")} rows={4} value={note} maxLength={NOTE_MOST} {...(intimate ? { aside: t("or.out.leaveOut"), hint: t("or.out.noDetails") } : {})} error={error("note")} onChange={(e) => setNote(e.target.value)} />
           <div className="or-pair">
             <TextField label={t("or.out.name")} aside={t("or.out.leaveOut")} autoComplete="name" value={name} maxLength={80} dir="auto" onChange={(e) => setName(e.target.value)} />
             <TextField label={t("or.out.email")} type="email" autoComplete="email" dir="ltr" value={email} maxLength={254} {...(intimate ? { aside: t("or.out.leaveOut") } : {})} hint={t(intimate ? "or.out.emailIntimate" : "or.out.emailHint")} error={error("email")} onChange={(e) => setEmail(e.target.value)} />

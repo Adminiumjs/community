@@ -130,8 +130,8 @@ function Objecting({ port, one, open: from, until, onSent }: { port: MemberPort;
   if (!open) return <Btn className="start" onClick={() => setOpen(true)}>{t("or.y.object")}</Btn>;
   return (
     <section className="col">
-      <h3 className="h3">{t("or.y.object")}</h3>
-      <TextBox label={t("or.y.wrong")} rows={4} maxLength={OBJECTION_MOST} value={text} hint={t("or.y.once", { day: f.dayYear(f.dayOf(until)) })} onChange={(e) => setText(e.target.value)} />
+      {from ? <h2 className="h3">{t("or.y.object")}</h2> : <h3 className="h3">{t("or.y.object")}</h3>}
+      <TextBox className="or-box" label={t("or.y.wrong")} rows={4} maxLength={OBJECTION_MOST} value={text} hint={t("or.y.once", { day: f.dayYear(f.dayOf(until)) })} onChange={(e) => setText(e.target.value)} />
       {error === null ? null : <Note tone="danger" icon="circle-alert" alert>{error}</Note>}
       <Btn kind="primary" className="start" busy={busy} disabled={text.trim() === ""} onClick={() => void send()}>{t("post.send")}</Btn>
     </section>
