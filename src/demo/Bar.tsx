@@ -96,8 +96,8 @@ function StoryStrip({ story }: { story: Story }) {
         <Btn icon="eye" kind="primary" onClick={() => void tellStory(story.id, other)}>{name === null ? w("demo.seeVisitor") : w("demo.see", { name: firstOf(name) })}</Btn>
         {later !== undefined && later > theWorld().now ? <Btn icon="clock" onClick={() => void skipTo(later)}>{w("demo.skip", { when: when(later) })}</Btn> : null}
         <Btn onClick={() => void tellStory(STORIES[(i + 1) % STORIES.length]!.id)}>{w("demo.next")}</Btn>
-        <IconBtn icon="x" label={w("demo.close")} onClick={() => stage.set({ story: null })} />
       </div>
+      <IconBtn icon="x" label={w("demo.close")} onClick={() => stage.set({ story: null })} />
     </section>
   );
 }

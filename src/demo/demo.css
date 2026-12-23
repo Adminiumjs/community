@@ -8,6 +8,7 @@
 .demo > .com.dm-top { position: sticky; top: 0; z-index: 30; }
 .demo > .com.dm-over { position: static; }
 .demo > .com:not(.dm) > .top { top: var(--demo-bar); }
+.demo > .com:not(.dm) [id] { scroll-margin-top: calc(var(--demo-bar) + 72px); }
 
 .dm-bar { display: flex; align-items: center; gap: 8px; height: var(--demo-bar); padding: 0 14px; background: #1c2321; color: #fff; }
 .com[data-theme="dark"] .dm-bar { background: #33403c; }
@@ -28,6 +29,7 @@
 .dm-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--border-strong); font-size: 16px; }
 .dm-code { flex-wrap: nowrap; }
 .dm-say { flex: 1 1 360px; min-width: 0; }
+.dm-say > b::after { content: ":"; }
 .dm-do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .dm-no { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; border-radius: 999px; background: var(--accent); color: var(--accent-fg); font: 600 15px/1 var(--font-heading); }
 
@@ -45,7 +47,8 @@
 @media (max-width: 599px) {
   .dm-bar { gap: 2px; padding: 0 6px; }
   .dm-mark, .dm-again > span, .dm-strip > .dm-no { display: none; }
-  .dm-say { flex-basis: 100%; font-size: 15px; line-height: 1.4; }
-  .dm-strip { gap: 8px; }
+  .dm-say { flex-basis: 0; font-size: 15px; line-height: 1.4; }
+  .dm-strip { gap: 8px; align-items: flex-start; }
+  .dm-do { order: 2; flex-basis: 100%; }
 }
 @media print { .demo > .com.dm { display: none; } }
