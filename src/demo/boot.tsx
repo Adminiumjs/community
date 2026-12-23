@@ -24,7 +24,7 @@ import { setTheme, stage, startOver, tellStory, useStage } from "./stage.ts";
 import { demoWord } from "./words.ts";
 
 /** The team's side comes when somebody first looks through the team's eyes. */
-const TeamApp = piece(() => import("../app/TeamApp.tsx").then((m) => ({ default: m.TeamApp })));
+const TeamApp = piece<object>(() => import("../app/TeamApp.tsx").then((m) => ({ default: m.TeamApp })));
 
 export function DemoRoot() {
   const { dir } = useI18n();

@@ -17,9 +17,12 @@ export const link = (label: string): string => `${LINK}${label}`;
 export const linked = (cell: Cell | undefined): string | null => (typeof cell === "string" && cell.startsWith(LINK) ? cell.slice(LINK.length) : null);
 
 /** A moment as it stands in a cell: the clock on the community's wall, or an instant; a day begins at midnight. */
+const instants = new Map<string, number>();
 export function instantOf(cell: Cell): number {
   const text = String(cell);
-  return Date.parse(text.includes("T") ? text : instantIn(text.slice(0, 10), text.slice(11, 16) || "00:00", (written as { zone: string }).zone));
+  let at = instants.get(text);
+  if (at === undefined) instants.set(text, (at = Date.parse(text.includes("T") ? text : instantIn(text.slice(0, 10), text.slice(11, 16) || "00:00", (written as { zone: string }).zone))));
+  return at;
 }
 
 export type Expr = number | string | Record<string, unknown>;
