@@ -58,6 +58,17 @@ const STATES: State[] = [
   ["withdraw-de", "withdraw", at(768, "dark", "de-DE")],
   ["team-today", "today?side=team&as=mara", WIDE],
   ["team-today-dark", "today?side=team&as=ben", DARK],
+  ["team-today-phone-de", "today?side=team&as=mara", at(390, "light", "de-DE")],
+  ["team-first-evening", "today?side=team&as=mara&empty", WIDE],
+  ["team-start-phone-dark-de", "start?side=team&as=mara", at(390, "dark", "de-DE")],
+  ["team-spaces", "spaces?side=team&as=ben", WIDE],
+  ["team-space-phone-de", "spaces/4?side=team&as=mara", at(390, "light", "de-DE")],
+  ["team-levels-de", "levels?side=team&as=mara", at(1280, "light", "de-DE")],
+  ["team-levels-phone", "levels?side=team&as=ben", PHONE],
+  ["team-level-dark", "levels/15?side=team&as=mara", DARK],
+  ["team-settings-de", "settings?side=team&as=mara", at(1280, "light", "de-DE")],
+  ["team-settings-looks-tablet", "settings/looks?side=team&as=mara", at(768)],
+  ["team-settings-ar", "settings/joining?side=team&as=mara", at(390, "dark", "ar-EG")],
   ["team-reports-tablet", "reports?side=team&as=ben", at(768)],
 ];
 
