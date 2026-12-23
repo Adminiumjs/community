@@ -272,10 +272,13 @@ describe.skipIf(why !== null)(`keeping order${why === null ? "" : `, skipped: ${
           const one = await caseOf(ben!, line!.rest);
           expect(await notYou(ben!.port, one)).toBeNull();
           expect(undoOf(one)).toEqual({ what: "words" });
-          const ends = await Promise.all([failed(answerObjection(ben!.port, one, true, "You are right.")), failed(answerObjection(at.owner.port, await caseOf(at.owner, line!.rest), false, "It stays."))]);
+          const same = await caseOf(at.owner, line!.rest);
+          const ends = await Promise.all([failed(answerObjection(ben!.port, one, true, "You are right.")), failed(answerObjection(at.owner.port, same, false, "It stays."))]);
           expect(ends.filter((e) => e === "went through"), JSON.stringify(ends)).toHaveLength(1);
           const after = (await readMine(writer!.port)).find((m) => m.id === mine!.id)!;
           expect(await state("posts", words["copied"]!)).toBe(after.objection!.state === "upheld" ? "shown" : "removed");
+          // Answered, it can't be answered once more.
+          expect(await failed(answerObjection(at.owner.port, await caseOf(at.owner, line!.rest), false, "On second thought."))).toBe("already");
           expect(after.objection!.answer).toMatch(/You are right\.|It stays\./);
         });
         it("whoever reads a decision the wrong way round is stopped by the six months", async () => {

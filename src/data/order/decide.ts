@@ -166,14 +166,12 @@ export function undoOf(one: Case): Undo {
 /** Closes the objection, and takes back what can be taken back. Closing comes first: of two answers one counts. */
 export async function answerObjection(port: TeamPort, one: Case, right: boolean, answer: string): Promise<void> {
   const objection = one.objection!;
-  if (objection.state === "open") {
-    try {
-      await port.update("objections", objection.id, { state: right ? "upheld" : "kept", answer: answer.trim().slice(0, REASON_MOST) }, "open");
-    } catch (error) {
-      if (statusOf(error) !== 409) throw error;
-      const [[now], named] = await Promise.all([port.rows("objections", { where: [{ column: "id", op: "eq", value: objection.id }], most: 1 }), readNamer(port)]);
-      throw new Already(named(now?.["by_user"]));
-    }
+  try {
+    await port.update("objections", objection.id, { state: right ? "upheld" : "kept", answer: answer.trim().slice(0, REASON_MOST) }, "open");
+  } catch (error) {
+    if (statusOf(error) !== 409) throw error;
+    const [[now], named] = await Promise.all([port.rows("objections", { where: [{ column: "id", op: "eq", value: objection.id }], most: 1 }), readNamer(port)]);
+    throw new Already(named(now?.["by_user"]));
   }
   if (right) await takeBack(port, one, answer);
 }
