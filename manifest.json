@@ -1273,6 +1273,17 @@
             }
           },
           {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "As a member",
+              "de-DE": "Als Mitglied"
+            },
+            "nullable": true,
+            "unique": true
+          },
+          {
             "ref": "name",
             "type": "text",
             "maxLength": 80,
@@ -2417,7 +2428,8 @@
                     "refused"
                   ]
                 },
-                "strict": true
+                "strict": true,
+                "clearOnBack": true
               }
             }
           },
@@ -2479,7 +2491,15 @@
               "refused",
               "left"
             ],
-            "refused": [],
+            "refused": [
+              {
+                "to": "applied",
+                "undo": true,
+                "clears": [
+                  "refusal_note"
+                ]
+              }
+            ],
             "active": [
               {
                 "to": "paused",
@@ -3115,6 +3135,28 @@
             "label": {
               "en-US": "Admission",
               "de-DE": "Aufnahme"
+            }
+          },
+          {
+            "ref": "person_id",
+            "type": "fk",
+            "references": "people",
+            "label": {
+              "en-US": "Person",
+              "de-DE": "Person",
+              "fr-FR": "Personne",
+              "da-DK": "Person",
+              "cs-CZ": "Osoba",
+              "ar-EG": "الشخص",
+              "zh-CN": "人员",
+              "zh-TW": "人員"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "admission_id",
+                "from": "person_id"
+              }
             }
           },
           {
@@ -7628,6 +7670,37 @@
             }
           },
           {
+            "ref": "words_from",
+            "type": "date",
+            "label": {
+              "en-US": "Words kept from",
+              "de-DE": "Worte behalten ab"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": {
+                  "addDays": {
+                    "date": "removed_at",
+                    "days": "state",
+                    "map": {
+                      "shown": 3650,
+                      "hidden": 3650,
+                      "removed": 0,
+                      "taken_back": 3650
+                    }
+                  }
+                },
+                "on": {
+                  "columns": [
+                    "state"
+                  ]
+                },
+                "strict": true
+              }
+            }
+          },
+          {
             "ref": "comments",
             "type": "int",
             "label": {
@@ -7997,7 +8070,24 @@
                 ]
               }
             ],
-            "removed": [],
+            "removed": [
+              {
+                "to": "shown",
+                "roles": [
+                  "by-decision"
+                ],
+                "requires": {
+                  "time": {
+                    "before": {
+                      "column": "removed_at",
+                      "plus": {
+                        "days": 360
+                      }
+                    }
+                  }
+                }
+              }
+            ],
             "taken_back": []
           },
           "lock": {
@@ -8008,7 +8098,8 @@
             ],
             "except": [
               "edited_at",
-              "removed_at"
+              "removed_at",
+              "words_from"
             ]
           },
           "children": {
@@ -8335,6 +8426,37 @@
             }
           },
           {
+            "ref": "words_from",
+            "type": "date",
+            "label": {
+              "en-US": "Words kept from",
+              "de-DE": "Worte behalten ab"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": {
+                  "addDays": {
+                    "date": "removed_at",
+                    "days": "state",
+                    "map": {
+                      "shown": 3650,
+                      "hidden": 3650,
+                      "removed": 0,
+                      "taken_back": 3650
+                    }
+                  }
+                },
+                "on": {
+                  "columns": [
+                    "state"
+                  ]
+                },
+                "strict": true
+              }
+            }
+          },
+          {
             "ref": "likes",
             "type": "int",
             "label": {
@@ -8527,7 +8649,24 @@
                 ]
               }
             ],
-            "removed": [],
+            "removed": [
+              {
+                "to": "shown",
+                "roles": [
+                  "by-decision"
+                ],
+                "requires": {
+                  "time": {
+                    "before": {
+                      "column": "removed_at",
+                      "plus": {
+                        "days": 360
+                      }
+                    }
+                  }
+                }
+              }
+            ],
             "taken_back": []
           },
           "lock": {
@@ -8538,7 +8677,8 @@
             ],
             "except": [
               "edited_at",
-              "removed_at"
+              "removed_at",
+              "words_from"
             ]
           },
           "children": {
@@ -9554,6 +9694,27 @@
                     "de-DE": "Das Team"
                   }
                 }
+              }
+            }
+          },
+          {
+            "ref": "waiting_since",
+            "type": "timestamptz",
+            "label": {
+              "en-US": "Waiting since",
+              "de-DE": "Wartet seit"
+            },
+            "nullable": true,
+            "rules": {
+              "stamp": {
+                "set": "now",
+                "on": {
+                  "column": "state",
+                  "values": [
+                    "waiting"
+                  ]
+                },
+                "strict": true
               }
             }
           }
@@ -11234,6 +11395,27 @@
             "nullable": true
           },
           {
+            "ref": "team_id",
+            "type": "fk",
+            "references": "team",
+            "label": {
+              "en-US": "Of the team",
+              "de-DE": "Aus dem Team"
+            },
+            "nullable": true,
+            "rules": {
+              "linkBy": {
+                "table": "team",
+                "on": [
+                  {
+                    "column": "person_id",
+                    "equals": "person_id"
+                  }
+                ]
+              }
+            }
+          },
+          {
             "ref": "admission_id",
             "type": "fk",
             "references": "admissions",
@@ -11953,6 +12135,10 @@
                     {
                       "column": "admission_id",
                       "isNull": false
+                    },
+                    {
+                      "column": "team_id",
+                      "isNull": true
                     }
                   ]
                 }
@@ -11968,6 +12154,10 @@
                     {
                       "column": "admission_id",
                       "isNull": false
+                    },
+                    {
+                      "column": "team_id",
+                      "isNull": true
                     }
                   ]
                 }
@@ -15225,6 +15415,7 @@
           ],
           "writableValues": {
             "state": [
+              "applied",
               "active",
               "refused"
             ]
@@ -15270,6 +15461,7 @@
             "state",
             "edited_at",
             "removed_at",
+            "words_from",
             "comments",
             "last_comment_at",
             "likes",
@@ -15341,6 +15533,7 @@
             "state",
             "edited_at",
             "removed_at",
+            "words_from",
             "likes",
             "reported",
             "post_author_id",
@@ -15420,7 +15613,12 @@
           },
           "writable": [
             "state",
-            "acted"
+            "acted",
+            "target",
+            "space_id",
+            "post_id",
+            "comment_id",
+            "profile_id"
           ]
         },
         "hides": {
@@ -15603,6 +15801,36 @@
           "via": "person_id"
         },
         {
+          "table": "admissions",
+          "column": "staff_note",
+          "holds": "details",
+          "via": "person_id"
+        },
+        {
+          "table": "admissions",
+          "column": "refusal_note",
+          "holds": "details",
+          "via": "person_id"
+        },
+        {
+          "table": "join_answers",
+          "column": "answer",
+          "holds": "details",
+          "via": "person_id"
+        },
+        {
+          "table": "threads",
+          "column": "subject",
+          "holds": "details",
+          "via": "person_id"
+        },
+        {
+          "table": "thread_messages",
+          "column": "body",
+          "holds": "details",
+          "via": "person_id"
+        },
+        {
           "table": "profiles",
           "column": "name",
           "holds": "name",
@@ -15705,6 +15933,50 @@
         "unit": "days",
         "from": [
           "created_at"
+        ]
+      },
+      "then": "delete"
+    },
+    {
+      "key": "not-let-in-answers",
+      "label": {
+        "en-US": "Answers of people who were not let in",
+        "de-DE": "Antworten von Leuten, die nicht aufgenommen wurden"
+      },
+      "tables": [
+        "join_answers"
+      ],
+      "person": {
+        "join_answers": "person_id"
+      },
+      "keep": {
+        "n": 90,
+        "unit": "days",
+        "from": [
+          "admission_id",
+          "refused_at"
+        ]
+      },
+      "then": "delete"
+    },
+    {
+      "key": "not-let-in-cards",
+      "label": {
+        "en-US": "Name cards of people who were not let in",
+        "de-DE": "Namenskarten von Leuten, die nicht aufgenommen wurden"
+      },
+      "tables": [
+        "profiles"
+      ],
+      "person": {
+        "profiles": "person_id"
+      },
+      "keep": {
+        "n": 90,
+        "unit": "days",
+        "from": [
+          "admission_id",
+          "refused_at"
         ]
       },
       "then": "delete"
@@ -15851,7 +16123,7 @@
         "n": 12,
         "unit": "months",
         "from": [
-          "removed_at"
+          "words_from"
         ]
       },
       "then": "empty",
@@ -15880,7 +16152,7 @@
         "n": 12,
         "unit": "months",
         "from": [
-          "removed_at"
+          "words_from"
         ]
       },
       "then": "empty",
@@ -15973,6 +16245,7 @@
         "weekly_on",
         "legal_profile",
         "contact_reports",
+        "report_days",
         "eu_on"
       ],
       "pictures": [
@@ -25218,7 +25491,7 @@
               "id": "button",
               "data": {
                 "label": "Open it",
-                "url": "{{staff_url}}reports"
+                "url": "{{staff_url}}reports/h-{{hide.id}}"
               }
             }
           ],
@@ -25249,7 +25522,7 @@
               "id": "button",
               "data": {
                 "label": "Öffnen",
-                "url": "{{staff_url}}reports"
+                "url": "{{staff_url}}reports/h-{{hide.id}}"
               }
             }
           ],

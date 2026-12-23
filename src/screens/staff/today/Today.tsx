@@ -152,7 +152,7 @@ function DecideBlock({ d }: { d: Decide }) {
         ))}
         {d.objections.map((o) => (
           <Line key={o.id} title={t(o.what === "banned" ? "rn.objBan" : o.what === "paused" ? "rn.objPause" : o.what === "warned" ? "rn.objWarn" : "rn.objOther", { name: o.name === null ? t("rn.noName") : firstName(o.name) })} sub={o.text === "" ? undefined : <span dir="auto" className="clamp" style={{ WebkitLineClamp: 3 }}>“{o.text}”</span>}
-            act={<Go className="btn" href={teamHref("reports")} onGo={() => goTeam("reports")}>{t("rn.readIt")}</Go>} />
+            act={<Go className="btn" href={teamHref("report", `o-${o.id}`)} onGo={() => goTeam("report", `o-${o.id}`)}>{t("rn.readIt")}</Go>} />
         ))}
       </ul>
     </Block>

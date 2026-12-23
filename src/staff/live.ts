@@ -90,9 +90,9 @@ export function liveTeam(config: StaffConfig, refreshToken: () => Promise<string
       return { rows: data.map(keyed), total: total ?? from + data.length };
     },
     create: async (table, values) => keyed((await send<{ data: Row }>(await path(table), "POST", { values })).data),
-    update: async (table, id, patch) => keyed((await send<{ data: Row }>(`${await path(table)}/${encodeURIComponent(id)}`, "PATCH", { values: patch })).data),
+    update: async (table, id, patch, from) => keyed((await send<{ data: Row }>(`${await path(table)}/${encodeURIComponent(id)}`, "PATCH", { values: patch, ...(from === undefined ? {} : { from }) })).data),
     remove: async (table, id) => {
-      await send(`${await path(table)}/${encodeURIComponent(id)}`, "DELETE");
+      await send(`${await path(table)}/${encodeURIComponent(id)}?confirm=true`, "DELETE");
     },
     upload: async (table, column, file, name) => (await transport.upload(file, { filename: name, connectionId: await transport.connection(), table: real(table), column })).file.id,
     file: async (id) => URL.createObjectURL((await transport.bytes(`/api/v1/files/${encodeURIComponent(id)}/content`)).blob),

@@ -32,18 +32,20 @@ export function ShotList({ port, shots, of, pictures }: { port: MemberPort; shot
           {shots.shots.map((s, i) => {
             const name = t("wr.pictureN", { n: i + 1, of: n });
             return (
-              <li key={s.key} className="tk-shot" role="group" aria-label={name}>
-                <div className="tk-thumb">{s.preview !== null ? <img src={s.preview} alt={name} /> : of !== undefined && s.value !== null ? <RowPicture port={port} file={{ ...of, fileId: s.value }} alt={name} /> : null}</div>
-                <div className="grow col" style={{ gap: 6 }}>
-                  <TextBox label={t("wr.describe")} placeholder={t("wr.describeFor")} rows={2} maxLength={PICTURE_WORDS} value={s.words} onChange={(e) => shots.describe(s.key, e.target.value)} />
-                  <div className="row wrap" style={{ gap: 4 }}>
-                    {n > 1 ? (
-                      <>
-                        <IconBtn className="tk-up" icon="chevron-down" label={t("wr.earlierN", { n: i + 1 })} disabled={i === 0} onClick={() => shots.move(s.key, -1)} />
-                        <IconBtn icon="chevron-down" label={t("wr.laterN", { n: i + 1 })} disabled={i === n - 1} onClick={() => shots.move(s.key, 1)} />
-                      </>
-                    ) : null}
-                    {again(s)}{out(s, i)}{state(s, i)}
+              <li key={s.key}>
+                <div className="tk-shot" role="group" aria-label={name}>
+                  <div className="tk-thumb">{s.preview !== null ? <img src={s.preview} alt={name} /> : of !== undefined && s.value !== null ? <RowPicture port={port} file={{ ...of, fileId: s.value }} alt={name} /> : null}</div>
+                  <div className="grow col" style={{ gap: 6 }}>
+                    <TextBox label={t("wr.describe")} placeholder={t("wr.describeFor")} rows={2} maxLength={PICTURE_WORDS} value={s.words} onChange={(e) => shots.describe(s.key, e.target.value)} />
+                    <div className="row wrap" style={{ gap: 4 }}>
+                      {n > 1 ? (
+                        <>
+                          <IconBtn className="tk-up" icon="chevron-down" label={t("wr.earlierN", { n: i + 1 })} disabled={i === 0} onClick={() => shots.move(s.key, -1)} />
+                          <IconBtn icon="chevron-down" label={t("wr.laterN", { n: i + 1 })} disabled={i === n - 1} onClick={() => shots.move(s.key, 1)} />
+                        </>
+                      ) : null}
+                      {again(s)}{out(s, i)}{state(s, i)}
+                    </div>
                   </div>
                 </div>
               </li>

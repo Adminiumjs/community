@@ -59,7 +59,7 @@ const TO: Partial<Record<OwnKind, string>> = {
   house_rules: page("house-rules"),
   message: page("messages/{{message.thread_id}}"),
   team_report: staff("reports/{{report.id}}"),
-  team_hidden: staff("reports"),
+  team_hidden: staff("reports/h-{{hide.id}}"),
   team_joining: staff("approve"),
   owner_banned: staff("today"),
   team_message: staff("messages/{{message.thread_id}}"),

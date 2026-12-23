@@ -85,7 +85,7 @@ export const ADMISSIONS: Table = table(
     text("refusal_note", 300, "A sentence to the person", { ...opt, rules: OPEN_WORDS }),
     // What the team remembers about somebody. On no page of the member; the copy of one's own data has it, as the law wants.
     text("staff_note", 1000, "Notes, only the team sees this", { ...opt, rules: { personal: true } }),
-    at("refused_at", "Not let in", { ...opt, rules: stampNow("state", ["refused"], { strict: true }) }),
+    at("refused_at", "Not let in", { ...opt, rules: stampNow("state", ["refused"], { strict: true, clearOnBack: true }) }),
     at("banned_at", "Banned", { ...opt, rules: stampNow("state", ["banned"], { strict: true }) }),
     at("left_at", "Left", { ...opt, rules: stampNow("state", ["left"], { strict: true }) }),
   ],
@@ -146,6 +146,7 @@ export const JOIN_ANSWERS: Table = table(
     id,
     createdAt,
     fk("admission_id", "admissions", "Admission"),
+    fk("person_id", "people", "Person", true, { rules: copied("admission_id", "person_id") }),
     fk("question_id", "join_questions", "Question"),
     text("question", 200, "As it was asked", { ...opt, rules: { ...OPEN_WORDS, ...copied("question_id", "question") } }),
     text("answer", 1000, "Answer", { rules: OPEN_WORDS }),
