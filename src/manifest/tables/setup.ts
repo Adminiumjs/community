@@ -94,6 +94,8 @@ export const HOUSE_RULES: Table = table(
     createdAt,
     int("version", "Version", { unique: true, rules: { sequence: { start: 1 } } }),
     longText("body", "The rules", { rules: OPEN_WORDS }),
+    // The first ones changed nothing: nobody is mailed about them.
+    int("again", "Changed before", { ...opt, rules: { formula: { if: [{ gt: ["version", 1] }, 1, 0] } } }),
     text("what_changed", 500, "What changed", { ...opt, rules: OPEN_WORDS }),
     date("from_on", "In force from", { ...opt, rules: { stamp: { set: "today", on: { column: "state", values: ["current"] } } } }),
     // Finds every admission by its own "all", for the mail. Never written.

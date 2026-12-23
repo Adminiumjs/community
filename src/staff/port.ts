@@ -45,6 +45,26 @@ export interface PageQuery extends Omit<RowsQuery, "most"> {
   limit?: number;
 }
 
+/**
+ * One question of many. Without `count` and `by`: rows, at most `most` (200). `count`: how many. `by`: how many for each value
+ * of a column. A `where` may name a column one link away: `person_id.standing`.
+ */
+export interface Question extends RowsQuery {
+  table: string;
+  count?: true;
+  by?: string;
+}
+export type Answer = { ok: true; rows: Row[]; n: number; by: Map<string, number> } | { ok: false };
+/** What stands between the community and its first visitor. */
+export interface Reach {
+  /** Adminium answers visitors at all. */
+  open: boolean;
+  /** The public address the links in e-mails are written on. */
+  address: string | null;
+  /** Adminium can send e-mails. */
+  mails: boolean;
+}
+
 /** A membership as Adminium itself knows it, never as the community's copy says. */
 export interface MoneyPanel {
   id: string;
@@ -90,6 +110,8 @@ export interface TeamPort {
   rows(table: string, query?: RowsQuery): Promise<Row[]>;
   /** One page of them, and how many there are in all. */
   page(table: string, query?: PageQuery): Promise<{ rows: Row[]; total: number }>;
+  /** Many small questions in one request, each answered for itself: one that fails leaves the others. */
+  ask<K extends string>(questions: Record<K, Question>): Promise<Record<K, Answer>>;
   create(table: string, values: Row): Promise<Row>;
   /** `from`: the state the page saw, needed for a move that takes one back (`undo` in `states.ts`). */
   update(table: string, id: string, patch: Row, from?: string): Promise<Row>;
@@ -110,6 +132,8 @@ export interface TeamPort {
   payments(): { on: boolean; online: boolean; services: string[] };
   /** Null for whoever may not know, as the team may not. */
   readiness(): Promise<Readiness | null>;
+  /** Whether people can reach the community; null for whoever may not know. */
+  reach(): Promise<Reach | null>;
   /** The sample people and posts: there or not, and putting them in or taking them out. */
   sample(): Promise<{ loaded: boolean }>;
   setSample(on: boolean): Promise<void>;

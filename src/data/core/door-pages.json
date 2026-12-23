@@ -11,6 +11,8 @@
   "join_answers": 100,
   "my_card": 100,
   "memberships": 100,
+  "withdrawals": 100,
+  "my_mails": 50,
   "membership_periods": 100,
   "membership_pauses": 100,
   "serious_requests": 100,

@@ -3,10 +3,12 @@ import { createSessionTransport, type StaffConfig } from "@adminiumjs/app-kit/st
 
 import type { LegalKind } from "../data/core/port.ts";
 import { APP_KEY } from "../surface-nav.ts";
-import type { Colleague, Condition, MoneyPanel, Row, RowsQuery, TableAction, TeamMe, TeamPort } from "./port.ts";
+import type { Answer, Colleague, Condition, MoneyPanel, Question, Row, RowsQuery, TableAction, TeamMe, TeamPort } from "./port.ts";
 
 /** Adminium's data route answers at most this many rows at once. */
 const PAGE = 200;
+/** And this many questions. */
+const AT_ONCE = 40;
 /** The longest list of keys asked about in one question. */
 const ASK = 100;
 
@@ -89,6 +91,34 @@ export function liveTeam(config: StaffConfig, refreshToken: () => Promise<string
       const { data, total } = await transport.port.list<Row>(table, { limit: Math.min(limit, PAGE), offset: from, order, count: true, ...asked(where, any) });
       return { rows: data.map(keyed), total: total ?? from + data.length };
     },
+    ask: async <K extends string>(questions: Record<K, Question>) => {
+      interface Result { rows?: Row[]; value?: number | string | null; items?: { key: unknown; value: number | string }[] }
+      const connectionId = await transport.connection();
+      const out: Record<string, Answer> = {};
+      const open: [string, Question][] = [];
+      for (const [key, q] of Object.entries<Question>(questions)) {
+        if (askedForNone(q.where ?? [])) out[key] = { ok: true, rows: [], n: 0, by: new Map() };
+        else open.push([key, q]);
+      }
+      for (let i = 0; i < open.length; i += AT_ONCE) {
+        const requests = open.slice(i, i + AT_ONCE).map(([instanceId, q]) => ({
+          instanceId,
+          descriptor: {
+            connectionId, source: { name: real(q.table) }, filters: [...(q.where ?? []), ...((q.any ?? []).length === 0 ? [] : [{ or: q.any }])],
+            ...(q.by !== undefined ? { shape: "categorical", groupBy: [q.by], aggregations: [{ fn: "count", alias: "n" }], limit: 1000 }
+              : q.count === true ? { shape: "single-metric", aggregations: [{ fn: "count", alias: "n" }] }
+              : { shape: "record-list", limit: Math.min(q.most ?? PAGE, PAGE), orderBy: (q.order ?? "id.asc").split(",").map((o) => ({ column: o.split(".")[0], dir: o.split(".")[1] ?? "asc" })) }),
+          },
+        }));
+        // Adminium keeps an answer for half a minute, by its `params` too: every look is a new one.
+        const { results } = await send<{ results: Record<string, { ok: true; result: Result } | { ok: false }> }>("/api/v1/widget-data/batch", "POST", { requests, params: { asked: Date.now() } });
+        for (const { instanceId } of requests) {
+          const said = results[instanceId];
+          out[instanceId] = said?.ok !== true ? { ok: false } : { ok: true, rows: (said.result.rows ?? []).map(keyed), n: Number(said.result.value ?? 0), by: new Map((said.result.items ?? []).map((x) => [String(x.key), Number(x.value)])) };
+        }
+      }
+      return out as Record<K, Answer>;
+    },
     create: async (table, values) => keyed((await send<{ data: Row }>(await path(table), "POST", { values })).data),
     update: async (table, id, patch, from) => keyed((await send<{ data: Row }>(`${await path(table)}/${encodeURIComponent(id)}`, "PATCH", { values: patch, ...(from === undefined ? {} : { from }) })).data),
     remove: async (table, id) => {
@@ -136,6 +166,18 @@ export function liveTeam(config: StaffConfig, refreshToken: () => Promise<string
           legal: texts.kinds.map((k) => ({ kind: k.kind, published: k.published !== null })),
           selling: sold.tables.some(({ settings: s }) => s.connectionId === connection && s.appKey === APP_KEY && s.enabled),
         };
+      } catch (error) {
+        if ((error as { status?: number }).status === 403) return null;
+        throw error;
+      }
+    },
+    reach: async () => {
+      try {
+        const [api, { data: mail }] = await Promise.all([
+          transport.get<{ enabled: boolean; registered: boolean }>("/api/v1/public-api"),
+          transport.get<{ data: { configured: boolean; publicOrigin: string | null } }>("/api/v1/settings/email"),
+        ]);
+        return { open: api.enabled && api.registered, address: mail.publicOrigin, mails: mail.configured };
       } catch (error) {
         if ((error as { status?: number }).status === 403) return null;
         throw error;

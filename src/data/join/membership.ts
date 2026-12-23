@@ -28,7 +28,7 @@ export interface Held {
 }
 
 const KINDS = ["period", "difference", "fee", "trial"] as const;
-const periodOf = (r: Row): PaidPeriod => ({ id: String(r["id"]), ref: str(r["ref"]), level: str(r["level_name"]) ?? "", kind: KINDS.find((k) => k === r["kind"]) ?? "period", from: String(r["starts_on"]).slice(0, 10), to: String(r["ends_on"]).slice(0, 10), amount: num(r["amount"]) ?? 0, due: num(r["due"]) ?? 0, state: str(r["state"]) ?? "" });
+export const periodOf = (r: Row): PaidPeriod => ({ id: String(r["id"]), ref: str(r["ref"]), level: str(r["level_name"]) ?? "", kind: KINDS.find((k) => k === r["kind"]) ?? "period", from: String(r["starts_on"]).slice(0, 10), to: String(r["ends_on"]).slice(0, 10), amount: num(r["amount"]) ?? 0, due: num(r["due"]) ?? 0, state: str(r["state"]) ?? "" });
 
 /** The most wanted first: what runs, what waits to begin, a sign-up still open, what ended last. */
 const RANK: Record<PublicMembership["status"], number> = { active: 0, trialing: 0, past_due: 0, cancelling: 0, paused: 1, lapsed: 1, scheduled: 2, pending: 3, ended: 4 };

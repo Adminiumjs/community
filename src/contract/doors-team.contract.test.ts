@@ -166,7 +166,6 @@ describe.skipIf(why !== null)(`what the team may${why === null ? "" : `, skipped
         expect(await at.row("events", event["id"])).toMatchObject({ coming: 1, waiting: 1 });
         // No room yet, whoever asks for it.
         await refused(ben!, "PATCH", "event_replies", waiting["id"], { state: "coming" });
-        await refused(ben!, "PATCH", "event_replies", yes["id"], { state: "not_coming" });
         await refused(ben!, "PATCH", "event_replies", waiting["id"], { person_id: member.id });
         await refused(ben!, "PATCH", "event_replies", waiting["id"], { said_by: "team" });
         await refused(ben!, "POST", "event_replies", null, { space_id: open, event_id: event["id"], person_id: member.id });
@@ -181,6 +180,9 @@ describe.skipIf(why !== null)(`what the team may${why === null ? "" : `, skipped
         await at.later(at.now() + 3 * MINUTE);
         await new Promise((r) => setTimeout(r, 2500));
         expect(await at.told(waits, "event_place")).toBe(1);
+        // The place of somebody banned is free again; a yes in somebody's name there is not.
+        await at.set("event_replies", yes["id"], { state: "not_coming" }, ben!.caller);
+        await refused(ben!, "PATCH", "event_replies", yes["id"], { state: "coming" });
       });
       it("reads a long list a page at a time, narrowed by the server", async () => {
         const [a, b] = [await ben!.port.page("people", { order: "id.asc", limit: 2 }), await ben!.port.page("people", { order: "id.asc", limit: 2, offset: 2 })];

@@ -1,5 +1,5 @@
 /** The members' side: the frame, the screen on show, the toast. Each screen is a chunk of its own, named in `routes/`. */
-import { lazy, Suspense, useEffect, type ComponentType, type CSSProperties } from "react";
+import { Suspense, useEffect, type ComponentType, type CSSProperties } from "react";
 
 import { Shell } from "../components/Shell.tsx";
 import { Loading, Nothing, Offline } from "../components/States.tsx";
@@ -8,9 +8,11 @@ import { isIn, type Me } from "../data/core/community.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { FormatProvider } from "../i18n/useFormat.tsx";
 import { heldAccent } from "../lib/accent.ts";
+import { piece } from "../lib/pieces.tsx";
 import { app, go, refresh, signInThen, useApp } from "../state/app.ts";
 import { useStay } from "../state/useStay.ts";
 import type { MemberView } from "../surface-nav.ts";
+import { Caught } from "./Caught.tsx";
 import { MEMBER as JOIN } from "./routes/join.ts";
 import { MEMBER as ORDER } from "./routes/order.ts";
 import { MEMBER as PEOPLE } from "./routes/people.ts";
@@ -20,7 +22,7 @@ import type { MemberRoutes, MemberScreenProps, MemberSlot } from "./screens.ts";
 import SignIn from "./SignIn.tsx";
 
 export const ROUTES: MemberRoutes = { ...JOIN, ...TALK, ...RUN, ...PEOPLE, ...ORDER };
-const SCREENS = Object.fromEntries(Object.entries(ROUTES).map(([slot, load]) => [slot, lazy(load)])) as Partial<Record<MemberSlot, ComponentType<MemberScreenProps>>>;
+const SCREENS = Object.fromEntries(Object.entries(ROUTES).map(([slot, load]) => [slot, piece(load)])) as Partial<Record<MemberSlot, ComponentType<MemberScreenProps>>>;
 
 /** Open to everybody. */
 export const OPEN: ReadonlySet<MemberView> = new Set(["levels", "join", "signin", "cancel", "withdraw", "legal", "houserules", "report"]);
@@ -87,9 +89,11 @@ export function MemberApp() {
           ) : Screen === undefined ? (
             <NotFound />
           ) : (
-            <Suspense fallback={<Loading />}>
-              <Screen port={port} community={community} me={me} spaces={spaces} rest={rest} />
-            </Suspense>
+            <Caught at={`${view}/${rest ?? ""}`} page={(said) => <><h1 className="vh">{community.name}</h1>{said}</>}>
+              <Suspense fallback={<Loading />}>
+                <Screen port={port} community={community} me={me} spaces={spaces} rest={rest} />
+              </Suspense>
+            </Caught>
           )}
         </Shell>
         <div role="status" aria-live="polite">{toast !== null ? <div className="toast">{toast}</div> : null}</div>
