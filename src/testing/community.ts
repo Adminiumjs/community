@@ -48,6 +48,8 @@ export interface Person {
   client: PublicClient;
   /** Any request with this browser's key and sign-in. */
   ask<T = unknown>(method: string, path: string, body?: unknown, more?: Record<string, string>): Promise<{ status: number; code: string | undefined; body: T; bytes: Buffer }>;
+  /** What their browser gets for the address of a picture or a film, in the same tab: no key goes along, only the tab's cookies. */
+  loads: (address: string, headers?: Record<string, string>) => Promise<{ status: number; bytes: Buffer }>;
 }
 export interface Staff { caller: Caller; id: string; port: TeamPort }
 
@@ -172,6 +174,10 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}, 
         }
         return { status: res.status, code: (parsed as { error?: { code?: string } } | null)?.error?.code, body: parsed as never, bytes };
       },
+      loads: async (address, headers = {}) => {
+        const res = await go(new URL(address, base).href, { headers });
+        return { status: res.status, bytes: Buffer.from(await res.arrayBuffer()) };
+      },
     };
     return person;
   };
@@ -244,8 +250,8 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}, 
       try {
         const [link] = await person.client.pictureLinks(DOORS[name], column, [id]);
         if (link === undefined) return false;
-        const got = await fetch(new URL(link.small, base));
-        return got.status === 200 && (await got.arrayBuffer()).byteLength > 0;
+        const got = await person.loads(link.small);
+        return got.status === 200 && got.bytes.length > 0;
       } catch (error) {
         if ((error as { status?: number }).status !== 429) return false;
         if (n > 3) throw error;

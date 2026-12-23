@@ -43,6 +43,7 @@ describe.skipIf(why !== null)(`what Adminium keeps to${why === null ? "" : `, sk
         expect(reasonOf(await at.buys(asks!, level!).catch((error: unknown) => error))).toBe("not-admitted");
         expect(await at.rows("memberships")).toEqual([]);
         await letIn(asks!);
+        await letIn(yearly!);
         await at.buys(asks!, level!);
         expect((await mine(asks!)).status).toBe("active");
       });
@@ -52,14 +53,13 @@ describe.skipIf(why !== null)(`what Adminium keeps to${why === null ? "" : `, sk
         const film = await at.upload("library_items", "film", FILM, "a.mp4");
         const item = await at.make("library_items", { space_id: paid, collection_id: collection["id"], title: "Light", kind: "film", film, published_at: at.iso(at.now() - MINUTE) });
         const id = String(item["id"]);
-        const url = new URL(await asks!.port.film(id, "film"), at.base);
-        const got = await fetch(url, { headers: { range: "bytes=0-15" } });
-        expect([got.status, (await got.arrayBuffer()).byteLength]).toEqual([206, 16]);
-        await letIn(yearly!);
+        const url = await asks!.port.film(id, "film");
+        const got = await asks!.loads(url, { range: "bytes=0-15" });
+        expect([got.status, got.bytes.length]).toEqual([206, 16]);
         expect(await yearly!.port.film(id, "film").then(() => "plays", () => "no")).toBe("no");
         // Paused or put out, the link they had stops with it.
         await at.decide(asks!, "banned", { money: "keep" });
-        expect((await fetch(url, { headers: { range: "bytes=0-15" } })).status).toBeGreaterThanOrEqual(400);
+        expect((await asks!.loads(url, { range: "bytes=0-15" })).status).toBeGreaterThanOrEqual(400);
       });
 
       it("twenty posts an hour, and the page can say until when", async () => {
