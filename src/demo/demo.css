@@ -47,11 +47,16 @@
 .dm-both { display: flex; flex-wrap: wrap; gap: 8px; }
 .dm-both .btn[aria-current] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 
+/* No room for all in one line: the way out stays beside the words, what to press comes under them. */
+@media (max-width: 1023px) {
+  .dm-strip:not(.dm-code) { align-items: flex-start; }
+  .dm-say { flex-basis: 0; }
+  .dm-do { order: 2; flex-basis: 100%; }
+}
 @media (max-width: 599px) {
   .dm-bar { gap: 2px; padding: 0 6px; }
   .dm-mark, .dm-again > span, .dm-strip > .dm-no { display: none; }
-  .dm-say { flex-basis: 0; font-size: 15px; line-height: 1.4; }
-  .dm-strip { gap: 8px; align-items: flex-start; }
-  .dm-do { order: 2; flex-basis: 100%; }
+  .dm-say { font-size: 15px; line-height: 1.4; }
+  .dm-strip { gap: 8px; }
 }
 @media print { .demo > .com.dm { display: none; } }
