@@ -139,3 +139,12 @@ export function formatFor(locale: string, zone: string, currency: string): Forma
     count: (n, unit) => new Intl.NumberFormat(latin(locale), { style: "unit", unit, unitDisplay: "long" }).format(n),
   };
 }
+/** A person's clock as it was written down, or null where no browser knows it: a member writes that text, and a page must not fall over it. */
+export function zoneOr(zone: string | null): string | null {
+  if (zone === null) return null;
+  try {
+    return new Intl.DateTimeFormat("en", { timeZone: zone }) && zone;
+  } catch {
+    return null;
+  }
+}

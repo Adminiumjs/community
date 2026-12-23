@@ -2,7 +2,7 @@
  * Events as the team keeps them: a draft, on, moved, cancelled, and over by the clock. Who said yes, who waits for a place,
  * and what to tell them.
  */
-import { addDays, dayIn, instantIn, timeIn } from "../../i18n/format.ts";
+import { addDays, dayIn, instantIn, timeIn, zoneOr } from "../../i18n/format.ts";
 import type { TeamPort } from "../../staff/port.ts";
 import { idOf, num, str, yes, type Row } from "../core/rows.ts";
 import { endOf, startOf } from "../talk/events.ts";
@@ -147,7 +147,7 @@ export const lacksLink = (e: Row, now: number): boolean => e["where_kind"] !== "
 export async function readZones(port: TeamPort): Promise<string[]> {
   const { rows } = await port.page("people", { where: [{ column: "time_zone", op: "not_null" }], order: "seen_at.desc,id.asc", limit: 200 });
   const counts = new Map<string, number>();
-  for (const zone of rows.map((r) => str(r["time_zone"]))) if (zone !== null && zone !== port.zone()) counts.set(zone, (counts.get(zone) ?? 0) + 1);
+  for (const zone of rows.map((r) => zoneOr(str(r["time_zone"])))) if (zone !== null && zone !== port.zone()) counts.set(zone, (counts.get(zone) ?? 0) + 1);
   return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 3).map(([zone]) => zone);
 }
 /** "New York", of "America/New_York". */
