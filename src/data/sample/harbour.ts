@@ -86,12 +86,12 @@ export function sampleRows(days = 0): Rows {
   add("invitations", { created_at: `${data.house.from} 18:10`, label: "The evening class", code: "FERRYDRAWS", uses_most: 30, state: "active" }, "invitation:1");
   add("join_questions", { question: data.question, required: false, position: 1 }, "question:1");
 
-  // ── levels ── The year's price is a level of its own, and waits for Adminium to know its notice.
+  // ── levels ── The year's price is a level of its own.
   const priced = data.levels.filter((l) => l.price > 0);
   const LEVELS = [...priced.map((l) => ({ ...l, key: l.id, period: "month", amount: l.price })), ...priced.filter((l) => l.year !== undefined).map((l) => ({ ...l, key: `${l.id}-year`, period: "year", amount: l.year! }))];
   LEVELS.forEach((l, i) => {
     const year = l.period === "year";
-    add("levels", { created_at: on("2026-11-21 10:00"), name: l.name, description: l.words, price: euros(l.amount), currency: settings.currency, period: l.period, trial_days: !year && (l.trial ?? 0) > 0 ? l.trial : undefined, minimum_periods: year ? 1 : undefined, notice_months: year ? 1 : undefined, pause_on: !year, pauses_a_year: year ? undefined : 1, pause_min_periods: year ? undefined : 1, pause_max_periods: year ? undefined : 3, on_shop: !year, active: true, sort: i + 1 }, `level:${l.key}`);
+    add("levels", { created_at: on("2026-11-21 10:00"), name: l.name, description: l.words, price: euros(l.amount), currency: settings.currency, period: l.period, trial_days: !year && (l.trial ?? 0) > 0 ? l.trial : undefined, minimum_periods: year ? 1 : undefined, notice_months: year ? 1 : undefined, pause_on: !year, pauses_a_year: year ? undefined : 1, pause_min_periods: year ? undefined : 1, pause_max_periods: year ? undefined : 3, on_shop: true, active: true, sort: i + 1 }, `level:${l.key}`);
     add("offer_copies", { created_at: on("2026-11-21 10:00"), level_id: link(`level:${l.key}`), name: l.name, text: l.words, price: euros(l.amount), currency: settings.currency, period: l.period, notice_months: year ? 1 : undefined, opens: l.spaces.map((s) => data.spaces.find((x) => x.id === s)!.name).join(", "), from_at: on("2026-11-21 10:00") }, `offer:${l.key}`);
     for (const s of l.spaces.filter((id) => data.spaces.find((x) => x.id === id)!.access === "levels")) add("level_spaces", { level_id: link(`level:${l.key}`), space_id: space(s) });
   });

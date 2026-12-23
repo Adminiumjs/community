@@ -1,7 +1,4 @@
-/**
- * One search over everything somebody may open. It waits for Adminium to search a list for a member (`manifest/waits.ts`);
- * until that is in, nobody is led here, and the address says so.
- */
+/** One search over everything somebody may open: Adminium looks, at the doors and with the gates of the lists themselves. */
 import { useState, type FormEvent } from "react";
 
 import { hrefOf } from "../../../app/address.ts";

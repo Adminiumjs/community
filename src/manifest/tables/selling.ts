@@ -52,7 +52,7 @@ export const LEVELS: Table = table(
     int("trial_notice_hours", "Say that the trial ends (hours before)", { default: 72, rules: { validation: { min: 24, max: 336 } } }),
     money("joining_fee", "Joining fee", { ...opt, rules: { validation: { min: 0.01 } } }),
     int("minimum_periods", "Minimum term (periods)", { ...opt, rules: { validation: { min: 1, max: 60 } } }),
-    // How long after a cancel a renewed year still runs. The money of it waits for Adminium (`waits.ts`).
+    // How long after a cancel a renewed year still runs. The unused part of what was paid goes back that day.
     int("notice_months", "Notice after the first term (months)", { ...opt, rules: { validation: { min: 1, max: 3 } } }),
     int("max_periods", "Ends after (periods)", { ...opt, rules: { validation: { min: 1, max: 120 } } }),
     // What the whole minimum term comes to, said beside the price.
@@ -145,7 +145,7 @@ export const MEMBERSHIPS_TABLE: Table = table(
     at("let_run_at", "Left as it is since", { ...opt, rules: { stamp: { set: "now", on: { columns: ["let_run"] } } } }),
     { ...createdAt, ref: "joined_at", label: l("Joined") },
     at("ending_at", "Cancelled on", { ...opt, rules: stampNow("status", ["ending"]) }),
-    // The day it ends, once Adminium works out a notice (`waits.ts`); empty: with the paid period.
+    // The day it ends, as Adminium works it out from the notice; empty: with the paid period.
     at("ends_at", "Ends", opt),
     at("ended_at", "Ended", { ...opt, rules: stampNow("status", ["ended", "lapsed"]) }),
     // The offer as it was sold: copied when the membership starts, never again.

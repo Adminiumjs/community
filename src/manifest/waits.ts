@@ -16,6 +16,3 @@ export const WAITS = {
   trialStart: { what: "Free days that begin after the fourteen days, for somebody who did not ask to start now", untilThen: "Free days begin at once for everybody, and the page says so with the true dates", goesInto: ["memberships.ts: member.startsAt, once a trial follows it", "src/data/core/first-days.ts"] },
   withdrawnAt: { what: "The moment somebody withdrew, on the membership itself (`member.withdrawnAt`), also when the payment service is away", untilThen: "The page writes a row of its own right before it withdraws, and the e-mail hangs on that row", goesInto: ["memberships.ts: the mapping, to `withdrew_at`", "tables/selling.ts: `withdrew_at` without its rollup over `withdrawals`, which then goes"] },
 } satisfies Record<string, Waits>;
-export type Waiting = keyof typeof WAITS;
-/** Whether a feature waits: pages ask this before they offer it. */
-export const waits = (what: Waiting): boolean => what in WAITS;

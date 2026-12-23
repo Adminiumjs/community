@@ -131,6 +131,8 @@ describe("one's membership", () => {
   it("changes to a dearer level at once, for the sum Adminium says", async () => {
     await open("membership", "jonas");
     await press(control(main(), "Change level"));
+    await press(field(main(), /^Studio, €49/));
+    await press(control(main(), "Go on"));
     says("Change to Studio");
     says("Today€14.51");
     says("Then €49.00 on Thu 28 Jan, and each month until you cancel.");
@@ -141,6 +143,8 @@ describe("one's membership", () => {
   it("changes to a cheaper one with the next payment, and back again", async () => {
     await open("membership", "noor");
     await press(control(main(), "Change level"));
+    await press(field(main(), /^Harbour, €19/));
+    await press(control(main(), "Go on"));
     says("From Sat 6 Feb€19.00");
     await press(control(main(), "Change to Harbour"));
     says("From Sat 6 Feb you are on Harbour, €19.00 a month.");

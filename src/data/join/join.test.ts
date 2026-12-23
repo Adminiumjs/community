@@ -30,7 +30,7 @@ describe("the shop", () => {
   it("names the levels with what each opens, and the price of today", async () => {
     const w = new World();
     const shop = await readShop(withMoney({ world: w }));
-    expect(shop.levels.map((l) => [l.name, l.price, l.period, l.trialDays, l.opens.map((s) => s.name)])).toEqual([["Harbour", 19, "month", 7, ["Feedback", "Recordings"]], ["Studio", 49, "month", 0, ["Feedback", "Recordings", "Studio Rounds"]]]);
+    expect(shop.levels.map((l) => [l.name, l.price, l.period, l.trialDays, l.opens.map((s) => s.name)])).toEqual([["Harbour", 19, "month", 7, ["Feedback", "Recordings"]], ["Studio", 49, "month", 0, ["Feedback", "Recordings", "Studio Rounds"]], ["Harbour", 190, "year", 0, ["Feedback", "Recordings"]]]);
     expect(shop.free.map((s) => s.name)).toEqual(["Hello", "The Pier", "Announcements"]);
     expect(shop.way).toBe("provider");
     // What a list was loaded with does not count where Adminium charges something else.
@@ -181,7 +181,7 @@ describe("ordering", () => {
       less.port.legal = async () => ({ version, texts: { ...texts, [kind]: undefined } });
       expect((await order(less.port, less.what)).to).toBe("texts");
       const shop = await readShop(less.port);
-      expect(shop.levels.map((l) => noOrder(shop, l))).toEqual(["texts", "texts"]);
+      expect(shop.levels.map((l) => noOrder(shop, l))).toEqual(["texts", "texts", "texts"]);
     }
     const w = new World();
     w.rows.set("level_spaces", []);
