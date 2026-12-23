@@ -430,7 +430,7 @@
   "rn.oneMessage": "Někdo napsal týmu.",
   "rn.someMessages": "Týmu napsalo víc lidí.",
   "rn.readThem": "Přečíst",
-  "rn.noVisit": "Bez návštěvy, dní: {days}.",
+  "rn.noVisit": "Bez návštěvy déle než {days} dnů.",
   "rn.seeWho": "Zobrazit kdo",
   "rn.startLeft": "Ze seznamu pro začátek ještě zbývá: {n}",
   "rn.startLeftOne": "Ze seznamu pro začátek zbývá jedna věc",

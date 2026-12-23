@@ -108,7 +108,7 @@
   "pe.s.until": "do {day}",
   "pe.s.openUntil": "otevřeno do {day}",
   "pe.s.moneyOpen": "{day}, peníze nevyřízené",
-  "pe.quietSub": "Bez návštěvy, dní: {days}. Jedna milá věta zmůže víc než tři e-maily.",
+  "pe.quietSub": "Bez návštěvy déle než {days} dnů. Jedna milá věta zmůže víc než tři e-maily.",
   "pe.nOf": "{n} z {total}.",
   "pe.needsFirst": "Co vás potřebuje, je nahoře.",
   "pe.searchQuicker": "Hledat je rychlejší než listovat.",

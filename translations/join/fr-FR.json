@@ -153,7 +153,7 @@
   "jn.takeBackAsk": "Retirer votre demande ?",
   "jn.takeBackSub": "Votre demande et votre compte sont supprimés, avec votre nom, votre adresse e-mail et vos réponses. Vous pourrez refaire une demande plus tard.",
   "jn.deleteAll": "Tout supprimer",
-  "jn.keepIt": "La garder",
+  "jn.keepIt": "Garder",
   "jn.firstEnd": "Un abonnement est encore en cours. Mettez-y fin d'abord, sous « Votre abonnement ».",
   "jn.gone": "Votre compte est supprimé.",
   "jn.youLeft": "Vous avez quitté {name}",
