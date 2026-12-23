@@ -89,3 +89,6 @@
   .com .rn-sell, .com .rn-ten, .com .rn-parts { grid-template-columns: minmax(0, 1fr); }
   .com .rn-free, .com .rn-level h2 { font-size: 28px; }
 }
+.com .rn-row { width: 100%; min-height: 68px; padding: 8px 0; gap: 16px; background: none; border-inline: none; border-bottom: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.com .rn-row:hover .rn-name { text-decoration: underline; }
+.com .rn-whole img { width: 100%; border-radius: 4px; }
