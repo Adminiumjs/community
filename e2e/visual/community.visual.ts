@@ -47,6 +47,7 @@ const STATES: State[] = [
   ["card-phone-dark", "members/{card:noor}?as=jonas", at(390, "dark")],
   ["replies", "replies?as=jonas", WIDE],
   ["members-phone", "members?as=jonas", PHONE],
+  ["search", "search?as=jonas", WIDE],
   // The other two looks.
   ["home-soft", "?as=jonas&look=soft", WIDE],
   ["home-soft-phone-dark", "?as=jonas&look=soft", at(390, "dark")],
@@ -83,6 +84,7 @@ const STATES: State[] = [
   ["team-levels-phone", "levels?side=team&as=ben", PHONE],
   ["team-level-dark", "levels/{level:harbour}?side=team&as=mara", DARK],
   ["team-settings-de", "settings?side=team&as=mara", at(1280, "light", "de-DE")],
+  ["team-settings-mail-phone-de", "settings/mail?side=team&as=mara", at(390, "light", "de-DE")],
   ["team-settings-looks-tablet", "settings/looks?side=team&as=mara", at(768)],
   ["team-settings-ar", "settings/joining?side=team&as=mara", at(390, "dark", "ar-EG")],
   ["team-members", "members?side=team&as=mara", WIDE],
