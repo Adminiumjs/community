@@ -8,7 +8,8 @@ import { Btn, Find, Go, TextBox, TextField } from "../../../components/ui.tsx";
 import { findThings, type Case, type Decided, type Found, type Ref, type Someone, type Thing } from "../../../data/order/cases.ts";
 import { REASON_MOST, RULE_MOST, type Ground } from "../../../data/order/decide.ts";
 import type { MessageKey } from "../../../i18n/en.ts";
-import { useI18n } from "../../../i18n/index.tsx";
+import { inTheirs, speak, useI18n } from "../../../i18n/index.tsx";
+import { apart } from "../../../i18n/word.ts";
 import { useFormat } from "../../../i18n/useFormat.tsx";
 import type { TeamPort } from "../../../staff/port.ts";
 import { goTeam } from "../../../staff/state.ts";
@@ -83,7 +84,7 @@ export const Part = ({ title, children }: { title: ReactNode; children: ReactNod
 
 /** Looking for a post, an answer or a card: by words, or by its link. */
 export function FindSheet({ port, title, start = "", onPick, onClose }: { port: TeamPort; title: string; start?: string; onPick: (found: Found) => void; onClose: () => void }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const f = useFormat();
   const titleOf = useTitleOf();
   const [asked, setAsked] = useState(start);
@@ -97,7 +98,7 @@ export function FindSheet({ port, title, start = "", onPick, onClose }: { port: 
             <li key={`${x.target}${x.id}`}>
               <button type="button" className="or-found" onClick={() => onPick(x)}>
                 <span className="b">{titleOf(x, x.name)}</span>
-                <span className="s mu" style={{ display: "block" }}>{[x.space, f.when(x.at)].filter((v) => v !== null).join(", ")}</span>
+                <span className="s mu" style={{ display: "block" }}>{[x.space, f.when(x.at)].filter((v) => v !== null).join(comma)}</span>
                 <span className="clamp" dir="auto" style={{ WebkitLineClamp: 2 }}>{x.words}</span>
               </button>
             </li>
@@ -110,7 +111,7 @@ export function FindSheet({ port, title, start = "", onPick, onClose }: { port: 
 
 /** The mail somebody gets, as it goes out, in their own language. */
 export function MailSheet({ who, community, kind, state, ground, more, busy, onSend, onClose }: { who: Someone; community: string; kind: "decided" | "hidden"; state: string; ground: Ground; more?: ReactNode; busy: boolean; onSend: () => void; onClose: () => void }) {
-  const { t } = useI18n();
+  const { t, locale, dir } = useI18n();
   const name = useWho()(who.name);
   const mail = useAsync(async () => {
     const [{ MAIL_WORDS }, { DECISION_STATES }] = await Promise.all([import("../../../manifest/mail-words/index.ts"), import("../../../manifest/tables/order.ts")]);
@@ -119,7 +120,7 @@ export function MailSheet({ who, community, kind, state, ground, more, busy, onS
     const labels = tag === "en-US" ? {} : ((await import(`../../../../translations/manifest/${tag}.json`)) as { default: Record<string, string> }).default;
     return { tag, words: MAIL_WORDS[tag]!, answer: labels[word] ?? word };
   }, [who.language, state]);
-  const put = (text: string) => text.replaceAll("{COMMUNITY}", community);
+  const put = (text: string, tag: string) => text.replaceAll("{COMMUNITY}", apart(tag, community));
   return (
     <Sheet title={t("or.m.title", { name })} onClose={onClose} foot={<><Btn kind="primary" large busy={busy} onClick={onSend}>{t("or.m.send")}</Btn><Btn large onClick={onClose}>{t("or.m.change")}</Btn></>}>
       {mail.status === "error" ? <Offline onRetry={mail.reload} /> : mail.status === "loading" ? <Loading /> : (() => {
@@ -128,12 +129,12 @@ export function MailSheet({ who, community, kind, state, ground, more, busy, onS
         const { label } = words;
         const lines = [...(kind === "decided" ? [[label.answer, answer]] : []), [label.reason, ground.reason.trim()], [label.rule, ground.rule]];
         return (
-          <div className="card col or-mail" lang={tag} dir="ltr">
-            <p className="s mu">{t("or.m.from", { community, email: who.email ?? "" })}</p>
-            <h3>{put(text.h)}</h3>
-            {lines.filter(([, v]) => v !== "").map(([k, v]) => <p key={k} dir="auto"><b className="b">{k}: </b>{v}</p>)}
-            {text.b.map((b) => <p key={b}>{put(b)}</p>)}
-            {text.button === undefined ? null : <p className="b" style={{ textDecoration: "underline" }}>{put(text.button)}</p>}
+          <div className="card col or-mail" {...inTheirs(tag)}>
+            <p className="s mu" lang={locale} dir={dir}>{t("or.m.from", { community, email: who.email ?? "" })}</p>
+            <h3>{put(text.h, tag)}</h3>
+            {lines.filter(([, v]) => v !== "").map(([k, v]) => <p key={k}><b className="b">{k}{speak(tag).colon}</b><bdi>{v}</bdi></p>)}
+            {text.b.map((b) => <p key={b}>{put(b, tag)}</p>)}
+            {text.button === undefined ? null : <p className="b" style={{ textDecoration: "underline" }}>{put(text.button, tag)}</p>}
           </div>
         );
       })()}

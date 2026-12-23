@@ -41,7 +41,7 @@ export function LackPanel({ port, community, me, space, title }: { port: MemberP
       <h2 className="h3">{title ?? (levels === "" ? t("tk.notYours") : t("space.partOf", { levels }))}</h2>
       {o === null ? <p className="mu">{t("tk.notOnSale")}</p> : (
         <>
-          {o.about !== null ? <p className="p" dir="auto">{t("tk.levelIs", { level: o.name, about: o.about })}</p> : null}
+          {o.about !== null ? <p className="p">{t("tk.levelIs", { level: o.name, about: o.about })}</p> : null}
           <p className="b">{price(o)}</p>
           <div className="row wrap">
             <Btn kind="primary" onClick={() => setOpen(true)}>{t("tk.lookAt", { level: o.name })}</Btn>

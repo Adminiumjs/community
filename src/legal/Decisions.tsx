@@ -75,7 +75,7 @@ function One({ port, one, first, onSent }: { port: MemberPort; one: Mine; first:
     <>
       <Facts
         rows={[
-          ...row(t("or.y.what"), about === null ? null : words === null ? t(about.target === "card" ? "or.y.yourCard" : about.target === "post" ? "or.y.aPost" : "or.y.anAnswer") : <span dir="auto">“{words.length > 280 ? `${words.slice(0, 280)}…` : words}”</span>),
+          ...row(t("or.y.what"), about === null ? null : words === null ? t(about.target === "card" ? "or.y.yourCard" : about.target === "post" ? "or.y.aPost" : "or.y.anAnswer") : <span dir="auto">{t("common.quote", { words: words.length > 280 ? `${words.slice(0, 280)}…` : words })}</span>),
           ...row(t("or.y.rule"), one.rule === null ? (one.law ? t("or.g.law") : null) : one.law ? t("or.d.law", { rule: one.rule }) : <span dir="auto">{one.rule}</span>),
           ...row(t("or.y.why"), one.reason === null ? null : <span dir="auto">{one.reason}</span>),
           ...row(t("or.y.who"), t(one.kind === "hide" ? "or.y.whoHid" : "or.y.whoTeam")),
@@ -95,7 +95,7 @@ function Answered({ one }: { one: Mine }) {
   if (o.state === "open")
     return (
       <Note icon="check" title={t("or.y.isWith")}>
-        <p dir="auto">“{o.text}”</p>
+        <p dir="auto">{t("common.quote", { words: o.text })}</p>
         <p className="s mu">{t("or.y.sentAt", { when: f.when(o.at) })}</p>
         {one.state === "paused" ? <p>{t("or.y.runsMeanwhile")}</p> : null}
       </Note>

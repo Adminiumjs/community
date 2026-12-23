@@ -25,7 +25,7 @@ const WHY: Record<Quick, MessageKey> = { insult: "or.help.insult", advert: "or.h
 const firstOf = (x: Flagged): string => x.by.name?.split(/\s+/)[0] ?? "";
 
 export default function Reported({ port, me, spaces }: MemberScreenProps) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const f = useFormat();
   const or = useOr();
   const read = useAsync(async () => {
@@ -65,7 +65,7 @@ export default function Reported({ port, me, spaces }: MemberScreenProps) {
       {list.map((x) => (
         <article key={`${x.target}${x.id}`} className="card col or-flagged">
           <p className="b row" style={{ gap: 8 }}><Icon name="flag" size={18} />{t("or.help.someone")}</p>
-          <Byline port={port} person={x.by} sub={`${x.space}, ${f.when(x.at)}`} />
+          <Byline port={port} person={x.by} sub={`${x.space}${comma}${f.when(x.at)}`} />
           {x.title === null ? null : <h2 className="h3" dir="auto">{x.title}</h2>}
           <p className="p" dir="auto">{x.body}</p>
           {x.target === "post" ? <PictureGrid port={port} door="reported_posts" rowId={x.id} files={x.pictures} by={x.by.name ?? t("person.former")} words={pictureWords(x.row["picture_words"])} /> : null}
@@ -88,7 +88,7 @@ function Why({ port, what, onClose, onDone }: { port: MemberScreenProps["port"];
   const [own, setOwn] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const why = [quick === null ? "" : `${t(WHY[quick])}.`, own.trim()].filter((x) => x !== "").join(" ");
+  const why = [quick === null ? "" : t("common.sentence", { words: t(WHY[quick]) }), own.trim()].filter((x) => x !== "").join(" ");
   const send = async () => {
     if (busy || why === "") return;
     setBusy(true);
@@ -125,7 +125,7 @@ function WrongOne({ port, what, names, onClose }: { port: MemberScreenProps["por
     try {
       // The team finds the post by its first words; a number says nothing to anybody.
       const words = `${what.title ?? what.body}`.replace(/\s+/g, " ").slice(0, 80);
-      await writeToTeam(port, t("or.help.subject", { space: what.space }), `${body.trim()}\n\n“${words}”`);
+      await writeToTeam(port, t("or.help.subject", { space: what.space }), `${body.trim()}\n\n${t("common.quote", { words })}`);
       onClose();
       say(t("or.help.told"));
     } catch (cause) {

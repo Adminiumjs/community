@@ -18,7 +18,7 @@ import { serviceName, useAct } from "./useAct.ts";
 const Panel = ({ children }: { children: ReactNode }) => <section className="yellow col" style={{ gap: 8 }}>{children}</section>;
 
 export function Status({ port, held, onWithdraw, onDone }: { port: MemberPort; held: Held; onWithdraw: () => void; onDone: () => void }) {
-  const { t, rich } = useI18n();
+  const { t, rich, list } = useI18n();
   const f = useFormat();
   const money = useMoney();
   const { act, busy, error } = useAct(port);
@@ -87,7 +87,7 @@ export function Status({ port, held, onWithdraw, onDone }: { port: MemberPort; h
   } else if (mine.pause != null) {
     const { from, until: to, state, fee } = mine.pause;
     const end = f.day(to);
-    const shutIn = held.level === null ? name : held.level.opens.map((s) => s.name).join(", ");
+    const shutIn = held.level === null ? name : list(held.level.opens.map((s) => s.name));
     panel = (
       <>
         <Panel>
@@ -107,7 +107,7 @@ export function Status({ port, held, onWithdraw, onDone }: { port: MemberPort; h
     const day = mine.trialEndsAt === null ? "" : f.day(mine.trialEndsAt);
     panel = (
       <>
-        <Panel><h2 style={{ fontSize: 24 }}>{t("jn.freeTitle", { day })}</h2><p>{mine.way === "trial" ? t("jn.trialEndsItself") : t("jn.thenUntil", { price: money.per(nextPrice, held.next?.period ?? held.period, held.level?.every) })}</p>{mine.way === "trial" || renews === null ? null : <p className="jn-lead">{rich("jn.nextPayment", { price: f.money(first ?? nextPrice), day: renews })}{fee === null ? "" : `. ${fee}`}</p>}</Panel>
+        <Panel><h2 style={{ fontSize: 24 }}>{t("jn.freeTitle", { day })}</h2><p>{mine.way === "trial" ? t("jn.trialEndsItself") : t("jn.thenUntil", { price: money.per(nextPrice, held.next?.period ?? held.period, held.level?.every) })}</p>{mine.way === "trial" || renews === null ? null : <p className="jn-lead">{rich("common.sentence", { words: rich("jn.nextPayment", { price: f.money(first ?? nextPrice), day: renews }) })}{fee === null ? "" : ` ${fee}`}</p>}</Panel>
         {may("join") ? <Btn kind="primary" className="start" busy={busy} onClick={() => void did(() => port.memberships.join(mine.id))}>{t("jn.stayOn", { level: name })}</Btn> : null}
         {mine.way === "trial" ? null : <p className="mu">{t("jn.cancelBefore", { day })}</p>}
       </>

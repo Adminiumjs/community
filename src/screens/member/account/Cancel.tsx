@@ -21,7 +21,7 @@ import "../../visitor/pay/parts/join.css";
 
 type End = "earliest" | "day" | "now";
 export default function Cancel({ port, me }: MemberScreenProps) {
-  const { t, locale } = useI18n();
+  const { t, locale, colon } = useI18n();
   const f = useFormat();
   const words = useTrouble();
   const law = CANCEL_PAGE_WORDS[locale as Locale] ?? CANCEL_PAGE_WORDS["en-US"];
@@ -61,8 +61,8 @@ export default function Cancel({ port, me }: MemberScreenProps) {
     setBusy(false);
   };
   const levelName = levels.find((l) => l.id === plan)?.name ?? t("jn.anyContract");
-  const when = end === "day" ? f.dayYear(day === "" ? today : day) : end === "now" ? `${t("jn.endNow")}: ${reason}` : t("jn.endSoon");
-  if (sent !== null) return <div className="narrow col" style={{ gap: 26 }}><FormDone title={t("jn.haveCancel")} sent={sent} email={email} sub={t("jn.haveCancelSub")} copy={[`${t("jn.name")}: ${name}`, `${t("jn.mailHere")}: ${email}`, `${t("jn.whichContract")}: ${levelName}`, `${t("jn.whenEnd")}: ${when}`]} /></div>;
+  const when = end === "day" ? f.dayYear(day === "" ? today : day) : end === "now" ? `${t("jn.endNow")}${colon}${reason}` : t("jn.endSoon");
+  if (sent !== null) return <div className="narrow col" style={{ gap: 26 }}><FormDone title={t("jn.haveCancel")} sent={sent} email={email} sub={t("jn.haveCancelSub")} copy={[`${t("jn.name")}${colon}${name}`, `${t("jn.mailHere")}${colon}${email}`, `${t("jn.whichContract")}${colon}${levelName}`, `${t("jn.whenEnd")}${colon}${when}`]} /></div>;
   const signedIn = () => {
     hand({ what: "cancel" });
     go("membership");

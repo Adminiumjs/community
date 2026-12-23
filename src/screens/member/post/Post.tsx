@@ -127,7 +127,7 @@ export default function Post({ port, community, me, spaces, rest }: MemberScreen
           {back}
           <h1 className="h2">{str(mine["title"]) ?? t("pt.yourPost")}</h1>
           <Note icon="eye-off" title={hide === null ? t("pt.hiddenOwn") : t("pt.hiddenAt", { when: f.when(String(hide["created_at"])) })} action={<><Btn kind="primary" onClick={() => go("decisions")}>{t("pt.object")}</Btn><Btn onClick={() => go("houserules")}>{t("legal.houseRules")}</Btn></>}>
-            {str(hide?.["reason"]) !== null ? <p dir="auto">“{str(hide!["reason"])}”</p> : null}
+            {str(hide?.["reason"]) !== null ? <p dir="auto">{t("common.quote", { words: str(hide!["reason"])! })}</p> : null}
             <p>{t("pt.hiddenSub")}</p>
           </Note>
           <h2 className="lab">{t("pt.yourText")}</h2>

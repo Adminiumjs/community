@@ -88,7 +88,7 @@ export default function Card({ port, community, me, spaces, rest }: MemberScreen
         <div className="col" style={{ gap: 16 }}>
       {name === null ? <p className="mu">{t("mb.nothingWritten")}</p> : null}
       {said.about !== "" ? <div className="tk-about"><Words text={said.about} /></div> : null}
-      {said.askMe !== "" ? <p dir="auto"><b>{t("mb.askAbout")}</b> {said.askMe}</p> : null}
+      {said.askMe !== "" ? <p><b>{t("mb.askAbout")}</b> <bdi>{said.askMe}</bdi></p> : null}
       {helped > 0 ? <p className="mu">{t("mb.helped", { n: helped })}</p> : null}
       {link !== null ? <p><WebLink href={link.href}><bdi>{link.host}</bdi> <Icon name="external-link" size={18} /></WebLink></p> : null}
       {isHidden ? <Note icon="eye-off" title={t("mb.isHidden", { name: first })} action={<Btn onClick={() => void turn("show")}>{t("mb.showAgain")}</Btn>} /> : null}

@@ -55,7 +55,7 @@ function Edit({ port, now, ready }: { port: TeamPort; now: LevelsNow; ready: Rea
   const columns = columnsOf(now.levels);
   const onSale = now.levels.filter((l) => l.active && l.onShop && whyNot(levelDraftOf(l)) === null).length;
   const draftFor = (l: LevelLine) => drafts[l.id] ?? levelDraftOf(l, mark);
-  const yearFor = (l: LevelLine, year: LevelLine | null) => years[l.id] ?? (year === null ? "" : year.price.toFixed(2));
+  const yearFor = (l: LevelLine, year: LevelLine | null) => years[l.id] ?? (year === null ? "" : year.price.toFixed(2).replace(".", mark));
   const forget = (id: string) => {
     setDrafts(({ [id]: _, ...rest }) => rest);
     setYears(({ [id]: _, ...rest }) => rest);

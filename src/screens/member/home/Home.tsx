@@ -48,7 +48,7 @@ function NewHere({ port, me }: { port: MemberPort; me: Me }) {
     <section className="col" style={{ gap: 6 }}>
       <h2 className="lab">{t("home.newHere")}</h2>
       <p><Go href={hrefOf("card", m.cardId)} onGo={() => go("card", m.cardId)} className="b">{t("home.sayHelloTo", { name: m.name.split(" ")[0]! })}</Go></p>
-      {m.place !== null || m.about !== null ? <p className="s mu" dir="auto">{[m.place, m.about].filter((x) => x !== null).join(". ")}</p> : null}
+      {m.place !== null || m.about !== null ? <p className="s mu" dir="auto">{[...(m.place === null ? [] : [t("common.sentence", { words: m.place })]), ...(m.about === null ? [] : [m.about])].join(" ")}</p> : null}
     </section>
   );
 }
@@ -91,7 +91,7 @@ function NewAnswers({ port, talk, spaces, me }: { port: MemberPort; talk: Talk; 
 }
 
 function Inside({ port, community, me, spaces }: { port: MemberPort; community: Community; me: Me; spaces: readonly Space[] }) {
-  const { t, locale } = useI18n();
+  const { t, locale, colon } = useI18n();
   const f = useFormat();
   const { talk, failed, reload } = useTalk(port, me);
   const since = me.seenBefore;
@@ -183,7 +183,7 @@ function Inside({ port, community, me, spaces }: { port: MemberPort; community: 
           {fresher.length === 0 ? (
             <div className="col" style={{ gap: 6 }}>
               <h2 className="h2">{said.nothing}</h2>
-              {next !== null ? <p>{f.when(new Date(startOf(next)).toISOString())}: <Go href={hrefOf("event", String(next["id"]))} onGo={() => go("event", String(next["id"]))}><bdi>{str(next["title"])}</bdi></Go></p> : null}
+              {next !== null ? <p>{f.when(new Date(startOf(next)).toISOString())}{colon}<Go href={hrefOf("event", String(next["id"]))} onGo={() => go("event", String(next["id"]))}><bdi>{str(next["title"])}</bdi></Go></p> : null}
             </div>
           ) : (
             <section className="col" style={{ gap: 20 }}>

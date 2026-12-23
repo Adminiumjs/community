@@ -21,7 +21,7 @@ import { Ask, PickPerson, PictureField, Read, useNames, usePeople, useSave } fro
 const MANY_SPACES = 7;
 
 export function SpaceEditor({ port, now, line }: { port: TeamPort; now: SpacesNow; line: SpaceLine | null }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const people = usePeople();
   const names = useNames();
   const radios = useId();
@@ -47,7 +47,7 @@ export function SpaceEditor({ port, now, line }: { port: TeamPort; now: SpacesNo
   const listed = line?.list ?? [];
   const name = (p: Pick<Someone, "name">) => (p.name === null ? t("rn.noName") : firstName(p.name));
   /** Up to four by name; of more, three and how many others. Whoever is only counted is one of the others. */
-  const some = ({ n, some: list }: Moved) => (n <= 4 && list.length === n ? names(list.map(name)) : list.length === 0 ? people(n) : t("rn.namesMore", { names: list.slice(0, 3).map(name).join(", "), n: n - Math.min(3, list.length) }));
+  const some = ({ n, some: few }: Moved) => (n <= 4 && few.length === n ? names(few.map(name)) : few.length === 0 ? people(n) : t("rn.namesMore", { names: few.slice(0, 3).map(name).join(comma), n: n - Math.min(3, few.length) }));
   const pickLevel = (id: string, on: boolean) => put({ levels: on ? [...draft.levels, id] : draft.levels.filter((l) => l !== id) });
   const pickKind = (kind: Kind) => put({ kind, ...(kind === "talk" || kind === "questions" ? { posts: true } : { posts: false }) });
 
@@ -79,7 +79,7 @@ export function SpaceEditor({ port, now, line }: { port: TeamPort; now: SpacesNo
   const { paused, example } = seen;
   const answer = (
     <section className="yellow rn-who col" style={{ gap: 6 }} aria-live="polite" aria-label={t("rn.whoSees")}>
-      <h3>{(draft.access === "invited" && line === null) || now.crowd.n === 0 ? t("rn.nobodyYet") : `${people(seen.see)}.`}</h3>
+      <h3>{(draft.access === "invited" && line === null) || now.crowd.n === 0 ? t("rn.nobodyYet") : t("common.sentence", { words: people(seen.see) })}</h3>
       {draft.access === "invited" && line === null ? <p>{t("rn.inviteAfter")}</p> : example !== null ? <p>{t("rn.forExample", { name: name(example) })}</p> : seen.not > 0 ? <p>{t("rn.othersCannot", { n: seen.not })}</p> : <p>{t(now.crowd.n === 0 ? "rn.nobodyJoined" : "rn.everybodyWhoJoined")}</p>}
       {writes === null ? null : <p>{writes}</p>}
       {paused > 0 ? <p>{t("rn.somePaused", { n: paused })}</p> : null}

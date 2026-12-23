@@ -195,6 +195,14 @@ export function liveTeam(config: StaffConfig, refreshToken: () => Promise<string
         throw error;
       }
     },
+    adminLanguage: async () => {
+      try {
+        return (await transport.get<{ data: { locale: string | null } }>("/api/v1/settings/defaults")).data.locale;
+      } catch (error) {
+        if ((error as { status?: number }).status === 403) return null;
+        throw error;
+      }
+    },
     weekly: async () => {
       try {
         const { data } = await transport.get<{ data: { postalAddress: string | null; senders: { address: string }[] } }>("/api/v1/email/marketing");

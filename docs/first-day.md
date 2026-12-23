@@ -74,8 +74,9 @@ Three ways, under **Settings › Joining**:
   faith or politics.
 - A no goes out by e-mail, with your sentence if you write one. You can still let the person in later, until the request is
   deleted.
-- The answers of somebody you refused are deleted after 90 days, together with the request. The answers of people you let in stay
-  until they delete their account.
+- The answers of somebody you refused are deleted after 90 days, together with the request. The answers of people you let in are
+  deleted after the time under **Settings › Joining**, "Keep answers for (days)", counted from your yes. A new number there
+  counts for the people you let in from then on.
 - **People may join for free** can be switched off. Then whoever is new needs a level first. If the team has to say yes, it says
   yes before anybody pays.
 

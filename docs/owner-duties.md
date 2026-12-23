@@ -58,15 +58,16 @@ Adminium deletes old records by itself at night. These are the app's periods:
 |---|---|
 | Sign-ins that somebody asked for | 30 days |
 | Requests to join that you refused, with answers and card | 90 days |
+| What people you let in answered when they joined | your own number, under **Settings › Joining**, counted from your yes |
 | Addresses you invited that never joined | 90 days |
 | Reports, decisions and objections | 12 months after they were decided or answered |
 | Words and pictures of a removed post | 12 months |
 | E-mails that were sent | 12 months |
 | The offer as somebody bought it | 13 years |
 
-- What stands in no line here stays until the person deletes the account: posts, messages to the team, and the answers somebody
-  gave when they joined. Payments stay as long as tax law asks.
-- You change a period in Adminium under **Record keeping**. The periods are starting points, not legal advice.
+- What stands in no line here stays until the person deletes the account: posts, and messages to the team.
+  Payments stay as long as tax law asks.
+- You change a period in Adminium under **Record keeping**, all but the one of the answers, which you set in the community. The periods are starting points, not legal advice.
 - When rows should have gone earlier, for example because you made a period shorter, Adminium first tells you how many. They go a
   week later.
 - During a dispute you can place a **hold** on somebody. Then nothing about them is deleted until you lift it.

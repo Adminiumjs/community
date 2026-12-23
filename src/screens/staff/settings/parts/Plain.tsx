@@ -141,7 +141,7 @@ export function LawPart(props: PartProps & { ready: Readiness | null }) {
             <div className="rn-form">
               <Text form={form} column="legal_name" label={t("rn.legalName")} hint={t("rn.legalNameHint")} />
               <Text form={form} column="address" label={t("rn.address")} hint={t("rn.addressHint")} />
-              <div className="rn-pair"><Text form={form} column="email" label={t("rn.email")} hint={t("rn.emailHint")} /><Text form={form} column="phone" label={t("rn.phone")} aside={t("rn.optional")} type="tel" /></div>
+              <div className="rn-pair rn-long"><Text form={form} column="email" label={t("rn.email")} hint={t("rn.emailHint")} /><Text form={form} column="phone" label={t("rn.phone")} aside={t("rn.optional")} type="tel" /></div>
               <Pick form={form} column="country" label={t("rn.country")} options={countries} hint={t("rn.countryHint")} />
               <Pick form={form} column="sells_eu" label={t("rn.sellsEu")} hint={t("rn.sellsEuHint")} options={[{ value: "", label: t("rn.byCountry") }, { value: "yes", label: t("rn.yes") }, { value: "no", label: t("rn.no") }]} />
               <SaveRow form={form} />

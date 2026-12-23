@@ -50,7 +50,7 @@ function HiddenOnes({ port, me, spaceId, talk }: { port: MemberPort; me: Me; spa
         const id = String(post["id"]);
         return (
           <Note key={id} icon="eye-off" title={hide === null ? t("pt.hiddenOwn") : t("pt.hiddenAt", { when: f.when(String(hide["created_at"])) })} action={<><Btn aria-expanded={open === id} onClick={() => setOpen(open === id ? null : id)}>{t(open === id ? "sp.hideText" : "sp.showText")}</Btn><Btn onClick={() => go("decisions")}>{t("pt.object")}</Btn></>}>
-            {str(hide?.["reason"]) !== null ? <p dir="auto">“{str(hide!["reason"])}”</p> : null}
+            {str(hide?.["reason"]) !== null ? <p dir="auto">{t("common.quote", { words: str(hide!["reason"])! })}</p> : null}
             <p>{t("pt.hiddenSub")}</p>
             {open === id ? <div className="col" style={{ marginTop: 10 }}><PostText port={port} post={post} door="my_posts" by={me.card?.name ?? ""} named={talk.people.named} /></div> : null}
           </Note>

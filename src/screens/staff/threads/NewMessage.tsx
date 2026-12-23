@@ -44,7 +44,7 @@ export function NewMessage({ port, to, onClose }: { port: TeamPort; to: readonly
       onClose={() => onClose(null)}
       foot={<><Btn kind="primary" large icon="send" busy={state === "busy"} disabled={subject.trim() === "" || body.trim() === ""} onClick={() => void send()}>{people.length === 1 ? t("pe.send") : t("pe.sendN", { n: people.length })}</Btn><Btn large onClick={() => onClose(null)}>{t("pe.back")}</Btn></>}
     >
-      {people.length > 1 ? <p className="mu">{t("pe.msgEach")} {names([...people.slice(0, 3).map((p) => named(p.name)), ...(people.length > 3 ? [t("pe.andMore", { n: people.length - 3 })] : [])])}.</p> : <p className="mu">{t("pe.msgOne")}</p>}
+      {people.length > 1 ? <p className="mu">{t("pe.msgEach")} <bdi>{t("common.sentence", { words: names([...people.slice(0, 3).map((p) => named(p.name)), ...(people.length > 3 ? [t("pe.andMore", { n: people.length - 3 })] : [])]) })}</bdi></p> : <p className="mu">{t("pe.msgOne")}</p>}
       {(chosen.length > TOGETHER) ? <Note icon="info">{t("pe.msgFirstOnly", { n: TOGETHER })}</Note> : null}
       <TextField label={t("pe.msgAbout")} value={subject} maxLength={SUBJECT_MOST} onChange={(e) => setSubject(e.target.value)} dir="auto" />
       <TextBox className="pe-tall" label={t("pe.msgText")} rows={6} value={body} maxLength={BODY_MOST} onChange={(e) => setBody(e.target.value)} />

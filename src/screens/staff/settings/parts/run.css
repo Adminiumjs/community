@@ -73,6 +73,7 @@
   .com .rn-three { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 767px) {
+  .com .rn-long { grid-template-columns: minmax(0, 1fr); }
   .com .rn-hello { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 16px; }
   .com .rn-hello h2 { font-size: 30px; }
   .com .rn-line.act { flex-direction: column; align-items: stretch; }

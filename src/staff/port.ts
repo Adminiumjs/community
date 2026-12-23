@@ -154,6 +154,8 @@ export interface TeamPort {
   readiness(): Promise<Readiness | null>;
   /** Whether people can reach the community; null for whoever may not know. */
   reach(): Promise<Reach | null>;
+  /** The language Adminium itself writes in, for what is found there by its name; null for whoever may not know. */
+  adminLanguage(): Promise<string | null>;
   /** What the weekly mail still needs of Adminium; null for whoever may not know. */
   weekly(): Promise<WeeklyMail | null>;
   setPostal(address: string): Promise<void>;

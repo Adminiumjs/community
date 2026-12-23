@@ -109,7 +109,7 @@ export function StartBox({ port, state, had }: { port: MemberPort; state: OrderS
   );
 }
 export function MoneyPanel({ port, community, state, had }: { port: MemberPort; community: Community; state: OrderState; had: boolean }) {
-  const { t, rich } = useI18n();
+  const { t, rich, comma } = useI18n();
   const f = useFormat();
   const money = useMoney();
   const { level, startNow } = state;
@@ -135,7 +135,7 @@ export function MoneyPanel({ port, community, state, had }: { port: MemberPort; 
       )}
       {level.joiningFee > 0 ? <p>{t(free ? "jn.feeToday" : now ? "jn.withFee" : "jn.withFeeMaybe", { price: f.money(level.joiningFee) })}</p> : null}
       <p>{money.terms({ ...level, joiningFee: 0 }).slice(0, -1).join(" ")}</p>
-      <p className="s">{t(community.vatRate > 0 ? "jn.taxSeller" : "jn.noTaxSeller", { seller: [community.seller.name ?? community.name, community.seller.address].filter((x) => x !== null).join(", ") })}</p>
+      <p className="s">{t(community.vatRate > 0 ? "jn.taxSeller" : "jn.noTaxSeller", { seller: [community.seller.name ?? community.name, community.seller.address].filter((x) => x !== null).join(comma) })}</p>
     </section>
   );
 }

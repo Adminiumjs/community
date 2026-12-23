@@ -123,7 +123,8 @@ export function formatFor(locale: string, zone: string, currency: string): Forma
   const dayOf = (at: string) => dayIn(at, zone);
   const time = (at: string) => timeIn(at, zone);
   const day = (at: string) => dayText(locale, dayOf(at));
-  const comma = arabic(locale) ? "،" : ",";
+  // A Chinese day ends in a character of its own, and a space is enough.
+  const comma = arabic(locale) ? "،" : locale.toLowerCase().startsWith("zh") ? "" : ",";
   return {
     zone,
     dayOf,

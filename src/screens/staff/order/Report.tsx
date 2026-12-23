@@ -89,12 +89,12 @@ function Whole({ port, one, other, onPicked }: { port: TeamPort; one: Case; othe
           {objection === null ? null : (
             <section className="yellow col" style={{ gap: 8 }}>
               <p className="s b">{t("or.o.wrote", { name: who(objection.name), when: f.when(objection.at) })}</p>
-              <p className="or-quote" dir="auto">“{objection.text}”</p>
+              <p className="or-quote" dir="auto">{t("common.quote", { words: objection.text })}</p>
             </section>
           )}
           {thing !== null ? <Thread port={port} thing={thing} covered={covered} reported={reports.length > 0} /> : report !== undefined ? (
             <section className="or-stack">
-              <Part title={t("or.r.whatWrote")}>{report.note === null && report.quote === null ? <p className="mu">{t("or.r.noWords")}</p> : <p className="or-quote" dir="auto">“{report.note ?? report.quote}”</p>}</Part>
+              <Part title={t("or.r.whatWrote")}>{report.note === null && report.quote === null ? <p className="mu">{t("or.r.noWords")}</p> : <p className="or-quote" dir="auto">{t("common.quote", { words: (report.note ?? report.quote)! })}</p>}</Part>
               {report.link === null ? null : <LinkLine link={report.link} />}
               {report.quote !== null ? <p className="mu">{t("or.r.wordsGone")}</p> : <p className="mu">{t("or.r.noMatch")}</p>}
               {mayPick(report) ? <Btn icon="search" className="start" onClick={() => setFinding(true)}>{t("or.r.pick")}</Btn> : null}
@@ -163,7 +163,7 @@ function Line({ port, said, on, covered, reported }: { port: TeamPort; said: Sai
 
 // ── the facts ──
 function Facts({ port, one, police, closed }: { port: TeamPort; one: Case; police: boolean; closed: boolean }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const f = useFormat();
   const reasonOf = useReason();
   const word = useStateWord();
@@ -188,9 +188,9 @@ function Facts({ port, one, police, closed }: { port: TeamPort; one: Case; polic
         <Part title={t("or.o.what")}>
           {against !== undefined ? (
             <>
-              <p><b className="b">{word(against)}</b>{against.until === null ? "" : `, ${t("or.o.until", { day: f.day(against.until) })}`}</p>
+              <p><b className="b">{word(against)}</b>{against.until === null ? "" : `${comma}${t("or.o.until", { day: f.day(against.until) })}`}</p>
               {rule(against) === null ? null : <p>{rule(against)}</p>}
-              {against.reason === null ? null : <p dir="auto">“{against.reason}”</p>}
+              {against.reason === null ? null : <p dir="auto">{t("common.quote", { words: against.reason })}</p>}
               <p className="s mu">{against.by === null ? f.when(against.at) : t("or.o.by", { by: against.by, when: f.when(against.at) })}</p>
             </>
           ) : hide !== null ? <HideFacts one={one} /> : null}
@@ -212,7 +212,7 @@ function Facts({ port, one, police, closed }: { port: TeamPort; one: Case; polic
       <Part title={t("or.r.before")}>
         {one.person === null ? <p className="mu">{t(thing === null ? "or.r.oncePicked" : thing.by.kind === "team" ? "or.r.byTeam" : "or.r.withAccount")}</p> : one.before.length === 0 && one.hidden === 0 ? <p>{t("or.r.nothingBefore")}</p> : (
           <ul className="col" style={{ gap: 8 }}>
-            {one.before.map((d) => <li key={d.id}><b className="b">{word(d)}</b>{", "}{f.when(d.at)}{rule(d) === null ? null : <span className="s mu" style={{ display: "block" }}>{rule(d)}</span>}</li>)}
+            {one.before.map((d) => <li key={d.id}><b className="b">{word(d)}</b>{comma}{f.when(d.at)}{rule(d) === null ? null : <span className="s mu" style={{ display: "block" }}>{rule(d)}</span>}</li>)}
             {one.hidden === 0 ? null : <li>{t("or.r.hidTimes", { n: one.hidden })}</li>}
           </ul>
         )}
@@ -228,21 +228,21 @@ function HideFacts({ one }: { one: Case }) {
   return (
     <>
       <p>{hide.by === null ? t("or.r.hidden") : t(hide.helper ? "or.r.hidHelper" : "or.r.hidTeam", { name: hide.by })}</p>
-      <p dir="auto">“{hide.reason}”</p>
+      <p dir="auto">{t("common.quote", { words: hide.reason })}</p>
       <p className="s mu">{f.when(hide.at)}</p>
     </>
   );
 }
 function Reporter({ port, r, reason, when, words }: { port: TeamPort; r: ReportLine; reason: string; when: string; words: boolean }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   return (
     <li className="row start" style={{ gap: 10, alignItems: "flex-start" }}>
       <Face port={port} name={r.by.name} personId={r.by.id} size={32} />
       <div className="grow" style={{ lineHeight: 1.35 }}>
         <p className="b"><bdi>{r.by.name ?? t(r.source === "outside" ? "or.r.noAccount" : "person.former")}</bdi></p>
         {r.by.email === null ? null : <p className="s"><bdi>{r.by.email}</bdi></p>}
-        <p className="s mu">{reason}, {when}</p>
-        {words && r.note !== null ? <p dir="auto" style={{ marginTop: 4 }}>“{r.note}”</p> : null}
+        <p className="s mu">{reason}{comma}{when}</p>
+        {words && r.note !== null ? <p dir="auto" style={{ marginTop: 4 }}>{t("common.quote", { words: r.note })}</p> : null}
         {words && r.link !== null ? <LinkLine link={r.link} /> : null}
       </div>
     </li>
@@ -350,7 +350,7 @@ function Made({ port, one, onAgain }: { port: TeamPort; one: Case; onAgain: () =
             {rule(d) === null ? null : <p>{rule(d)}</p>}
           </div>
         ))}
-        {last.reason === null ? null : <p dir="auto">“{last.reason}”</p>}
+        {last.reason === null ? null : <p dir="auto">{t("common.quote", { words: last.reason })}</p>}
       </section>
       {told ? <p className="mu">{t(mine ? "or.r.canObjectMine" : "or.r.canObject", { name: who(one.person?.name ?? null) })}</p> : null}
       {one.thing === null ? null : <Btn className="start" onClick={onAgain}>{t("or.r.again")}</Btn>}
@@ -404,7 +404,7 @@ function Answer({ port, one }: { port: TeamPort; one: Case }) {
       <>
         <section className="yellow col" style={{ gap: 8 }}>
           <p className="or-say">{t(objection.state === "upheld" ? "or.o.upheld" : "or.o.kept")}</p>
-          {objection.answer === null ? null : <p dir="auto">“{objection.answer}”</p>}
+          {objection.answer === null ? null : <p dir="auto">{t("common.quote", { words: objection.answer })}</p>}
           <p className="s">{objection.by === null ? f.when(objection.answeredAt ?? objection.at) : t("or.o.by", { by: objection.by, when: f.when(objection.answeredAt ?? objection.at) })}</p>
         </section>
         {open ? <Note tone="warn" icon="triangle-alert" title={t("or.o.notYet")} action={<Btn kind="primary" busy={busy !== null} onClick={() => void run("right", () => takeBack(port, one, objection.answer ?? t("or.o.upheld")))}>{t("or.o.takeNow")}</Btn>}>{t(follows[undo.what], { name })}</Note> : null}

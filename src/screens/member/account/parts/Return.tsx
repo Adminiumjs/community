@@ -20,7 +20,7 @@ import { Mailed } from "./Mailed.tsx";
 export const LOOKS = { every: 3000, times: 20 };
 
 export function Back({ port, community, spaces, going, left, held, current, onLook, onDone }: { port: MemberPort; community: Community; spaces: Space[]; going: Going | null; left: boolean; /** The sign-up this is about. */ held: Held | undefined; /** What runs, if anything. */ current: Held | undefined; onLook: () => void; onDone: () => void }) {
-  const { t, rich } = useI18n();
+  const { t, rich, list, comma } = useI18n();
   const f = useFormat();
   const money = useMoney();
   const [looked, setLooked] = useState(0);
@@ -70,9 +70,9 @@ export function Back({ port, community, spaces, going, left, held, current, onLo
     return (
       <>
         <YellowTitle large title={t("jn.isOpen", { level })} action={<Btn kind="ink" large onClick={on}>{target === undefined ? t("jn.comeIn") : t("jn.goTo", { space: target.name })}</Btn>}>
-          {inIt.length > 0 ? <p className="jn-lead">{t("jn.openNow", { spaces: inIt.map((s) => s.name).join(", ") })}</p> : unnamed}
+          {inIt.length > 0 ? <p className="jn-lead">{t("jn.openNow", { spaces: list(inIt.map((s) => s.name)) })}</p> : unnamed}
         </YellowTitle>
-        {event.status === "ready" && event.value !== null ? <p>{t("jn.nextEvent")} <b className="b" dir="auto">{str(event.value["title"])}</b>, {f.when(String(event.value["starts_at"]))}</p> : null}
+        {event.status === "ready" && event.value !== null ? <p>{t("jn.nextEvent")} <b className="b" dir="auto">{str(event.value["title"])}</b>{comma}{f.when(String(event.value["starts_at"]))}</p> : null}
         {held.mine.status === "trialing" && held.mine.trialEndsAt !== null ? <p>{t("jn.freeUntil", { day: f.day(held.mine.trialEndsAt) })} {charge} {fee}</p> : null}
         <p className="mu"><Mailed port={port} held={held} kind="welcome" says="jn.termsMailed" /></p>
         <Btn className="start" onClick={onDone}>{t("nav.membership")}</Btn>
@@ -82,7 +82,7 @@ export function Back({ port, community, spaces, going, left, held, current, onLo
     return (
       <>
         <YellowTitle title={t("jn.startsOn", { level, day: f.day(held.mine.startsAt ?? held.mine.renewsAt ?? held.mine.startedAt) })}><p className="jn-lead">{t(apart === null ? "jn.startsSub" : "jn.startsSubFee", { price: f.money(firstCharge(held) ?? held.nextPrice) })} {fee}</p></YellowTitle>
-        {inIt.length > 0 ? <p>{t("jn.thenOpens", { spaces: inIt.map((s) => s.name).join(", ") })}</p> : unnamed}
+        {inIt.length > 0 ? <p>{t("jn.thenOpens", { spaces: list(inIt.map((s) => s.name)) })}</p> : unnamed}
         <p className="mu"><Mailed port={port} held={held} kind="welcome" says="jn.termsMailed" /></p>
         <Btn className="start" onClick={onDone}>{t("nav.membership")}</Btn>
       </>

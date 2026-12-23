@@ -99,7 +99,7 @@ function Steps({ port, now }: { port: TeamPort; now: StartNow }) {
       {next === 0 ? <h2 className="h2">{t("rn.whatStands")}</h2> : <h2 className="h2">{t("rn.toBegin")}</h2>}
       <ol>
         <ReachStep now={now} on={next === 1} />
-        {done.who ? <Done thumb={<Thumb port={port} picture={now.card?.picture ?? null} name={now.card?.name ?? ""} />} label={t("rn.whoYouAre")} onChange={() => setSheet("who")}><p className="rn-name">{str(now.settings["name"])}</p><p dir="auto">{now.card?.name}{now.card?.about ? `. ${now.card.about}` : null}</p></Done>
+        {done.who ? <Done thumb={<Thumb port={port} picture={now.card?.picture ?? null} name={now.card?.name ?? ""} />} label={t("rn.whoYouAre")} onChange={() => setSheet("who")}><p className="rn-name">{str(now.settings["name"])}</p><p dir="auto">{now.card?.about ? t("common.sentence", { words: now.card.name ?? "" }) : now.card?.name}{now.card?.about ? ` ${now.card.about}` : null}</p></Done>
           : <Step n={2} now={next === 2} title={t("rn.showWho")} text={t("rn.showWhoSub")} action={<Btn {...kind(2)} onClick={() => setSheet("who")}>{t("rn.doIt")}</Btn>} />}
         {done.welcome ? <Done thumb={<Thumb port={port} picture={now.welcome!.picture} icon="megaphone" />} label={t("rn.yourWelcome", { space: space(now.welcome!.spaceId) })} onChange={() => setSheet("welcome")}>{now.welcome!.title === "" ? null : <p className="rn-name" dir="auto">{now.welcome!.title}</p>}<p className="clamp" style={{ WebkitLineClamp: 2 }} dir="auto">{now.welcome!.body}</p></Done>
           : <Step n={3} now={next === 3} title={t("rn.writeWelcome")} text={t("rn.writeWelcomeSub")} action={<Btn {...kind(3)} onClick={() => setSheet("welcome")}>{t("rn.writeIt")}</Btn>} />}
@@ -162,7 +162,7 @@ function ReachStep({ now, on }: { now: StartNow; on: boolean }) {
     return (
       <li className="rn-line tall row" style={{ gap: 22 }}>
         <span className="rn-pic square not-phone"><Icon name="door-open" size={28} /></span>
-        <div className="grow"><p className="row s pos b" style={{ gap: 6 }}><Icon name="check" size={18} />{t("rn.reachYes")}</p><p dir="auto" style={{ overflowWrap: "anywhere" }}>{t("rn.reachAddress", { address: reach.address })}</p></div>
+        <div className="grow"><p className="row s pos b" style={{ gap: 6 }}><Icon name="check" size={18} />{t("rn.reachYes")}</p><p style={{ overflowWrap: "anywhere" }}>{t("rn.reachAddress", { address: reach.address })}</p></div>
       </li>
     );
   const lines: { ok: boolean; yes: string; no: string; way: { href: string; label: string } }[] = reach === null ? [] : [

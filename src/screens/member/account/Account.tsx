@@ -45,7 +45,7 @@ export default function Account({ port, community, me }: MemberScreenProps) {
     <You me={me} on="account" aside={<><Speaks port={port} me={me} community={community} />{inside ? <HiddenPeople port={port} /> : null}<SignedIn port={port} /></>}>
       <div className="only-phone"><div className="row" style={{ gap: 16 }}>
         <OwnPicture port={port} me={me} size={84} />
-        <div><p className="h1 jn-mid jn-name" dir="auto">{card?.name ?? me.name ?? t("nav.you")}</p>{card === null || card.place === "" ? null : <p className="mu" dir="auto">{card.place}</p>}</div>
+        <div><p className="h1 jn-mid jn-name"><bdi>{card?.name ?? me.name ?? t("nav.you")}</bdi></p>{card === null || card.place === "" ? null : <p className="mu"><bdi>{card.place}</bdi></p>}</div>
       </div></div>
       <h1 className="h1 jn-wide">{t("jn.account")}</h1>
       <Hub me={me} level={level ?? (inside && community.freeJoining ? t("jn.free") : null)} />
@@ -72,7 +72,7 @@ function CardLine({ port, me, card, onSaved }: { port: MemberPort; me: Me; card:
   return (
     <section className="row wrap" style={{ gap: 18 }}>
       <OwnPicture port={port} me={me} size={72} />
-      <div style={{ flex: "1 1 180px", minWidth: 0 }}><p className="b" dir="auto">{card?.name ?? me.name}</p><p className="mu" style={{ overflowWrap: "anywhere" }}><bdi>{me.email}</bdi></p></div>
+      <div style={{ flex: "1 1 180px", minWidth: 0 }}><p className="b"><bdi>{card?.name ?? me.name}</bdi></p><p className="mu" style={{ overflowWrap: "anywhere" }}><bdi>{me.email}</bdi></p></div>
       {card === null ? null : <Btn icon="pencil" onClick={() => setEdits(true)}>{t("jn.editCard")}</Btn>}
       {edits && card !== null ? <EditCard port={port} card={card} onClose={(changed) => { setEdits(false); if (changed) onSaved(); }} /> : null}
     </section>

@@ -31,7 +31,7 @@ export function ForMeLine({ port, item, talk, spaces }: { port: MemberPort; item
       {by === null ? <Icon name="at-sign" size={24} /> : <PersonPicture port={port} person={by} size={44} />}
       <span className="grow" style={{ display: "block" }}>
         <span style={{ display: "block" }}>{before}<b><bdi>{name}</bdi></b>{after}</span>
-        {item.row !== null ? <span className="tk-quote" dir="auto">“{firstWords(item.row)}”</span> : null}
+        {item.row !== null ? <span className="tk-quote" dir="auto">{t("common.quote", { words: firstWords(item.row) })}</span> : null}
         <span className="s mu" style={{ display: "block" }}><bdi>{item.kind === "question" && title !== null ? title : space}</bdi> · {when}</span>
       </span>
     </Go>

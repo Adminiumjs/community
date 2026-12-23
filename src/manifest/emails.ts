@@ -5,6 +5,7 @@
  */
 import { legalEmailParts, receiptTemplate, type EmailBlock } from "@adminiumjs/legal-kit/manifest";
 
+import { colonIn, commaIn, dirFor } from "../i18n/word.ts";
 import { l, type Tag } from "./labels.ts";
 import { MAIL_KINDS, templateKey, type MailKind } from "./mail-kinds.ts";
 import { MAIL_WORDS } from "./mail-words/index.ts";
@@ -27,6 +28,11 @@ const MARKS: Record<string, string> = {
 const RECEIPT: Record<string, string> = { "{LEVEL}": "{{period.level_name}}", "{AMOUNT}": "{{period.amount.money}}", "{REF}": "{{period.ref}}", "{FROM}": "{{period.starts_on}}", "{TO}": "{{period.ends_on}}" };
 const WITHDRAWN: Record<string, string> = { "{LEVEL}": "{{declared.level.name}}", "{WITHDREW}": moment("declared.created_at"), "{BACK}": "{{declared.membership.owed_back.money}}" };
 const marksOf = (kind: OwnKind) => ({ ...MARKS, ...(kind === "receipt" ? RECEIPT : kind === "withdrawn" ? WITHDRAWN : MEMBERSHIP) });
+/** A day and its time stand together as the language writes them. What Adminium puts in keeps its own direction, or in Arabic a price, a number or a Latin name turns the sentence round. */
+const held = (text: string, tag: Tag) => {
+  const said = text.replaceAll(".date}}, {{", `.date}}${tag.startsWith("zh") ? " " : commaIn(tag)}{{`);
+  return dirFor(tag) === "rtl" ? said.replace(/\{\{[^}]+\}\}/g, (v) => `\u2068${v}\u2069`) : said;
+};
 const fill = (text: string, marks: Record<string, string>) => Object.entries(marks).reduce((s, [mark, value]) => s.replaceAll(mark, value), text);
 
 const page = (path: string) => `{{booking_url}}${path}`;
@@ -80,11 +86,11 @@ function blocks(kind: OwnKind, tag: Tag): Block[] {
   const w = MAIL_WORDS[tag]!;
   const words = w.mail[kind];
   const n = w.label;
-  const f = (text: string) => fill(text, marksOf(kind));
+  const f = (text: string) => held(fill(text, marksOf(kind)), tag);
   const heading: Block = { block: "email.heading", id: "heading", data: { text: f(words.h) } };
   const body: Block = { block: "email.text", id: "body", data: { paras: words.b.map(f) } };
   /** A line of its own, left out where the value is empty. */
-  const line = (id: string, variable: string, label: string, value = `{{${variable}}}`): Block => ({ block: "email.text", id, data: { paras: [`${label}: ${value}`] }, showWhen: { var: variable } });
+  const line = (id: string, variable: string, label: string, value = `{{${variable}}}`): Block => ({ block: "email.text", id, data: { paras: [held(`${label}${colonIn(tag)}${value}`, tag)] }, showWhen: { var: variable } });
   /** A sentence of its own, said only where the value is there. */
   const only = (id: string, variable: string, text: string, otherwise?: string): Block => ({ block: "email.text", id, data: { paras: [f(text)] }, showWhen: { var: variable }, ...(otherwise === undefined ? {} : { otherwise: f(otherwise) }) });
   /** What the next charge takes: their own price, a new one they agreed to, or that of the level they change to. */
@@ -148,9 +154,9 @@ function blocks(kind: OwnKind, tag: Tag): Block[] {
 function letter(kind: OwnKind, tag: Tag): Letter {
   const w = MAIL_WORDS[tag]!;
   const words = w.mail[kind];
-  const f = (text: string) => fill(text, marksOf(kind));
+  const f = (text: string) => held(fill(text, marksOf(kind)), tag);
   const why = TO_TEAM.includes(kind) ? w.why.team : TO_ADDRESS.includes(kind) ? w.why.address : w.why.member;
-  return { subject: f(words.s), preheader: f(words.p), blocks: blocks(kind, tag), footer: `{{appName}} · {{practice.address|}} · {{practice.email|}}\n${f(why)}` };
+  return { subject: f(words.s), preheader: f(words.p), blocks: blocks(kind, tag), footer: `${held("{{appName}} · {{practice.address|}} · {{practice.email|}}", tag)}\n${f(why)}` };
 }
 
 const WRITTEN = Object.keys(MAIL_WORDS) as Tag[];

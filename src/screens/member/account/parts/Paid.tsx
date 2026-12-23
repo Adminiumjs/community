@@ -48,7 +48,7 @@ export function Receipts({ held }: { held: Held[] }) {
           <li key={p.id} className="you-receipt">
             <span>{f.date(p.from)}</span>
             <span className="b num" style={{ textAlign: "end" }}>{f.money(p.amount)}</span>
-            <span className="s mu" dir="auto">{p.kind === "fee" ? t("jn.kindFee") : p.kind === "difference" ? t("jn.kindDifference", { level: p.level }) : p.level}{p.ref === null ? null : <> · <Mono>{p.ref}</Mono></>}</span>
+            <span className="s mu">{p.kind === "fee" ? t("jn.kindFee") : p.kind === "difference" ? t("jn.kindDifference", { level: p.level }) : <bdi>{p.level}</bdi>}{p.ref === null ? null : <> · <Mono>{p.ref}</Mono></>}</span>
             {p.state === "paid" && p.back === 0 ? <span /> : p.back > 0 && p.state !== "disputed" ? <Tag>{t("jn.backSum", { price: f.money(p.back) })}</Tag> : <Tag tone={p.state === "disputed" ? "warn" : undefined}>{t(p.state === "disputed" ? "jn.disputed" : "jn.givenBack")}</Tag>}
           </li>
         ))}
@@ -58,7 +58,7 @@ export function Receipts({ held }: { held: Held[] }) {
   );
 }
 export function SoldAs({ community, held }: { community: Community; held: Held }) {
-  const { t } = useI18n();
+  const { t, list } = useI18n();
   const f = useFormat();
   const money = useMoney();
   const { sold, soldAt } = held;
@@ -69,7 +69,7 @@ export function SoldAs({ community, held }: { community: Community; held: Held }
       <div className="col" style={{ paddingBottom: 18 }}>
         <h3 className="h3" dir="auto">{sold.name}</h3>
         {sold.text === null ? null : <p dir="auto">{sold.text}</p>}
-        {sold.opens.length === 0 ? null : <p>{t("jn.opens", { spaces: sold.opens.join(", ") })}</p>}
+        {sold.opens.length === 0 ? null : <p>{t("jn.opens", { spaces: list(sold.opens) })}</p>}
         <p>{t("jn.until", { price: money.per(sold.price, sold.period) })}</p>
         {mailed(held.mails, "welcome", held.rowId) === "sent" ? <p className="s mu">{t("jn.termsInMail")}</p> : null}
       </div>

@@ -18,7 +18,7 @@ import { useAsync } from "../../../../state/useAsync.ts";
 import { useSave } from "../../settings/parts/shared.tsx";
 
 export function TellSheet({ port, event, spaceName, onClose }: { port: TeamPort; event: EventWhole; spaceName: string; onClose: () => void }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const f = useFormat();
   const spaceId = idOf(event.row["space_id"]) ?? "";
   const { run, busy, failed } = useSave();
@@ -26,7 +26,7 @@ export function TellSheet({ port, event, spaceName, onClose }: { port: TeamPort;
   const [title, setTitle] = useState(() => str(event.row["title"]) ?? "");
   const [body, setBody] = useState(() => {
     const where = event.row["where_kind"] === "place" ? (str(event.row["place"]) ?? "") : t("pe.inCall");
-    return `${f.slot(String(event.row["starts_at"]), String(event.row["ends_at"]))}, ${where}\n\n${memberAddress(`events/${event.id}`, teamHref("today"), location.origin)}`;
+    return `${f.slot(String(event.row["starts_at"]), String(event.row["ends_at"]))}${comma}${where}\n\n${memberAddress(`events/${event.id}`, teamHref("today"), location.origin)}`;
   });
   const n = count.status === "ready" ? count.value : 0;
   return (

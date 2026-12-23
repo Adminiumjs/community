@@ -28436,7 +28436,7 @@
           "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nTento e-mail dostáváte, protože komunita {{appName}} dostala tuto adresu."
         },
         "ar-EG": {
-          "subject": "دعوة لك إلى {{appName}}",
+          "subject": "دعوة لك إلى ⁨{{appName}}⁩",
           "preheader": "دعوتك في انتظارك",
           "blocks": [
             {
@@ -28451,7 +28451,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "يدعوك {{appName}} إلى الانضمام. يكفي فتح الرابط وكتابة بريدك الإلكتروني.",
+                  "يدعوك ⁨{{appName}}⁩ إلى الانضمام. يكفي فتح الرابط وكتابة بريدك الإلكتروني.",
                   "نكتب إليك بهذا الشأن مرة واحدة فقط. إن لم يناسبك الأمر، فلا شيء مطلوب منك."
                 ]
               }
@@ -28465,7 +28465,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن هذا العنوان أُعطي إلى {{appName}}."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن هذا العنوان أُعطي إلى ⁨{{appName}}⁩."
         },
         "zh-CN": {
           "subject": "邀请你加入 {{appName}}",
@@ -28738,12 +28738,12 @@
               "block": "email.button",
               "id": "button",
               "data": {
-                "label": "فتح {{appName}}",
+                "label": "فتح ⁨{{appName}}⁩",
                 "url": "{{booking_url}}"
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "我们已收到你的申请",
@@ -28988,7 +28988,7 @@
         },
         "ar-EG": {
           "subject": "تم قبولك",
-          "preheader": "{{appName}} مفتوح لك",
+          "preheader": "⁨{{appName}}⁩ مفتوح لك",
           "blocks": [
             {
               "block": "email.heading",
@@ -29002,7 +29002,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{appName}} مفتوح لك. يمكنك إلقاء التحية، أو القراءة قليلًا أولًا."
+                  "⁨{{appName}}⁩ مفتوح لك. يمكنك إلقاء التحية، أو القراءة قليلًا أولًا."
                 ]
               }
             },
@@ -29015,7 +29015,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "你已加入",
@@ -29199,7 +29199,7 @@
               "id": "note",
               "data": {
                 "paras": [
-                  "Réponse : {{admission.refusal_note}}"
+                  "Réponse  : {{admission.refusal_note}}"
                 ]
               },
               "showWhen": {
@@ -29283,7 +29283,7 @@
         },
         "ar-EG": {
           "subject": "ليس هذه المرة",
-          "preheader": "بشأن طلبك الانضمام إلى {{appName}}",
+          "preheader": "بشأن طلبك الانضمام إلى ⁨{{appName}}⁩",
           "blocks": [
             {
               "block": "email.heading",
@@ -29307,7 +29307,7 @@
               "id": "note",
               "data": {
                 "paras": [
-                  "الرد: {{admission.refusal_note}}"
+                  "الرد: ⁨{{admission.refusal_note}}⁩"
                 ]
               },
               "showWhen": {
@@ -29315,7 +29315,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "这次不行",
@@ -29343,7 +29343,7 @@
               "id": "note",
               "data": {
                 "paras": [
-                  "答复: {{admission.refusal_note}}"
+                  "答复：{{admission.refusal_note}}"
                 ]
               },
               "showWhen": {
@@ -29379,7 +29379,7 @@
               "id": "note",
               "data": {
                 "paras": [
-                  "答覆: {{admission.refusal_note}}"
+                  "答覆：{{admission.refusal_note}}"
                 ]
               },
               "showWhen": {
@@ -29879,7 +29879,7 @@
               "id": "price",
               "data": {
                 "paras": [
-                  "Prix : {{membership.agreed_price.money}} · {{membership.level.period.label}}"
+                  "Prix  : {{membership.agreed_price.money}} · {{membership.level.period.label}}"
                 ]
               },
               "showWhen": {
@@ -29891,7 +29891,7 @@
               "id": "fee",
               "data": {
                 "paras": [
-                  "Frais d'adhésion, une fois : {{membership.agreed_fee.money}}"
+                  "Frais d'adhésion, une fois  : {{membership.agreed_fee.money}}"
                 ]
               },
               "showWhen": {
@@ -29903,7 +29903,7 @@
               "id": "term",
               "data": {
                 "paras": [
-                  "Total pour la durée minimale : {{membership.level.minimum_total.money}}"
+                  "Total pour la durée minimale  : {{membership.level.minimum_total.money}}"
                 ]
               },
               "showWhen": {
@@ -29915,7 +29915,7 @@
               "id": "opens",
               "data": {
                 "paras": [
-                  "Ouvre : {{membership.offer.opens}}"
+                  "Ouvre  : {{membership.offer.opens}}"
                 ]
               },
               "showWhen": {
@@ -29927,7 +29927,7 @@
               "id": "offer",
               "data": {
                 "paras": [
-                  "Ce que cela donne : {{membership.offer.text}}"
+                  "Ce que cela donne  : {{membership.offer.text}}"
                 ]
               },
               "showWhen": {
@@ -30447,14 +30447,14 @@
           "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nTento e-mail dostáváte, protože máte účet v komunitě {{appName}}. Které e-maily chcete, si vyberete v části „Váš účet“."
         },
         "ar-EG": {
-          "subject": "أهلًا بك في {{membership.level.name}}",
+          "subject": "أهلًا بك في ⁨{{membership.level.name}}⁩",
           "preheader": "ما اشتريته، وحقوقك",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "أهلًا بك في {{membership.level.name}}"
+                "text": "أهلًا بك في ⁨{{membership.level.name}}⁩"
               }
             },
             {
@@ -30472,7 +30472,7 @@
               "id": "starts",
               "data": {
                 "paras": [
-                  "تبدأ العضوية في {{membership.starts_at.date}}. يُخصم {{membership.first_sum.money}} لأول مرة في ذلك اليوم. حتى ذلك الحين يمكنك الانسحاب دون دفع أي شيء."
+                  "تبدأ العضوية في ⁨{{membership.starts_at.date}}⁩. يُخصم ⁨{{membership.first_sum.money}}⁩ لأول مرة في ذلك اليوم. حتى ذلك الحين يمكنك الانسحاب دون دفع أي شيء."
                 ]
               },
               "showWhen": {
@@ -30485,7 +30485,7 @@
               "id": "free",
               "data": {
                 "paras": [
-                  "العضوية مجانية حتى {{membership.trial_ends_at.date}}. عندها يُخصم {{membership.agreed_price.money}} لأول مرة، ما لم يتم الإلغاء قبل ذلك."
+                  "العضوية مجانية حتى ⁨{{membership.trial_ends_at.date}}⁩. عندها يُخصم ⁨{{membership.agreed_price.money}}⁩ لأول مرة، ما لم يتم الإلغاء قبل ذلك."
                 ]
               },
               "showWhen": {
@@ -30497,7 +30497,7 @@
               "id": "price",
               "data": {
                 "paras": [
-                  "السعر: {{membership.agreed_price.money}} · {{membership.level.period.label}}"
+                  "السعر: ⁨{{membership.agreed_price.money}}⁩ · ⁨{{membership.level.period.label}}⁩"
                 ]
               },
               "showWhen": {
@@ -30509,7 +30509,7 @@
               "id": "fee",
               "data": {
                 "paras": [
-                  "رسوم الانضمام، مرة واحدة: {{membership.agreed_fee.money}}"
+                  "رسوم الانضمام، مرة واحدة: ⁨{{membership.agreed_fee.money}}⁩"
                 ]
               },
               "showWhen": {
@@ -30521,7 +30521,7 @@
               "id": "term",
               "data": {
                 "paras": [
-                  "المدة الدنيا، بالمجموع: {{membership.level.minimum_total.money}}"
+                  "المدة الدنيا، بالمجموع: ⁨{{membership.level.minimum_total.money}}⁩"
                 ]
               },
               "showWhen": {
@@ -30533,7 +30533,7 @@
               "id": "opens",
               "data": {
                 "paras": [
-                  "يفتح: {{membership.offer.opens}}"
+                  "يفتح: ⁨{{membership.offer.opens}}⁩"
                 ]
               },
               "showWhen": {
@@ -30545,7 +30545,7 @@
               "id": "offer",
               "data": {
                 "paras": [
-                  "ما يقدمه: {{membership.offer.text}}"
+                  "ما يقدمه: ⁨{{membership.offer.text}}⁩"
                 ]
               },
               "showWhen": {
@@ -30650,7 +30650,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "欢迎加入 {{membership.level.name}}",
@@ -30703,7 +30703,7 @@
               "id": "price",
               "data": {
                 "paras": [
-                  "价格: {{membership.agreed_price.money}} · {{membership.level.period.label}}"
+                  "价格：{{membership.agreed_price.money}} · {{membership.level.period.label}}"
                 ]
               },
               "showWhen": {
@@ -30715,7 +30715,7 @@
               "id": "fee",
               "data": {
                 "paras": [
-                  "入会费，只收一次: {{membership.agreed_fee.money}}"
+                  "入会费，只收一次：{{membership.agreed_fee.money}}"
                 ]
               },
               "showWhen": {
@@ -30727,7 +30727,7 @@
               "id": "term",
               "data": {
                 "paras": [
-                  "最短期限，总计: {{membership.level.minimum_total.money}}"
+                  "最短期限，总计：{{membership.level.minimum_total.money}}"
                 ]
               },
               "showWhen": {
@@ -30739,7 +30739,7 @@
               "id": "opens",
               "data": {
                 "paras": [
-                  "开放: {{membership.offer.opens}}"
+                  "开放：{{membership.offer.opens}}"
                 ]
               },
               "showWhen": {
@@ -30751,7 +30751,7 @@
               "id": "offer",
               "data": {
                 "paras": [
-                  "包含内容: {{membership.offer.text}}"
+                  "包含内容：{{membership.offer.text}}"
                 ]
               },
               "showWhen": {
@@ -30909,7 +30909,7 @@
               "id": "price",
               "data": {
                 "paras": [
-                  "價格: {{membership.agreed_price.money}} · {{membership.level.period.label}}"
+                  "價格：{{membership.agreed_price.money}} · {{membership.level.period.label}}"
                 ]
               },
               "showWhen": {
@@ -30921,7 +30921,7 @@
               "id": "fee",
               "data": {
                 "paras": [
-                  "入會費，只收一次: {{membership.agreed_fee.money}}"
+                  "入會費，只收一次：{{membership.agreed_fee.money}}"
                 ]
               },
               "showWhen": {
@@ -30933,7 +30933,7 @@
               "id": "term",
               "data": {
                 "paras": [
-                  "最短期限，總計: {{membership.level.minimum_total.money}}"
+                  "最短期限，總計：{{membership.level.minimum_total.money}}"
                 ]
               },
               "showWhen": {
@@ -30945,7 +30945,7 @@
               "id": "opens",
               "data": {
                 "paras": [
-                  "開放: {{membership.offer.opens}}"
+                  "開放：{{membership.offer.opens}}"
                 ]
               },
               "showWhen": {
@@ -30957,7 +30957,7 @@
               "id": "offer",
               "data": {
                 "paras": [
-                  "包含內容: {{membership.offer.text}}"
+                  "包含內容：{{membership.offer.text}}"
                 ]
               },
               "showWhen": {
@@ -31307,8 +31307,8 @@
           "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nTento e-mail dostáváte, protože máte účet v komunitě {{appName}}. Které e-maily chcete, si vyberete v části „Váš účet“."
         },
         "ar-EG": {
-          "subject": "وصلت الدفعة: {{period.amount.money}}",
-          "preheader": "{{period.level_name}}، {{period.ref}}",
+          "subject": "وصلت الدفعة: ⁨{{period.amount.money}}⁩",
+          "preheader": "⁨{{period.level_name}}⁩، ⁨{{period.ref}}⁩",
           "blocks": [
             {
               "block": "email.heading",
@@ -31322,7 +31322,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{period.level_name}}، {{period.ref}}."
+                  "⁨{{period.level_name}}⁩، ⁨{{period.ref}}⁩."
                 ]
               }
             },
@@ -31337,7 +31337,7 @@
               "showWhen": {
                 "var": "period.fee_mark"
               },
-              "otherwise": "هذا المبلغ عن المدة من {{period.starts_on}} إلى {{period.ends_on}}."
+              "otherwise": "هذا المبلغ عن المدة من ⁨{{period.starts_on}}⁩ إلى ⁨{{period.ends_on}}⁩."
             },
             {
               "block": "email.button",
@@ -31348,7 +31348,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "已收到付款：{{period.amount.money}}",
@@ -31796,14 +31796,14 @@
           "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nTento e-mail dostáváte, protože máte účet v komunitě {{appName}}. Které e-maily chcete, si vyberete v části „Váš účet“."
         },
         "ar-EG": {
-          "subject": "تنتهي فترتك المجانية في {{membership.trial_ends_at.date}}",
+          "subject": "تنتهي فترتك المجانية في ⁨{{membership.trial_ends_at.date}}⁩",
           "preheader": "ما زال بإمكانك التوقف قبل ذلك",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "تنتهي فترتك المجانية في {{membership.trial_ends_at.date}}"
+                "text": "تنتهي فترتك المجانية في ⁨{{membership.trial_ends_at.date}}⁩"
               }
             },
             {
@@ -31820,7 +31820,7 @@
               "id": "theirs",
               "data": {
                 "paras": [
-                  "بعد ذلك تكلفة {{membership.level.name}} هي {{membership.next_price.money}}."
+                  "بعد ذلك تكلفة ⁨{{membership.level.name}}⁩ هي ⁨{{membership.next_price.money}}⁩."
                 ]
               },
               "showWhen": {
@@ -31832,7 +31832,7 @@
               "id": "moved",
               "data": {
                 "paras": [
-                  "بعد ذلك تكلفة {{membership.level.name}} هي {{membership.level.price.money}}."
+                  "بعد ذلك تكلفة ⁨{{membership.level.name}}⁩ هي ⁨{{membership.level.price.money}}⁩."
                 ]
               },
               "showWhen": {
@@ -31844,7 +31844,7 @@
               "id": "booked",
               "data": {
                 "paras": [
-                  "من ذلك اليوم يصبح مستواك {{membership.next_level.name}}، ويُخصم {{membership.next_level.price.money}}."
+                  "من ذلك اليوم يصبح مستواك ⁨{{membership.next_level.name}}⁩، ويُخصم ⁨{{membership.next_level.price.money}}⁩."
                 ]
               },
               "showWhen": {
@@ -31860,7 +31860,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "你的免费试用将于{{membership.trial_ends_at.date}}结束",
@@ -32354,14 +32354,14 @@
           "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nTento e-mail dostáváte, protože máte účet v komunitě {{appName}}. Které e-maily chcete, si vyberete v části „Váš účet“."
         },
         "ar-EG": {
-          "subject": "تتجدد عضويتك في {{membership.renews_at.date}}",
+          "subject": "تتجدد عضويتك في ⁨{{membership.renews_at.date}}⁩",
           "preheader": "ما الذي يُخصم، وكيفية التوقف",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "تتجدد عضويتك في {{membership.renews_at.date}}"
+                "text": "تتجدد عضويتك في ⁨{{membership.renews_at.date}}⁩"
               }
             },
             {
@@ -32378,7 +32378,7 @@
               "id": "theirs",
               "data": {
                 "paras": [
-                  "يستمر {{membership.level.name}}، ويُخصم {{membership.next_price.money}} في ذلك اليوم."
+                  "يستمر ⁨{{membership.level.name}}⁩، ويُخصم ⁨{{membership.next_price.money}}⁩ في ذلك اليوم."
                 ]
               },
               "showWhen": {
@@ -32390,7 +32390,7 @@
               "id": "moved",
               "data": {
                 "paras": [
-                  "يستمر {{membership.level.name}}، ويُخصم {{membership.level.price.money}} في ذلك اليوم."
+                  "يستمر ⁨{{membership.level.name}}⁩، ويُخصم ⁨{{membership.level.price.money}}⁩ في ذلك اليوم."
                 ]
               },
               "showWhen": {
@@ -32402,7 +32402,7 @@
               "id": "booked",
               "data": {
                 "paras": [
-                  "من ذلك اليوم يصبح مستواك {{membership.next_level.name}}، ويُخصم {{membership.next_level.price.money}}."
+                  "من ذلك اليوم يصبح مستواك ⁨{{membership.next_level.name}}⁩، ويُخصم ⁨{{membership.next_level.price.money}}⁩."
                 ]
               },
               "showWhen": {
@@ -32418,7 +32418,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "你的会员将于{{membership.renews_at.date}}续费",
@@ -32737,14 +32737,14 @@
           "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nTento e-mail dostáváte, protože máte účet v komunitě {{appName}}. Které e-maily chcete, si vyberete v části „Váš účet“."
         },
         "ar-EG": {
-          "subject": "سعر {{membership.level.name}} يصبح {{membership.level.price.money}} من {{membership.price_moves_at.date}}",
+          "subject": "سعر ⁨{{membership.level.name}}⁩ يصبح ⁨{{membership.level.price.money}}⁩ من ⁨{{membership.price_moves_at.date}}⁩",
           "preheader": "يتغير سعر عضويتك",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "سعر جديد من {{membership.price_moves_at.date}}"
+                "text": "سعر جديد من ⁨{{membership.price_moves_at.date}}⁩"
               }
             },
             {
@@ -32752,7 +32752,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "من {{membership.price_moves_at.date}} يصبح سعر {{membership.level.name}} {{membership.level.price.money}}. حتى ذلك الحين يبقى ما تدفعه كما هو الآن.",
+                  "من ⁨{{membership.price_moves_at.date}}⁩ يصبح سعر ⁨{{membership.level.name}}⁩ ⁨{{membership.level.price.money}}⁩. حتى ذلك الحين يبقى ما تدفعه كما هو الآن.",
                   "إن لم يناسبك ذلك، يُرجى الإلغاء قبل ذلك اليوم، ولن يُخصم السعر الجديد أبدًا."
                 ]
               }
@@ -32766,7 +32766,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "{{membership.level.name}} 自{{membership.price_moves_at.date}}起为 {{membership.level.price.money}}",
@@ -33030,7 +33030,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "لم تنجح الدفعة عن {{membership.level.name}}. نعيد المحاولة في الأيام المقبلة، وحتى ذلك الحين يبقى كل شيء مفتوحًا.",
+                  "لم تنجح الدفعة عن ⁨{{membership.level.name}}⁩. نعيد المحاولة في الأيام المقبلة، وحتى ذلك الحين يبقى كل شيء مفتوحًا.",
                   "غالبًا ما تكفي بطاقة جديدة، أو رصيد في الحساب."
                 ]
               }
@@ -33044,7 +33044,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "付款没有成功",
@@ -33293,14 +33293,14 @@
           "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nTento e-mail dostáváte, protože máte účet v komunitě {{appName}}. Které e-maily chcete, si vyberete v části „Váš účet“."
         },
         "ar-EG": {
-          "subject": "{{membership.level.name}} معلّق",
+          "subject": "⁨{{membership.level.name}}⁩ معلّق",
           "preheader": "بعد الدفع يُفتح من جديد فورًا",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "{{membership.level.name}} معلّق"
+                "text": "⁨{{membership.level.name}}⁩ معلّق"
               }
             },
             {
@@ -33308,7 +33308,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "ما زالت الدفعة لم تنجح، لذلك أُغلقت مساحات {{membership.level.name}} أمامك. ما هو مفتوح للجميع يبقى مفتوحًا.",
+                  "ما زالت الدفعة لم تنجح، لذلك أُغلقت مساحات ⁨{{membership.level.name}}⁩ أمامك. ما هو مفتوح للجميع يبقى مفتوحًا.",
                   "بعد الدفع تُفتح من جديد فورًا."
                 ]
               }
@@ -33322,7 +33322,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "{{membership.level.name}} 已中止",
@@ -33761,7 +33761,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "أُلغي {{membership.level.name}}. لن يُخصم شيء بعد الآن. إن كان الإلغاء منك، فهذه الرسالة تأكيد له."
+                  "أُلغي ⁨{{membership.level.name}}⁩. لن يُخصم شيء بعد الآن. إن كان الإلغاء منك، فهذه الرسالة تأكيد له."
                 ]
               }
             },
@@ -33770,7 +33770,7 @@
               "id": "paid",
               "data": {
                 "paras": [
-                  "يستمر {{membership.level.name}} حتى {{membership.paid_through}} ثم ينتهي."
+                  "يستمر ⁨{{membership.level.name}}⁩ حتى ⁨{{membership.paid_through}}⁩ ثم ينتهي."
                 ]
               },
               "showWhen": {
@@ -33782,7 +33782,7 @@
               "id": "free",
               "data": {
                 "paras": [
-                  "تستمر أيامك المجانية حتى {{membership.trial_ends_at.date}}. ثم تنتهي العضوية، ولن يُخصم شيء بعد ذلك."
+                  "تستمر أيامك المجانية حتى ⁨{{membership.trial_ends_at.date}}⁩. ثم تنتهي العضوية، ولن يُخصم شيء بعد ذلك."
                 ]
               },
               "showWhen": {
@@ -33810,7 +33810,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "你的会员已取消",
@@ -34254,7 +34254,7 @@
           "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nTento e-mail dostáváte, protože máte účet v komunitě {{appName}}. Které e-maily chcete, si vyberete v části „Váš účet“."
         },
         "ar-EG": {
-          "subject": "انسحابك من {{declared.level.name}}",
+          "subject": "انسحابك من ⁨{{declared.level.name}}⁩",
           "preheader": "وصل انسحابك",
           "blocks": [
             {
@@ -34269,7 +34269,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{declared.level.name}}، سُجّل في {{declared.created_at.date}}, {{declared.created_at.time}}. يُرجى الاحتفاظ بهذه الرسالة."
+                  "⁨{{declared.level.name}}⁩، سُجّل في ⁨{{declared.created_at.date}}⁩، ⁨{{declared.created_at.time}}⁩. يُرجى الاحتفاظ بهذه الرسالة."
                 ]
               }
             },
@@ -34291,7 +34291,7 @@
               "id": "back",
               "data": {
                 "paras": [
-                  "يعود {{declared.membership.owed_back.money}} بالطريقة نفسها التي دُفع بها، خلال 14 يومًا."
+                  "يعود ⁨{{declared.membership.owed_back.money}}⁩ بالطريقة نفسها التي دُفع بها، خلال 14 يومًا."
                 ]
               },
               "showWhen": {
@@ -34308,7 +34308,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "你撤销了 {{declared.level.name}}",
@@ -34326,7 +34326,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{declared.level.name}}，{{declared.created_at.date}}, {{declared.created_at.time}}声明。请保存这封邮件。"
+                  "{{declared.level.name}}，{{declared.created_at.date}} {{declared.created_at.time}}声明。请保存这封邮件。"
                 ]
               }
             },
@@ -34383,7 +34383,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{declared.level.name}}，{{declared.created_at.date}}, {{declared.created_at.time}}聲明。請保留這封信。"
+                  "{{declared.level.name}}，{{declared.created_at.date}} {{declared.created_at.time}}聲明。請保留這封信。"
                 ]
               }
             },
@@ -34557,7 +34557,7 @@
               "id": "from",
               "data": {
                 "paras": [
-                  "À partir du : {{notice.effective_on}}"
+                  "À partir du  : {{notice.effective_on}}"
                 ]
               },
               "showWhen": {
@@ -34663,13 +34663,13 @@
         },
         "ar-EG": {
           "subject": "تغيير في عضويتك",
-          "preheader": "{{notice.title}}",
+          "preheader": "⁨{{notice.title}}⁩",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "{{notice.title}}"
+                "text": "⁨{{notice.title}}⁩"
               }
             },
             {
@@ -34677,7 +34677,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{notice.body}}"
+                  "⁨{{notice.body}}⁩"
                 ]
               }
             },
@@ -34686,7 +34686,7 @@
               "id": "from",
               "data": {
                 "paras": [
-                  "من: {{notice.effective_on}}"
+                  "من: ⁨{{notice.effective_on}}⁩"
                 ]
               },
               "showWhen": {
@@ -34702,7 +34702,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "你的会员有变化",
@@ -34729,7 +34729,7 @@
               "id": "from",
               "data": {
                 "paras": [
-                  "从: {{notice.effective_on}}"
+                  "从：{{notice.effective_on}}"
                 ]
               },
               "showWhen": {
@@ -34772,7 +34772,7 @@
               "id": "from",
               "data": {
                 "paras": [
-                  "從: {{notice.effective_on}}"
+                  "從：{{notice.effective_on}}"
                 ]
               },
               "showWhen": {
@@ -35029,7 +35029,7 @@
         },
         "ar-EG": {
           "subject": "رد جديد على منشورك",
-          "preheader": "الرد في {{appName}}",
+          "preheader": "الرد في ⁨{{appName}}⁩",
           "blocks": [
             {
               "block": "email.heading",
@@ -35068,7 +35068,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "有人回复了你的帖子",
@@ -35395,7 +35395,7 @@
         },
         "ar-EG": {
           "subject": "رد جديد على منشور ضمن متابعتك",
-          "preheader": "الرد في {{appName}}",
+          "preheader": "الرد في ⁨{{appName}}⁩",
           "blocks": [
             {
               "block": "email.heading",
@@ -35434,7 +35434,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "你关注的帖子有新回复",
@@ -35701,7 +35701,7 @@
         },
         "ar-EG": {
           "subject": "ورد اسمك في منشور أو رد",
-          "preheader": "للقراءة في {{appName}}",
+          "preheader": "للقراءة في ⁨{{appName}}⁩",
           "blocks": [
             {
               "block": "email.heading",
@@ -35715,7 +35715,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "ذكر أحد الأعضاء اسمك في {{appName}}."
+                  "ذكر أحد الأعضاء اسمك في ⁨{{appName}}⁩."
                 ]
               }
             },
@@ -35728,7 +35728,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "有人提到了你",
@@ -36090,14 +36090,14 @@
           "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nTento e-mail dostáváte, protože máte účet v komunitě {{appName}}. Které e-maily chcete, si vyberete v části „Váš účet“."
         },
         "ar-EG": {
-          "subject": "أخبار من {{appName}}",
+          "subject": "أخبار من ⁨{{appName}}⁩",
           "preheader": "كتب الفريق شيئًا للجميع",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "أخبار من {{appName}}"
+                "text": "أخبار من ⁨{{appName}}⁩"
               }
             },
             {
@@ -36142,7 +36142,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "来自 {{appName}} 的消息",
@@ -36447,7 +36447,7 @@
               "id": "when",
               "data": {
                 "paras": [
-                  "Jour : {{event.starts_at.date}}, {{event.starts_at.time}}"
+                  "Jour  : {{event.starts_at.date}}, {{event.starts_at.time}}"
                 ]
               },
               "showWhen": {
@@ -36459,7 +36459,7 @@
               "id": "place",
               "data": {
                 "paras": [
-                  "Où : {{event.place}}"
+                  "Où  : {{event.place}}"
                 ]
               },
               "showWhen": {
@@ -36648,7 +36648,7 @@
               "id": "when",
               "data": {
                 "paras": [
-                  "اليوم: {{event.starts_at.date}}, {{event.starts_at.time}}"
+                  "اليوم: ⁨{{event.starts_at.date}}⁩، ⁨{{event.starts_at.time}}⁩"
                 ]
               },
               "showWhen": {
@@ -36660,7 +36660,7 @@
               "id": "place",
               "data": {
                 "paras": [
-                  "المكان: {{event.place}}"
+                  "المكان: ⁨{{event.place}}⁩"
                 ]
               },
               "showWhen": {
@@ -36676,7 +36676,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "活动即将开始",
@@ -36715,7 +36715,7 @@
               "id": "when",
               "data": {
                 "paras": [
-                  "日期: {{event.starts_at.date}}, {{event.starts_at.time}}"
+                  "日期：{{event.starts_at.date}} {{event.starts_at.time}}"
                 ]
               },
               "showWhen": {
@@ -36727,7 +36727,7 @@
               "id": "place",
               "data": {
                 "paras": [
-                  "地点: {{event.place}}"
+                  "地点：{{event.place}}"
                 ]
               },
               "showWhen": {
@@ -36782,7 +36782,7 @@
               "id": "when",
               "data": {
                 "paras": [
-                  "日期: {{event.starts_at.date}}, {{event.starts_at.time}}"
+                  "日期：{{event.starts_at.date}} {{event.starts_at.time}}"
                 ]
               },
               "showWhen": {
@@ -36794,7 +36794,7 @@
               "id": "place",
               "data": {
                 "paras": [
-                  "地點: {{event.place}}"
+                  "地點：{{event.place}}"
                 ]
               },
               "showWhen": {
@@ -37005,7 +37005,7 @@
               "id": "when",
               "data": {
                 "paras": [
-                  "Jour : {{event.starts_at.date}}, {{event.starts_at.time}}"
+                  "Jour  : {{event.starts_at.date}}, {{event.starts_at.time}}"
                 ]
               },
               "showWhen": {
@@ -37017,7 +37017,7 @@
               "id": "place",
               "data": {
                 "paras": [
-                  "Où : {{event.place}}"
+                  "Où  : {{event.place}}"
                 ]
               },
               "showWhen": {
@@ -37206,7 +37206,7 @@
               "id": "when",
               "data": {
                 "paras": [
-                  "اليوم: {{event.starts_at.date}}, {{event.starts_at.time}}"
+                  "اليوم: ⁨{{event.starts_at.date}}⁩، ⁨{{event.starts_at.time}}⁩"
                 ]
               },
               "showWhen": {
@@ -37218,7 +37218,7 @@
               "id": "place",
               "data": {
                 "paras": [
-                  "المكان: {{event.place}}"
+                  "المكان: ⁨{{event.place}}⁩"
                 ]
               },
               "showWhen": {
@@ -37234,7 +37234,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "活动有变动",
@@ -37273,7 +37273,7 @@
               "id": "when",
               "data": {
                 "paras": [
-                  "日期: {{event.starts_at.date}}, {{event.starts_at.time}}"
+                  "日期：{{event.starts_at.date}} {{event.starts_at.time}}"
                 ]
               },
               "showWhen": {
@@ -37285,7 +37285,7 @@
               "id": "place",
               "data": {
                 "paras": [
-                  "地点: {{event.place}}"
+                  "地点：{{event.place}}"
                 ]
               },
               "showWhen": {
@@ -37340,7 +37340,7 @@
               "id": "when",
               "data": {
                 "paras": [
-                  "日期: {{event.starts_at.date}}, {{event.starts_at.time}}"
+                  "日期：{{event.starts_at.date}} {{event.starts_at.time}}"
                 ]
               },
               "showWhen": {
@@ -37352,7 +37352,7 @@
               "id": "place",
               "data": {
                 "paras": [
-                  "地點: {{event.place}}"
+                  "地點：{{event.place}}"
                 ]
               },
               "showWhen": {
@@ -37587,7 +37587,7 @@
               "id": "when",
               "data": {
                 "paras": [
-                  "Jour : {{event.starts_at.date}}, {{event.starts_at.time}}"
+                  "Jour  : {{event.starts_at.date}}, {{event.starts_at.time}}"
                 ]
               },
               "showWhen": {
@@ -37599,7 +37599,7 @@
               "id": "place",
               "data": {
                 "paras": [
-                  "Où : {{event.place}}"
+                  "Où  : {{event.place}}"
                 ]
               },
               "showWhen": {
@@ -37824,7 +37824,7 @@
               "id": "when",
               "data": {
                 "paras": [
-                  "اليوم: {{event.starts_at.date}}, {{event.starts_at.time}}"
+                  "اليوم: ⁨{{event.starts_at.date}}⁩، ⁨{{event.starts_at.time}}⁩"
                 ]
               },
               "showWhen": {
@@ -37836,7 +37836,7 @@
               "id": "place",
               "data": {
                 "paras": [
-                  "المكان: {{event.place}}"
+                  "المكان: ⁨{{event.place}}⁩"
                 ]
               },
               "showWhen": {
@@ -37864,7 +37864,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "活动不举行了",
@@ -37903,7 +37903,7 @@
               "id": "when",
               "data": {
                 "paras": [
-                  "日期: {{event.starts_at.date}}, {{event.starts_at.time}}"
+                  "日期：{{event.starts_at.date}} {{event.starts_at.time}}"
                 ]
               },
               "showWhen": {
@@ -37915,7 +37915,7 @@
               "id": "place",
               "data": {
                 "paras": [
-                  "地点: {{event.place}}"
+                  "地点：{{event.place}}"
                 ]
               },
               "showWhen": {
@@ -37982,7 +37982,7 @@
               "id": "when",
               "data": {
                 "paras": [
-                  "日期: {{event.starts_at.date}}, {{event.starts_at.time}}"
+                  "日期：{{event.starts_at.date}} {{event.starts_at.time}}"
                 ]
               },
               "showWhen": {
@@ -37994,7 +37994,7 @@
               "id": "place",
               "data": {
                 "paras": [
-                  "地點: {{event.place}}"
+                  "地點：{{event.place}}"
                 ]
               },
               "showWhen": {
@@ -38217,7 +38217,7 @@
               "id": "when",
               "data": {
                 "paras": [
-                  "Jour : {{event.starts_at.date}}, {{event.starts_at.time}}"
+                  "Jour  : {{event.starts_at.date}}, {{event.starts_at.time}}"
                 ]
               },
               "showWhen": {
@@ -38229,7 +38229,7 @@
               "id": "place",
               "data": {
                 "paras": [
-                  "Où : {{event.place}}"
+                  "Où  : {{event.place}}"
                 ]
               },
               "showWhen": {
@@ -38418,7 +38418,7 @@
               "id": "when",
               "data": {
                 "paras": [
-                  "اليوم: {{event.starts_at.date}}, {{event.starts_at.time}}"
+                  "اليوم: ⁨{{event.starts_at.date}}⁩، ⁨{{event.starts_at.time}}⁩"
                 ]
               },
               "showWhen": {
@@ -38430,7 +38430,7 @@
               "id": "place",
               "data": {
                 "paras": [
-                  "المكان: {{event.place}}"
+                  "المكان: ⁨{{event.place}}⁩"
                 ]
               },
               "showWhen": {
@@ -38446,7 +38446,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "有名额给你了",
@@ -38485,7 +38485,7 @@
               "id": "when",
               "data": {
                 "paras": [
-                  "日期: {{event.starts_at.date}}, {{event.starts_at.time}}"
+                  "日期：{{event.starts_at.date}} {{event.starts_at.time}}"
                 ]
               },
               "showWhen": {
@@ -38497,7 +38497,7 @@
               "id": "place",
               "data": {
                 "paras": [
-                  "地点: {{event.place}}"
+                  "地点：{{event.place}}"
                 ]
               },
               "showWhen": {
@@ -38552,7 +38552,7 @@
               "id": "when",
               "data": {
                 "paras": [
-                  "日期: {{event.starts_at.date}}, {{event.starts_at.time}}"
+                  "日期：{{event.starts_at.date}} {{event.starts_at.time}}"
                 ]
               },
               "showWhen": {
@@ -38564,7 +38564,7 @@
               "id": "place",
               "data": {
                 "paras": [
-                  "地點: {{event.place}}"
+                  "地點：{{event.place}}"
                 ]
               },
               "showWhen": {
@@ -38860,7 +38860,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "录像已上线",
@@ -39276,14 +39276,14 @@
           "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nTento e-mail dostáváte, protože máte účet v komunitě {{appName}}. Které e-maily chcete, si vyberete v části „Váš účet“."
         },
         "ar-EG": {
-          "subject": "الأسبوع في {{appName}}",
+          "subject": "الأسبوع في ⁨{{appName}}⁩",
           "preheader": "ما كان جديدًا",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "الأسبوع في {{appName}}"
+                "text": "الأسبوع في ⁨{{appName}}⁩"
               }
             },
             {
@@ -39334,7 +39334,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "{{appName}} 的这一周",
@@ -39596,7 +39596,7 @@
           "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nTento e-mail dostáváte, protože komunita {{appName}} dostala tuto adresu."
         },
         "ar-EG": {
-          "subject": "وصلنا بلاغك {{report.ref}}",
+          "subject": "وصلنا بلاغك ⁨{{report.ref}}⁩",
           "preheader": "سينظر فيه شخص",
           "blocks": [
             {
@@ -39611,12 +39611,12 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "رقمه {{report.ref}}. ينظر فيه شخص ويقرر. نكتب إليك عندما يتم ذلك."
+                  "رقمه ⁨{{report.ref}}⁩. ينظر فيه شخص ويقرر. نكتب إليك عندما يتم ذلك."
                 ]
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن هذا العنوان أُعطي إلى {{appName}}."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن هذا العنوان أُعطي إلى ⁨{{appName}}⁩."
         },
         "zh-CN": {
           "subject": "我们已收到你的举报 {{report.ref}}",
@@ -39807,7 +39807,7 @@
           "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nTento e-mail dostáváte, protože komunita {{appName}} dostala tuto adresu."
         },
         "ar-EG": {
-          "subject": "تم البت في بلاغك {{report.ref}}",
+          "subject": "تم البت في بلاغك ⁨{{report.ref}}⁩",
           "preheader": "ما فعلناه",
           "blocks": [
             {
@@ -39828,7 +39828,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن هذا العنوان أُعطي إلى {{appName}}."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن هذا العنوان أُعطي إلى ⁨{{appName}}⁩."
         },
         "zh-CN": {
           "subject": "你的举报 {{report.ref}} 已有决定",
@@ -40021,7 +40021,7 @@
           "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nTento e-mail dostáváte, protože komunita {{appName}} dostala tuto adresu."
         },
         "ar-EG": {
-          "subject": "تم البت في بلاغك {{report.ref}}",
+          "subject": "تم البت في بلاغك ⁨{{report.ref}}⁩",
           "preheader": "تركناه كما هو",
           "blocks": [
             {
@@ -40042,7 +40042,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن هذا العنوان أُعطي إلى {{appName}}."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن هذا العنوان أُعطي إلى ⁨{{appName}}⁩."
         },
         "zh-CN": {
           "subject": "你的举报 {{report.ref}} 已有决定",
@@ -40242,7 +40242,7 @@
               "id": "reason",
               "data": {
                 "paras": [
-                  "Motif : {{hide.reason}}"
+                  "Motif  : {{hide.reason}}"
                 ]
               },
               "showWhen": {
@@ -40254,7 +40254,7 @@
               "id": "rule",
               "data": {
                 "paras": [
-                  "Règle : {{hide.rule}}"
+                  "Règle  : {{hide.rule}}"
                 ]
               },
               "showWhen": {
@@ -40410,7 +40410,7 @@
               "id": "reason",
               "data": {
                 "paras": [
-                  "السبب: {{hide.reason}}"
+                  "السبب: ⁨{{hide.reason}}⁩"
                 ]
               },
               "showWhen": {
@@ -40422,7 +40422,7 @@
               "id": "rule",
               "data": {
                 "paras": [
-                  "القاعدة: {{hide.rule}}"
+                  "القاعدة: ⁨{{hide.rule}}⁩"
                 ]
               },
               "showWhen": {
@@ -40448,7 +40448,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "你写的内容被隐藏了",
@@ -40466,7 +40466,7 @@
               "id": "reason",
               "data": {
                 "paras": [
-                  "原因: {{hide.reason}}"
+                  "原因：{{hide.reason}}"
                 ]
               },
               "showWhen": {
@@ -40478,7 +40478,7 @@
               "id": "rule",
               "data": {
                 "paras": [
-                  "规则: {{hide.rule}}"
+                  "规则：{{hide.rule}}"
                 ]
               },
               "showWhen": {
@@ -40522,7 +40522,7 @@
               "id": "reason",
               "data": {
                 "paras": [
-                  "原因: {{hide.reason}}"
+                  "原因：{{hide.reason}}"
                 ]
               },
               "showWhen": {
@@ -40534,7 +40534,7 @@
               "id": "rule",
               "data": {
                 "paras": [
-                  "規則: {{hide.rule}}"
+                  "規則：{{hide.rule}}"
                 ]
               },
               "showWhen": {
@@ -40782,7 +40782,7 @@
               "id": "what",
               "data": {
                 "paras": [
-                  "Décision : {{decision.state.label}}"
+                  "Décision  : {{decision.state.label}}"
                 ]
               },
               "showWhen": {
@@ -40794,7 +40794,7 @@
               "id": "reason",
               "data": {
                 "paras": [
-                  "Motif : {{decision.reason}}"
+                  "Motif  : {{decision.reason}}"
                 ]
               },
               "showWhen": {
@@ -40806,7 +40806,7 @@
               "id": "rule",
               "data": {
                 "paras": [
-                  "Règle : {{decision.rule}}"
+                  "Règle  : {{decision.rule}}"
                 ]
               },
               "showWhen": {
@@ -40818,7 +40818,7 @@
               "id": "until",
               "data": {
                 "paras": [
-                  "Jusqu'au : {{decision.until}}"
+                  "Jusqu'au  : {{decision.until}}"
                 ]
               },
               "showWhen": {
@@ -41055,7 +41055,7 @@
               "id": "what",
               "data": {
                 "paras": [
-                  "القرار: {{decision.state.label}}"
+                  "القرار: ⁨{{decision.state.label}}⁩"
                 ]
               },
               "showWhen": {
@@ -41067,7 +41067,7 @@
               "id": "reason",
               "data": {
                 "paras": [
-                  "السبب: {{decision.reason}}"
+                  "السبب: ⁨{{decision.reason}}⁩"
                 ]
               },
               "showWhen": {
@@ -41079,7 +41079,7 @@
               "id": "rule",
               "data": {
                 "paras": [
-                  "القاعدة: {{decision.rule}}"
+                  "القاعدة: ⁨{{decision.rule}}⁩"
                 ]
               },
               "showWhen": {
@@ -41091,7 +41091,7 @@
               "id": "until",
               "data": {
                 "paras": [
-                  "حتى: {{decision.until}}"
+                  "حتى: ⁨{{decision.until}}⁩"
                 ]
               },
               "showWhen": {
@@ -41128,7 +41128,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "关于你的决定",
@@ -41146,7 +41146,7 @@
               "id": "what",
               "data": {
                 "paras": [
-                  "决定: {{decision.state.label}}"
+                  "决定：{{decision.state.label}}"
                 ]
               },
               "showWhen": {
@@ -41158,7 +41158,7 @@
               "id": "reason",
               "data": {
                 "paras": [
-                  "原因: {{decision.reason}}"
+                  "原因：{{decision.reason}}"
                 ]
               },
               "showWhen": {
@@ -41170,7 +41170,7 @@
               "id": "rule",
               "data": {
                 "paras": [
-                  "规则: {{decision.rule}}"
+                  "规则：{{decision.rule}}"
                 ]
               },
               "showWhen": {
@@ -41182,7 +41182,7 @@
               "id": "until",
               "data": {
                 "paras": [
-                  "到: {{decision.until}}"
+                  "到：{{decision.until}}"
                 ]
               },
               "showWhen": {
@@ -41237,7 +41237,7 @@
               "id": "what",
               "data": {
                 "paras": [
-                  "決定: {{decision.state.label}}"
+                  "決定：{{decision.state.label}}"
                 ]
               },
               "showWhen": {
@@ -41249,7 +41249,7 @@
               "id": "reason",
               "data": {
                 "paras": [
-                  "原因: {{decision.reason}}"
+                  "原因：{{decision.reason}}"
                 ]
               },
               "showWhen": {
@@ -41261,7 +41261,7 @@
               "id": "rule",
               "data": {
                 "paras": [
-                  "規則: {{decision.rule}}"
+                  "規則：{{decision.rule}}"
                 ]
               },
               "showWhen": {
@@ -41273,7 +41273,7 @@
               "id": "until",
               "data": {
                 "paras": [
-                  "到: {{decision.until}}"
+                  "到：{{decision.until}}"
                 ]
               },
               "showWhen": {
@@ -41460,7 +41460,7 @@
               "id": "what",
               "data": {
                 "paras": [
-                  "Décision : {{decision.state.label}}"
+                  "Décision  : {{decision.state.label}}"
                 ]
               },
               "showWhen": {
@@ -41472,7 +41472,7 @@
               "id": "reason",
               "data": {
                 "paras": [
-                  "Motif : {{decision.reason}}"
+                  "Motif  : {{decision.reason}}"
                 ]
               },
               "showWhen": {
@@ -41625,7 +41625,7 @@
               "id": "what",
               "data": {
                 "paras": [
-                  "القرار: {{decision.state.label}}"
+                  "القرار: ⁨{{decision.state.label}}⁩"
                 ]
               },
               "showWhen": {
@@ -41637,7 +41637,7 @@
               "id": "reason",
               "data": {
                 "paras": [
-                  "السبب: {{decision.reason}}"
+                  "السبب: ⁨{{decision.reason}}⁩"
                 ]
               },
               "showWhen": {
@@ -41662,7 +41662,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "对你有利的决定",
@@ -41680,7 +41680,7 @@
               "id": "what",
               "data": {
                 "paras": [
-                  "决定: {{decision.state.label}}"
+                  "决定：{{decision.state.label}}"
                 ]
               },
               "showWhen": {
@@ -41692,7 +41692,7 @@
               "id": "reason",
               "data": {
                 "paras": [
-                  "原因: {{decision.reason}}"
+                  "原因：{{decision.reason}}"
                 ]
               },
               "showWhen": {
@@ -41735,7 +41735,7 @@
               "id": "what",
               "data": {
                 "paras": [
-                  "決定: {{decision.state.label}}"
+                  "決定：{{decision.state.label}}"
                 ]
               },
               "showWhen": {
@@ -41747,7 +41747,7 @@
               "id": "reason",
               "data": {
                 "paras": [
-                  "原因: {{decision.reason}}"
+                  "原因：{{decision.reason}}"
                 ]
               },
               "showWhen": {
@@ -41931,7 +41931,7 @@
               "id": "back",
               "data": {
                 "paras": [
-                  "Remboursé : {{decision.settled_sum.money}}"
+                  "Remboursé  : {{decision.settled_sum.money}}"
                 ]
               },
               "showWhen": {
@@ -41943,7 +41943,7 @@
               "id": "kept",
               "data": {
                 "paras": [
-                  "Non remboursé, parce que : {{decision.settled_reason}}"
+                  "Non remboursé, parce que  : {{decision.settled_reason}}"
                 ]
               },
               "showWhen": {
@@ -42096,7 +42096,7 @@
               "id": "back",
               "data": {
                 "paras": [
-                  "المبلغ المُعاد: {{decision.settled_sum.money}}"
+                  "المبلغ المُعاد: ⁨{{decision.settled_sum.money}}⁩"
                 ]
               },
               "showWhen": {
@@ -42108,7 +42108,7 @@
               "id": "kept",
               "data": {
                 "paras": [
-                  "لا يُعاد، والسبب: {{decision.settled_reason}}"
+                  "لا يُعاد، والسبب: ⁨{{decision.settled_reason}}⁩"
                 ]
               },
               "showWhen": {
@@ -42124,7 +42124,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "你的款项已处理",
@@ -42151,7 +42151,7 @@
               "id": "back",
               "data": {
                 "paras": [
-                  "退还: {{decision.settled_sum.money}}"
+                  "退还：{{decision.settled_sum.money}}"
                 ]
               },
               "showWhen": {
@@ -42163,7 +42163,7 @@
               "id": "kept",
               "data": {
                 "paras": [
-                  "不退还，因为: {{decision.settled_reason}}"
+                  "不退还，因为：{{decision.settled_reason}}"
                 ]
               },
               "showWhen": {
@@ -42206,7 +42206,7 @@
               "id": "back",
               "data": {
                 "paras": [
-                  "退還: {{decision.settled_sum.money}}"
+                  "退還：{{decision.settled_sum.money}}"
                 ]
               },
               "showWhen": {
@@ -42218,7 +42218,7 @@
               "id": "kept",
               "data": {
                 "paras": [
-                  "不退還，因為: {{decision.settled_reason}}"
+                  "不退還，因為：{{decision.settled_reason}}"
                 ]
               },
               "showWhen": {
@@ -42394,7 +42394,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "我们已收到你的申诉",
@@ -42590,7 +42590,7 @@
               "id": "what",
               "data": {
                 "paras": [
-                  "Décision : {{objection.state.label}}"
+                  "Décision  : {{objection.state.label}}"
                 ]
               },
               "showWhen": {
@@ -42602,7 +42602,7 @@
               "id": "answer",
               "data": {
                 "paras": [
-                  "Réponse : {{objection.answer}}"
+                  "Réponse  : {{objection.answer}}"
                 ]
               },
               "showWhen": {
@@ -42755,7 +42755,7 @@
               "id": "what",
               "data": {
                 "paras": [
-                  "القرار: {{objection.state.label}}"
+                  "القرار: ⁨{{objection.state.label}}⁩"
                 ]
               },
               "showWhen": {
@@ -42767,7 +42767,7 @@
               "id": "answer",
               "data": {
                 "paras": [
-                  "الرد: {{objection.answer}}"
+                  "الرد: ⁨{{objection.answer}}⁩"
                 ]
               },
               "showWhen": {
@@ -42792,7 +42792,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "你的申诉已有决定",
@@ -42810,7 +42810,7 @@
               "id": "what",
               "data": {
                 "paras": [
-                  "决定: {{objection.state.label}}"
+                  "决定：{{objection.state.label}}"
                 ]
               },
               "showWhen": {
@@ -42822,7 +42822,7 @@
               "id": "answer",
               "data": {
                 "paras": [
-                  "答复: {{objection.answer}}"
+                  "答复：{{objection.answer}}"
                 ]
               },
               "showWhen": {
@@ -42865,7 +42865,7 @@
               "id": "what",
               "data": {
                 "paras": [
-                  "決定: {{objection.state.label}}"
+                  "決定：{{objection.state.label}}"
                 ]
               },
               "showWhen": {
@@ -42877,7 +42877,7 @@
               "id": "answer",
               "data": {
                 "paras": [
-                  "答覆: {{objection.answer}}"
+                  "答覆：{{objection.answer}}"
                 ]
               },
               "showWhen": {
@@ -43037,7 +43037,7 @@
               "id": "what",
               "data": {
                 "paras": [
-                  "Motif : {{rules.what_changed}}"
+                  "Motif  : {{rules.what_changed}}"
                 ]
               },
               "showWhen": {
@@ -43166,7 +43166,7 @@
               "id": "what",
               "data": {
                 "paras": [
-                  "السبب: {{rules.what_changed}}"
+                  "السبب: ⁨{{rules.what_changed}}⁩"
                 ]
               },
               "showWhen": {
@@ -43182,7 +43182,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "社区守则有变化",
@@ -43209,7 +43209,7 @@
               "id": "what",
               "data": {
                 "paras": [
-                  "原因: {{rules.what_changed}}"
+                  "原因：{{rules.what_changed}}"
                 ]
               },
               "showWhen": {
@@ -43252,7 +43252,7 @@
               "id": "what",
               "data": {
                 "paras": [
-                  "原因: {{rules.what_changed}}"
+                  "原因：{{rules.what_changed}}"
                 ]
               },
               "showWhen": {
@@ -43451,7 +43451,7 @@
               "id": "why",
               "data": {
                 "paras": [
-                  "Motif : {{report.reason.label}}"
+                  "Motif  : {{report.reason.label}}"
                 ]
               },
               "showWhen": {
@@ -43463,7 +43463,7 @@
               "id": "due48",
               "data": {
                 "paras": [
-                  "À décider avant le : {{report.due_intimate.date}}, {{report.due_intimate.time}}"
+                  "À décider avant le  : {{report.due_intimate.date}}, {{report.due_intimate.time}}"
                 ]
               },
               "showWhen": {
@@ -43475,7 +43475,7 @@
               "id": "due",
               "data": {
                 "paras": [
-                  "À décider avant le : {{report.due_other.date}}, {{report.due_other.time}}"
+                  "À décider avant le  : {{report.due_other.date}}, {{report.due_other.time}}"
                 ]
               },
               "showWhen": {
@@ -43628,7 +43628,7 @@
           "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nTento e-mail dostáváte, protože toto je adresa komunity {{appName}}."
         },
         "ar-EG": {
-          "subject": "بلاغ في انتظار قرار: {{report.ref}}",
+          "subject": "بلاغ في انتظار قرار: ⁨{{report.ref}}⁩",
           "preheader": "القرار في الموعد",
           "blocks": [
             {
@@ -43643,7 +43643,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{report.ref}}. يُرجى النظر فيه واتخاذ قرار مع ذكر السبب."
+                  "⁨{{report.ref}}⁩. يُرجى النظر فيه واتخاذ قرار مع ذكر السبب."
                 ]
               }
             },
@@ -43652,7 +43652,7 @@
               "id": "why",
               "data": {
                 "paras": [
-                  "السبب: {{report.reason.label}}"
+                  "السبب: ⁨{{report.reason.label}}⁩"
                 ]
               },
               "showWhen": {
@@ -43664,7 +43664,7 @@
               "id": "due48",
               "data": {
                 "paras": [
-                  "القرار قبل: {{report.due_intimate.date}}, {{report.due_intimate.time}}"
+                  "القرار قبل: ⁨{{report.due_intimate.date}}⁩، ⁨{{report.due_intimate.time}}⁩"
                 ]
               },
               "showWhen": {
@@ -43676,7 +43676,7 @@
               "id": "due",
               "data": {
                 "paras": [
-                  "القرار قبل: {{report.due_other.date}}, {{report.due_other.time}}"
+                  "القرار قبل: ⁨{{report.due_other.date}}⁩، ⁨{{report.due_other.time}}⁩"
                 ]
               },
               "showWhen": {
@@ -43692,7 +43692,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن هذا هو عنوان {{appName}}."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن هذا هو عنوان ⁨{{appName}}⁩."
         },
         "zh-CN": {
           "subject": "有举报等待决定：{{report.ref}}",
@@ -43719,7 +43719,7 @@
               "id": "why",
               "data": {
                 "paras": [
-                  "原因: {{report.reason.label}}"
+                  "原因：{{report.reason.label}}"
                 ]
               },
               "showWhen": {
@@ -43731,7 +43731,7 @@
               "id": "due48",
               "data": {
                 "paras": [
-                  "决定期限: {{report.due_intimate.date}}, {{report.due_intimate.time}}"
+                  "决定期限：{{report.due_intimate.date}} {{report.due_intimate.time}}"
                 ]
               },
               "showWhen": {
@@ -43743,7 +43743,7 @@
               "id": "due",
               "data": {
                 "paras": [
-                  "决定期限: {{report.due_other.date}}, {{report.due_other.time}}"
+                  "决定期限：{{report.due_other.date}} {{report.due_other.time}}"
                 ]
               },
               "showWhen": {
@@ -43786,7 +43786,7 @@
               "id": "why",
               "data": {
                 "paras": [
-                  "原因: {{report.reason.label}}"
+                  "原因：{{report.reason.label}}"
                 ]
               },
               "showWhen": {
@@ -43798,7 +43798,7 @@
               "id": "due48",
               "data": {
                 "paras": [
-                  "決定期限: {{report.due_intimate.date}}, {{report.due_intimate.time}}"
+                  "決定期限：{{report.due_intimate.date}} {{report.due_intimate.time}}"
                 ]
               },
               "showWhen": {
@@ -43810,7 +43810,7 @@
               "id": "due",
               "data": {
                 "paras": [
-                  "決定期限: {{report.due_other.date}}, {{report.due_other.time}}"
+                  "決定期限：{{report.due_other.date}} {{report.due_other.time}}"
                 ]
               },
               "showWhen": {
@@ -43961,7 +43961,7 @@
               "id": "due",
               "data": {
                 "paras": [
-                  "À décider avant le : {{report.due_police.date}}, {{report.due_police.time}}"
+                  "À décider avant le  : {{report.due_police.date}}, {{report.due_police.time}}"
                 ]
               },
               "showWhen": {
@@ -44066,7 +44066,7 @@
           "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nTento e-mail dostáváte, protože toto je adresa komunity {{appName}}."
         },
         "ar-EG": {
-          "subject": "أمر من الشرطة أو من محكمة في الانتظار: {{report.ref}}",
+          "subject": "أمر من الشرطة أو من محكمة في الانتظار: ⁨{{report.ref}}⁩",
           "preheader": "أمامكم ساعة واحدة",
           "blocks": [
             {
@@ -44081,7 +44081,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{report.ref}}. يُرجى قراءته واتخاذ القرار فورًا."
+                  "⁨{{report.ref}}⁩. يُرجى قراءته واتخاذ القرار فورًا."
                 ]
               }
             },
@@ -44090,7 +44090,7 @@
               "id": "due",
               "data": {
                 "paras": [
-                  "القرار قبل: {{report.due_police.date}}, {{report.due_police.time}}"
+                  "القرار قبل: ⁨{{report.due_police.date}}⁩، ⁨{{report.due_police.time}}⁩"
                 ]
               },
               "showWhen": {
@@ -44106,7 +44106,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن هذا هو عنوان {{appName}}."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن هذا هو عنوان ⁨{{appName}}⁩."
         },
         "zh-CN": {
           "subject": "有警方或法院的命令等待处理：{{report.ref}}",
@@ -44133,7 +44133,7 @@
               "id": "due",
               "data": {
                 "paras": [
-                  "决定期限: {{report.due_police.date}}, {{report.due_police.time}}"
+                  "决定期限：{{report.due_police.date}} {{report.due_police.time}}"
                 ]
               },
               "showWhen": {
@@ -44176,7 +44176,7 @@
               "id": "due",
               "data": {
                 "paras": [
-                  "決定期限: {{report.due_police.date}}, {{report.due_police.time}}"
+                  "決定期限：{{report.due_police.date}} {{report.due_police.time}}"
                 ]
               },
               "showWhen": {
@@ -44400,7 +44400,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن هذا هو عنوان {{appName}}."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن هذا هو عنوان ⁨{{appName}}⁩."
         },
         "zh-CN": {
           "subject": "协助者隐藏了内容",
@@ -44670,7 +44670,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن هذا هو عنوان {{appName}}."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن هذا هو عنوان ⁨{{appName}}⁩."
         },
         "zh-CN": {
           "subject": "有人对决定提出申诉",
@@ -44940,7 +44940,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن هذا هو عنوان {{appName}}."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن هذا هو عنوان ⁨{{appName}}⁩."
         },
         "zh-CN": {
           "subject": "有人想加入",
@@ -45210,7 +45210,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن هذا هو عنوان {{appName}}."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن هذا هو عنوان ⁨{{appName}}⁩."
         },
         "zh-CN": {
           "subject": "一位被封禁的会员仍有付费会员",
@@ -45453,7 +45453,7 @@
         },
         "ar-EG": {
           "subject": "كتب إليك الفريق",
-          "preheader": "{{message.thread.subject}}",
+          "preheader": "⁨{{message.thread.subject}}⁩",
           "blocks": [
             {
               "block": "email.heading",
@@ -45467,7 +45467,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{message.body}}"
+                  "⁨{{message.body}}⁩"
                 ]
               }
             },
@@ -45480,7 +45480,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن لديك حسابًا في {{appName}}. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن لديك حسابًا في ⁨{{appName}}⁩. يمكنك اختيار الرسائل التي تصلك ضمن «حسابك»."
         },
         "zh-CN": {
           "subject": "团队给你写了信",
@@ -45722,14 +45722,14 @@
           "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nTento e-mail dostáváte, protože toto je adresa komunity {{appName}}."
         },
         "ar-EG": {
-          "subject": "رسالة: {{message.thread.subject}}",
+          "subject": "رسالة: ⁨{{message.thread.subject}}⁩",
           "preheader": "من أحد الأعضاء",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "{{message.thread.subject}}"
+                "text": "⁨{{message.thread.subject}}⁩"
               }
             },
             {
@@ -45737,7 +45737,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{message.body}}"
+                  "⁨{{message.body}}⁩"
                 ]
               }
             },
@@ -45750,7 +45750,7 @@
               }
             }
           ],
-          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nتصلك هذه الرسالة لأن هذا هو عنوان {{appName}}."
+          "footer": "⁨{{appName}}⁩ · ⁨{{practice.address|}}⁩ · ⁨{{practice.email|}}⁩\nتصلك هذه الرسالة لأن هذا هو عنوان ⁨{{appName}}⁩."
         },
         "zh-CN": {
           "subject": "消息：{{message.thread.subject}}",

@@ -760,6 +760,7 @@ export function sampleTeam({ world = new World(), as = "mara", offline = false, 
       return Object.fromEntries(Object.entries<Question>(questions).map(([k, q]) => [k, answer(q)])) as Record<K, Answer>;
     },
     reach: async () => (role === "owner" ? reach : null),
+    adminLanguage: async () => null,
     weekly: async () => (role === "owner" ? { postal, from: "hello@pencil-harbour.example.com", lacks: postal === null ? ["postal"] : [] } : null),
     setPostal: async (address) => {
       if (offline) throw new Error("offline");

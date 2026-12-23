@@ -7,15 +7,14 @@ import { createContext, Fragment, isValidElement, useContext, useMemo, type Reac
 
 import { useLanguage } from "./locale.ts";
 import { EN, type MessageKey } from "./en.ts";
-import { formOf, type Words } from "./word.ts";
+import { apart, colonIn, commaIn, dirFor, formOf, type Words } from "./word.ts";
 
 export type Params = Record<string, string | number>;
 export type T = (key: MessageKey, params?: Params) => string;
 /** The same sentence with each hole drawn: a string or number as a figure, a node as it is. */
 export type Rich = (key: MessageKey, params?: Record<string, ReactNode>) => ReactNode;
 
-const RTL = new Set(["ar", "he", "fa", "ur"]);
-export const dirFor = (tag: string): "ltr" | "rtl" => (RTL.has(tag.split("-")[0]!.toLowerCase()) ? "rtl" : "ltr");
+export { commaIn, dirFor };
 
 /** What a hole is filled with may end in a stop of its own ("13. Jan."): the sentence's own then falls away. */
 function lastOf(node: ReactNode): string {
@@ -45,7 +44,7 @@ export function fill(raw: string, params?: Params): string {
   return raw.replace(/\{(\w+)\}(\.(?!\.))?/g, (hole, name: string, stop = "") => {
     if (!(name in params)) return hole;
     const value = String(params[name]);
-    return value.endsWith(".") ? value : value + stop;
+    return /\.\u2069*$/.test(value) ? value : value + stop;
   });
 }
 
@@ -58,14 +57,15 @@ const wordFor = (locale: string, key: MessageKey, n?: ReactNode): string => {
 };
 
 export function translator(locale: string): T {
-  return (key, params) => fill(wordFor(locale, key, params?.["n"]), written(locale, params));
+  const put = (v: string | number): string | number => (typeof v === "string" ? apart(locale, v) : v);
+  return (key, params) => fill(wordFor(locale, key, params?.["n"]), params === undefined ? undefined : (Object.fromEntries(Object.entries(written(locale, params)!).map(([k, v]) => [k, put(v)])) as Params));
 }
 
 /** A figure, code, date or time: figures of one width, never broken by the direction of the text around it. */
-export const Mono = ({ children }: { children: ReactNode }) => <bdi className="num">{children}</bdi>;
+export const Mono = ({ children, dir }: { children: ReactNode; dir?: "ltr" | "rtl" }) => <bdi className="num" dir={dir}>{children}</bdi>;
 
 /** `*so*` in a sentence is bold; `{name}` takes what was given. */
-export function richly(raw: string, params: Record<string, ReactNode> = {}): ReactNode {
+export function richly(raw: string, params: Record<string, ReactNode> = {}, dir?: "ltr" | "rtl"): ReactNode {
   const holes = (text: string, at: string) =>
     text.split(/(\{\w+\})/).map((part, i, all) => {
       const name = /^\{(\w+)\}$/.exec(part)?.[1];
@@ -74,7 +74,7 @@ export function richly(raw: string, params: Record<string, ReactNode> = {}): Rea
         return part.startsWith(".") && before !== undefined && lastOf(params[before]).endsWith(".") ? part.slice(1) : part;
       }
       const v = params[name];
-      return <Fragment key={`${at}-${String(i)}`}>{typeof v === "string" || typeof v === "number" ? <Mono>{v}</Mono> : v}</Fragment>;
+      return <Fragment key={`${at}-${String(i)}`}>{typeof v === "string" || typeof v === "number" ? <Mono dir={/[\u2066-\u2068]/.test(String(v)) ? dir : undefined}>{v}</Mono> : v}</Fragment>;
     });
   return raw.split(/(\*[^*]+\*)/).map((part, i) => (part.startsWith("*") && part.endsWith("*") && part.length > 2 ? <b key={i}>{holes(part.slice(1, -1), String(i))}</b> : <Fragment key={i}>{holes(part, String(i))}</Fragment>));
 }
@@ -96,16 +96,12 @@ export function listText(locale: string, rows: readonly string[]): string {
   let f = lists.get(locale);
   // Chinese has no mark at all in the short list, so it takes the one with 、 and 和.
   if (f === undefined) lists.set(locale, (f = new Intl.ListFormat(locale, locale.startsWith("zh") ? { type: "conjunction", style: "long" } : { type: "unit", style: "short" })));
-  return f.format(rows);
+  return f.format(rows.map((r) => apart(locale, r)));
 }
-const COMMA: Record<string, string> = { ar: "، ", zh: "，" };
-/** The same of a language that is not the page's own. */
-export const commaIn = (locale: string): string => COMMA[locale.split("-")[0]!] ?? ", ";
 /** What is written in somebody's own language says which, and runs its way. */
 export const inTheirs = (locale: string): { lang: string; dir: "ltr" | "rtl" } => ({ lang: locale, dir: dirFor(locale) });
-const COLON: Record<string, string> = { fr: "\u00a0: ", zh: "：" };
 /** Everything said in one language, for a paper or a page that is not in this page's own. */
-export const speak = (locale: string): I18n => ({ t: translator(locale), rich: (key, params) => richly(wordFor(locale, key, params?.["n"]), written(locale, params)), locale, dir: dirFor(locale), list: (rows) => listText(locale, rows), comma: commaIn(locale), colon: COLON[locale.split("-")[0]!] ?? ": " });
+export const speak = (locale: string): I18n => ({ t: translator(locale), rich: (key, params) => richly(wordFor(locale, key, params?.["n"]), written(locale, params), dirFor(locale)), locale, dir: dirFor(locale), list: (rows) => listText(locale, rows), comma: commaIn(locale), colon: colonIn(locale) });
 
 const Ctx = createContext<I18n>(speak("en-US"));
 

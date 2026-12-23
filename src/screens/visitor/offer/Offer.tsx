@@ -12,6 +12,7 @@ import { columnsOf, noOrder, readNextOpen, readShop, readTeam, type Level, type 
 import { hand } from "../../../data/join/handover.ts";
 import { want, wanted } from "../../../data/join/wanted.ts";
 import { useI18n } from "../../../i18n/index.tsx";
+import { apart } from "../../../i18n/word.ts";
 import { useFormat } from "../../../i18n/useFormat.tsx";
 import { marked } from "../../../lib/marked.ts";
 import { go, useApp } from "../../../state/app.ts";
@@ -180,8 +181,8 @@ function Column({ name, about, price, money, act }: { name: ReactNode; about: Re
   const Name = useContext(LevelTitle);
   return (
     <article className="of-level">
-      <Name dir="auto">{name}</Name>
-      <div className="jn-lead" dir="auto">{about}</div>
+      <Name>{name}</Name>
+      <div className="jn-lead">{about}</div>
       <div>{price}</div>
       <div className="col" style={{ gap: 6 }}>{money}</div>
       <div>{act}</div>
@@ -190,7 +191,7 @@ function Column({ name, about, price, money, act }: { name: ReactNode; about: Re
 }
 function FreeColumn({ free, door, held }: { free: SpaceLine[]; door: Door; held: boolean }) {
   const { t, locale } = useI18n();
-  const names = new Intl.ListFormat(locale, { type: "conjunction" }).format(free.map((s) => s.name));
+  const names = new Intl.ListFormat(locale, { type: "conjunction" }).format(free.map((s) => apart(locale, s.name)));
   const join = () => {
     want({ levelId: null });
     go("join");
@@ -203,7 +204,7 @@ function FreeColumn({ free, door, held }: { free: SpaceLine[]; door: Door; held:
   return <Column name={t("jn.toStart")} about={names === "" ? t("jn.freeAbout") : t("jn.freeOpens", { spaces: names })} price={<span className="of-price">{t("jn.free")}</span>} money={<p>{t("jn.freeTerms")}</p>} act={act} />;
 }
 function LevelColumn({ shop, month, year, other, door, held, main }: { shop: Shop; month: Level | null; year: Level | null; other: Level | null; door: Door; held: string | null; main: boolean }) {
-  const { t } = useI18n();
+  const { t, list } = useI18n();
   const f = useFormat();
   const money = useMoney();
   const [byYear, setByYear] = useState(false);
@@ -227,8 +228,8 @@ function LevelColumn({ shop, month, year, other, door, held, main }: { shop: Sho
     : null;
   return (
     <Column
-      name={l.name}
-      about={l.about}
+      name={<bdi>{l.name}</bdi>}
+      about={l.about === null ? null : <p dir="auto">{l.about}</p>}
       price={<><span className="of-price num">{f.money(l.price)}</span> <span className="jn-lead">{money.a(l.period, l.every)}</span></>}
       money={
         <>
@@ -239,7 +240,7 @@ function LevelColumn({ shop, month, year, other, door, held, main }: { shop: Sho
             </div>
           ) : null}
           <p>{l.trialDays > 0 ? t("jn.trialThen", { days: f.count(l.trialDays, "day"), price: money.per(l.price, l.period, l.every) }) : l.endsAfter > 0 ? money.per(l.price, l.period, l.every) : t("jn.until", { price: money.per(l.price, l.period, l.every) })}</p>
-          {l.opens.length > 0 ? <p className="s mu">{t("jn.opens", { spaces: l.opens.map((s) => s.name).join(", ") })}</p> : l.opensAny ? <p className="s mu">{t("jn.opensUnnamed")}</p> : null}
+          {l.opens.length > 0 ? <p className="s mu">{t("jn.opens", { spaces: list(l.opens.map((s) => s.name)) })}</p> : l.opensAny ? <p className="s mu">{t("jn.opensUnnamed")}</p> : null}
           <p className="s mu">{money.terms(l).join(" ")}</p>
         </>
       }
@@ -249,11 +250,11 @@ function LevelColumn({ shop, month, year, other, door, held, main }: { shop: Sho
 }
 
 function GoodToKnow({ community, sells, years }: { community: Community; sells: boolean; years: boolean }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const { seller } = community;
-  const who = [seller.name ?? community.name, seller.address].filter((x) => x !== null).join(", ");
+  const who = [seller.name ?? community.name, seller.address].filter((x) => x !== null).join(comma);
   const items: [string, ReactNode][] = [
-    [t(sells ? "jn.whoSells" : "jn.whoRuns"), sells ? <>{who}. {t("jn.payElsewhere")}</> : who],
+    [t(sells ? "jn.whoSells" : "jn.whoRuns"), sells ? <>{t("common.sentence", { words: who })} {t("jn.payElsewhere")}</> : who],
     [t("jn.adults"), t("jn.adultsSub")],
     [t("jn.data", { name: community.name }), t("jn.dataSub")],
     [t("jn.leave"), <>{t(sells ? "jn.leaveSold" : "jn.leaveFree")}{years ? ` ${t("jn.leaveYear")}` : ""}</>],

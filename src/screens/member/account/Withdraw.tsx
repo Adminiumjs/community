@@ -17,7 +17,7 @@ import { FormDone } from "./parts/FormDone.tsx";
 import "../../visitor/pay/parts/join.css";
 
 export default function Withdraw({ port, me }: MemberScreenProps) {
-  const { t, locale } = useI18n();
+  const { t, locale, colon } = useI18n();
   const words = useTrouble();
   const buttons = WITHDRAWAL_BUTTONS[locale as Locale] ?? WITHDRAWAL_BUTTONS["en-US"];
   const shop = useAsync(() => readShop(port).catch(() => null), [port]);
@@ -49,7 +49,7 @@ export default function Withdraw({ port, me }: MemberScreenProps) {
     }
     setBusy(false);
   };
-  if (sent !== null) return <div className="narrow col" style={{ gap: 26 }}><FormDone title={t("jn.haveWithdraw")} sent={sent} email={email} sub={t("jn.haveWithdrawSub")} copy={[`${t("jn.name")}: ${name}`, `${t("jn.mailHere")}: ${email}`, `${t("jn.whichContract")}: ${contract}`]} /></div>;
+  if (sent !== null) return <div className="narrow col" style={{ gap: 26 }}><FormDone title={t("jn.haveWithdraw")} sent={sent} email={email} sub={t("jn.haveWithdrawSub")} copy={[`${t("jn.name")}${colon}${name}`, `${t("jn.mailHere")}${colon}${email}`, `${t("jn.whichContract")}${colon}${contract}`]} /></div>;
   return (
     <div className="jn">
       <form className="col" noValidate onSubmit={(e) => void submit(e)}>

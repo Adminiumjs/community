@@ -115,7 +115,8 @@ function Board({ port, now, card, again, left }: { port: TeamPort; now: TodayNow
 }
 
 function Block({ title, n, first = false, children }: { title: string; n?: number; first?: boolean; children: ReactNode }) {
-  return <section className={first ? "rn-block rn-first" : "rn-block"}><h2>{title}{n === undefined ? null : <span className="num">, {n}</span>}</h2>{children}</section>;
+  const { comma } = useI18n();
+  return <section className={first ? "rn-block rn-first" : "rn-block"}><h2>{title}{n === undefined ? null : <span className="num">{comma}{n}</span>}</h2>{children}</section>;
 }
 function OnPart<T>({ part, title, fail, children }: { part: Part<T>; title: string; fail: ReactNode; children: (value: T) => ReactNode }) {
   return part.ok ? <>{children(part.value)}</> : <Block title={title}>{fail}</Block>;
@@ -157,11 +158,11 @@ function DecideBlock({ d }: { d: Decide }) {
     <Block title={t("rn.decide")}>
       <ul>
         {reports.map((r) => (
-          <Line key={r.id} title={r.space === null ? t("rn.repSomething") : t(TARGET[r.target] ?? "rn.repPost", { space: r.space })} sub={<>{REASON[r.reason] === undefined ? null : `${t(REASON[r.reason]!)}. `}{r.due === null ? null : t("rn.decideBy", { day: f.day(r.due) })}</>}
+          <Line key={r.id} title={r.space === null ? t("rn.repSomething") : t(TARGET[r.target] ?? "rn.repPost", { space: r.space })} sub={<>{REASON[r.reason] === undefined ? null : `${t("common.sentence", { words: t(REASON[r.reason]!) })} `}{r.due === null ? null : t("rn.decideBy", { day: f.day(r.due) })}</>}
             act={<Go className="btn" href={teamHref("report", r.id)} onGo={() => goTeam("report", r.id)}>{t("rn.look")}</Go>} />
         ))}
         {d.objections.map((o) => (
-          <Line key={o.id} title={t(o.what === "banned" ? "rn.objBan" : o.what === "paused" ? "rn.objPause" : o.what === "warned" ? "rn.objWarn" : "rn.objOther", { name: o.name === null ? t("rn.noName") : firstName(o.name) })} sub={o.text === "" ? undefined : <span dir="auto" className="clamp" style={{ WebkitLineClamp: 3 }}>“{o.text}”</span>}
+          <Line key={o.id} title={t(o.what === "banned" ? "rn.objBan" : o.what === "paused" ? "rn.objPause" : o.what === "warned" ? "rn.objWarn" : "rn.objOther", { name: o.name === null ? t("rn.noName") : firstName(o.name) })} sub={o.text === "" ? undefined : <span dir="auto" className="clamp" style={{ WebkitLineClamp: 3 }}>{t("common.quote", { words: o.text })}</span>}
             act={<Go className="btn" href={teamHref("report", `o-${o.id}`)} onGo={() => goTeam("report", `o-${o.id}`)}>{t("rn.readIt")}</Go>} />
         ))}
       </ul>
@@ -232,7 +233,7 @@ function Hello({ port, post, card, onOpen }: { port: TeamPort; post: Waiting; ca
           <p style={{ fontSize: 18 }}>{t("rn.firstPost", { name, when: same ? f.time(post.at) : f.when(post.at) })}</p>
         </div>
         {post.title === "" ? null : <p className="b" dir="auto">{post.title}</p>}
-        {post.body === "" ? null : <p dir="auto" className="clamp" style={{ WebkitLineClamp: 5 }}>“{post.body}”</p>}
+        {post.body === "" ? null : <p dir="auto" className="clamp" style={{ WebkitLineClamp: 5 }}>{t("common.quote", { words: post.body })}</p>}
         {card !== null ? <AnswerForm port={port} post={post} card={card} name={name} ink /> : null}
         <div className="row wrap"><Btn kind="line" onClick={onOpen}>{t("rn.readWhole")}</Btn></div>
       </div>
@@ -275,7 +276,7 @@ function AskingBlock({ port, n, list }: { port: TeamPort; n: number; list: reado
         {list.map((a) => (
           <li key={a.id} className="rn-line row" style={{ padding: "12px 0", alignItems: "flex-start" }}>
             <Face port={port} name={a.name} personId={a.personId} size={40} />
-            <div className="grow"><b className="b"><bdi>{a.name ?? t("rn.noName")}</bdi></b>{a.answer === null ? null : <p className="mu clamp" dir="auto" style={{ WebkitLineClamp: 3 }}>“{a.answer}”</p>}</div>
+            <div className="grow"><b className="b"><bdi>{a.name ?? t("rn.noName")}</bdi></b>{a.answer === null ? null : <p className="mu clamp" dir="auto" style={{ WebkitLineClamp: 3 }}>{t("common.quote", { words: a.answer })}</p>}</div>
           </li>
         ))}
       </ul>
@@ -284,9 +285,9 @@ function AskingBlock({ port, n, list }: { port: TeamPort; n: number; list: reado
   );
 }
 function Next({ next }: { next: NonNullable<Week["next"]> }) {
-  const { t } = useI18n();
+  const { t, comma, colon } = useI18n();
   const f = useFormat();
-  return <><Go href={teamHref("event", next.id)} onGo={() => goTeam("event", next.id)}><bdi>{next.title}</bdi></Go>, {f.when(next.at)}: {next.places === null ? t("ev.coming", { n: next.coming }) : t("ev.comingOf", { n: next.coming, of: next.places })}</>;
+  return <><Go href={teamHref("event", next.id)} onGo={() => goTeam("event", next.id)}><bdi>{next.title}</bdi></Go>{comma}{f.when(next.at)}{colon}{next.places === null ? t("ev.coming", { n: next.coming }) : t("ev.comingOf", { n: next.coming, of: next.places })}</>;
 }
 function WeekBlock({ w, withNext }: { w: Week; withNext: boolean }) {
   const { t, list } = useI18n();

@@ -133,7 +133,7 @@ const PRIVACY_DE = `
 Wir speichern deinen Namen, deine E-Mail-Adresse, deine Sprache und deine Angabe, dass du 18 oder älter bist. Wir brauchen das, um dich anzumelden und dir zu deiner Mitgliedschaft zu schreiben (Art. 6 Abs. 1 lit. b DSGVO). Du meldest dich mit einem Link an, den wir dir schicken. Ein Passwort gibt es nicht. Eine angeforderte Anmeldung löschen wir nach 30 Tagen.
 
 ## Aufnahme
-Fragen wir beim Beitritt etwas, liest nur unser Team deine Antworten. Wir löschen sie {answers_days} Tage nach der Entscheidung. Nehmen wir dich nicht auf, löschen wir deine Anfrage nach 90 Tagen.
+Fragen wir beim Beitritt etwas, liest nur unser Team deine Antworten. Nehmen wir dich auf, löschen wir sie {answers_days} Tage danach. Nehmen wir dich nicht auf, löschen wir deine Anfrage mit den Antworten nach 90 Tagen.
 
 ## Dein Kärtchen und deine Beiträge
 Dein Name, dein Bild und was du über dich schreibst, sehen die anderen Mitglieder. Deine Beiträge sehen alle, denen der Raum offensteht. In der Mitgliederliste stehst du nur, solange du das willst (Art. 6 Abs. 1 lit. b DSGVO).
@@ -268,7 +268,7 @@ const PRIVACY_UK = `
 We keep your name, your e-mail address, your language and your word that you are 18 or older, to sign you in and to write to you about your membership. We need them for our contract with you. You sign in with a link we send you. There is no password.
 
 ## Joining
-If we ask you something when you join, only our team reads your answers. We delete them {answers_days} days after we decide. If we don't let you in, we delete your request after 90 days.
+If we ask you something when you join, only our team reads your answers. If we let you in, we delete them {answers_days} days after that. If we don't, we delete your request and the answers after 90 days.
 
 ## Your card and your posts
 Other members see your name, your picture and what you write about yourself. Everybody a space is open to sees what you post there. You stand in the list of members only as long as you want to.

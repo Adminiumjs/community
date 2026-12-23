@@ -26,7 +26,7 @@ import { TellSheet } from "./TellSheet.tsx";
 
 /** "New York 12:00 · Osaka 02:00, the next day": where its people are, by their clocks. */
 export function Zones({ draft, zones }: { draft: EventDraft; zones: readonly string[] }) {
-  const { t, locale } = useI18n();
+  const { t, locale, comma } = useI18n();
   const f = useFormat();
   const at = momentsOf(draft, f.zone);
   const others = at === null ? [] : zones.flatMap((zone) => {
@@ -34,12 +34,12 @@ export function Zones({ draft, zones }: { draft: EventDraft; zones: readonly str
       const own = formatFor(locale, zone, "EUR");
       const day = own.dayOf(at.start);
       const time = `${cityOf(zone)} ${own.time(at.start)}`;
-      return [day === draft.day ? time : `${time}, ${t(day > draft.day ? "pe.nextDay" : "pe.dayBefore")}`];
+      return [day === draft.day ? time : `${time}${comma}${t(day > draft.day ? "pe.nextDay" : "pe.dayBefore")}`];
     } catch {
       return [];
     }
   });
-  return <p className="s mu">{t("pe.zone", { city: cityOf(f.zone) })}{others.length === 0 ? null : <> <span className="num">{others.join(" · ")}.</span></>}</p>;
+  return <p className="s mu">{t("pe.zone", { city: cityOf(f.zone) })}{others.length === 0 ? null : <> <span className="num">{t("common.sentence", { words: others.join(" · ") })}</span></>}</p>;
 }
 function Times({ draft, change, wrong }: { draft: EventDraft; change: (more: Partial<EventDraft>) => void; wrong: Set<Wrong> }) {
   const { t } = useI18n();

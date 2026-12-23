@@ -82,7 +82,7 @@ function Plain({ act, port, one, name, money, onClose }: Props & { act: Exclude<
   );
 }
 function Change({ port, one, name, money, onClose }: Props) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const f = useFormat();
   const { busy, go, said } = useDo();
   const { plans } = money;
@@ -91,7 +91,7 @@ function Change({ port, one, name, money, onClose }: Props) {
   const when = one.membership?.renewsAt ?? one.membership?.paidThrough ?? null;
   return (
     <Sheet title={t("pe.changeTitle", { name })} onClose={onClose} foot={<Foot label={t("pe.changeDo")} busy={busy} disabled={to === undefined} onClose={onClose} onDo={() => void go(() => port.act(money.id, { action: "change", plan }), () => { tell(t("pe.changeDone")); onClose(); })} />}>
-      <SelectField label={t("pe.changeTo")} value={plan} onPick={setPlan} options={plans.map((p) => ({ value: p.id, label: `${p.name}, ${f.money(p.amount)}` }))} />
+      <SelectField label={t("pe.changeTo")} value={plan} onPick={setPlan} options={plans.map((p) => ({ value: p.id, label: `${p.name}${comma}${f.money(p.amount)}` }))} />
       <p style={{ fontSize: 18 }}>{when === null ? t("pe.changeSubNext", { level: one.membership?.level ?? "" }) : t("pe.changeSub", { level: one.membership?.level ?? "", day: f.day(when) })}</p>
       <p className="mu">{t("pe.onlyIfAsked", { name })}</p>
       {said}
@@ -191,7 +191,7 @@ export function LiftSheet({ port, one, name, onClose }: { port: TeamPort; one: O
 
 /** Opens spaces for one person by hand, all of a level's or single ones. */
 export function ByHandSheet({ port, one, name, onClose }: { port: TeamPort; one: OneMember; name: string; onClose: () => void }) {
-  const { t } = useI18n();
+  const { t, list } = useI18n();
   const { busy, go, said } = useDo();
   const held = useAsync(() => readByHand(port), []);
   const has = new Set(one.spaces.map((s) => s.id));
@@ -204,7 +204,7 @@ export function ByHandSheet({ port, one, name, onClose }: { port: TeamPort; one:
         <>
           {held.value.levels.map((l) => {
             const left = l.spaces.filter((s) => !has.has(s));
-            return left.length === 0 ? null : <Check key={l.id} checked={left.every((s) => chosen.includes(s))} onChange={(on) => set(left, on)} label={t("pe.handLevel", { level: l.name })} sub={left.map((id) => held.value.spaces.find((s) => s.id === id)?.name ?? "").join(", ")} />;
+            return left.length === 0 ? null : <Check key={l.id} checked={left.every((s) => chosen.includes(s))} onChange={(on) => set(left, on)} label={t("pe.handLevel", { level: l.name })} sub={list(left.map((id) => held.value.spaces.find((s) => s.id === id)?.name ?? ""))} />;
           })}
           <fieldset className="col" style={{ gap: 0 }}>
             <legend className="b" style={{ padding: 0, marginBottom: 6 }}>{t("pe.handSingle")}</legend>

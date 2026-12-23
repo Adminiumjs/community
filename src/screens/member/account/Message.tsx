@@ -16,7 +16,7 @@ import { useTrouble } from "../post/parts/trouble-words.ts";
 import { You } from "./parts/You.tsx";
 
 export default function Message({ port, me, rest }: MemberScreenProps) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const f = useFormat();
   const words = useTrouble();
   const read = useAsync(async () => {
@@ -54,7 +54,7 @@ export default function Message({ port, me, rest }: MemberScreenProps) {
       <ol className="col" style={{ gap: 14 }}>
         {messages.map((m) => (
           <li key={m.id} className="you-said" {...(m.fromTeam ? { "data-team": "" } : {})}>
-            <p className="s mu"><b>{m.fromTeam ? (cards?.of({ by_team: true, team_id: m.teamId }).name ?? t("person.team")) : t("nav.you")}</b>, {f.when(m.at)}</p>
+            <p className="s mu"><b>{m.fromTeam ? (cards?.of({ by_team: true, team_id: m.teamId }).name ?? t("person.team")) : t("nav.you")}</b>{comma}{f.when(m.at)}</p>
             <p className="p" dir="auto">{m.body}</p>
           </li>
         ))}

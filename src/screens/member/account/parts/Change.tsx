@@ -17,7 +17,7 @@ import { useMoney } from "../../../visitor/pay/parts/money.ts";
 import { useAct } from "./useAct.ts";
 
 export function Change({ port, community, held, levels, first, onDone }: { port: MemberPort; community: Community; held: Held; levels: Level[]; first: string | null; onDone: () => void }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const money = useMoney();
   const others = levels.filter((l) => l.id !== held.mine.plan);
   const [picked, setPicked] = useState<string | null>(first ?? (others.length === 1 ? others[0]!.id : null));
@@ -31,7 +31,7 @@ export function Change({ port, community, held, levels, first, onDone }: { port:
       <h1 className="h1 jn-mid">{t("jn.change")}</h1>
       <fieldset className="col" style={{ gap: 10 }}>
         <legend className="vh">{t("jn.change")}</legend>
-        {others.map((l) => <Radio key={l.id} boxed name="level" checked={picked === l.id} onChange={() => setPicked(l.id)} label={`${l.name}, ${money.per(l.price, l.period, l.every)}`} sub={l.about ?? undefined} />)}
+        {others.map((l) => <Radio key={l.id} boxed name="level" checked={picked === l.id} onChange={() => setPicked(l.id)} label={`${l.name}${comma}${money.per(l.price, l.period, l.every)}`} sub={l.about ?? undefined} />)}
       </fieldset>
       <Btn kind="primary" large wide disabled={level === undefined} onClick={() => setSure(true)}>{t("jn.goOn")}</Btn>
       {stay}

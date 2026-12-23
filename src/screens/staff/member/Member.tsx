@@ -49,7 +49,7 @@ const ACTS: { act: Act; needs: string; label: MessageKey }[] = [
 type Open = Act | "write" | "ban" | "lift" | "hand" | "settle" | "settle-other" | "settle-none" | null;
 
 function One({ port, one }: { port: TeamPort; one: OneMember }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const when = useMoment(port);
   const full = useNamed()(one.name);
   const name = one.name === null ? full : firstName(full);
@@ -81,14 +81,14 @@ function One({ port, one }: { port: TeamPort; one: OneMember }) {
         <div>
           {one.decided.length === 0 ? null : <DecidedBlock one={one} when={when} />}
           <MembershipBlock one={one} />
-          <Block title={`${t("pe.nPosts", { n: one.posts })}, ${t("post.answers", { n: one.answers })}`}>
-            {one.wrote.length === 0 ? <p className="mu">{t("pe.wroteNothing")}</p> : <ul>{one.wrote.map((w) => <li key={`${w.kind}${w.id}`}><p className="clamp" dir="auto">{t("pe.quote", { text: w.text })}</p><p className="s mu">{w.space} · {when(w.at)}</p></li>)}</ul>}
+          <Block title={`${t("pe.nPosts", { n: one.posts })}${comma}${t("post.answers", { n: one.answers })}`}>
+            {one.wrote.length === 0 ? <p className="mu">{t("pe.wroteNothing")}</p> : <ul>{one.wrote.map((w) => <li key={`${w.kind}${w.id}`}><p className="clamp" dir="auto">{t("pe.quote", { text: w.text })}</p><p className="s mu"><bdi>{w.space}</bdi> · {when(w.at)}</p></li>)}</ul>}
           </Block>
           {one.decided.length === 0 ? <DecidedBlock one={one} when={when} /> : null}
           <SpacesBlock port={port} one={one} name={name} onHand={inside && me.can("space_people", "create") ? () => setOpen("hand") : null} />
           {one.threads.length === 0 ? null : (
             <Block title={t("team.messages")}>
-              <ul>{one.threads.slice(0, 5).map((m) => <li key={m.id} className="row"><span className="grow"><Go href={teamHref("message", m.id)} onGo={() => goTeam("message", m.id)}>{m.subject}</Go> <span className="s mu">{when(m.at)}</span></span><span className={m.state === "open" ? "new" : "s mu"}>{t(`pe.t.${m.state}`)}</span></li>)}</ul>
+              <ul>{one.threads.slice(0, 5).map((m) => <li key={m.id} className="row"><span className="grow"><Go href={teamHref("message", m.id)} onGo={() => goTeam("message", m.id)}><bdi>{m.subject}</bdi></Go> <span className="s mu">{when(m.at)}</span></span><span className={m.state === "open" ? "new" : "s mu"}>{t(`pe.t.${m.state}`)}</span></li>)}</ul>
             </Block>
           )}
         </div>
@@ -103,7 +103,7 @@ function One({ port, one }: { port: TeamPort; one: OneMember }) {
             {inside && me.can("decisions", "create") ? one.ofTeam ? <p className="s mu">{t("pe.onTeam", { name })}</p> : <Btn icon="ban" onClick={() => setOpen("ban")}>{t("team.ban")}</Btn> : null}
           </div>
           {one.money === "unknown" ? <Note tone="warn" icon="credit-card" action={<Btn onClick={changed}>{t("common.tryAgain")}</Btn>}>{t("pe.moneyUnknown")}</Note> : null}
-          {one.asked.length === 0 ? null : <Block title={t("pe.whenJoining")}>{one.asked.map((a, i) => <div key={i}><p className="s mu">{a.question}</p><p dir="auto">{t("pe.quote", { text: a.answer })}</p></div>)}</Block>}
+          {one.asked.length === 0 ? null : <Block title={t("pe.whenJoining")}>{one.asked.map((a, i) => <div key={i}><p className="s mu"><bdi>{a.question}</bdi></p><p dir="auto">{t("pe.quote", { text: a.answer })}</p></div>)}</Block>}
           {admission === null ? null : <NoteBlock port={port} admissionId={admission.id} note={one.note} name={name} />}
         </aside>
       </div>
@@ -119,7 +119,7 @@ function One({ port, one }: { port: TeamPort; one: OneMember }) {
 
 /** The one thing that is the matter, if something is. */
 function Standing({ one, name, money, settle, onOpen }: { one: OneMember; name: string; money: Money | null; settle: boolean; onOpen: (o: Open) => void }) {
-  const { t } = useI18n();
+  const { t, colon } = useI18n();
   const f = useFormat();
   const { admission, membership: m } = one;
   const panel = (title: string, words?: ReactNode, action?: ReactNode) => <section className="yellow col" style={{ gap: 8 }}><h2 style={{ fontSize: 25 }}>{title}</h2>{words === undefined ? null : <p>{words}</p>}{action}</section>;
@@ -132,7 +132,7 @@ function Standing({ one, name, money, settle, onOpen }: { one: OneMember; name: 
   if (m?.status === "past_due") {
     const due = one.payments.find((p) => p.state === "due");
     const sum = due === undefined ? null : due.due > 0 ? due.due : due.amount;
-    return panel(sum === null ? t("pe.notThrough") : t("pe.notThroughSum", { sum: f.money(sum) }), <>{due === undefined ? null : `${f.day(due.from)}: `}{money?.graceEndsAt == null ? t("pe.tryAgainOpen", { level: m.level }) : t("pe.tryAgainUntil", { level: m.level, day: f.day(money.graceEndsAt) })}</>);
+    return panel(sum === null ? t("pe.notThrough") : t("pe.notThroughSum", { sum: f.money(sum) }), <>{due === undefined ? null : `${f.day(due.from)}${colon}`}{money?.graceEndsAt == null ? t("pe.tryAgainOpen", { level: m.level }) : t("pe.tryAgainUntil", { level: m.level, day: f.day(money.graceEndsAt) })}</>);
   }
   if (admission?.state === "paused") return panel(admission.pausedUntil === null ? t("pe.isPaused", { name }) : t("pe.isPausedUntil", { name, day: f.day(admission.pausedUntil) }), t("pe.isPausedSub"));
   if (admission?.state === "banned") return panel(admission.bannedAt === null ? t("pe.isBanned", { name }) : t("pe.isBannedSince", { name, day: f.day(admission.bannedAt) }), t("pe.isBannedSub"));
@@ -161,7 +161,7 @@ function Payments({ list, late }: { list: Payment[]; late: boolean }) {
 }
 const EVERY: Record<string, MessageKey> = { day: "pe.by.day", week: "pe.by.week", month: "pe.by.month", quarter: "pe.by.quarter", year: "pe.by.year" };
 function MembershipBlock({ one }: { one: OneMember }) {
-  const { t } = useI18n();
+  const { t, comma } = useI18n();
   const f = useFormat();
   const m = one.membership;
   if (m === null) return one.admission !== null && ["active", "paused", "banned"].includes(one.admission.state) ? <Block title={t("pe.free")}><p>{t("pe.freeSub")}</p></Block> : null;
@@ -177,7 +177,7 @@ function MembershipBlock({ one }: { one: OneMember }) {
     : m.renewsAt !== null && m.status === "active" ? t("pe.m.renews", { day: f.day(m.renewsAt) }) : null;
   const by = EVERY[m.period];
   return (
-    <Block title={m.every === 1 && by !== undefined ? `${m.level}, ${t(by)}` : m.level}>
+    <Block title={m.every === 1 && by !== undefined ? `${m.level}${comma}${t(by)}` : m.level}>
       {line === null ? null : <p className="mu">{line}</p>}
       {one.payments.length === 0 ? <p className="mu">{t("pe.neverPaid")}</p> : <Payments list={one.payments} late={m.status === "past_due"} />}
     </Block>
@@ -191,7 +191,7 @@ function DecidedBlock({ one, when }: { one: OneMember; when: (at: string) => str
   return (
     <Block title={t("pe.decided")}>
       {one.decided.length === 0 ? <p className="mu">{t("pe.decidedNothing")}</p> : (
-        <ul>{one.decided.map((d) => <li key={d.id} className="pe-decided"><span className="mu num">{when(d.at)}</span><span><b className="b">{t(DECIDED[d.state] ?? "pe.d.no_action")}{d.until === null ? "" : ` ${t("pe.s.until", { day: f.day(d.until) })}`}.</b> {d.rule === null ? null : <bdi>{d.rule} </bdi>}{d.reason === null ? null : <span dir="auto">{d.reason}</span>}{d.by === null ? null : <span className="mu"> {t("pe.byWhom", { name: d.by })}</span>}</span></li>)}</ul>
+        <ul>{one.decided.map((d) => <li key={d.id} className="pe-decided"><span className="mu num">{when(d.at)}</span><span><b className="b">{t("common.sentence", { words: `${t(DECIDED[d.state] ?? "pe.d.no_action")}${d.until === null ? "" : ` ${t("pe.s.until", { day: f.day(d.until) })}`}` })}</b> {d.rule === null ? null : <bdi>{d.rule} </bdi>}{d.reason === null ? null : <span dir="auto">{d.reason}</span>}{d.by === null ? null : <span className="mu"> {t("pe.byWhom", { name: d.by })}</span>}</span></li>)}</ul>
       )}
     </Block>
   );

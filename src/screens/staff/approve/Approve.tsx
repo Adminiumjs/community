@@ -10,6 +10,7 @@ import { Btn, Check, TextBox } from "../../../components/ui.tsx";
 import { decide, decideAll, KEPT_DAYS, letInAfterAll, MANY, mayAnswer, NOTE, readDoor, type Answered, type Asking, type Door, type SaidNo } from "../../../data/people/approve.ts";
 import { firstName } from "../../../data/run/who.ts";
 import { useI18n } from "../../../i18n/index.tsx";
+import { matchLanguage } from "../../../i18n/languages.ts";
 import { useFormat } from "../../../i18n/useFormat.tsx";
 import { Page } from "../../../staff/Frame.tsx";
 import type { TeamPort } from "../../../staff/port.ts";
@@ -40,6 +41,19 @@ export default function Approve({ port }: TeamScreenProps) {
   );
 }
 
+/** The two rules by the names Adminium has for them: it is there that somebody looks for them. */
+const RULES = ["Let people in while anyone may join", "Let people in with an invitation"];
+function RulesOff({ port }: { port: TeamPort }) {
+  const { t, locale } = useI18n();
+  const names = useAsync(async () => {
+    const tag = (await port.adminLanguage().catch(() => null)) ?? locale;
+    const own = ((await import(`../../../../translations/manifest/${matchLanguage(tag) ?? "en-US"}.json`)) as { default: Record<string, string> }).default;
+    return RULES.map((r) => own[r] ?? r);
+  }, [locale]);
+  if (names.status !== "ready") return null;
+  const rules = new Intl.ListFormat(locale, { type: "conjunction" }).format(names.value.map((words) => t("common.quote", { words })));
+  return <>{t("pe.ruleOffSub", { rules })}</>;
+}
 function Waiting({ port, door, onMore }: { port: TeamPort; door: Door; onMore: (() => void) | null }) {
   const { t } = useI18n();
   const when = useMoment(port);
@@ -67,7 +81,7 @@ function Waiting({ port, door, onMore }: { port: TeamPort; door: Door; onMore: (
     <>
       {door.ruleOff ? (
         <Note tone="warn" icon="triangle-alert" title={t("pe.ruleOff", { n: total })} action={<Btn busy={busy} onClick={() => void all(list.map((a) => a.id), "active")}>{t("pe.letAll", { n: list.length })}</Btn>}>
-          {t("pe.ruleOffSub")}{port.me().role === "owner" ? null : ` ${t("pe.ruleOffAsk")}`}
+          <RulesOff port={port} />{port.me().role === "owner" ? null : ` ${t("pe.ruleOffAsk")}`}
         </Note>
       ) : null}
       {total >= MANY ? (

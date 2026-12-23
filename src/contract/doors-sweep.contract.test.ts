@@ -46,13 +46,15 @@ describe.skipIf(why !== null)(`what is kept, and for how long${why === null ? ""
         const question = await at.make("join_questions", { question: "Why?", active: true });
         const [settings] = await at.rows("settings");
         await at.set("settings", settings!["id"], { joining: "approval" });
-        for (const key of ["no", "after"] as const) {
+        for (const key of ["no", "after", "short", "long"] as const) {
           const person = await at.account(key);
           await at.asks(person);
           row[key] = await at.admissionOf(person);
           await at.make("join_answers", { admission_id: row[key]["id"], question_id: question["id"], answer: "To draw" });
           await at.write(person, "make_card", { admission_id: row[key]["id"], name: `${key} Card` });
-          await at.set("admissions", row[key]["id"], { state: "refused", refusal_note: "We are full" });
+          // How long is asked at the yes: a number put in later counts for whoever comes later.
+          await at.set("settings", settings!["id"], { answers_days: key === "long" ? 200 : 30 });
+          await at.set("admissions", row[key]["id"], key === "short" || key === "long" ? { state: "active" } : { state: "refused", refusal_note: "We are full" });
         }
         await at.owner.port.update("admissions", String(row["after"]!["id"]), { state: "applied" }, "refused");
         await at.owner.port.update("admissions", String(row["after"]!["id"]), { state: "active" });
@@ -62,13 +64,13 @@ describe.skipIf(why !== null)(`what is kept, and for how long${why === null ? ""
         await until(async () => ((await at.rows("outbox")).filter((m) => ["invited", "refused"].includes(String(m["kind"])) && m["status"] === "sent").length >= 3 ? true : undefined), "the e-mails", 60_000, 1000);
       }, 900_000);
 
-      it("ninety days on, the words and the card of whoever was not let in are gone; whoever was let in after all has theirs", async () => {
+      it("ninety days on, the words and the card of whoever was not let in are gone; whoever was let in keeps the card, and the answers as long as the settings said at the yes", async () => {
         await daysOn(93);
         const of = async (table: string) => (await at.rows(table)).map((r) => String(r["admission_id"]));
-        for (const table of ["join_answers", "profiles"]) {
-          expect(await of(table), table).not.toContain(String(row["no"]!["id"]));
-          expect(await of(table), table).toContain(String(row["after"]!["id"]));
-        }
+        const id = (key: string) => String(row[key]!["id"]);
+        expect(await of("join_answers")).toEqual([id("long")]);
+        const cards = await of("profiles");
+        expect(["no", "after", "short", "long"].map((key) => cards.includes(id(key)))).toEqual([false, true, true, true]);
         expect(await at.row("admissions", row["after"]!["id"])).toMatchObject({ state: "active" });
       });
       it("ninety days on, the request itself is gone, and so is the address of whoever never came", async () => {
@@ -77,8 +79,23 @@ describe.skipIf(why !== null)(`what is kept, and for how long${why === null ? ""
         const gone = [(await at.rows("admissions")).some((a) => a["id"] === row["no"]!["id"]), (await at.rows("invite_list")).length];
         expect(gone).toEqual([false, 0]);
       });
+      it("a pause and its end are no second yes: the day the answers go stands", async () => {
+        const id = row["long"]!["id"];
+        const before = await at.row("admissions", id);
+        const settings = (await at.rows("settings"))[0]!;
+        await at.set("settings", settings["id"], { answers_days: 400 });
+        const pause = await at.make("decisions", { person_id: before["person_id"], admission_id: id, reason: "Three warnings", days: 7 });
+        await at.set("decisions", pause["id"], { state: "paused" });
+        expect(await at.row("admissions", id)).toMatchObject({ state: "paused", answers_until: before["answers_until"] });
+        await at.set("decisions", pause["id"], { state: "lifted" });
+        expect(await at.row("admissions", id)).toMatchObject({ state: "active", answers_until: before["answers_until"] });
+      });
+      it("the longest of those answers go when their own time is over", async () => {
+        await daysOn(120);
+        expect(await at.rows("join_answers")).toEqual([]);
+      });
       it("a year on, a removed post is empty, and one that was put back is not", async () => {
-        await daysOn(290);
+        await daysOn(180);
         expect(await at.row("posts", row["gone"]!["id"])).toMatchObject({ state: "removed", title: null, body: null });
         expect(await at.row("posts", row["back"]!["id"])).toMatchObject({ state: "shown", title: "back", body: "Words back" });
       });
