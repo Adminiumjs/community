@@ -127,8 +127,9 @@ describe.skipIf(why !== null)(`joining, paying and leaving${why === null ? "" : 
         expect(sum.used!.days).toBeGreaterThan(5);
         expect(sum.back).toBeLessThan(49);
         await buyer.port.memberships.withdraw(mine.mine.id);
-        const paid = await until(async () => { const [p] = await payments(buyer); return Number(p?.["refunded"] ?? 0) > 0 ? p : undefined; }, "the money to go back", 60_000, 500);
-        expect(Number(paid!["refunded"])).toBeCloseTo(sum.back, 2);
+        // What the demo service gives back stands in Adminium's own list only, never in the community's tables.
+        const back = await until(async () => { const { rows } = ok(await at.owner.caller.get<{ data: { rows: { kind: string; amount: string }[] } }>("/api/v1/payments/activity?state=refunded")).data; const mine = rows.filter((r) => r.kind === "refund"); return mine.length > 0 ? mine : undefined; }, "the money to go back", 60_000, 2000);
+        expect(back.map((r) => Number(r.amount))).toEqual([sum.back]);
         expect((await buyer.port.memberships.mine()).memberships.filter(stands)).toEqual([]);
         // Then nothing keeps them.
         expect(await refusal(buyer.port.memberships.withdraw(mine.mine.id))).not.toBe("nothing refused");
@@ -194,8 +195,9 @@ describe.skipIf(why !== null)(`joining, paying and leaving${why === null ? "" : 
         const unknown = await sendCancel(visitor.port, { name: "Nobody", email: "nobody.at.all@community-members.dev", kind: "ordinary", reason: "", plan: null, endsOn: null }, "en-US");
         expect(Object.keys(known).sort()).toEqual(Object.keys(unknown).sort());
         expect(Math.abs(Date.parse(known.at) - at.now())).toBeLessThan(120_000);
-        await at.later(at.now() + 61_000);
-        await until(async () => ((await held(climber)).mine.status === "cancelling" ? true : undefined), "the cancel from the form", 60_000, 3000);
+        // A rehearsed contract is none the form ends; each address is told all the same that its cancel arrived.
+        for (const to of [climber.email, "nobody.at.all@community-members.dev"]) await until(async () => ((await at.mails(to)).some((m) => /cancel/i.test(m.subject)) ? true : undefined), `the receipt for ${to}`, 60_000, 1000);
+        expect((await held(climber)).mine.status).toBe("active");
 
         const said = { name: "climber Legal-Name", email: climber.email, contract: "Studio" };
         await sendWithdrawal(visitor.port, said, "en-US", "one-press-one-key");
