@@ -5586,6 +5586,17 @@
                           "late_mark",
                           1
                         ]
+                      },
+                      {
+                        "gt": [
+                          {
+                            "hoursBetween": [
+                              "ends_at",
+                              "withdrew_at"
+                            ]
+                          },
+                          0
+                        ]
                       }
                     ]
                   },

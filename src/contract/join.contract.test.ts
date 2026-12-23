@@ -15,7 +15,7 @@ import { order, type Order } from "../data/join/paying.ts";
 import { declare, giveBack } from "../data/join/withdraw.ts";
 import { KEY } from "../manifest/build.ts";
 import { ENGINES, ok, until } from "../testing/contract-harness.ts";
-import { communityOn, DAY, refusal, why, type Person, type Row } from "../testing/community.ts";
+import { communityOn, DAY, why, type Person, type Row } from "../testing/community.ts";
 
 const FORM: JoinForm = { name: "", answers: {}, rulesVersion: 1, code: null, levelId: null, weekly: null };
 
@@ -160,8 +160,11 @@ describe.skipIf(why !== null)(`joining, paying and leaving${why === null ? "" : 
         expect([after!.mine.status, after!.withdrewAt !== null, after!.periods.map((x) => x.back)]).toEqual(["ended", true, [0]]);
         // The mail hangs on what they declared, not on the contract, and goes to them either way.
         expect(mailed(await readContractMails(buyer.port), "withdrawn", after!.rowId)).not.toBeNull();
-        // Then nothing keeps them.
-        expect(await refusal(buyer.port.memberships.withdraw(mine.mine.id))).not.toBe("nothing refused");
+        // Pressed once more, the same answer or none, and never the money twice.
+        await buyer.port.memberships.withdraw(mine.mine.id).catch(() => undefined);
+        await at.later(at.now() + 61_000);
+        const all = ok(await at.owner.caller.get<{ data: { rows: Line[] } }>("/api/v1/payments/activity")).data.rows;
+        expect(all.filter((r) => r.kind === "refund").map((r) => Number(r.amount))).toEqual([sum.back]);
       });
 
       it("a dearer level costs what the page said, once, and a cheaper one waits for the next payment", async () => {

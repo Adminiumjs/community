@@ -134,8 +134,9 @@ export const MEMBERSHIPS_TABLE: Table = table(
     int("days_left", "Days left when they withdrew", { ...opt, rules: { formula: { max: [0, { sub: [{ daysBetween: ["last_from", "last_to"] }, { ceil: { div: [{ hoursBetween: ["last_price_at", "withdrew_at"] }, 24] } }] }] } } }),
     // What a withdrawal gives back, fixed by the moment it was declared, however late it is settled: the page, the team's sheet
     // and the e-mail all read this one. The fee goes back whole; the time too, unless they asked to start early. Empty: declared
-    // too late, or not to be said in one sum (an upgrade in between, a new period since).
-    money("owed_back", "Goes back after the withdrawal", { ...opt, rules: { formula: { if: [{ or: [{ isNull: "withdrew_at" }, { eq: ["late_mark", 1] }] }, NOTHING, { if: [{ or: [{ eq: ["early_start", false] }, { isNull: "last_price" }] }, { add: ["paid_time", "paid_fee", "paid_more"] }, { if: [{ gt: ["paid_more", 0] }, NOTHING, { add: [UNUSED, "paid_fee"] }] }] }] } } }),
+    // too late, or not to be said in one sum (an upgrade in between, a new period since, or it had ended before: then Adminium
+    // counts to that day, and takes off what was given back since).
+    money("owed_back", "Goes back after the withdrawal", { ...opt, rules: { formula: { if: [{ or: [{ isNull: "withdrew_at" }, { eq: ["late_mark", 1] }, after("withdrew_at", "ends_at")] }, NOTHING, { if: [{ or: [{ eq: ["early_start", false] }, { isNull: "last_price" }] }, { add: ["paid_time", "paid_fee", "paid_more"] }, { if: [{ gt: ["paid_more", 0] }, NOTHING, { add: [UNUSED, "paid_fee"] }] }] }] } } }),
     int("owed_mark", "Money goes back", { ...opt, rules: { formula: { if: [{ gt: ["owed_back", 0] }, 1, NOTHING] } } }),
     money("given_back", "Given back", { default: 0, rules: { rollup: { from: "membership_periods", via: "membership_id", sum: "given_back" } } }),
     int("given_mark", "Money went back", { ...opt, rules: { formula: { if: [{ gt: ["given_back", 0] }, 1, NOTHING] } } }),

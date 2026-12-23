@@ -14,7 +14,7 @@ import { withMoney } from "./money-testing.ts";
 import { columnsOf, levelOf, noOrder, readNextOpen, readQuestions, readRules, readShop, readTeam, wayOf } from "./offer.ts";
 import { comingFrom, forgetGoing, order, readGoing, reasonOf, refusedOf, remember, type Order } from "./paying.ts";
 import { codeOf, forgetWanted, want, wanted } from "./wanted.ts";
-import { giveBack, withdrawUntil } from "./withdraw.ts";
+import { giveBack, mayWithdraw, withdrawUntil } from "./withdraw.ts";
 
 beforeEach(() => localStorage.clear());
 const settings = (w: World, values: Record<string, unknown>) => w.patch("settings", w.list("settings")[0]!, values);
@@ -289,6 +289,15 @@ describe("what a withdrawal gives back", () => {
   it("gives back only the renewed time where that is what is withdrawn from", () => {
     const later = { ...mine, startedAt: "2026-01-06T11:00:00Z", coolingOffUntil: "2027-01-20T11:00:00Z" };
     expect(giveBack(later, [p(49, { from: "2026-12-06", to: "2027-01-06" }), p(49)], false, start + 6 * DAY).back).toBe(39.51);
+  });
+  it("counts one that ended before to that day, less what was given back since, and offers it only where nobody withdrew", () => {
+    const ended = { ...mine, status: "ended" as const, endsAt: "2027-01-10T11:00:00Z", paidThrough: "2027-01-10T11:00:00Z" };
+    expect(giveBack(ended, [p(49)], true, start + 9 * DAY)).toEqual({ back: 42.67, paid: 49, used: { days: 4, of: 31 } });
+    expect(giveBack(ended, [p(49, { back: 40 })], true, start + 9 * DAY).back).toBe(2.67);
+    const held = { mine: { ...ended, actions: ["withdraw"] } as unknown as PublicMembership };
+    expect(mayWithdraw({ ...held, declared: null })).toBe("2027-01-20T11:00:00.000Z");
+    expect(mayWithdraw({ ...held, declared: { at: "2027-01-10T10:00:00Z", sum: 42.67, late: false } })).toBeNull();
+    expect(mayWithdraw({ ...held, declared: { at: "2027-01-12T10:00:00Z", sum: null, late: false } })).not.toBeNull();
   });
   it("names the last moment for it, and none once Adminium offers it no more", () => {
     expect(withdrawUntil({ ...mine, actions: ["withdraw"] })).toBe("2027-01-20T11:00:00.000Z");

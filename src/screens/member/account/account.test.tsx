@@ -256,6 +256,18 @@ describe("one's membership", () => {
     await press(control(main(), "Take Harbour again"));
     expect(app.get().view).toBe("pay");
   });
+  it("still lets somebody withdraw within the fourteen days from what ended meanwhile, in the community or shut out of it", async () => {
+    const mine = { status: "ended", endsAt: "2027-01-10T11:00:00Z", startedAt: "2027-01-06T11:00:00Z", renewsAt: null, actions: ["withdraw"] } as const;
+    for (const state of ["active", "banned"]) {
+      const w = new World();
+      w.list("admissions").find((a) => a["@label"] === "admission:jonas")!["state"] = state;
+      await open("membership", "jonas", { w, mine: { ...mine, actions: [...mine.actions] } });
+      await press(control(main(), "Withdraw"));
+      says("You get back");
+      expect(has(main(), "Withdraw now")).toBe(true);
+      expect(has(main(), "Keep Harbour")).toBe(false);
+    }
+  });
 });
 
 describe("changes to what they bought", () => {

@@ -15,6 +15,7 @@ import { take } from "../../../data/join/handover.ts";
 import { hadTrial, lastDay, readHeld, stands, type Held } from "../../../data/join/membership.ts";
 import { noOrder, readShop, type Level, type Shop } from "../../../data/join/offer.ts";
 import { forgetGoing, readGoing, type Going } from "../../../data/join/paying.ts";
+import { giveBack, mayWithdraw } from "../../../data/join/withdraw.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
 import { go } from "../../../state/app.ts";
@@ -83,16 +84,19 @@ export default function Membership({ port, community, me, spaces }: MemberScreen
     };
     if (left || mine !== undefined) return <You me={me} on="membership"><BackFrom port={port} community={community} spaces={spaces} going={going} left={left} held={mine} current={main} onLook={read.reload} onDone={close} /></You>;
   }
-  if (main !== undefined && doing !== null && (!shut || doing.what === "withdraw"))
+  // The right to withdraw outlasts the contract: it may have ended within the fourteen days.
+  const from = main ?? held.find((h) => mayWithdraw(h) !== null);
+  if (doing?.what === "withdraw" && from !== undefined)
+    return <You me={me} on="membership"><WithdrawHere port={port} community={community} me={me} held={from} free={shop.free} onDone={done} /></You>;
+  if (main !== undefined && doing !== null && !shut)
     return (
       <You me={me} on="membership">
         {doing.what === "change" ? <Change port={port} community={community} held={main} levels={shop.levels.filter((l) => shop.texts && l.opensAny)} first={doing.levelId} onDone={done} />
-          : doing.what === "break" ? <Break port={port} held={main} free={shop.free} onDone={done} />
-          : <WithdrawHere port={port} community={community} me={me} held={main} free={shop.free} onDone={done} />}
+          : <Break port={port} held={main} free={shop.free} onDone={done} />}
       </You>
     );
   if (shut) {
-    const last = main ?? held.find((h) => h.mine.status === "ended" && h.periods.length > 0);
+    const last = from ?? held.find((h) => h.mine.status === "ended" && h.periods.length > 0);
     return (
       <You me={me} on="membership" aside={<Receipts held={held.filter((h) => h.mine.status !== "pending")} />}>
         {main === undefined ? null : <Declared port={port} held={main} onDone={done} />}
@@ -102,7 +106,7 @@ export default function Membership({ port, community, me, spaces }: MemberScreen
       </You>
     );
   }
-  if (main === undefined) return <Without port={port} community={community} me={me} shop={shop} held={held} />;
+  if (main === undefined) return <Without port={port} community={community} me={me} shop={shop} held={held} from={from} onWithdraw={() => setDoing({ what: "withdraw" })} />;
 
   const { actions } = main.mine;
   const others = shop.levels.filter((l) => l.id !== main.mine.plan && shop.texts && l.opensAny);
@@ -158,8 +162,8 @@ function Second({ port, held, onDone }: { port: MemberPort; held: Held; onDone: 
   );
 }
 /** Nothing paid runs: what is free, what ended, and what there would be. */
-function Without({ port, community, me, shop, held }: { port: MemberPort; community: Community; me: Me; shop: Shop; held: Held[] }) {
-  const { t, locale } = useI18n();
+function Without({ port, community, me, shop, held, from, onWithdraw }: { port: MemberPort; community: Community; me: Me; shop: Shop; held: Held[]; /** Ended, and still to be withdrawn from. */ from: Held | undefined; onWithdraw: () => void }) {
+  const { t, rich, locale } = useI18n();
   const f = useFormat();
   const money = useMoney();
   const had = useAsync(() => hadTrial(port), [port]);
@@ -178,6 +182,13 @@ function Without({ port, community, me, shop, held }: { port: MemberPort; commun
         {community.freeJoining ? <p className="jn-lead">{t("jn.hereFreeSub")} {names === "" ? "" : t("jn.areOpen", { spaces: names })}</p> : null}
       </div>
       {open === undefined ? null : <StillOpen held={open} />}
+      {from === undefined ? null : (
+        <section className="card pad col" style={{ gap: 8 }}>
+          <h2 style={{ fontSize: 24 }}>{t("jn.mindUntil", { day: f.day(mayWithdraw(from)!) })}</h2>
+          <p className="jn-lead">{rich("jn.wouldGet", { price: f.money(giveBack(from.mine, from.periods, from.earlyStart, port.now()).back) })}</p>
+          <div className="row" style={{ marginTop: 8 }}><Btn onClick={onWithdraw}>{t("jn.withdraw")}</Btn></div>
+        </section>
+      )}
       {ended !== undefined && again !== undefined ? (
         <div className="row wrap">
           <Btn kind="primary" onClick={() => go("pay", again.id)}>{t("jn.takeAgain", { level: ended.name })}</Btn>

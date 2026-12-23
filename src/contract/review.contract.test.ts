@@ -8,7 +8,7 @@ import { ban } from "../data/order/ban.ts";
 import { mailed, readContractMails, readHeld } from "../data/join/membership.ts";
 import { readShop } from "../data/join/offer.ts";
 import { order, reasonOf } from "../data/join/paying.ts";
-import { declare, giveBack } from "../data/join/withdraw.ts";
+import { declare, giveBack, mayWithdraw, withdrawNow } from "../data/join/withdraw.ts";
 import { endWithdrawn, readOwed } from "../data/run/withdrew.ts";
 import { readOut, readToday, settleOut } from "../data/run/today.ts";
 import { KEY } from "../manifest/build.ts";
@@ -141,6 +141,27 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
         await at.later(at.now() + 5 * MINUTE);
         await new Promise((r) => setTimeout(r, 3000));
         expect(await queued(who, "withdrawn")).toEqual([]);
+      });
+      it("whoever's contract the team ended may still withdraw within the fourteen days, and gets what the page names", async () => {
+        const who = await at.member("ike", harbour);
+        const on = async (days: number) => {
+          await at.later(at.now() + days * DAY);
+          await at.owner.caller.put("/api/v1/payments/rehearsal", { on: true });
+        };
+        await on(3);
+        await at.owner.port.act((await at.owner.port.money(String((await contract(who))["id"])))!.id, { action: "cancel-now", refund: null });
+        await until(async () => ((await contract(who))["status"] === "ended" ? true : undefined), "the end", 30_000, 300);
+        await on(2);
+        await at.again(who);
+        const held = (await readHeld(who.port))[0]!;
+        expect([held.mine.status, mayWithdraw(held) !== null]).toEqual(["ended", true]);
+        const told = giveBack(held.mine, held.periods, held.earlyStart, at.now()).back;
+        expect(told).toBeGreaterThan(10);
+        await declare(who.port, held);
+        expect(await withdrawNow(who.port, held.mine.id, -1)).toMatchObject({ back: told });
+        const now = (await readHeld(who.port))[0]!;
+        // Its sum is Adminium's alone: ours names none, and nothing is offered twice.
+        expect([now.declared?.sum, mayWithdraw(now)]).toEqual([null, null]);
       });
       it("a level that gets dearer does so for new people: the mail before the free days end names the price agreed", async () => {
         const level = await at.level("Short", { trial_days: 3, trial_notice_hours: 60 });
