@@ -108,6 +108,7 @@
   "pe.s.ending": "Ends",
   "pe.s.quiet": "Gone quiet",
   "pe.s.until": "until {day}",
+  "pe.s.openUntil": "open until {day}",
   "pe.s.moneyOpen": "{day}, money open",
   "pe.quietSub": "No visit for {days} days. One friendly line does more than three mails.",
   "pe.nOf": "{n} of {total}.",

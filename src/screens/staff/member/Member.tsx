@@ -131,7 +131,7 @@ function Standing({ one, name, money, settle, onOpen }: { one: OneMember; name: 
   if (m?.status === "past_due") {
     const due = one.payments.find((p) => p.state === "due");
     const sum = due === undefined ? null : due.due > 0 ? due.due : due.amount;
-    return panel(sum === null ? t("pe.notThrough") : t("pe.notThroughSum", { sum: f.money(sum) }), <>{due === undefined ? null : `${f.day(due.from)}. `}{money?.graceEndsAt == null ? t("pe.tryAgainOpen", { level: m.level }) : t("pe.tryAgainUntil", { level: m.level, day: f.day(money.graceEndsAt) })}</>);
+    return panel(sum === null ? t("pe.notThrough") : t("pe.notThroughSum", { sum: f.money(sum) }), <>{due === undefined ? null : `${f.day(due.from)}: `}{money?.graceEndsAt == null ? t("pe.tryAgainOpen", { level: m.level }) : t("pe.tryAgainUntil", { level: m.level, day: f.day(money.graceEndsAt) })}</>);
   }
   if (admission?.state === "paused") return panel(admission.pausedUntil === null ? t("pe.isPaused", { name }) : t("pe.isPausedUntil", { name, day: f.day(admission.pausedUntil) }), t("pe.isPausedSub"));
   if (admission?.state === "banned") return panel(admission.bannedAt === null ? t("pe.isBanned", { name }) : t("pe.isBannedSince", { name, day: f.day(admission.bannedAt) }), t("pe.isBannedSub"));

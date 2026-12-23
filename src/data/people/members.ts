@@ -16,11 +16,12 @@ export const NEW_DAYS = 7;
 export const FEW = 12;
 /** The most people one search looks up. */
 const FOUND = 200;
+const LATE_ASKED = 20;
 const DAY = 86_400_000;
 
 /** What stands in the column "State". */
 export type Standing =
-  | { is: "late" }
+  | { is: "late"; until: string | null }
   | { is: "paused"; until: string | null }
   | { is: "banned"; at: string | null; moneyOpen: boolean }
   | { is: "trial"; until: string }
@@ -122,6 +123,9 @@ async function described(port: TeamPort, admissions: Row[]): Promise<Member[]> {
     port.rows("people", { where: [oneOf("id", ids)] }), port.rows("profiles", { where: mine }), port.rows("memberships", { where: [...mine, oneOf("status", BOUND)] }), port.rows("levels"),
     port.rows("space_people", { where: [...mine, eq("role", "helper")] }), moneyOpen(port, ids), quietDays(port),
   ]);
+  // Until when a level stays open is Adminium's to say, for the few whose payment is late.
+  const late = memberships.filter((m) => m["status"] === "past_due").slice(0, LATE_ASKED);
+  const graces = new Map(await Promise.all(late.map(async (m) => [String(m["id"]), (await port.money(String(m["id"])).catch(() => null))?.graceEndsAt ?? null] as const)));
   const free = levels.find((l) => (num(l["price"]) ?? 0) === 0);
   return admissions.map((a): Member => {
     const id = String(a["person_id"]);
@@ -136,13 +140,13 @@ async function described(port: TeamPort, admissions: Row[]): Promise<Member[]> {
       helper: lists.some((l) => String(l["person_id"]) === id && (l["left_at"] ?? null) === null),
       level: str((m === undefined ? free : levels.find((l) => String(l["id"]) === idOf(m["level_id"])))?.["name"]),
       posts: num(person["posts_made"]) ?? 0, answers: num(person["answers_made"]) ?? 0,
-      standing: standingOf(a, m, { open: open.has(id), quiet: a["state"] === "active" && seen !== null && Date.parse(seen) < port.now() - days * DAY }),
+      standing: standingOf(a, m, { graces, open: open.has(id), quiet: a["state"] === "active" && seen !== null && Date.parse(seen) < port.now() - days * DAY }),
     };
   });
 }
-function standingOf(a: Row, m: Row | undefined, { open, quiet }: { open: boolean; quiet: boolean }): Standing {
+function standingOf(a: Row, m: Row | undefined, { open, quiet, graces }: { open: boolean; quiet: boolean; graces: Map<string, string | null> }): Standing {
   if (a["state"] === "banned") return { is: "banned", at: str(a["banned_at"]), moneyOpen: open };
-  if (m?.["status"] === "past_due") return { is: "late" };
+  if (m?.["status"] === "past_due") return { is: "late", until: graces.get(String(m["id"])) ?? null };
   if (a["state"] === "paused") return { is: "paused", until: str(a["paused_until"]) };
   if (m?.["status"] === "trial" && str(m["trial_ends_at"]) !== null) return { is: "trial", until: str(m["trial_ends_at"])! };
   if (m?.["status"] === "ending") return { is: "ending", until: str(m["ends_at"]) ?? str(m["paid_through"]) };

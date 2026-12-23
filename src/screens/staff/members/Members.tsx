@@ -117,7 +117,7 @@ function Everybody({ port, head }: { port: TeamPort; head: Head }) {
     }
   };
   const name = (p: Member) => (
-    <Go href={teamHref("member", p.id)} onGo={() => goTeam("member", p.id)} className="plain row pe-name"><FacePic port={port} name={p.name} picture={p.picture} size={28} /><b className="b">{named(p.name)}</b>{p.name === null && p.email !== null ? <bdi className="mu s">{p.email}</bdi> : null}{p.helper ? <Tag>{t("pe.helper")}</Tag> : null}</Go>
+    <Go href={teamHref("member", p.id)} onGo={() => goTeam("member", p.id)} className="plain row pe-name"><FacePic port={port} name={p.name} picture={p.picture} size={28} /><span className="row wrap" style={{ gap: "2px 10px", minWidth: 0 }}><b className="b">{named(p.name)}</b>{p.name === null && p.email !== null ? <bdi className="mu s">{p.email}</bdi> : null}{p.helper ? <Tag>{t("pe.helper")}</Tag> : null}</span></Go>
   );
   const got = held.status === "ready" ? held.value : null;
   return (
@@ -174,6 +174,6 @@ export function StandingWords({ s }: { s: Standing }) {
   const f = useFormat();
   if (s === null) return null;
   const tone = s.is === "late" ? { color: "var(--warn)" } : s.is === "banned" ? { color: "var(--danger)" } : undefined;
-  const more = s.is === "paused" || s.is === "ending" ? (s.until === null ? null : t("pe.s.until", { day: f.day(s.until) })) : s.is === "trial" ? t("pe.s.until", { day: f.day(s.until) }) : s.is === "banned" ? (s.at === null ? null : s.moneyOpen ? t("pe.s.moneyOpen", { day: f.day(s.at) }) : f.day(s.at)) : null;
+  const more = s.is === "late" ? (s.until === null ? null : t("pe.s.openUntil", { day: f.day(s.until) })) : s.is === "paused" || s.is === "ending" ? (s.until === null ? null : t("pe.s.until", { day: f.day(s.until) })) : s.is === "trial" ? t("pe.s.until", { day: f.day(s.until) }) : s.is === "banned" ? (s.at === null ? null : s.moneyOpen ? t("pe.s.moneyOpen", { day: f.day(s.at) }) : f.day(s.at)) : null;
   return <span>{s.is === "quiet" || s.is === "trial" || s.is === "ending" ? t(STANDING[s.is]) : <b className="b" style={tone}>{t(STANDING[s.is])}</b>}{more === null ? null : ` ${more}`}</span>;
 }

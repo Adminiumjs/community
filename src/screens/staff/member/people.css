@@ -24,7 +24,7 @@
 .com .pe-pick[aria-current="true"] .av { background: var(--surface); }
 .com a.pe-ask-bar { display: flex; align-items: center; gap: 14px; padding: 14px 20px; color: var(--accent-2-fg); font-size: 18px; min-height: 56px; }
 .com .pe-find { width: min(380px, 100%); }
-.com .pe-name { gap: 10px; min-height: 44px; flex-wrap: wrap; }
+.com .pe-name { gap: 10px; min-height: 44px; flex-wrap: nowrap; }
 .com .pe-name:hover b { text-decoration: underline; }
 .com .pe-faces { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 36px 24px; }
 .com .pe-faces a { display: flex; flex-direction: column; gap: 10px; }

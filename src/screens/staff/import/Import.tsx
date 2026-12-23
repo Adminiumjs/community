@@ -25,7 +25,7 @@ export default function Import({ port }: TeamScreenProps) {
   const { t } = useI18n();
   const [list, setList] = useState<{ name: string; sheet: List } | null>(null);
   return (
-    <Page title={t("team.import")}>
+    <Page title={t("pe.bringIn")}>
       <Back href={teamHref("members")} onGo={() => goTeam("members")}>{t("team.members")}</Back>
       {list === null ? <Choose onList={(name, sheet) => setList({ name, sheet })} /> : <Checked key={list.name + String(list.sheet.rows.length)} port={port} name={list.name} sheet={list.sheet} onOther={() => setList(null)} onDone={() => { setList(null); changed(); }} />}
       {list === null ? <Before port={port} /> : null}
