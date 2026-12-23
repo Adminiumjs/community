@@ -440,6 +440,7 @@ export function sampleTeam({ world = new World(), as = "mara", offline = false }
     readiness: async () => (role === "owner" ? { legal: (["legal_notice", "privacy", "terms", "withdrawal_info", "accessibility"] as const).map((kind) => ({ kind, published: LEGAL.texts[kind] !== undefined })), selling: true } : null),
     sample: async () => ({ loaded: world.hasSample }),
     setSample: async (on) => (on ? world.putSample() : world.dropSample()),
+    staff: async () => (role === "owner" ? [{ id: "mara", name: "Mara Lindqvist", email: "mara@example.com" }, ...samplePeople().map(({ key, name, email }) => ({ id: key, name, email }))] : []),
     signOut: async () => undefined,
   };
 }

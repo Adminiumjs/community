@@ -35,6 +35,16 @@ const STATES: State[] = [
   ["events", "events?as=jonas", at(768)],
   ["library", "library?as=noor", WIDE],
   ["members-phone", "members?as=jonas", PHONE],
+  // The other two looks.
+  ["home-soft", "?as=jonas&look=soft", WIDE],
+  ["home-soft-phone-dark", "?as=jonas&look=soft", at(390, "dark")],
+  ["visitor-soft-phone-ar", "?look=soft", at(390, "light", "ar-EG")],
+  ["write-soft-phone", "write?as=jonas&look=soft", PHONE],
+  ["pay-soft-dark", "pay/16?as=lucia&look=soft", DARK],
+  ["home-editorial", "?as=jonas&look=editorial", WIDE],
+  ["visitor-editorial", "?look=editorial", WIDE],
+  ["visitor-editorial-phone-dark-ar", "?look=editorial", at(390, "dark", "ar-EG")],
+  ["pay-editorial-de", "pay/16?as=lucia&look=editorial", at(1280, "light", "de-DE")],
   // Joining, paying and leaving.
   ["visitor-phone-de", "", at(390, "light", "de-DE")],
   ["levels-de", "levels", at(1280, "light", "de-DE")],

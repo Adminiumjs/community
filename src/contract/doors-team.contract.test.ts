@@ -80,6 +80,12 @@ describe.skipIf(why !== null)(`what the team may${why === null ? "" : `, skipped
         await ben!.port.act(money.id, { action: "cancel" });
         expect((await ben!.port.money(String(held!["id"])))!.status).toBe("cancelling");
       });
+      it("does not hear who else has an account; the owner does, to make each their card", async () => {
+        expect(await ben!.port.staff()).toEqual([]);
+        const all = await at.owner.port.staff();
+        expect(all.map((s) => s.id)).toEqual(expect.arrayContaining([ben!.id, cleo!.id]));
+        expect(Object.keys(all[0]!).sort()).toEqual(["email", "id", "name"]);
+      });
       it("does not hear how far the owner is with the legal texts and with selling; the owner does", async () => {
         expect(await ben!.port.readiness()).toBeNull();
         const ready = (await at.owner.port.readiness())!;
