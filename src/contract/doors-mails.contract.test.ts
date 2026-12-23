@@ -89,7 +89,8 @@ describe.skipIf(why !== null)(`what e-mail says${why === null ? "" : `, skipped:
         for (const key of ["listed", "struck", "silent"] as const) expect((await at.write(who[key], "follows", { space_id: space, post_id: post["id"] })).status).toBeLessThan(300);
         const card = (await at.rows("profiles")).find((c) => String(c["person_id"]) === who.listed.id)!["id"];
         // One hid whoever answers, and one answers.
-        expect((await at.write(who.struck, "hidden_people", { profile_id: card })).status).toBeLessThan(300);
+        const hid = await at.write(who.struck, "hidden_people", { profile_id: card });
+        expect(hid.status, JSON.stringify(hid.body)).toBeLessThan(300);
         expect((await at.write(who.listed, "write_answer", { space_id: space, post_id: post["id"], body: "The green one" })).status).toBeLessThan(300);
         await wait("silent", "follow", 1, 20);
         await wait("free", "reply", 1, 1);
