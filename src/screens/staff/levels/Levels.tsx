@@ -102,7 +102,7 @@ function Edit({ port, now, ready }: { port: TeamPort; now: LevelsNow; ready: Rea
       <OnSale port={port} n={onSale} onAdd={now.levels.length === 0 ? () => goTeam("level", "new") : null} />
       <Missing port={port} now={now} ready={ready} />
       <div className="rn-levels">
-        <Free now={now} />
+        <Free now={now} mine={port.me().can("settings", "update")} />
         {columns.map(({ line, year }) => {
           const draft = draftFor(line);
           const fields: FieldsProps = { now, line, draft, wrong: tried ? levelProblems(draft) : [], put: (part) => setDrafts((all) => ({ ...all, [line.id]: { ...(all[line.id] ?? levelDraftOf(line)), ...part } })) };
@@ -132,7 +132,7 @@ function Edit({ port, now, ready }: { port: TeamPort; now: LevelsNow; ready: Rea
   );
 }
 /** What everybody has who joined, with or without a level. */
-function Free({ now }: { now: LevelsNow }) {
+function Free({ now, mine }: { now: LevelsNow; /** The settings are theirs to change. */ mine: boolean }) {
   const { t } = useI18n();
   const people = usePeople();
   const names = useNames();
@@ -147,7 +147,7 @@ function Free({ now }: { now: LevelsNow }) {
         <p className="b">{t("rn.opens")}</p>
         <p>{all.length === 0 ? t("rn.opensNothing") : names(all)}</p>
       </div>
-      <Go href={teamHref("settings", "joining")} onGo={() => goTeam("settings", "joining")} className="start">{t("rn.whoMayJoinLink")}</Go>
+      {mine ? <Go href={teamHref("settings", "joining")} onGo={() => goTeam("settings", "joining")} className="start">{t("rn.whoMayJoinLink")}</Go> : null}
       <Go href={teamHref("spaces")} onGo={() => goTeam("spaces")} className="start">{t("rn.whoSeesLink")}</Go>
     </article>
   );
@@ -176,7 +176,7 @@ function Look({ now }: { now: LevelsNow }) {
     <>
       <Note>{t("rn.ownerSets")}</Note>
       <div className="rn-levels">
-        <Free now={now} />
+        <Free now={now} mine={false} />
         {columnsOf(now.levels).map(({ line: l, year }) => (
           <article key={l.id} className="rn-level" aria-label={l.name}>
             <div className="row between wrap" style={{ minHeight: 44 }}><h2>{l.name}</h2><span className="mu">{people(l.members.length + (year?.members.length ?? 0))}</span></div>

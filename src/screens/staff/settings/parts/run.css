@@ -67,7 +67,6 @@
 @media (max-width: 1100px) {
   .com .rn-two, .com .rn-main { grid-template-columns: minmax(0, 1fr); }
   .com .rn-level { padding-inline: 0; border-inline-start: none; border-top: 1px solid var(--border-strong); padding-top: 24px; }
-  .com .rn-level:first-child { border-top: none; padding-top: 0; }
   .com .rn-levels { gap: 32px 40px; }
   .com .rn-three { grid-template-columns: minmax(0, 1fr); }
 }

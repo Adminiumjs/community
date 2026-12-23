@@ -77,8 +77,8 @@ export function SpaceEditor({ port, now, levels, line }: { port: TeamPort; now: 
   const paused = seen.see.filter((p) => p.state === "paused").length;
   const answer = (
     <section className="yellow rn-who col" style={{ gap: 6 }} aria-live="polite" aria-label={t("rn.whoSees")}>
-      <h3>{draft.access === "invited" && line === null ? t("rn.nobodyYet") : `${people(seen.see.length)}.`}</h3>
-      {draft.access === "invited" && line === null ? <p>{t("rn.inviteAfter")}</p> : seen.not.length > 0 ? <p>{t("rn.forExample", { name: name(seen.not[0]!) })}</p> : <p>{t("rn.everybodyWhoJoined")}</p>}
+      <h3>{(draft.access === "invited" && line === null) || now.people.length === 0 ? t("rn.nobodyYet") : `${people(seen.see.length)}.`}</h3>
+      {draft.access === "invited" && line === null ? <p>{t("rn.inviteAfter")}</p> : seen.not.length > 0 ? <p>{t("rn.forExample", { name: name(seen.not[0]!) })}</p> : <p>{t(now.people.length === 0 ? "rn.nobodyJoined" : "rn.everybodyWhoJoined")}</p>}
       {writes === null ? null : <p>{writes}</p>}
       {paused > 0 ? <p>{t(paused === 1 ? "rn.onePaused" : "rn.somePaused", { n: paused })}</p> : null}
       {line !== null && !open ? <p className="b">{t("rn.onceOpen")}</p> : null}

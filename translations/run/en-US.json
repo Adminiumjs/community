@@ -238,7 +238,7 @@
   "rn.sayWhoSellsSub": "A level goes on sale once your name, address, e-mail and country are there.",
   "rn.fillIn": "Fill it in",
   "rn.textsMissing": "Not published yet: {names}",
-  "rn.textsMissingSub": "There is a draft of each. No lawyer has read them. You answer for what you publish.",
+  "rn.textsMissingSub": "The drafts are there. No lawyer has read them. You answer for what you publish.",
   "rn.toTexts": "Read your legal texts",
   "rn.readOnce": "Read once, then close",
   "rn.readClose": "Read, close it",
@@ -724,5 +724,6 @@
   "rn.belongs": "Whose card it is",
   "rn.belongsHint": "Whoever signs in with this account writes under this name.",
   "rn.nobody": "Nobody",
-  "rn.noAccount": "belongs to nobody"
+  "rn.noAccount": "belongs to nobody",
+  "rn.nobodyJoined": "It is open to everybody who joins."
 }

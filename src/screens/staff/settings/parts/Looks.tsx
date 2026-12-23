@@ -49,7 +49,7 @@ export function LooksPart(props: PartProps) {
           ))}
         </div>
       </fieldset>
-      <div className="rn-parts" style={{ alignItems: "start" }}>
+      <div className="rn-parts" style={{ alignItems: "start", rowGap: 28 }}>
         <section className="col" style={{ gap: 14 }}>
           <div className="row" style={{ alignItems: "flex-end", gap: 14 }}>
             <input type="color" className="rn-swatch" aria-label={t("rn.pickColour")} value={/^#[0-9a-f]{6}$/i.test(typed) ? typed : ACCENTS[look]} onChange={(e) => form.put("accent", e.target.value)} />

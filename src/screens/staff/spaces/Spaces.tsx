@@ -33,7 +33,7 @@ export function useSeen(now: SpacesNow): (s: SpaceLine) => string {
 function List({ now, openId }: { now: SpacesNow; openId: string | null }) {
   const { t } = useI18n();
   const seen = useSeen(now);
-  const open = (s: SpaceLine) => <Go href={teamHref("space", s.id)} onGo={() => goTeam("space", s.id)} className="b" aria-label={t("rn.editNamed", { name: s.name })} aria-current={s.id === openId ? "true" : undefined}>{t(s.id === openId ? "rn.openNow" : "rn.edit")}</Go>;
+  const open = (s: SpaceLine, isOpen = s.id === openId) => <Go href={teamHref("space", s.id)} onGo={() => goTeam("space", s.id)} className="b" aria-label={t("rn.editNamed", { name: s.name })} aria-current={isOpen ? "true" : undefined}>{t(isOpen ? "rn.openNow" : "rn.edit")}</Go>;
   const helpers = (s: SpaceLine) => s.list.filter((l) => l.helper).map((l) => l.person);
   const week = (s: SpaceLine) => (s.kind === "library" ? <span className="mu">{t("rn.kindLibraryWord")}</span> : s.kind === "members" ? <span className="mu">{t("rn.kindMembersWord")}</span> : s.week);
   return (
@@ -62,7 +62,7 @@ function List({ now, openId }: { now: SpacesNow; openId: string | null }) {
               <p className="rn-name">{s.name}</p>
               <p className="mu">{s.rules.open ? null : <><Tag>{t("rn.shut")}</Tag> </>}{seen(s)}</p>
             </div>
-            {open(s)}
+            {open(s, false)}
           </li>
         ))}
       </ul>
