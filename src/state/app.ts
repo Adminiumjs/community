@@ -15,6 +15,8 @@ export interface AppState {
   view: MemberView;
   /** The screen's own part of the address (a post's id), or null. */
   rest: string | null;
+  /** The page was opened at an address that names nothing here. */
+  lost: boolean;
   /** Where a visitor goes once signed in. */
   after: { view: MemberView; rest: string | null } | null;
   community: Community | null;
@@ -34,12 +36,12 @@ export interface AppState {
   offline: boolean;
   toast: ReactNode | null;
 }
-export const EMPTY: Omit<AppState, "port"> = { view: "home", rest: null, after: null, community: null, legal: { version: null, texts: {} }, me: null, spaces: [], news: 0, fresh: new Set(), lapsed: false, link: null, theme: "light", offline: false, toast: null };
+export const EMPTY: Omit<AppState, "port"> = { view: "home", rest: null, lost: false, after: null, community: null, legal: { version: null, texts: {} }, me: null, spaces: [], news: 0, fresh: new Set(), lapsed: false, link: null, theme: "light", offline: false, toast: null };
 export const app = createStore<AppState>({ port: null, ...EMPTY });
 export const useApp = <T,>(pick: (s: AppState) => T): T => useStore(app, pick);
 
 export const go = (view: MemberView, rest: string | null = null): void => {
-  app.set({ view, rest });
+  app.set({ view, rest, lost: false });
   if (typeof window !== "undefined") window.scrollTo?.(0, 0);
 };
 export const say = (toast: ReactNode): void => app.set({ toast });

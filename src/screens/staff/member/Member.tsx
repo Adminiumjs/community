@@ -5,7 +5,7 @@
 import { useState, type ReactNode } from "react";
 
 import { teamHref } from "../../../app/address.ts";
-import { BanSheet } from "../../../app/pieces.tsx";
+import { BanSheet } from "../../../staff/pieces.tsx";
 import type { TeamScreenProps } from "../../../app/screens.ts";
 import { Loading, Nothing, Note, Offline } from "../../../components/States.tsx";
 import { Back, Btn, Go, Table, Tag, TextBox } from "../../../components/ui.tsx";

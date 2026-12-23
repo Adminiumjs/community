@@ -1,11 +1,13 @@
 // @vitest-environment happy-dom
 /** Both sides on the sample: every address draws a page, whoever comes to it, and nobody is offered what they may not open. */
+import { act } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { TEAM_MENU } from "../staff/nav.ts";
 import { SURFACE_NAV, SURFACE_PARAMS, type MemberView, type StaffView } from "../surface-nav.ts";
 import { clean, control, openMember, openTeam, settle, textOf } from "../testing/render.tsx";
-import { app, lapse } from "../state/app.ts";
+import { app, go, lapse } from "../state/app.ts";
+import { leadsNowhere } from "./address.ts";
 import { OPEN, OWN, ROUTES } from "./MemberApp.tsx";
 import { TEAM_ROUTES } from "./TeamApp.tsx";
 
@@ -30,6 +32,18 @@ describe("the members' side", () => {
     const { page } = await openMember("space", { as: "malte", rest: "1" });
     expect(OWN.has("space")).toBe(false);
     expect(textOf(page)).not.toContain("The Pier");
+  });
+  it("an address that names nothing here says so, to a visitor too, and home is one press away", async () => {
+    expect(["", "/", "/events", "/events/12", "/legal/terms"].map((p) => leadsNowhere("customer", `/apps/community/customer/${p.slice(1)}`, "/apps/community/customer/"))).toEqual([false, false, false, false, false]);
+    expect(["privacy", "today", "s", "pay/a/b"].map((p) => leadsNowhere("customer", `/${p}`, "/"))).toEqual([true, true, true, true]);
+    expect([leadsNowhere("staff", "/today", "/"), leadsNowhere("staff", "/account", "/")]).toEqual([false, true]);
+    for (const as of ["jonas", null]) {
+      const { page } = await openMember("home", { as });
+      act(() => app.set({ lost: true }));
+      expect(textOf(page)).toContain("This address leads nowhere");
+      act(() => go("home"));
+      expect(textOf(page)).not.toContain("This address leads nowhere");
+    }
   });
   it("in German, and mirrored in Arabic", async () => {
     expect(textOf((await openMember("home", { as: "jonas", locale: "de-DE" })).page)).toContain("Räume");

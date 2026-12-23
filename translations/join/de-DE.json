@@ -350,6 +350,8 @@
   "jn.nothingKept": "Du hast keine Karte angegeben. Es wird nichts abgebucht.",
   "jn.byLink": "Über einen Link, den wir dir vor jeder Zahlung schicken.",
   "jn.changeAt": "Ändern: {service}",
+  "jn.changeAtService": "Beim Zahlungsdienst ändern",
+  "jn.madeUpService": "Diese Community ist erfunden, deshalb öffnet sich hier kein Zahlungsdienst.",
   "jn.payDue": "Jetzt bezahlen",
   "jn.receipts": "Zahlungen",
   "jn.kindFee": "Aufnahme",

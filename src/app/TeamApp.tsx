@@ -20,7 +20,7 @@ const SCREENS = Object.fromEntries(Object.entries(TEAM_ROUTES).map(([view, load]
 
 export function TeamApp() {
   const { t } = useI18n();
-  const { port, view, rest, toast } = useTeam((s) => s);
+  const { port, view, rest, lost, toast } = useTeam((s) => s);
   const me = port?.me() ?? null;
   const allowed = me !== null && mayOpen(me, view);
   const first = me === null ? undefined : TEAM_MENU.find((i) => mayOpen(me, i.view))?.view;
@@ -37,7 +37,11 @@ export function TeamApp() {
   return (
     <FormatProvider zone={port.zone()} currency={port.currency()}>
       <Frame me={me}>
-        {Screen !== undefined ? (
+        {lost ? (
+          <Page title={t("state.notFound")}>
+            <Nothing title={t("state.notFoundSub")} />
+          </Page>
+        ) : Screen !== undefined ? (
           <Suspense fallback={<Loading />}>
             <Screen port={port} rest={rest} />
           </Suspense>

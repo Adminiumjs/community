@@ -81,7 +81,7 @@ export function sampleMemberships({ world, me, offline = false, stops = false, w
     return {
       id, for: null, paidByOther: false, status, current: ["trialing", "active", "past_due", "cancelling"].includes(status), plan: String(m["level_id"]), nextPlan: m["next_level_id"] === null ? null : String(m["next_level_id"]), quantity: 1, way: "provider",
       paidThrough: status === "scheduled" ? null : through, renewsAt: ending === null ? (status === "scheduled" ? later : str(m["renews_at"])) : null, trialEndsAt: str(m["trial_ends_at"]), endsAt: status === "ended" ? (str(m["ended_at"]) ?? ending) : ending, startedAt: started,
-      startsAt: status === "scheduled" ? later : null, service: "stripe", graceEndsAt: status === "past_due" && through !== null ? new Date(Date.parse(through) + 7 * DAY).toISOString() : null, pausesAt: pause === undefined ? null : noon(pause["from_on"]),
+      startsAt: status === "scheduled" ? later : null, service: null, graceEndsAt: status === "past_due" && through !== null ? new Date(Date.parse(through) + 7 * DAY).toISOString() : null, pausesAt: pause === undefined ? null : noon(pause["from_on"]),
       cancelTakesAt: actions.includes("cancel") ? (status === "scheduled" ? later : status === "trialing" ? str(m["trial_ends_at"]) : through) : null, priceOffer: null, coolingOffUntil: null,
       pause: pause === undefined ? null : { state: pause["state"] === "running" ? "running" : "booked", from: noon(pause["from_on"])!, until: noon(pause["until_on"])!, fee: null, movesTerm: false }, actions,
     };

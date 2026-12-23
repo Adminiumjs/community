@@ -23,7 +23,7 @@ export interface Settle {
   due: NoticeLine[];
 }
 export interface Waiting { id: string; title: string; body: string; picture: string | null; space: string; spaceId: string; at: string; by: string | null; personId: string | null; first: boolean }
-export interface Asking { id: string; name: string | null; answer: string | null }
+export interface Asking { id: string; personId: string | null; name: string | null; answer: string | null }
 export interface Week { joined: number; left: number; posts: number; next: { id: string; title: string; at: string; coming: number; places: number | null } | null }
 export interface TodayNow {
   decide: Part<Decide>;
@@ -90,7 +90,7 @@ export function readToday(port: TeamPort): Promise<TodayNow> {
   const asking = async (): Promise<Asking[]> => {
     const applied = await port.rows("admissions", { where: [eq("state", "applied")], order: "created_at.asc" });
     const [answers, nameOf] = await Promise.all([port.rows("join_answers", { where: [{ column: "admission_id", op: "in", value: applied.map((a) => a["id"]) }] }), names]);
-    return applied.map((a) => ({ id: String(a["id"]), name: nameOf(a["person_id"]), answer: str(answers.find((x) => String(x["admission_id"]) === String(a["id"]))?.["answer"]) }));
+    return applied.map((a) => ({ id: String(a["id"]), personId: idOf(a["person_id"]), name: nameOf(a["person_id"]), answer: str(answers.find((x) => String(x["admission_id"]) === String(a["id"]))?.["answer"]) }));
   };
   const quiet = async () => {
     const [settings, admissions, people] = await Promise.all([port.rows("settings", { most: 1 }), port.rows("admissions", { where: [eq("state", "active")] }), port.rows("people")]);

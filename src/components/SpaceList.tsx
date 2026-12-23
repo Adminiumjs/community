@@ -1,4 +1,5 @@
-/** The spaces of the signed-in person, and under them the ones a level would open: by name, never with what is in them. */
+/** The spaces of the signed-in person, and under them the ones a level would open: by name, never with what is in them. The
+ * space that holds the name cards is no place to talk: the way to it is the link "Members". */
 import { hrefOf } from "../app/address.ts";
 import type { Me, Space } from "../data/core/community.ts";
 import type { MemberPort } from "../data/core/port.ts";
@@ -13,7 +14,7 @@ export function SpaceList({ spaces, active = null, fresh = new Set() }: { spaces
   const list = new Intl.ListFormat(locale, { type: "disjunction" });
   return (
     <ul className="spaces">
-      {spaces.map((s) => (
+      {spaces.filter((s) => s.kind !== "members").map((s) => (
         <li key={s.id} className={s.lacks === null ? undefined : "lacks"}>
           <Go href={hrefOf("space", s.id)} onGo={() => go("space", s.id)} className="plain" aria-current={s.id === active ? "page" : undefined}>
             <span className="grow">

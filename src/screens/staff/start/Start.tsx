@@ -16,6 +16,7 @@ import { firstName } from "../../../data/run/who.ts";
 import { timeIn } from "../../../i18n/format.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
+import { Face } from "../../../staff/Face.tsx";
 import { Page } from "../../../staff/Frame.tsx";
 import type { Readiness, TeamPort } from "../../../staff/port.ts";
 import { goTeam, tell, useTeam } from "../../../staff/state.ts";
@@ -62,7 +63,7 @@ export default function Start({ port }: TeamScreenProps) {
         <div className="rn-main">
           <div className="rn-stack" style={{ gap: 56 }}>
             <Steps port={port} now={now} />
-            {now.people.length > 0 ? <Ten now={now} /> : null}
+            {now.people.length > 0 ? <Ten port={port} now={now} /> : null}
             <BeforeSelling port={port} now={now} ready={ready} />
           </div>
           <aside className="rn-aside">
@@ -177,7 +178,7 @@ function Invite({ port, now, on }: { port: TeamPort; now: StartNow; on: boolean 
 }
 
 /** Who came, and who wrote already. In the order they came in the alphabet: nobody is first here. */
-function Ten({ now }: { now: StartNow }) {
+function Ten({ port, now }: { port: TeamPort; now: StartNow }) {
   const { t } = useI18n();
   const list = [...now.people].sort((a, b) => Number(b.wrote !== null) - Number(a.wrote !== null)).slice(0, 10);
   return (
@@ -186,7 +187,7 @@ function Ten({ now }: { now: StartNow }) {
       <ul className="rn-ten">
         {list.map((p) => (
           <li key={p.id} className="rn-line row" style={{ padding: "12px 0", minHeight: 68 }}>
-            <Avatar name={p.name} />
+            <Face port={port} name={p.name} personId={p.id} />
             <p><b className="b">{p.name === null ? t("rn.noName") : firstName(p.name)}</b> <span className={p.wrote === null ? "mu" : undefined}>{t(p.wrote === null ? "rn.notWritten" : p.wrote === "answer" ? "rn.answeredSome" : "rn.startedSome")}</span></p>
           </li>
         ))}

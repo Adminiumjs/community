@@ -1,7 +1,7 @@
 {
 "now": "2027-01-12 19:40",
 "zone": "Europe/Berlin",
-"settings": {"name":"Pencil Harbour","tagline":"A big table for people who draw","currency":"EUR","vat":19,"country":"DE","city":"Hamburg","seller":"Pencil Harbour, Mara Lindqvist, Hamburg","joining":{"evening":"open","now":"approval"},"free_joining":true,"edit_hours":24,"quiet_after_days":30,"report_days":7,"look":"Sketchbook"},
+"settings": {"name":"Pencil Harbour","tagline":"A *big table* for people who draw","currency":"EUR","vat":19,"country":"DE","city":"Hamburg","seller":"Pencil Harbour, Mara Lindqvist, Hamburg","joining":{"evening":"open","now":"approval"},"free_joining":true,"edit_hours":24,"quiet_after_days":30,"report_days":7,"look":"Sketchbook"},
 "team": [
   {"id":"mara","name":"Mara Lindqvist","role":"owner","picture":"mara","about":["I draw harbours, hands and the odd duck.","For twenty years I have worked at a table by myself. I missed the others.","So I made this one bigger. Come and sit down."]},
   {"id":"ben","name":"Ben Okafor","role":"team","picture":null,"about":["I look after members and events."]}

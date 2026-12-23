@@ -201,7 +201,7 @@ describe("an objection", () => {
     const c = readCommunityFor();
     c.world.list("decisions")[1]!["by_user"] = "ben";
     const ben = await of(c, "ben");
-    expect(await notYou(ben.team, ben.one)).toEqual({ why: "decided", other: "Mara Lindqvist" });
+    expect(await notYou(ben.team, ben.one)).toMatchObject({ why: "decided", other: "Mara Lindqvist" });
     expect((await readDesk(ben.team)).objections[0]!.mine).toBe(true);
     const mara = await of(c, "mara");
     expect(await notYou(mara.team, mara.one)).toBeNull();

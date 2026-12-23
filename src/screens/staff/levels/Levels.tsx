@@ -43,7 +43,6 @@ export default function Levels({ port }: TeamScreenProps) {
 function Edit({ port, now, ready }: { port: TeamPort; now: LevelsNow; ready: Readiness | null }) {
   const { t } = useI18n();
   const mark = useMark();
-  const f = useFormat();
   const save = useSave();
   const whyNot = useWhyNot(now.settings);
   const people = usePeople();
@@ -112,7 +111,7 @@ function Edit({ port, now, ready }: { port: TeamPort; now: LevelsNow; ready: Rea
               <div className="row between wrap" style={{ minHeight: 44 }}><h2>{line.name}</h2><span className="mu">{people(line.members.length + (year?.members.length ?? 0))}</span></div>
               {line.onShop ? null : <Note title={t("rn.offOffer")}>{t(line.members.length > 0 ? "rn.offOfferSub" : "rn.offOfferNobody")}</Note>}
               <About {...fields} />
-              <Prices {...fields} {...(line.period === "month" && line.every === 1 ? { year: yearFor(line, year) === "" ? "" : YEARLY ? yearFor(line, year) : f.money(year!.price), onYear: (price: string) => setYears((all) => ({ ...all, [line.id]: price })) } : {})} />
+              <Prices {...fields} {...(line.period === "month" && line.every === 1 ? { year: yearFor(line, year), onYear: (price: string) => setYears((all) => ({ ...all, [line.id]: price })) } : {})} />
               <Opens {...fields} />
               <Switches {...fields} whyNot={whyNot(draft)} />
               <Go href={teamHref("level", line.id)} onGo={() => goTeam("level", line.id)} className="start">{t("rn.moreOn", { name: line.name })}</Go>

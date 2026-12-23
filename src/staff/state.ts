@@ -11,6 +11,8 @@ export interface TeamState {
   view: StaffView;
   /** The screen's own part of the address (a member's id), or null. */
   rest: string | null;
+  /** The page was opened at an address that names nothing here. */
+  lost: boolean;
   /** The settings row, or null until the owner's first visit made it. */
   settings: Row | null;
   /** Adminium's sidebar holds the menu, so the app draws none. */
@@ -21,11 +23,11 @@ export interface TeamState {
   /** Moves on after each write, so every read on the page is asked again. */
   version: number;
 }
-export const team = createStore<TeamState>({ port: null, view: "today", rest: null, settings: null, embedded: false, theme: "light", toast: null, menuOpen: false, version: 0 });
+export const team = createStore<TeamState>({ port: null, view: "today", rest: null, lost: false, settings: null, embedded: false, theme: "light", toast: null, menuOpen: false, version: 0 });
 export const useTeam = <T,>(pick: (s: TeamState) => T): T => useStore(team, pick);
 
 export const goTeam = (view: StaffView, rest: string | null = null): void => {
-  team.set({ view, rest, menuOpen: false });
+  team.set({ view, rest, lost: false, menuOpen: false });
   if (typeof window !== "undefined") window.scrollTo?.(0, 0);
 };
 export const tell = (toast: ReactNode): void => team.set({ toast });

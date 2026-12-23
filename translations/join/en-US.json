@@ -350,6 +350,8 @@
   "jn.nothingKept": "You gave no card. Nothing is charged.",
   "jn.byLink": "By a link we mail you before each payment.",
   "jn.changeAt": "Change it at {service}",
+  "jn.changeAtService": "Change it at the payment service",
+  "jn.madeUpService": "This community is made up, so no payment service opens here.",
   "jn.payDue": "Pay now",
   "jn.receipts": "Payments",
   "jn.kindFee": "Joining fee",

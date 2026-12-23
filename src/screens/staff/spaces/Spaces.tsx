@@ -4,13 +4,15 @@
  */
 import type { TeamScreenProps } from "../../../app/screens.ts";
 import { teamHref } from "../../../app/address.ts";
-import { Avatar, Back, Btn, Go, Tag } from "../../../components/ui.tsx";
+import { Back, Btn, Go, Tag } from "../../../components/ui.tsx";
 import { readLevels } from "../../../data/run/levels.ts";
 import { readSpaces, type SpaceLine, type SpacesNow } from "../../../data/run/spaces.ts";
 import { firstName, whoSees } from "../../../data/run/who.ts";
 import { Nothing } from "../../../components/States.tsx";
 import { useI18n } from "../../../i18n/index.tsx";
+import { Face } from "../../../staff/Face.tsx";
 import { Page } from "../../../staff/Frame.tsx";
+import type { TeamPort } from "../../../staff/port.ts";
 import { goTeam } from "../../../staff/state.ts";
 import { Read, useNames, usePeople } from "../settings/parts/shared.tsx";
 import { SpaceEditor } from "./parts/SpaceEditor.tsx";
@@ -30,7 +32,7 @@ export function useSeen(now: SpacesNow): (s: SpaceLine) => string {
   };
 }
 
-function List({ now, openId }: { now: SpacesNow; openId: string | null }) {
+function List({ port, now, openId }: { port: TeamPort; now: SpacesNow; openId: string | null }) {
   const { t } = useI18n();
   const seen = useSeen(now);
   const open = (s: SpaceLine, isOpen = s.id === openId) => <Go href={teamHref("space", s.id)} onGo={() => goTeam("space", s.id)} className="b" aria-label={t("rn.editNamed", { name: s.name })} aria-current={isOpen ? "true" : undefined}>{t(isOpen ? "rn.openNow" : "rn.edit")}</Go>;
@@ -49,7 +51,7 @@ function List({ now, openId }: { now: SpacesNow; openId: string | null }) {
               <td>{s.name}</td>
               <td>{s.rules.open ? null : <><Tag>{t("rn.shut")}</Tag> </>}{seen(s)}</td>
               <td className="end num">{week(s)}</td>
-              <td>{helpers(s).length === 0 ? <span className="mu">{t("rn.none")}</span> : <span className="row" style={{ gap: 8 }}><Avatar name={helpers(s)[0]!.name} size={26} />{helpers(s).map((p) => (p.name === null ? t("rn.noName") : firstName(p.name))).join(", ")}</span>}</td>
+              <td>{helpers(s).length === 0 ? <span className="mu">{t("rn.none")}</span> : <span className="row" style={{ gap: 8 }}><Face port={port} name={helpers(s)[0]!.name} personId={helpers(s)[0]!.id} size={26} />{helpers(s).map((p) => (p.name === null ? t("rn.noName") : firstName(p.name))).join(", ")}</span>}</td>
               <td>{open(s)}</td>
             </tr>
           ))}
@@ -83,7 +85,7 @@ export default function Spaces({ port, rest }: TeamScreenProps) {
           const editor = line === undefined ? <Nothing title={t("state.notFound")}>{t("state.notFoundSub")}</Nothing> : <SpaceEditor key={line?.id ?? "new"} port={port} now={now} levels={levels} line={line} />;
           return (
             <div className="rn-two">
-              <div className={rest === null ? undefined : "not-phone"}><List now={now} openId={line?.id ?? null} /></div>
+              <div className={rest === null ? undefined : "not-phone"}><List port={port} now={now} openId={line?.id ?? null} /></div>
               <div className={rest === null ? "not-phone" : "col"}>
                 {rest === null ? null : <span className="only-phone"><Back href={teamHref("spaces")} onGo={() => goTeam("spaces")}>{t("team.spaces")}</Back></span>}
                 {editor}

@@ -5,11 +5,12 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Sheet } from "../../../../components/Sheet.tsx";
 import { Loading, Note, Offline } from "../../../../components/States.tsx";
-import { Avatar, Btn, Find, Icon } from "../../../../components/ui.tsx";
+import { Btn, Find, Icon } from "../../../../components/ui.tsx";
 import type { Someone } from "../../../../data/run/who.ts";
 import { smaller } from "../../../../data/talk/smaller.ts";
 import { PICTURE_BYTES, pictureProblem, PICTURE_TYPES } from "../../../../data/talk/upload.ts";
 import { useI18n } from "../../../../i18n/index.tsx";
+import { Face } from "../../../../staff/Face.tsx";
 import type { TeamPort } from "../../../../staff/port.ts";
 import { changed, useTeam } from "../../../../staff/state.ts";
 import { useAsync } from "../../../../state/useAsync.ts";
@@ -97,7 +98,7 @@ export function PictureField({ port, table, column, label, hint, value, square =
 }
 
 /** Somebody by name: typed, then chosen from who fits. */
-export function PickPerson({ people, onPick }: { people: readonly Someone[]; onPick: (p: Someone) => void }) {
+export function PickPerson({ port, people, onPick }: { port: TeamPort; people: readonly Someone[]; onPick: (p: Someone) => void }) {
   const { t } = useI18n();
   const [asked, setAsked] = useState("");
   const fits = people.filter((p) => (p.name ?? "").toLowerCase().includes(asked.trim().toLowerCase()));
@@ -106,7 +107,7 @@ export function PickPerson({ people, onPick }: { people: readonly Someone[]; onP
       <Find label={t("rn.findPerson")} value={asked} onChange={setAsked} />
       <ul className="rn-people">
         {fits.slice(0, 50).map((p) => (
-          <li key={p.id}><Btn kind="quiet" onClick={() => onPick(p)}><span className="row"><Avatar name={p.name} size={32} />{p.name ?? t("rn.noName")}</span></Btn></li>
+          <li key={p.id}><Btn kind="quiet" onClick={() => onPick(p)}><span className="row"><Face port={port} name={p.name} personId={p.id} size={32} />{p.name ?? t("rn.noName")}</span></Btn></li>
         ))}
       </ul>
       {fits.length === 0 ? <p className="mu">{t("rn.nobodyFits")}</p> : null}

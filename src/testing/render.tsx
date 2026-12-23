@@ -50,7 +50,7 @@ export async function openMember(view: MemberView, { rest = null, locale, ...opt
 /** The team's side on the sample, as `mara` (the owner) or `ben`. */
 export async function openTeam(view: StaffView, { rest = null, locale, ...options }: Parameters<typeof sampleTeam>[0] & { rest?: string | null; locale?: string } = {}) {
   const port = sampleTeam(options);
-  team.set({ port, view, rest, settings: null, embedded: false, theme: "light", toast: null, menuOpen: false, version: 0 });
+  team.set({ port, view, rest, lost: false, settings: null, embedded: false, theme: "light", toast: null, menuOpen: false, version: 0 });
   await enter(port);
   return { page: await draw(<TeamApp />, locale), port, world: port.world };
 }

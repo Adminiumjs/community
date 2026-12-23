@@ -37,7 +37,7 @@ describe("one's membership", () => {
     says("Feedback");
     says("28 Dec 2026€19.00");
     says("Sold to you on 21 Nov 2026: €19.00 a month with tax, until you cancel.");
-    says("Stripe keeps the details, Pencil Harbour never sees them.");
+    says("The payment service keeps the details, Pencil Harbour never sees them.");
   });
   it("is cancelled in two presses, without a word to hold anybody back, and taken back in one", async () => {
     const { port } = await open("membership", "jonas");

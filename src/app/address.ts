@@ -1,5 +1,5 @@
 /** The address of a member's screen, for real links: opened in a new tab, copied, or read out as where it goes. */
-import { pathForParam, pathForView } from "@adminiumjs/app-kit/url";
+import { entryForPath, paramForPath, pathForParam, pathForView, pathUnderBase } from "@adminiumjs/app-kit/url";
 import type { SurfaceNavEntry, SurfaceParamEntry } from "@adminiumjs/app-kit/url";
 
 import { SURFACE_NAV, SURFACE_PARAMS, type MemberView, type StaffView } from "../surface-nav.ts";
@@ -11,6 +11,11 @@ export const MEMBER_PARAMS = params<MemberView>("customer");
 export const TEAM_NAV = nav<StaffView>("staff");
 export const TEAM_PARAMS = params<StaffView>("staff");
 
+/** Whether an address under this page's own names nothing here: mistyped, old, or the other side's. The empty one is home. */
+export const leadsNowhere = (side: "customer" | "staff", pathname: string, under: string): boolean => {
+  const path = pathUnderBase(pathname, under);
+  return path !== "" && paramForPath(side === "staff" ? TEAM_PARAMS : MEMBER_PARAMS, path) === null && entryForPath(side === "staff" ? TEAM_NAV : MEMBER_NAV, path) === null;
+};
 let base = "/";
 /** Where this page is served, once the address is kept in step. */
 export const setBase = (at: string): void => {

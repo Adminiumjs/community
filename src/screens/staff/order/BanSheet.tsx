@@ -5,10 +5,11 @@
 import { useRef, useState, type ReactNode } from "react";
 
 import { teamHref } from "../../../app/address.ts";
-import type { BanSheetProps } from "../../../app/pieces.tsx";
+import { Face } from "../../../staff/Face.tsx";
+import type { BanSheetProps } from "../../../staff/pieces.tsx";
 import { Sheet } from "../../../components/Sheet.tsx";
 import { Loading, Note, Nothing, Offline } from "../../../components/States.tsx";
-import { Avatar, Btn, Chips, Go, Icon, Radio, TextBox } from "../../../components/ui.tsx";
+import { Btn, Chips, Go, Icon, Radio, TextBox } from "../../../components/ui.tsx";
 import { ban, DAYS, maySettle, pause, readStanding, settle, writeSettled, type Along, type Money, type Open, type Standing, type Wish } from "../../../data/order/ban.ts";
 import { readCase, type Case } from "../../../data/order/cases.ts";
 import { Already, Moved, reportOf, type Ground } from "../../../data/order/decide.ts";
@@ -121,7 +122,7 @@ function Form({ port, standing, one, reportId, which, setWhich, start, name, onD
       <div className="or-ban">
         <div className="or-stack">
           <div className="row" style={{ gap: 18 }}>
-            <Avatar name={person.name} size={64} />
+            <Face port={port} name={person.name} personId={person.id} size={64} />
             <div>
               <p className="or-say"><bdi>{person.name ?? name}</bdi></p>
               <p className="mu">{money === null ? t("or.b.free") : money.level}</p>

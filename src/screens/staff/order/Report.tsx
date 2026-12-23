@@ -8,13 +8,14 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { teamHref } from "../../../app/address.ts";
 import type { TeamScreenProps } from "../../../app/screens.ts";
 import { Loading, Note, Nothing, Offline } from "../../../components/States.tsx";
-import { Avatar, Back, Btn, Go, Icon, Tag, TextBox, TextField } from "../../../components/ui.tsx";
+import { Back, Btn, Go, Icon, Tag, TextBox, TextField } from "../../../components/ui.tsx";
 import { DAYS } from "../../../data/order/ban.ts";
 import { readCase, readThing, type Case, type Decided, type Ref, type ReportLine, type Said, type Someone, type Thing } from "../../../data/order/cases.ts";
 import { Already, answerObjection, decide, mayPick, Moved, notYou, pick, REASON_MOST, stepsFor, takeBack, undoOf, usualFor, type NotYou, type Step, type Verdict } from "../../../data/order/decide.ts";
 import type { MessageKey } from "../../../i18n/en.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
+import { Face } from "../../../staff/Face.tsx";
 import type { TeamPort } from "../../../staff/port.ts";
 import { Page } from "../../../staff/Frame.tsx";
 import { changed, goTeam, tell, useTeam } from "../../../staff/state.ts";
@@ -106,7 +107,7 @@ function Whole({ port, one, other, onPicked }: { port: TeamPort; one: Case; othe
           <Facts port={port} one={one} police={police} closed={closed} />
         </div>
         <div className="or-stack">
-          {other !== null ? <Look other={other} /> : objection !== null ? <Answer port={port} one={one} /> : waiting ? (
+          {other !== null ? <Look port={port} other={other} /> : objection !== null ? <Answer port={port} one={one} /> : waiting ? (
             <Nothing title={t("or.x.now")} action={<Btn icon="refresh-cw" onClick={changed}>{t("or.x.look")}</Btn>}>{t("or.x.nowSub")}</Nothing>
           ) : closed && !lost && !again ? <Made port={port} one={one} onAgain={() => setAgain(true)} /> : (
             <>
@@ -144,7 +145,7 @@ function Line({ port, said, on, covered, reported }: { port: TeamPort; said: Sai
   return (
     <article className="or-said" data-on={on}>
       <div className="row wrap" style={{ gap: "4px 10px" }}>
-        <Avatar name={said.name} size={32} />
+        <Face port={port} name={said.name} personId={said.personId} cardId={said.cardId} size={32} />
         {said.personId === null ? <b className="b"><bdi>{said.name ?? t(said.team ? "person.team" : "person.former")}</bdi></b> : <Go className="plain b" href={teamHref("member", said.personId)} onGo={() => goTeam("member", said.personId)}><bdi>{said.name ?? t("person.former")}</bdi></Go>}
         {said.team ? <Tag>{t("person.team")}</Tag> : null}
         <span className="s mu num">{f.when(said.at)}</span>
@@ -201,7 +202,7 @@ function Facts({ port, one, police, closed }: { port: TeamPort; one: Case; polic
           {police ? <p>{t("or.p.typed", { when: f.when(reports[0]!.at) })}</p> : (
             <>
               {reports.length > 1 ? <p className="or-big b">{t("or.r.people", { n: reports.length })}</p> : null}
-              <ul className="col" style={{ gap: 14 }}>{shown.map((r) => <Reporter key={r.id} r={r} reason={reasonOf(r.reason)} when={f.when(r.at)} words={thing !== null} />)}</ul>
+              <ul className="col" style={{ gap: 14 }}>{shown.map((r) => <Reporter key={r.id} port={port} r={r} reason={reasonOf(r.reason)} when={f.when(r.at)} words={thing !== null} />)}</ul>
               {reports.length > shown.length ? <Btn kind="quiet" className="start" onClick={() => setAll(true)}>{t(reports.length - shown.length === 1 ? "or.r.andOne" : "or.r.andMore", { n: reports.length - shown.length })}</Btn> : null}
               <p className="s mu">{t("or.r.onlyTeam")}</p>
             </>
@@ -232,11 +233,11 @@ function HideFacts({ one }: { one: Case }) {
     </>
   );
 }
-function Reporter({ r, reason, when, words }: { r: ReportLine; reason: string; when: string; words: boolean }) {
+function Reporter({ port, r, reason, when, words }: { port: TeamPort; r: ReportLine; reason: string; when: string; words: boolean }) {
   const { t } = useI18n();
   return (
     <li className="row start" style={{ gap: 10, alignItems: "flex-start" }}>
-      <Avatar name={r.by.name} size={32} />
+      <Face port={port} name={r.by.name} personId={r.by.id} size={32} />
       <div className="grow" style={{ lineHeight: 1.35 }}>
         <p className="b"><bdi>{r.by.name ?? t(r.source === "outside" ? "or.r.noAccount" : "person.former")}</bdi></p>
         {r.by.email === null ? null : <p className="s"><bdi>{r.by.email}</bdi></p>}
@@ -356,12 +357,12 @@ function Made({ port, one, onAgain }: { port: TeamPort; one: Case; onAgain: () =
     </>
   );
 }
-function Look({ other }: { other: NotYou }) {
+function Look({ port, other }: { port: TeamPort; other: NotYou }) {
   const { t } = useI18n();
   return (
     <section className="or-stack">
       <div className="row" style={{ gap: 12, alignItems: "flex-start" }}>
-        <Avatar name={other.other} size={40} />
+        <Face port={port} name={other.other} cardId={other.cardId} size={40} />
         <div><p className="b">{t(other.why === "decided" ? "or.o.youDid" : "or.o.isYours")}</p><p>{t("or.o.other", { name: first(other.other) })}</p></div>
       </div>
     </section>

@@ -5,6 +5,7 @@ import { Sheet } from "../../../../components/Sheet.tsx";
 import { Btn, Radio, TextField } from "../../../../components/ui.tsx";
 import { idOf, str } from "../../../../data/core/rows.ts";
 import { heldAccent } from "../../../../lib/accent.ts";
+import { plain } from "../../../../lib/marked.ts";
 import { useI18n } from "../../../../i18n/index.tsx";
 import { SaveRow, useForm, type PartProps } from "./form.tsx";
 import { PictureField, TeamPicture } from "./shared.tsx";
@@ -31,7 +32,8 @@ export function LooksPart(props: PartProps) {
   const held = heldAccent(typed);
   const bad = typed !== "" && held === null;
   const name = str(row["name"]) ?? t("app.name");
-  const line = str(row["tagline"]) ?? t("rn.sampleLine");
+  const said = str(row["tagline"]);
+  const line = said !== null ? plain(said) : t("rn.sampleLine");
   return (
     <div className="col" style={{ gap: 34 }}>
       <fieldset className="rn-set">

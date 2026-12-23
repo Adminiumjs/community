@@ -1,5 +1,5 @@
 /** The community's own page: what it is, who runs it, what it costs. A visitor sees what the team wrote for visitors, and no more. */
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 
 import { hrefOf } from "../../../app/address.ts";
 import type { MemberScreenProps } from "../../../app/screens.ts";
@@ -13,6 +13,7 @@ import { hand } from "../../../data/join/handover.ts";
 import { want, wanted } from "../../../data/join/wanted.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
+import { marked } from "../../../lib/marked.ts";
 import { go, useApp } from "../../../state/app.ts";
 import { useAsync } from "../../../state/useAsync.ts";
 import { useMoney } from "../pay/parts/money.ts";
@@ -29,11 +30,10 @@ export function doorOf(community: Community, me: Me | null, sells: boolean, code
   if (community.joining === "invitation") return code ? "free" : "invitation";
   return community.freeJoining || sells ? "free" : "shut";
 }
-/** The line's last word is the marked one: the owner writes a sentence, and nobody asks them to mark it up. */
+/** The part between stars is marked (`lib/marked.ts`), else the last word. */
 function Headline({ text }: { text: string }) {
-  const words = text.trim().split(/\s+/);
-  const last = words.length > 1 ? words.pop()! : null;
-  return <h1 dir="auto" className="of-head">{words.join(" ")}{last === null ? null : <> <span className="hl">{last}</span></>}</h1>;
+  const { before, mark, after } = marked(text);
+  return <h1 dir="auto" className="of-head">{before}{mark === null ? null : <span className="hl">{mark}</span>}{after}</h1>;
 }
 
 export default function Offer({ port, community, me }: MemberScreenProps) {
@@ -43,9 +43,6 @@ export default function Offer({ port, community, me }: MemberScreenProps) {
     const [shop, team, next, mine] = await Promise.all([readShop(port), readTeam(port).catch(() => []), readNextOpen(port).catch(() => null), port.signedIn() ? readMine(port).catch(() => []) : Promise.resolve([])]);
     return { shop, team, next, held: mine.find(stands)?.plan ?? null };
   }, [port, me?.id, me?.standing]);
-  useEffect(() => {
-    if (onlyLevels && read.status === "ready") document.getElementById("levels")?.scrollIntoView?.();
-  }, [onlyLevels, read.status]);
   if (read.status === "error") return <><h1 className="vh">{community.name}</h1><Offline onRetry={read.reload} /></>;
   if (read.status === "loading") return <><h1 className="vh">{community.name}</h1><Loading /></>;
   const { shop, team, next, held } = read.value;

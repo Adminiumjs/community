@@ -6,6 +6,7 @@ import type { MemberPort } from "../../../../data/core/port.ts";
 import { receiptsOf, type Held } from "../../../../data/join/membership.ts";
 import { useI18n } from "../../../../i18n/index.tsx";
 import { useFormat } from "../../../../i18n/useFormat.tsx";
+import { say } from "../../../../state/app.ts";
 import { useMoney } from "../../../visitor/pay/parts/money.ts";
 import { serviceName, useAct } from "./useAct.ts";
 import { Part } from "./You.tsx";
@@ -20,11 +21,15 @@ export function HowPaid({ port, community, held }: { port: MemberPort; community
   const { t, locale } = useI18n();
   const { act, busy, error } = useAct(port);
   const { mine } = held;
-  const service = serviceName(mine.service) ?? t("jn.theService");
+  const service = serviceName(mine.service);
+  const change = async () => {
+    // The sample community has no payment service whose page could open.
+    if ((await act(() => port.memberships.manage(mine.id, { locale }))) && port.source !== "live") say(t("jn.madeUpService"));
+  };
   return (
     <Part title={t("jn.howPaid")}>
-      <p>{mine.way === "provider" ? t("jn.keptAt", { service, name: community.name }) : mine.way === "trial" ? t("jn.nothingKept") : t("jn.byLink")}</p>
-      {mine.actions.includes("manage") ? <Btn icon="external-link" className="start" busy={busy} onClick={() => void act(() => port.memberships.manage(mine.id, { locale }))}>{t("jn.changeAt", { service })}</Btn> : null}
+      <p>{mine.way === "provider" ? t("jn.keptAt", { service: service ?? t("jn.theService"), name: community.name }) : mine.way === "trial" ? t("jn.nothingKept") : t("jn.byLink")}</p>
+      {mine.actions.includes("manage") ? <Btn icon="external-link" className="start" busy={busy} onClick={() => void change()}>{service === null ? t("jn.changeAtService") : t("jn.changeAt", { service })}</Btn> : null}
       {mine.actions.includes("pay") ? <Btn kind="primary" className="start" busy={busy} onClick={() => void act(() => port.memberships.pay(mine.id))}>{t("jn.payDue")}</Btn> : null}
       {error === null ? null : <Note tone="danger" icon="circle-alert" alert>{error}</Note>}
     </Part>

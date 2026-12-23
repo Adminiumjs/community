@@ -8,7 +8,7 @@ import type { TeamScreenProps } from "../../../app/screens.ts";
 import { teamHref } from "../../../app/address.ts";
 import { ANSWERS } from "../../../app/features.ts";
 import { Loading, Offline } from "../../../components/States.tsx";
-import { Avatar, Btn, Go, Icon } from "../../../components/ui.tsx";
+import { Btn, Go, Icon } from "../../../components/ui.tsx";
 import { myCard, readStart, tonightLeft, type Card } from "../../../data/run/start.ts";
 import { allFailed, nothingWaits, readToday, type Asking, type Decide, type Part, type Settle, type TodayNow, type Waiting, type Week } from "../../../data/run/today.ts";
 import { firstName } from "../../../data/run/who.ts";
@@ -16,6 +16,7 @@ import { weekdayText } from "../../../i18n/format.ts";
 import type { MessageKey } from "../../../i18n/en.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
+import { Face } from "../../../staff/Face.tsx";
 import { Page } from "../../../staff/Frame.tsx";
 import type { TeamPort } from "../../../staff/port.ts";
 import { goTeam, useTeam } from "../../../staff/state.ts";
@@ -87,7 +88,7 @@ function Board({ port, now, card, again, left }: { port: TeamPort; now: TodayNow
         <OnPart part={now.waiting} title={t("rn.waiting")} fail={fail}>{() => (others.length === 0 ? null : others.length + (hello === null ? 0 : 1) >= BUSY ? <Busy list={others} onOpen={setOpen} port={port} /> : <Block title={t("rn.waiting")} n={others.length}><ul>{others.map((w) => <WaitingRow key={w.id} port={port} post={w} onOpen={() => setOpen(w.id)} />)}</ul></Block>)}</OnPart>
       </div>
       <aside className="rn-aside">
-        <OnPart part={now.asking} title={t("rn.wantToJoin")} fail={fail}>{(list) => (list.length === 0 ? null : <AskingBlock list={list} />)}</OnPart>
+        <OnPart part={now.asking} title={t("rn.wantToJoin")} fail={fail}>{(list) => (list.length === 0 ? null : <AskingBlock port={port} list={list} />)}</OnPart>
         <OnPart part={now.messages} title={t("team.messages")} fail={fail}>
           {(n) => (n === 0 ? null : <Block title={t("team.messages")} n={n}><div className="rn-line row between" style={{ paddingBottom: 0 }}><p className="mu">{t(n === 1 ? "rn.oneMessage" : "rn.someMessages")}</p><Go className="btn" href={teamHref("messages")} onGo={() => goTeam("messages")}>{t("rn.readThem")}</Go></div></Block>)}
         </OnPart>
@@ -96,7 +97,15 @@ function Board({ port, now, card, again, left }: { port: TeamPort; now: TodayNow
         </OnPart>
         <OnPart part={now.week} title={t("rn.thisWeek")} fail={fail}>{(w) => <WeekBlock w={w} withNext={!quiet} />}</OnPart>
         {left > 0 ? <p className="rn-line" style={{ paddingBottom: 0 }}><Go href={teamHref("start")} onGo={() => goTeam("start")}>{t(left === 1 ? "rn.startLeftOne" : "rn.startLeft", { n: left })}</Go></p> : null}
-        {card !== null && !port.me().can("settings", "update") ? <p><Btn kind="quiet" onClick={() => setCardOpen(true)}>{t("rn.myCard")}</Btn></p> : null}
+        {card !== null && !port.me().can("settings", "update") ? (
+          <Block title={t("rn.myCard")}>
+            <div className="rn-line row" style={{ paddingBottom: 0 }}>
+              <Face port={port} name={card.name} cardId={card.id} size={40} />
+              <div className="grow"><b className="b"><bdi>{card.name}</bdi></b><p className="s mu">{t("rn.myCardSub")}</p></div>
+              <Btn onClick={() => setCardOpen(true)}>{t("rn.change")}</Btn>
+            </div>
+          </Block>
+        ) : null}
       </aside>
       {open === null ? null : <PostSheet port={port} id={open} card={card} onClose={() => setOpen(null)} />}
       {cardOpen ? <CardSheet port={port} card={card} title={t("rn.myCard")} onClose={() => setCardOpen(false)} /> : null}
@@ -238,14 +247,14 @@ function Busy({ port, list, onOpen }: { port: TeamPort; list: readonly Waiting[]
     </>
   );
 }
-function AskingBlock({ list }: { list: readonly Asking[] }) {
+function AskingBlock({ port, list }: { port: TeamPort; list: readonly Asking[] }) {
   const { t } = useI18n();
   return (
     <Block title={t("rn.wantToJoin")} n={list.length}>
       <ul>
         {list.slice(0, 4).map((a) => (
           <li key={a.id} className="rn-line row" style={{ padding: "12px 0", alignItems: "flex-start" }}>
-            <Avatar name={a.name} size={40} />
+            <Face port={port} name={a.name} personId={a.personId} size={40} />
             <div className="grow"><b className="b"><bdi>{a.name ?? t("rn.noName")}</bdi></b>{a.answer === null ? null : <p className="mu clamp" dir="auto" style={{ WebkitLineClamp: 3 }}>“{a.answer}”</p>}</div>
           </li>
         ))}

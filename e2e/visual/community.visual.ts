@@ -27,6 +27,7 @@ const STATES: State[] = [
   ["parts-phone", "?parts&as=jonas", PHONE],
   ["parts-phone-dark-ar", "?parts&as=jonas", at(390, "dark", "ar-EG")],
   ["visitor", "", WIDE],
+  ["nowhere-phone", "nowhere", PHONE],
   ["sign-in", "sign-in", PHONE],
   ["home", "?as=jonas", WIDE],
   ["home-dark", "?as=jonas", DARK],

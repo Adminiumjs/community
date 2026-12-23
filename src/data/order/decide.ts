@@ -186,7 +186,7 @@ export async function takeBack(port: TeamPort, one: Case, answer: string): Promi
 }
 
 /** Why somebody may not decide this themself, while somebody else could: they decided it before, or it is about them. */
-export type NotYou = { why: "decided" | "yours"; other: string };
+export type NotYou = { why: "decided" | "yours"; other: string; /** Their card in the team. */ cardId: string | null };
 export async function notYou(port: TeamPort, one: Case): Promise<NotYou | null> {
   const me = port.me().id;
   if (me === null) return null;
@@ -194,5 +194,5 @@ export async function notYou(port: TeamPort, one: Case): Promise<NotYou | null> 
   const own = one.thing?.by.kind === "team" ? one.thing.by.userId === me : one.author === "me";
   if (decidedBy !== me && !own) return null;
   const other = await otherThan(port, me);
-  return other === null ? null : { why: own ? "yours" : "decided", other };
+  return other === null ? null : { why: own ? "yours" : "decided", other: other.name, cardId: other.cardId };
 }

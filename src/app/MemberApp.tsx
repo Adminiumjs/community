@@ -50,7 +50,7 @@ function NotFound() {
 
 export function MemberApp() {
   const { t, locale, dir } = useI18n();
-  const { port, community, me, spaces, view, rest, offline, theme, toast } = useApp((s) => s);
+  const { port, community, me, spaces, view, rest, lost, offline, theme, toast } = useApp((s) => s);
   const slot = slotFor(view, me);
   const ready = community !== null && !offline;
   useStay(port, me !== null);
@@ -66,8 +66,8 @@ export function MemberApp() {
     document.documentElement.dataset["theme"] = theme;
   }, [theme]);
   useEffect(() => {
-    if (ready && slot === "sign-in-first") signInThen(view, rest);
-  }, [ready, slot, view, rest]);
+    if (ready && !lost && slot === "sign-in-first") signInThen(view, rest);
+  }, [ready, lost, slot, view, rest]);
   if (port === null) return null;
   const accent = theme === "light" ? heldAccent(community?.accent ?? null) : null;
   const Screen = slot === "sign-in-first" ? undefined : slot === "signin" ? SignIn : SCREENS[slot];
@@ -80,6 +80,8 @@ export function MemberApp() {
               <h1 className="vh">{t("state.offline")}</h1>
               <Offline onRetry={() => void refresh()} />
             </>
+          ) : community !== null && lost ? (
+            <NotFound />
           ) : community === null || slot === "sign-in-first" ? (
             <Loading />
           ) : Screen === undefined ? (

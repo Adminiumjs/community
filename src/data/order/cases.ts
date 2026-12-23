@@ -84,14 +84,15 @@ export async function standsInTeam(port: TeamPort, who: Pick<Someone, "id" | "em
   return accounts.some((a) => same(a.email)) ? "team" : null;
 }
 /** Somebody else of the team who could look at it instead of `user`; null: there is nobody. */
-export async function otherThan(port: TeamPort, user: string | null): Promise<string | null> {
+export async function otherThan(port: TeamPort, user: string | null): Promise<{ name: string; cardId: string | null } | null> {
   const [cards, accounts] = await Promise.all([readColleagues(port), port.staff().catch(() => [])]);
   const card = cards.find((c) => c.active && c.userId !== null && c.userId !== user);
-  return card?.name ?? accounts.find((a) => a.id !== user)?.name ?? null;
+  const name = card?.name ?? accounts.find((a) => a.id !== user)?.name;
+  return name === undefined ? null : { name, cardId: card?.cardId ?? null };
 }
 
 // ── what was said ──
-export interface Said { id: string; target: Target; name: string | null; personId: string | null; team: boolean; at: string; title: string | null; body: string; pictures: { id: string; words: string | null }[]; state: string }
+export interface Said { id: string; target: Target; name: string | null; personId: string | null; /** Their card in the team, where the team wrote it. */ cardId: string | null; team: boolean; at: string; title: string | null; body: string; pictures: { id: string; words: string | null }[]; state: string }
 export interface Thing extends Ref {
   spaceId: string | null;
   space: string | null;
@@ -131,7 +132,7 @@ export async function readThing(port: TeamPort, ref: Ref): Promise<Thing | null>
     const personId = byTeam ? null : idOf(r["person_id"]);
     const about = pictureWords(r["picture_words"]);
     return {
-      id: String(r["id"]), target, team: byTeam, personId, name: byTeam ? (team.find((c) => c.cardId === idOf(r["team_id"]))?.name ?? null) : personId === null ? null : (names.get(personId) ?? null),
+      id: String(r["id"]), target, team: byTeam, personId, cardId: byTeam ? idOf(r["team_id"]) : null, name: byTeam ? (team.find((c) => c.cardId === idOf(r["team_id"]))?.name ?? null) : personId === null ? null : (names.get(personId) ?? null),
       at: String(r["created_at"]), title: target === "post" ? str(r["title"]) : null, body: str(r[target === "card" ? "about" : "body"]) ?? "", state: str(r["state"]) ?? "shown",
       pictures: filesOf(r[target === "post" ? "pictures" : "picture"]).map((p, i) => ({ id: p.id, words: about[i] ?? null })),
     };

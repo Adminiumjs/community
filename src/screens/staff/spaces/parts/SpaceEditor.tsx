@@ -7,11 +7,12 @@ import { useId, useState, type ReactNode } from "react";
 import { teamHref } from "../../../../app/address.ts";
 import { Sheet } from "../../../../components/Sheet.tsx";
 import { Note } from "../../../../components/States.tsx";
-import { Avatar, Btn, Check, Go, Radio, SelectField, Switch, TextField } from "../../../../components/ui.tsx";
+import { Btn, Check, Go, Radio, SelectField, Switch, TextField } from "../../../../components/ui.tsx";
 import { mayDoNow, type LevelsNow } from "../../../../data/run/levels.ts";
 import { draftOf, KINDS, levelMoves, makeSpace, moveSpace, NEW_SPACE, putOnList, readInside, rulesWith, sameSpace, saveSpace, setOpen, spaceProblem, takeOffList, type Kind, type Listed, type SpaceDraft, type SpaceLine, type SpacesNow } from "../../../../data/run/spaces.ts";
 import { firstName, mayAnswer, mayPost, onList, sees, whoMoves, whoSees, type Someone } from "../../../../data/run/who.ts";
 import { useI18n } from "../../../../i18n/index.tsx";
+import { Face } from "../../../../staff/Face.tsx";
 import type { TeamPort } from "../../../../staff/port.ts";
 import { goTeam, tell } from "../../../../staff/state.ts";
 import { Ask, PickPerson, PictureField, Read, useNames, usePeople, useSave } from "../../settings/parts/shared.tsx";
@@ -143,12 +144,12 @@ export function SpaceEditor({ port, now, levels, line }: { port: TeamPort; now: 
         <>
           {draft.access === "invited" || listed.some((l) => !l.helper) ? (
             <Section title={t("rn.onItsList")}>
-              {listed.filter((l) => !l.helper).map((l) => <Person key={l.rowId} person={l.person} onRemove={() => setSheet({ off: l })}>{l.person.name ?? t("rn.noName")}</Person>)}
+              {listed.filter((l) => !l.helper).map((l) => <Person key={l.rowId} port={port} person={l.person} onRemove={() => setSheet({ off: l })}>{l.person.name ?? t("rn.noName")}</Person>)}
               <Btn icon="plus" className="start" onClick={() => setSheet("invite")}>{t("rn.inviteSomebody")}</Btn>
             </Section>
           ) : null}
           <Section title={t("rn.helpers")}>
-            {listed.filter((l) => l.helper).map((l) => <Person key={l.rowId} person={l.person} onRemove={() => setSheet({ off: l })}>{t("rn.canHide", { name: name(l.person) })}</Person>)}
+            {listed.filter((l) => l.helper).map((l) => <Person key={l.rowId} port={port} person={l.person} onRemove={() => setSheet({ off: l })}>{t("rn.canHide", { name: name(l.person) })}</Person>)}
             <Btn icon="plus" className="start" onClick={() => setSheet("helper")}>{t("rn.nameHelper")}</Btn>
           </Section>
           <div className="row wrap">
@@ -207,7 +208,7 @@ export function SpaceEditor({ port, now, levels, line }: { port: TeamPort; now: 
         <Sheet title={t(sheet === "helper" ? "rn.nameHelper" : "rn.inviteSomebody")} onClose={() => setSheet(null)}>
           <p>{t(sheet === "helper" ? "rn.helperSub" : "rn.inviteSub", { name: line.name })}</p>
           {save.failed}
-          <PickPerson people={now.people.filter((p) => (sheet === "helper" ? p.state === "in" && !listed.some((l) => l.helper && l.person.id === p.id) : !onList(p, line.rules)))} onPick={(p) => void save.run(() => putOnList(port, line.id, p.id, sheet === "helper" ? "helper" : "member"), () => { setSheet(null); tell(t(sheet === "helper" ? "rn.isHelper" : "rn.isInvited", { name: name(p) })); })} />
+          <PickPerson port={port} people={now.people.filter((p) => (sheet === "helper" ? p.state === "in" && !listed.some((l) => l.helper && l.person.id === p.id) : !onList(p, line.rules)))} onPick={(p) => void save.run(() => putOnList(port, line.id, p.id, sheet === "helper" ? "helper" : "member"), () => { setSheet(null); tell(t(sheet === "helper" ? "rn.isHelper" : "rn.isInvited", { name: name(p) })); })} />
         </Sheet>
       ) : null}
       {typeof sheet === "object" && sheet !== null && line !== null ? <Off port={port} line={line} off={sheet.off} name={name(sheet.off.person)} onClose={() => setSheet(null)} /> : null}
@@ -222,11 +223,11 @@ const Section = ({ title, children }: { title: ReactNode; children: ReactNode })
     {children}
   </div>
 );
-function Person({ person, children, onRemove }: { person: Someone; children: ReactNode; onRemove: () => void }) {
+function Person({ port, person, children, onRemove }: { port: TeamPort; person: Someone; children: ReactNode; onRemove: () => void }) {
   const { t } = useI18n();
   return (
     <div className="row">
-      <Avatar name={person.name} size={40} />
+      <Face port={port} name={person.name} personId={person.id} size={40} />
       <p className="grow">{children}</p>
       <Btn kind="quiet" aria-label={t("rn.removeNamed", { name: person.name ?? t("rn.noName") })} onClick={onRemove}>{t("rn.remove")}</Btn>
     </div>

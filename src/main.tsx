@@ -57,19 +57,22 @@ async function bootMember(): Promise<void> {
   if (SAMPLE) port = (await import("./dev/open-sample.ts")).openSampleMember(new URLSearchParams(location.search));
   else port = await liveMember();
   if (port === null) return;
-  const [{ app, go, refresh }, { MEMBER_NAV, MEMBER_PARAMS, setBase }, { MemberApp }] = await Promise.all([import("./state/app.ts"), import("./app/address.ts"), import("./app/MemberApp.tsx")]);
+  const [{ app, go, refresh }, { leadsNowhere, MEMBER_NAV, MEMBER_PARAMS, setBase }, { MemberApp }] = await Promise.all([import("./state/app.ts"), import("./app/address.ts"), import("./app/MemberApp.tsx")]);
   // A sign-in link carries its token after the `#`: taken before the address is kept in step, and wiped from it at once.
   const link = linkFromFragment(location.hash);
   if (link !== null) history.replaceState(null, "", `${location.pathname}${location.search}`);
   app.set({ port, theme: dark() ? "dark" : "light", link: link?.token ?? null });
   let bridge: { navigated: (path: string) => void } | null = null;
+  const opened = location.pathname;
   const sync = attachUrlSync({
     nav: MEMBER_NAV, params: MEMBER_PARAMS, side: "customer", bakedBase: import.meta.env.BASE_URL,
     go: (view, rest) => go(view, rest ?? null), current: () => app.get().view, currentRest: () => app.get().rest, onPath: (path) => bridge?.navigated(path),
   });
   setBase(sync.base);
   bridge = await connectToHost(APP_KEY, "customer", sync.path(), { onTheme: (theme) => app.set({ theme }), onPath: (path) => sync.applyPath(path) });
-  app.subscribe(sync.reflect);
+  app.set({ lost: leadsNowhere("customer", opened, sync.base) });
+  // An address that leads nowhere stays as it was typed until they go on.
+  app.subscribe(() => void (app.get().lost || sync.reflect()));
   await refresh();
   await setLanguage(pickLanguage(keptLanguage(), app.get().me?.language, ...browserLanguages()));
   if (SAMPLE && new URLSearchParams(location.search).has("parts")) {
@@ -81,7 +84,7 @@ async function bootMember(): Promise<void> {
 }
 
 async function bootTeam(): Promise<void> {
-  const [{ team, goTeam }, { TEAM_NAV, TEAM_PARAMS, setBase }, { TeamApp }] = await Promise.all([import("./staff/state.ts"), import("./app/address.ts"), import("./app/TeamApp.tsx")]);
+  const [{ team, goTeam }, { leadsNowhere, TEAM_NAV, TEAM_PARAMS, setBase }, { TeamApp }] = await Promise.all([import("./staff/state.ts"), import("./app/address.ts"), import("./app/TeamApp.tsx")]);
   let theme: "light" | "dark" = dark() ? "dark" : "light";
   if (SAMPLE) {
     team.set({ port: (await import("./dev/open-sample.ts")).openSampleTeam(new URLSearchParams(location.search)) });
@@ -100,6 +103,7 @@ async function bootTeam(): Promise<void> {
   }
   team.set({ theme });
   let bridge: { navigated: (path: string) => void; embedded: boolean } | null = null;
+  const opened = location.pathname;
   const sync = attachUrlSync<StaffView>({
     nav: TEAM_NAV, params: TEAM_PARAMS, side: "staff", bakedBase: import.meta.env.BASE_URL,
     go: (view, rest) => goTeam(view, rest ?? null), current: () => team.get().view, currentRest: () => team.get().rest, onPath: (path) => bridge?.navigated(path),
@@ -107,7 +111,8 @@ async function bootTeam(): Promise<void> {
   setBase(sync.base);
   bridge = await connectToHost(APP_KEY, "staff", sync.path(), { onTheme: (next) => team.set({ theme: next }), onPath: (path) => sync.applyPath(path) });
   team.set({ embedded: bridge.embedded });
-  team.subscribe(sync.reflect);
+  team.set({ lost: leadsNowhere("staff", opened, sync.base) });
+  team.subscribe(() => void (team.get().lost || sync.reflect()));
   await (await import("./staff/enter.ts")).enter(team.get().port!);
   render(<TeamApp />);
 }
