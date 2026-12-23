@@ -1,8 +1,151 @@
 /*
- * The other looks a community can choose (`settings.look`), as other values for the variables of `styles/look.css`:
+ * The other looks a community can choose (`settings.look`), as other values for the variables of `styles/look.css`. A look
+ * changes colours, corners and letters; no field, word or step. The team's side keeps the first one. A face is loaded only
+ * while its look is worn; the licences (SIL OFL 1.1) lie beside the files.
  *
- *   .com[data-side="member"][data-look="soft"] { --accent: …; }
- *   .com[data-side="member"][data-look="soft"][data-theme="dark"] { … }
- *
- * A look changes colours, corners and letters; no field, word or step. The team's side keeps the first one.
+ * Every rule but the values weighs as little as the one it changes (`:where`), so a page's own rule still wins.
  */
+@font-face { font-family: "Pacifico"; src: url("/fonts/soft/pacifico-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Pacifico"; src: url("/fonts/soft/pacifico-latin-ext-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Nunito"; src: url("/fonts/soft/nunito-latin-wght-normal.woff2") format("woff2"); font-weight: 200 1000; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Nunito"; src: url("/fonts/soft/nunito-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 200 1000; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Baloo Bhaijaan 2"; src: url("/fonts/soft/baloo-bhaijaan-2-arabic-wght-normal.woff2") format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face { font-family: "Fraunces"; src: url("/fonts/editorial/fraunces-latin-opsz-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Fraunces"; src: url("/fonts/editorial/fraunces-latin-ext-opsz-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Libre Franklin"; src: url("/fonts/editorial/libre-franklin-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Libre Franklin"; src: url("/fonts/editorial/libre-franklin-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: "Markazi Text"; src: url("/fonts/editorial/markazi-text-arabic-wght-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+
+.com[data-side="member"][data-look="soft"] {
+  --bg: #fbf6f2;
+  --surface: #ffffff;
+  --surface-2: #fdf9f6;
+  --surface-3: #f6ece6;
+  --border: #efe3dc;
+  --border-strong: #e4d3c9;
+  --border-control: #8e7870;
+  --fg: #2b2131;
+  --fg-muted: #584b5c;
+  --fg-subtle: #66596a;
+  --accent: #a83c62;
+  --accent-fg: #ffffff;
+  --accent-2: #dfeee4;
+  --accent-2-fg: #244a37;
+  --pos: #0a6b4c;
+  --warn: #8c4a00;
+  --danger: #b01e32;
+  --info: #1a52cc;
+  --radius-card: 24px;
+  --radius-control: 999px;
+  --radius-chip: 14px;
+  --radius-pill: 999px;
+  --shadow: 0 1px 2px rgba(60,30,50,.05);
+  --shadow-md: 0 10px 30px -12px rgba(60,30,50,.18);
+  --shadow-lg: 0 24px 60px -20px rgba(60,30,50,.25);
+  --font-display: "Pacifico",cursive;
+  --font-heading: "Nunito",ui-rounded,sans-serif;
+  --font-text: "Nunito",ui-rounded,sans-serif;
+}
+.com[data-side="member"][data-look="soft"][data-theme="dark"] {
+  --bg: #16121a;
+  --surface: #1f1a24;
+  --surface-2: #26202c;
+  --surface-3: #2f2836;
+  --border: #3a3141;
+  --border-strong: #4a3f52;
+  --border-control: #8a7c8f;
+  --fg: #f7eff4;
+  --fg-muted: #d2c4cd;
+  --fg-subtle: #b8aab3;
+  --accent: #f4a9c3;
+  --accent-fg: #1d1219;
+  --accent-2: #2a3b31;
+  --accent-2-fg: #b9e3c9;
+  --pos: #3ecf8e;
+  --warn: #e0a458;
+  --danger: #ff6b6b;
+  --info: #6ea8ff;
+  --shadow: 0 1px 2px rgba(0,0,0,.4);
+  --shadow-md: 0 10px 30px -12px rgba(0,0,0,.6);
+  --shadow-lg: 0 24px 60px -20px rgba(0,0,0,.7);
+}
+.com[data-side="member"][data-look="soft"][lang|="ar"] { --font-display: "Baloo Bhaijaan 2", "Pacifico", cursive; --font-heading: "Baloo Bhaijaan 2", "Nunito", sans-serif; --font-text: "Baloo Bhaijaan 2", "Nunito", sans-serif; }
+body:has(> * [data-look="soft"]) { background: #fbf6f2; }
+html[data-theme="dark"] body:has(> * [data-look="soft"]) { background: #16121a; }
+
+.com[data-side="member"][data-look="editorial"] {
+  --bg: #f4f0e8;
+  --surface: #fbf9f4;
+  --surface-2: #f7f3ec;
+  --surface-3: #ebe5d9;
+  --border: #ddd5c5;
+  --border-strong: #c9bfac;
+  --border-control: #8c8270;
+  --fg: #17150f;
+  --fg-muted: #47423a;
+  --fg-subtle: #57513f;
+  --accent: #8a1d14;
+  --accent-fg: #ffffff;
+  --accent-2: #1f3a5f;
+  --accent-2-fg: #ffffff;
+  --pos: #0a6b4c;
+  --warn: #8c4a00;
+  --danger: #b01e32;
+  --info: #1a52cc;
+  --radius-card: 2px;
+  --radius-control: 2px;
+  --radius-chip: 2px;
+  --radius-pill: 2px;
+  --shadow: none;
+  --shadow-md: 0 1px 0 var(--border-strong);
+  --shadow-lg: 0 18px 40px -24px rgba(23,21,15,.35);
+  --font-display: "Fraunces",Georgia,serif;
+  --font-heading: "Fraunces",Georgia,serif;
+  --font-text: "Libre Franklin",system-ui,sans-serif;
+}
+.com[data-side="member"][data-look="editorial"][data-theme="dark"] {
+  --bg: #12110e;
+  --surface: #1a1915;
+  --surface-2: #211f1a;
+  --surface-3: #2b2822;
+  --border: #35322b;
+  --border-strong: #48443a;
+  --border-control: #8d8676;
+  --fg: #f2eee4;
+  --fg-muted: #c8c1b2;
+  --fg-subtle: #ada596;
+  --accent: #f2a091;
+  --accent-fg: #17150f;
+  --accent-2: #a9c2e3;
+  --accent-2-fg: #12110e;
+  --pos: #3ecf8e;
+  --warn: #e0a458;
+  --danger: #ff6b6b;
+  --info: #6ea8ff;
+  --shadow: none;
+  --shadow-md: 0 1px 0 var(--border-strong);
+  --shadow-lg: 0 18px 40px -24px rgba(0,0,0,.7);
+}
+.com[data-side="member"][data-look="editorial"][lang|="ar"] { --font-display: "Markazi Text", "Fraunces", serif; --font-heading: "Markazi Text", "Fraunces", serif; --font-text: "Markazi Text", "Libre Franklin", serif; }
+body:has(> * [data-look="editorial"]) { background: #f4f0e8; }
+html[data-theme="dark"] body:has(> * [data-look="editorial"]) { background: #12110e; }
+
+.com:where([data-look="soft"], [data-look="editorial"]) .brand { font-family: var(--font-display); font-weight: 400; letter-spacing: 0; }
+.com:where([data-look="soft"], [data-look="editorial"]) .brand :is(img, .av) { border-radius: var(--radius-card); }
+
+/* Soft: a control of one line is a pill; one of several lines, a picture and a list are not. */
+.com:where([data-look="soft"]) :is(h1, h2, h3) { font-weight: 800; letter-spacing: -.02em; }
+.com:where([data-look="soft"]) .in { padding-inline: 20px; }
+.com:where([data-look="soft"]) :is(textarea.in, .tk-names) { border-radius: 24px; }
+.com:where([data-look="soft"]) .find .in { padding-inline-start: 46px; }
+.com:where([data-look="soft"]) :is(.tag, .av) { border-radius: 999px; }
+/* What is wrong in the coloured panel: on its dark ground a light red. */
+.com[data-look="soft"][data-theme="dark"] .yellow .danger { color: #ffb3b3; }
+
+/* Editorial: its headings are thin and large, never bold. */
+.com:where([data-look="editorial"]) :is(h1, h2, h3) { font-weight: 400; letter-spacing: -.02em; }
+.com:where([data-look="editorial"]) .h1 { padding-bottom: .06em; }
+.com:where([data-look="editorial"]) .brand { font-weight: 500; letter-spacing: -.01em; }
+.com[data-look="editorial"] :is(.spaces .name, .of-price, .of-know dt, .of-said, .jn-big, .jn-say, .jn-name, .tk-day .n, .tk-title, .tk-who, .tk-quote, .tk-about) { font-weight: 500; }
+.com[data-look="editorial"][data-theme="light"] .yellow .danger { color: #ffc9c0; }
+.com[data-look="editorial"] .of-head { letter-spacing: -.025em; line-height: 1.02; }
