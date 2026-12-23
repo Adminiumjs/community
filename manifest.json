@@ -2669,8 +2669,8 @@
                     "da-DK": "Åben",
                     "cs-CZ": "Otevřeno",
                     "ar-EG": "مفتوح",
-                    "zh-CN": "未结束",
-                    "zh-TW": "未結束"
+                    "zh-CN": "开放",
+                    "zh-TW": "開放"
                   }
                 }
               }
@@ -3029,8 +3029,8 @@
               "da-DK": "Svar slettes fra",
               "cs-CZ": "Odpovědi se mažou od",
               "ar-EG": "تُحذف الإجابات ابتداءً من",
-              "zh-CN": "回答删除日期",
-              "zh-TW": "回答刪除日期"
+              "zh-CN": "回答从此日起删除",
+              "zh-TW": "回答自此日起刪除"
             },
             "nullable": true,
             "rules": {
@@ -8674,8 +8674,8 @@
                     "da-DK": "Ikke afgjort",
                     "cs-CZ": "Nerozhodnuto",
                     "ar-EG": "لم يُبت فيه",
-                    "zh-CN": "待处理",
-                    "zh-TW": "待處理"
+                    "zh-CN": "未决定",
+                    "zh-TW": "未決定"
                   },
                   "decided": {
                     "en-US": "Decided",
@@ -9800,8 +9800,8 @@
                     "da-DK": "Åben",
                     "cs-CZ": "Otevřeno",
                     "ar-EG": "مفتوح",
-                    "zh-CN": "未结束",
-                    "zh-TW": "未結束"
+                    "zh-CN": "开放",
+                    "zh-TW": "開放"
                   },
                   "shut": {
                     "en-US": "Shut",
@@ -9849,8 +9849,8 @@
                     "da-DK": "Åben",
                     "cs-CZ": "Otevřeno",
                     "ar-EG": "مفتوح",
-                    "zh-CN": "未结束",
-                    "zh-TW": "未結束"
+                    "zh-CN": "开放",
+                    "zh-TW": "開放"
                   },
                   "shut": {
                     "en-US": "Shut",
@@ -9894,8 +9894,8 @@
                     "da-DK": "Åben",
                     "cs-CZ": "Otevřeno",
                     "ar-EG": "مفتوح",
-                    "zh-CN": "未结束",
-                    "zh-TW": "未結束"
+                    "zh-CN": "开放",
+                    "zh-TW": "開放"
                   },
                   "shut": {
                     "en-US": "Shut",
@@ -10937,7 +10937,7 @@
               "fr-FR": "Texte retiré par la personne elle-même",
               "da-DK": "Teksten fjernet af personen selv",
               "cs-CZ": "Text odebrán autorem",
-              "ar-EG": "أزال صاحبها النص",
+              "ar-EG": "النص أزاله من كتبه",
               "zh-CN": "文字已由作者删除",
               "zh-TW": "文字已由作者刪除"
             }
@@ -14892,8 +14892,8 @@
                     "da-DK": "Ikke afgjort",
                     "cs-CZ": "Nerozhodnuto",
                     "ar-EG": "لم يُبت فيه",
-                    "zh-CN": "待处理",
-                    "zh-TW": "待處理"
+                    "zh-CN": "未决定",
+                    "zh-TW": "未決定"
                   },
                   "decided": {
                     "en-US": "Decided",
@@ -16858,8 +16858,8 @@
                     "da-DK": "Ikke afgjort",
                     "cs-CZ": "Nerozhodnuto",
                     "ar-EG": "لم يُبت فيه",
-                    "zh-CN": "待处理",
-                    "zh-TW": "待處理"
+                    "zh-CN": "未决定",
+                    "zh-TW": "未決定"
                   },
                   "upheld": {
                     "en-US": "They were right",
@@ -17866,7 +17866,7 @@
               "fr-FR": "Destinataire",
               "da-DK": "Sendes til",
               "cs-CZ": "Komu",
-              "ar-EG": "إلى",
+              "ar-EG": "المرسَل إليه",
               "zh-CN": "收件人",
               "zh-TW": "收件人"
             },
