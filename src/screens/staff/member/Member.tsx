@@ -224,7 +224,7 @@ function NoteBlock({ port, admissionId, note, name }: { port: TeamPort; admissio
   const [text, setText] = useState(note ?? "");
   return (
     <Block title={t("pe.notes")}>
-      <TextBox label={t("pe.notesOnly")} hint={t("pe.notesAsk", { name })} value={text} rows={2} maxLength={NOTE_MOST} onChange={(e) => setText(e.target.value)} />
+      <TextBox className="pe-mid" label={t("pe.notesOnly")} hint={t("pe.notesAsk", { name })} value={text} rows={2} maxLength={NOTE_MOST} onChange={(e) => setText(e.target.value)} />
       {failed}
       <Btn className="start" busy={busy} disabled={text.trim() === (note ?? "")} onClick={() => void run(() => saveNote(port, admissionId, text), () => tell(t("pe.saved")))}>{t("pe.notesSave")}</Btn>
     </Block>

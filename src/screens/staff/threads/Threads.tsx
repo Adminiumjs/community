@@ -125,7 +125,7 @@ function Talk({ port, talk }: { port: TeamPort; talk: ThreadWhole }) {
       {talk.notice === null ? null : <Leaves port={port} talk={talk} name={name} />}
       {writes ? (
         <>
-          <TextBox label={t("pe.yourAnswer")} rows={3} value={text} maxLength={BODY_MOST} onChange={(e) => setText(e.target.value)} {...(talk.state === "closed" ? { hint: t("pe.answerOpens") } : {})} />
+          <TextBox className="pe-mid" label={t("pe.yourAnswer")} rows={3} value={text} maxLength={BODY_MOST} onChange={(e) => setText(e.target.value)} {...(talk.state === "closed" ? { hint: t("pe.answerOpens") } : {})} />
           {failed}
           {noCard ? <Note tone="warn" icon="user-round" alert>{t("pe.needCard")}</Note> : null}
           <div className="row wrap">
