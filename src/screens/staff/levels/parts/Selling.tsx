@@ -2,6 +2,7 @@
 import { Note } from "../../../../components/States.tsx";
 import { Btn, Go, Tag, YellowPanel } from "../../../../components/ui.tsx";
 import { teamHref } from "../../../../app/address.ts";
+import { num } from "../../../../data/core/rows.ts";
 import type { LevelsNow } from "../../../../data/run/levels.ts";
 import { draftsLeft, markRead, readAt, sellerMissing, WARNINGS } from "../../../../data/run/settings.ts";
 import type { MessageKey } from "../../../../i18n/en.ts";
@@ -30,12 +31,12 @@ export function Missing({ port, now, ready }: { port: TeamPort; now: LevelsNow; 
     </>
   );
 }
-export function OnSale({ port, n, onAdd }: { port: TeamPort; n: number; onAdd: (() => void) | null }) {
+export function OnSale({ port, now, n, onAdd }: { port: TeamPort; now: Pick<LevelsNow, "settings">; n: number; onAdd: (() => void) | null }) {
   const { t } = useI18n();
   const names = useNames();
   const services = port.payments().services.map((s) => SERVICES[s] ?? t("rn.testService"));
   if (n === 0) return <YellowPanel title={t("rn.allFree")} action={onAdd === null ? undefined : <Btn kind="ink" icon="plus" onClick={onAdd}>{t("rn.addLevel")}</Btn>}>{t("rn.allFreeSub")}</YellowPanel>;
-  return <YellowPanel title={t(n === 1 ? "rn.oneOnOffer" : "rn.someOnOffer", { n })}>{services.length === 0 ? t("rn.withTax") : t("rn.withTaxPaid", { services: names(services, true) })}</YellowPanel>;
+  return <YellowPanel title={t(n === 1 ? "rn.oneOnOffer" : "rn.someOnOffer", { n })}>{t((num(now.settings["vat_rate"]) ?? 0) > 0 ? "rn.withTax" : "rn.noTax")}{services.length === 0 ? "" : ` ${t("rn.paidBy", { services: names(services, true) })}`}</YellowPanel>;
 }
 /** Three things to read before selling. Read once, they go to the settings, where they can be read again. */
 export function ReadOnce({ port, now, all = false }: { port: TeamPort; now: Pick<LevelsNow, "settings">; /** With the ones that were read. */ all?: boolean }) {

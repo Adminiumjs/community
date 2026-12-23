@@ -8,7 +8,7 @@ import { Btn, Go, Tag } from "../../../components/ui.tsx";
 import { isIn, type Community, type Me } from "../../../data/core/community.ts";
 import type { MemberPort } from "../../../data/core/port.ts";
 import { readMine, stands } from "../../../data/join/membership.ts";
-import { columnsOf, readNextOpen, readShop, readTeam, type Level, type OpenEvening, type Shop, type SpaceLine, type TeamLine } from "../../../data/join/offer.ts";
+import { columnsOf, noOrder, readNextOpen, readShop, readTeam, type Level, type OpenEvening, type Shop, type SpaceLine, type TeamLine } from "../../../data/join/offer.ts";
 import { hand } from "../../../data/join/handover.ts";
 import { want, wanted } from "../../../data/join/wanted.ts";
 import { useI18n } from "../../../i18n/index.tsx";
@@ -46,7 +46,7 @@ export default function Offer({ port, community, me }: MemberScreenProps) {
   if (read.status === "error") return <><h1 className="vh">{community.name}</h1><Offline onRetry={read.reload} /></>;
   if (read.status === "loading") return <><h1 className="vh">{community.name}</h1><Loading /></>;
   const { shop, team, next, held } = read.value;
-  const door = doorOf(community, me, shop.levels.length > 0, wanted(port.now()).code !== null);
+  const door = doorOf(community, me, shop.levels.some((l) => noOrder(shop, l) === null), wanted(port.now()).code !== null);
   if (door === "in" || door === "out" || onlyLevels)
     return (
       <div className="of">
@@ -152,15 +152,16 @@ function Levels({ port, community, shop, team, door, held, page = false }: { por
   const { t } = useI18n();
   const names = useNames(team);
   const Title = page ? "h1" : "h2";
-  const away = shop.way === null && shop.levels.length > 0;
+  const away = shop.levels.length > 0 && (!shop.texts || shop.way === null);
+  const tax = t(community.vatRate > 0 ? "jn.withTax" : "jn.noTax");
   return (
     <section id="levels" style={page ? { paddingTop: 0 } : undefined}>
       <Title className="of-h">{shop.levels.length === 0 ? t("jn.onlyFree") : community.freeJoining ? t("jn.pick") : t("jn.pickOnly")}</Title>
-      {away || shop.levels.length === 0 ? null : <p className="mu jn-lead" style={{ marginTop: 10, maxWidth: 720 }}>{t("jn.withTax")}{door === "ask" ? ` ${t("jn.readsAll", { names: names.or })}` : ""}</p>}
-      {away ? <div className="yellow" role="status" style={{ marginTop: 18 }}><p className="b jn-lead">{community.freeJoining && door !== "in" ? t("jn.awayFree") : t("jn.awayLater")}</p><p>{t("jn.awaySub")}</p></div> : null}
+      {away || shop.levels.length === 0 ? null : <p className="mu jn-lead" style={{ marginTop: 10, maxWidth: 720 }}>{tax}{door === "ask" ? ` ${t("jn.readsAll", { names: names.or })}` : ""}</p>}
+      {away ? <div className="yellow" role="status" style={{ marginTop: 18 }}><p className="b jn-lead">{community.freeJoining && door !== "in" ? t("jn.awayFree") : t("jn.awayLater")}</p><p>{t(shop.texts ? "jn.awaySub" : "jn.noTexts")}</p></div> : null}
       <LevelTitle.Provider value={page ? "h2" : "h3"}><div className="of-levels">
         {community.freeJoining ? <FreeColumn free={shop.free} door={door} held={held !== null} /> : null}
-        {columnsOf(shop.levels).map((c, i) => <LevelColumn key={c.key} month={c.month} year={c.year} other={c.other} {...{ port, door, held, away }} main={i === 0 && door !== "in"} />)}
+        {columnsOf(shop.levels).map((c, i) => <LevelColumn key={c.key} month={c.month} year={c.year} other={c.other} {...{ port, shop, door, held }} main={i === 0 && door !== "in"} />)}
       </div></LevelTitle.Provider>
     </section>
   );
@@ -193,12 +194,13 @@ function FreeColumn({ free, door, held }: { free: SpaceLine[]; door: Door; held:
     : null;
   return <Column name={t("jn.toStart")} about={names === "" ? t("jn.freeAbout") : t("jn.freeOpens", { spaces: names })} price={<span className="of-price">{t("jn.free")}</span>} money={<p>{t("jn.freeTerms")}</p>} act={act} />;
 }
-function LevelColumn({ month, year, other, door, held, away, main }: { month: Level | null; year: Level | null; other: Level | null; door: Door; held: string | null; away: boolean; main: boolean }) {
+function LevelColumn({ shop, month, year, other, door, held, main }: { shop: Shop; month: Level | null; year: Level | null; other: Level | null; door: Door; held: string | null; main: boolean }) {
   const { t } = useI18n();
   const f = useFormat();
   const money = useMoney();
   const [byYear, setByYear] = useState(false);
   const l = (byYear ? year : null) ?? month ?? year ?? other!;
+  const stop = noOrder(shop, l);
   const take = () => {
     if (door === "in" && held !== null) {
       hand({ what: "change", levelId: l.id });
@@ -211,7 +213,7 @@ function LevelColumn({ month, year, other, door, held, away, main }: { month: Le
   };
   const act =
     held === l.id ? <div className="row wrap"><Tag tone="pos">{t("jn.youHave")}</Tag><Go href={hrefOf("membership")} onGo={() => go("membership")}>{t("nav.membership")}</Go></div>
-    : away ? <p className="s mu" style={{ borderTop: "1px solid var(--border)", paddingTop: 12 }}>{t("jn.cantBuy")}</p>
+    : stop !== null ? <p className="s mu" style={{ borderTop: "1px solid var(--border)", paddingTop: 12 }}>{t(stop === "empty" ? "jn.opensNothing" : "jn.cantBuy")}</p>
     : door === "ask" ? <Btn large wide kind={main ? "primary" : "plain"} onClick={take} aria-label={t("jn.askFor", { level: l.name })}>{t("jn.ask")}</Btn>
     : door === "free" || door === "in" ? <Btn large wide kind={main ? "primary" : "plain"} onClick={take}>{t(held === null ? "jn.takeLevel" : "jn.changeTo", { level: l.name })}</Btn>
     : null;

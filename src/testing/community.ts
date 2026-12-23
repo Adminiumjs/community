@@ -64,7 +64,8 @@ export const refusal = async (work: Promise<unknown>): Promise<string> =>
 // Clocks are moved and e-mails waited for: thirty seconds are not enough for a person's whole story.
 vi.setConfig({ testTimeout: 300_000 });
 
-export function communityOn(engine: Engine, file: FileName, settings: Row = {}) {
+/** `bare`: the app is installed and nothing else is done, in Adminium or in the community. */
+export function communityOn(engine: Engine, file: FileName, settings: Row = {}, bare = false) {
   const port = PORT_BASE + FILES.indexOf(file) * 12 + (["sqlite", "postgres", "mysql"] as const).indexOf(engine) * 4;
   const base = `http://127.0.0.1:${String(port)}`;
   let booted: Server | null = null;
@@ -281,6 +282,7 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}) 
     expect(JSON.stringify(installed.rules.skipped)).toBe("[]");
     const schema = ok(await owner.caller.get<{ model: { tables: { id: string; name: string }[] } }>(`/api/v1/connections/${connectionId}/schema`));
     ids = Object.fromEntries(schema.model.tables.filter((t) => t.name.startsWith(`${KEY}_`)).map((t) => [t.name.replace(`${KEY}_`, ""), t.id]));
+    if (bare) return void (owner.port = await portOf(owner.caller));
     ok(await owner.caller.put("/api/v1/public-api", { enabled: true }));
     ok(await owner.caller.put("/api/v1/settings/email", { publicOrigin: base }));
     ok(await owner.caller.put("/api/v1/privacy/notice", { businessName: "Pencil Harbour", noticeUrl: "https://harbour.example/privacy" }));

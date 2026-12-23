@@ -9,9 +9,9 @@ import { sendCancel, sendWithdrawal } from "./forms.ts";
 import { hand, take } from "./handover.ts";
 import { join, nameProblem, readRequest } from "./joining.ts";
 import { leave } from "./leaving.ts";
-import { hadTrial, inOrder, lastDay, readHeld, receiptsOf, stands, type PaidPeriod } from "./membership.ts";
+import { hadTrial, inOrder, lastDay, mailed, readHeld, receiptsOf, stands, type MailLine, type PaidPeriod } from "./membership.ts";
 import { withMoney } from "./money-testing.ts";
-import { columnsOf, levelOf, readNextOpen, readQuestions, readRules, readShop, readTeam, wayOf } from "./offer.ts";
+import { columnsOf, levelOf, noOrder, readNextOpen, readQuestions, readRules, readShop, readTeam, wayOf } from "./offer.ts";
 import { comingFrom, forgetGoing, order, readGoing, reasonOf, refusedOf, remember, type Order } from "./paying.ts";
 import { codeOf, forgetWanted, want, wanted } from "./wanted.ts";
 import { giveBack, withdrawUntil } from "./withdraw.ts";
@@ -173,10 +173,30 @@ describe("ordering", () => {
   });
   it("sells nothing without terms, without a service, or off the shelf", async () => {
     const { port, what } = await about();
-    expect((await order(port, { ...what, legalVersion: null })).to).toBe("away");
+    // A page that was loaded with other terms, or none, reads them first.
+    expect((await order(port, { ...what, legalVersion: null })).to).toBe("terms");
+    const { version, texts } = await port.legal();
+    for (const kind of ["terms", "withdrawal_info"] as const) {
+      const less = await about();
+      less.port.legal = async () => ({ version, texts: { ...texts, [kind]: undefined } });
+      expect((await order(less.port, less.what)).to).toBe("texts");
+      const shop = await readShop(less.port);
+      expect(shop.levels.map((l) => noOrder(shop, l))).toEqual(["texts", "texts"]);
+    }
+    const w = new World();
+    w.rows.set("level_spaces", []);
+    expect((await order((await about("lucia", {}, w)).port, what)).to).toBe("empty");
     expect((await order(port, { ...what, level: { ...what.level, id: "9999" } })).to).toBe("gone");
     const none = await about("lucia", { way: "none" });
     expect((await order(none.port, none.what)).to).toBe("away");
+  });
+  it("sells nothing to somebody who is not in, or never said that they are of age", async () => {
+    const { port, what, w } = await about("viktor");
+    expect((await order(port, what)).to).toBe("out");
+    const lucia = await about("lucia", {}, w);
+    w.patch("people", w.list("people").find((p) => p["@label"] === "person:lucia")!, { adult: false });
+    expect((await order(lucia.port, what)).to).toBe("adult");
+    expect(lucia.rows()).toHaveLength(0);
   });
   it("tells what Adminium said no to", async () => {
     const { port, what } = await about();
@@ -256,7 +276,7 @@ describe("what a withdrawal gives back", () => {
   const DAY = 86_400_000;
   const start = Date.parse("2027-01-06T11:00:00Z");
   const mine = { paidThrough: "2027-02-06T11:00:00Z", startedAt: "2027-01-06T11:00:00Z", startsAt: null, coolingOffUntil: null };
-  const p = (amount: number, more: Partial<PaidPeriod> = {}): PaidPeriod => ({ id: "1", ref: null, level: "Studio", kind: "period", from: "2027-01-06", to: "2027-02-06", amount, due: 0, state: "paid", ...more });
+  const p = (amount: number, more: Partial<PaidPeriod> = {}): PaidPeriod => ({ id: "1", ref: null, level: "Studio", kind: "period", from: "2027-01-06", to: "2027-02-06", amount, due: 0, back: 0, state: "paid", ...more });
   it("counts the days used only for somebody who asked to start at once", () => {
     expect(giveBack(mine, [p(49)], true, start + 6 * DAY)).toEqual({ back: 39.51, paid: 49, used: { days: 6, of: 31 } });
     expect(giveBack(mine, [p(49)], false, start + 6 * DAY)).toEqual({ back: 49, paid: 49, used: null });
@@ -337,5 +357,18 @@ describe("the forms without a sign-in", () => {
     const port = withMoney();
     await sendWithdrawal(port, { ...who, contract: "Harbour" }, "en-US", "key-1");
     expect(port.world.list("withdrawal_notices").at(-1)).toMatchObject({ name: "Jonas", order_ref: "Harbour", scope: "all", client_key: "key-1" });
+  });
+});
+
+describe("an e-mail a page may speak of", () => {
+  const line = (status: string, more: Partial<MailLine> = {}): MailLine => ({ kind: "ending", membershipId: "7", status, at: "2027-01-10T10:00:00Z", ...more });
+  it("is one about this membership that was written, and not one that never went", () => {
+    expect(mailed([line("sent")], "ending", "7")).toBe("sent");
+    expect(mailed([line("queued")], "ending", "7")).toBe("coming");
+    expect([mailed([line("skipped"), line("failed")], "ending", "7"), mailed([line("sent")], "ending", "8"), mailed([line("sent")], "withdrawn", "7"), mailed([line("sent", { membershipId: null })], "ending", null)]).toEqual([null, null, null, null]);
+  });
+  it("is not the one about the first time, when it was cancelled twice", () => {
+    expect(mailed([line("sent")], "ending", "7", "2027-01-12T09:00:00Z")).toBeNull();
+    expect(mailed([line("sent"), line("sent", { at: "2027-01-12T09:00:02Z" })], "ending", "7", "2027-01-12T09:00:00Z")).toBe("sent");
   });
 });

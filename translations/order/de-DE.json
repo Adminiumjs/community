@@ -307,6 +307,7 @@
   "or.b.noPanelSub": "Der Ausschluss funktioniert trotzdem. Das Geld bleibt unter „Zu klären“ auf Heute.",
   "or.b.money": "Das Geld",
   "or.b.paid": "{sum} bezahlt am {day}. {left} von {days} Tagen sind nicht genutzt.",
+  "or.b.counted": "Die Summe unten ist auf die Minute gerechnet. Widerruft {name}, zählt ein angefangener Tag als genutzt. Diese Summe kann also etwas kleiner sein.",
   "or.b.endBack": "Jetzt beenden und die nicht genutzten Tage zurückzahlen: {sum}",
   "or.b.endNow": "Jetzt beenden",
   "or.b.endNone": "Jetzt beenden, nichts zurückzahlen",

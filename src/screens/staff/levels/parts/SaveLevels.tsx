@@ -40,6 +40,7 @@ export function SaveLevel({ port, now, item, onDone }: Props) {
   }
   const change = changeOf(line, draft);
   const n = people(line.members.length);
+  const one = line.members.length === 1;
   const announced = mayDoNow(now, line.id);
   if (step === "ask") return <AskPrice port={port} levelId={line.id} name={draft.name} onClose={() => onDone(true)} />;
   if (step === "notice") return <Notice port={port} item={{ line, draft }} loses={spaces(change.loses)} onClose={() => onDone(false)} />;
@@ -48,7 +49,7 @@ export function SaveLevel({ port, now, item, onDone }: Props) {
   if (change.kind === "rules" && announced)
     return (
       <Sheet title={t("rn.saveNamed", { name: line.name })} onClose={() => onDone(false)} foot={<><Btn kind="primary" large busy={save.busy} onClick={everybody}>{t("rn.nowForAll")}</Btn><Btn large onClick={() => onDone(false)}>{t("rn.notNow")}</Btn></>}>
-        <p style={{ fontSize: 18 }}>{t("rn.wasAnnounced", { people: n })}</p>
+        <p style={{ fontSize: 18 }}>{t(one ? "rn.wasAnnouncedOne" : "rn.wasAnnounced", { people: n })}</p>
         {change.loses.length > 0 ? <p>{t("rn.losesNow", { spaces: spaces(change.loses) })}</p> : null}
         {save.failed}
       </Sheet>
@@ -56,7 +57,7 @@ export function SaveLevel({ port, now, item, onDone }: Props) {
   if (change.kind === "rules")
     return (
       <Sheet title={t("rn.saveNamed", { name: line.name })} onClose={() => onDone(false)} foot={<><Btn kind="primary" large busy={save.busy} onClick={() => void save.run(() => forkLevel(port, now, line, draft), () => onDone(true))}>{t("rn.forNew")}</Btn><Btn large onClick={() => setStep("notice")}>{t("rn.forAll")}</Btn></>}>
-        <p style={{ fontSize: 18 }}>{t("rn.boughtAsWas", { people: n })}</p>
+        <p style={{ fontSize: 18 }}>{t(one ? "rn.boughtAsWasOne" : "rn.boughtAsWas", { people: n })}</p>
         {change.loses.length > 0 ? <p>{t("rn.loses", { spaces: spaces(change.loses) })}</p> : null}
         {change.terms ? <p>{t("rn.termsHarder")}</p> : null}
         <p>{t("rn.forkSays", { name: line.name })}</p>
@@ -70,7 +71,7 @@ export function SaveLevel({ port, now, item, onDone }: Props) {
       <Sheet title={t("rn.priceTitle", { name: line.name, price: to })} onClose={() => onDone(false)} foot={<><Btn kind="primary" large busy={save.busy} onClick={everybody}>{t(up ? "rn.raiseTo" : "rn.lowerTo", { price: to })}</Btn><Btn large onClick={() => onDone(false)}>{t("rn.keepPrice", { price: from })}</Btn></>}>
         <ul style={{ fontSize: 18 }}>
           <li className="rn-line"><b className="b">{t("rn.newPeople")}</b> {t("rn.payNew", { price: to })}</li>
-          <li className="rn-line"><b className="b">{t("rn.theOnes", { people: n, name: line.name })}</b> {t("rn.keepOld", { price: from })}</li>
+          <li className="rn-line"><b className="b">{t(one ? "rn.theOnesOne" : "rn.theOnes", { people: n, name: line.name })}</b> {t(one ? "rn.keepOldOne" : "rn.keepOld", { price: from })}</li>
         </ul>
         {change.words ? <p>{t("rn.wordsToo")}</p> : null}
         <p>{t("rn.askNext")}</p>
@@ -80,7 +81,7 @@ export function SaveLevel({ port, now, item, onDone }: Props) {
   }
   return (
     <Sheet title={t("rn.saveNamed", { name: line.name })} onClose={() => onDone(false)} foot={<><Btn kind="primary" large busy={save.busy} onClick={everybody}>{t("rn.forNew")}</Btn><Btn large onClick={() => setStep("notice")}>{t("rn.forAll")}</Btn></>}>
-      <p style={{ fontSize: 18 }}>{t("rn.boughtOldText", { people: n })}</p>
+      <p style={{ fontSize: 18 }}>{t(one ? "rn.boughtOldTextOne" : "rn.boughtOldText", { people: n })}</p>
       {save.failed}
     </Sheet>
   );
@@ -104,7 +105,7 @@ function Notice({ port, item, loses, onClose }: { port: TeamPort; item: { line: 
     void save.run(() => sendNotice(port, { title: t("rn.noticeTitle", { name: line.name }), body, from, worse: true, levels: [line.id] }), () => { onClose(); tell(t("rn.noticeSent", { day: f.day(from) })); });
   };
   return (
-    <Sheet title={t("rn.tellThem", { people: people(line.members.length), name: line.name })} onClose={onClose} foot={<><Btn kind="primary" large busy={save.busy} onClick={send}>{t(line.members.length === 1 ? "rn.sendOne" : "rn.sendMails", { n: line.members.length })}</Btn><Btn large onClick={onClose}>{t("rn.notNow")}</Btn></>}>
+    <Sheet title={t(line.members.length === 1 ? "rn.tellThemOne" : "rn.tellThem", { people: people(line.members.length), name: line.name })} onClose={onClose} foot={<><Btn kind="primary" large busy={save.busy} onClick={send}>{t(line.members.length === 1 ? "rn.sendOne" : "rn.sendMails", { n: line.members.length })}</Btn><Btn large onClick={onClose}>{t("rn.notNow")}</Btn></>}>
       <TextBox label={t("rn.whatChanges")} rows={3} maxLength={4000} value={body} error={tried && body.trim() === "" ? t("rn.errNotice") : null} onChange={(e) => setBody(e.target.value)} />
       <div className="rn-pair">
         <TextField label={t("rn.from")} type="date" min={first} value={from} hint={t("rn.thirtyDays")} error={tried && early ? t("rn.errEarly", { day: f.dayYear(first) }) : null} onChange={(e) => setFrom(e.target.value)} />
@@ -138,20 +139,20 @@ export function AskPrice({ port, levelId, name, onClose }: { port: TeamPort; lev
             const price = f.money(line.price);
             const n = people(step.ids.length);
             const press = () => void save.run(() => movePrices(port, step.ids), (r) => setDone([
-              ...(r.asked > 0 ? [t("rn.wereAsked", { people: people(r.asked) })] : []), ...(r.moved > 0 ? [t("rn.wereMoved", { people: people(r.moved) })] : []),
-              ...(r.same > 0 ? [t("rn.paySame", { people: people(r.same) })] : []), ...(r.failed > 0 ? [t("rn.notReached", { people: people(r.failed) })] : []),
+              ...(r.asked > 0 ? [t(r.asked === 1 ? "rn.wereAskedOne" : "rn.wereAsked", { people: people(r.asked) })] : []), ...(r.moved > 0 ? [t(r.moved === 1 ? "rn.wereMovedOne" : "rn.wereMoved", { people: people(r.moved) })] : []),
+              ...(r.same > 0 ? [t(r.same === 1 ? "rn.paySameOne" : "rn.paySame", { people: people(r.same) })] : []), ...(r.failed > 0 ? [t(r.failed === 1 ? "rn.notReachedOne" : "rn.notReached", { people: people(r.failed) })] : []),
             ]));
             return (
               <>
-                {step.open > 0 ? <p>{t("rn.askedOpen", { people: people(step.open), price })}</p> : null}
-                {step.agreed > 0 ? <p>{t("rn.agreed", { people: people(step.agreed), price })}</p> : null}
+                {step.open > 0 ? <p>{t(step.open === 1 ? "rn.askedOpenOne" : "rn.askedOpen", { people: people(step.open), price })}</p> : null}
+                {step.agreed > 0 ? <p>{t(step.agreed === 1 ? "rn.agreedOne" : "rn.agreed", { people: people(step.agreed), price })}</p> : null}
                 {step.step === "none" ? <p style={{ fontSize: 18 }}>{t("rn.nobodyToAsk", { price })}</p> : null}
-                {step.step === "ask" ? <p style={{ fontSize: 18 }}>{t("rn.askSays", { people: n, price })}</p> : null}
-                {step.step === "move" ? <p style={{ fontSize: 18 }}>{t("rn.moveSays", { people: n, price })}</p> : null}
+                {step.step === "ask" ? <p style={{ fontSize: 18 }}>{t(step.ids.length === 1 ? "rn.askSaysOne" : "rn.askSays", { people: n, price })}</p> : null}
+                {step.step === "move" ? <p style={{ fontSize: 18 }}>{t(step.ids.length === 1 ? "rn.moveSaysOne" : "rn.moveSays", { people: n, price })}</p> : null}
                 {step.step === "switch" ? <><p style={{ fontSize: 18 }}>{t("rn.switchSays", { price })}</p><p><a href="/studio/payments?tab=memberships" target="_top">{t("rn.toPayments")}</a></p></> : null}
                 {save.failed}
                 <div className="row wrap">
-                  {step.step === "ask" || step.step === "move" ? <Btn kind="primary" large busy={save.busy} onClick={press}>{t(step.step === "ask" ? "rn.askThem" : "rn.moveThem", { n: step.ids.length })}</Btn> : null}
+                  {step.step === "ask" || step.step === "move" ? <Btn kind="primary" large busy={save.busy} onClick={press}>{t(step.step === "ask" ? (step.ids.length === 1 ? "rn.askThemOne" : "rn.askThem") : step.ids.length === 1 ? "rn.moveThemOne" : "rn.moveThem", { n: step.ids.length })}</Btn> : null}
                   <Btn large onClick={onClose}>{t(step.step === "none" || step.step === "switch" ? "common.close" : "rn.letThemKeep")}</Btn>
                 </div>
               </>

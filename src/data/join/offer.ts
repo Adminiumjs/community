@@ -1,5 +1,5 @@
 /** What the community sells and gives for free, as a visitor may see it: levels, what each opens, the next open evening, the team. */
-import type { MemberPort } from "../core/port.ts";
+import type { LegalShelf, MemberPort } from "../core/port.ts";
 import { idOf, num, str, yes, type Row } from "../core/rows.ts";
 
 export type Period = "day" | "week" | "month" | "year";
@@ -22,8 +22,10 @@ export interface Level {
   noticeMonths: number;
   /** It ends by itself after so many periods; 0: it runs until somebody cancels. */
   endsAfter: number;
-  /** The spaces it opens beside the free ones. */
+  /** The spaces it opens beside the free ones, as far as a visitor may know of them. */
   opens: SpaceLine[];
+  /** It opens a space at all, shown to visitors or not. */
+  opensAny: boolean;
 }
 /** How paying works here now: charged by a payment service, by a pay link each time, a free trial without a card, or not at all. */
 export type Way = "provider" | "link" | "trial";
@@ -33,6 +35,8 @@ export interface Shop {
   /** Every space a visitor may know of, in the community's order. */
   spaces: SpaceLine[];
   way: Way | null;
+  /** The terms and the text on withdrawing are both there to read: nothing is sold without them. */
+  texts: boolean;
   /** Whether Adminium asks the British rules of a sale made today. */
   ukRules: boolean;
 }
@@ -40,14 +44,19 @@ export interface Shop {
 const PERIODS: readonly Period[] = ["day", "week", "month", "year"];
 const spaceOf = (port: MemberPort, r: Row): SpaceLine => ({ id: String(r["id"]), name: str(r["name"]) ?? "", about: str(r["about"]), kind: str(r["kind"]) ?? "talk", free: r["access"] === "all", picture: port.picture("shop_spaces", r, "picture") });
 
-export function levelOf(r: Row, opens: SpaceLine[] = []): Level {
+export function levelOf(r: Row, opens: SpaceLine[] = [], opensAny = opens.length > 0): Level {
   const period = PERIODS.find((p) => p === r["period"]) ?? "month";
   const minimum = num(r["minimum_periods"]) ?? 0;
   return {
     id: String(r["id"]), name: str(r["name"]) ?? "", about: str(r["description"]), price: num(r["price"]) ?? 0, period, every: num(r["period_count"]) ?? 1, trialDays: num(r["trial_days"]) ?? 0, joiningFee: num(r["joining_fee"]) ?? 0,
-    minimum, minimumTotal: minimum > 0 ? num(r["minimum_total"]) : null, noticeMonths: num(r["notice_months"]) ?? 0, endsAfter: num(r["max_periods"]) ?? 0, opens,
+    minimum, minimumTotal: minimum > 0 ? num(r["minimum_total"]) : null, noticeMonths: num(r["notice_months"]) ?? 0, endsAfter: num(r["max_periods"]) ?? 0, opens, opensAny,
   };
 }
+/** Whoever buys must be able to read, before they do, what they agree to and how to change their mind. */
+export const canSellBy = (shelf: LegalShelf): boolean => shelf.version !== null && shelf.texts.terms !== undefined && shelf.texts.withdrawal_info !== undefined;
+/** Why a level that is shown can't be ordered now: `texts`, `empty` (it opens nothing) and `away` (nobody takes a payment). */
+export type NoOrder = "texts" | "empty" | "away";
+export const noOrder = (shop: Pick<Shop, "texts" | "way">, level: Pick<Level, "opensAny">): NoOrder | null => (!shop.texts ? "texts" : !level.opensAny ? "empty" : shop.way === null ? "away" : null);
 export const wayOf = (ways: { provider: boolean; link: boolean; trial: boolean }): Way | null => (ways.provider ? "provider" : ways.link ? "link" : ways.trial ? "trial" : null);
 
 /**
@@ -55,18 +64,20 @@ export const wayOf = (ways: { provider: boolean; link: boolean; trial: boolean }
  * loaded with; where it can't say, nothing can be bought, and the page says that.
  */
 export async function readShop(port: MemberPort): Promise<Shop> {
-  const [levels, opens, spaces, selling] = await Promise.all([port.all("levels"), port.all("level_spaces"), port.all("shop_spaces"), port.memberships.available().catch(() => null)]);
+  const [levels, opens, spaces, selling, legal] = await Promise.all([port.all("levels"), port.all("level_spaces"), port.all("shop_spaces"), port.memberships.available().catch(() => null), port.legal()]);
   const lines = spaces.map((r) => spaceOf(port, r));
   const plans = new Map((selling?.plans ?? []).map((p) => [p.key, p]));
   return {
     levels: levels.map((r) => {
-      const level = levelOf(r, lines.filter((s) => !s.free && opens.some((o) => idOf(o["level_id"]) === String(r["id"]) && idOf(o["space_id"]) === s.id)));
+      const its = opens.filter((o) => idOf(o["level_id"]) === String(r["id"]));
+      const level = levelOf(r, lines.filter((s) => !s.free && its.some((o) => idOf(o["space_id"]) === s.id)), its.length > 0);
       const plan = plans.get(level.id);
       return plan === undefined ? level : { ...level, price: Number(plan.amount), trialDays: plan.trialDays, joiningFee: Number(plan.joiningFee ?? 0) };
     }),
     free: lines.filter((s) => s.free),
     spaces: lines,
     way: selling === null ? null : wayOf(selling.ways),
+    texts: canSellBy(legal),
     ukRules: selling?.ukRules ?? false,
   };
 }

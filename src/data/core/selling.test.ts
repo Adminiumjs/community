@@ -11,7 +11,7 @@ describe("putting a level on sale", () => {
   });
   it("refuses a yearly level as long as Adminium knows no month's notice, and takes it afterwards", () => {
     expect(whyNotForSale({ ...level, period: "year" }, settings)).toBe("yearly");
-    expect(whyNotForSale({ ...level, period: "year" }, settings, () => false)).toBeNull();
+    expect(whyNotForSale({ ...level, period: "year" }, settings, {}, () => false)).toBeNull();
   });
   it("refuses any level while the team lets people in by hand: somebody could pay before the yes", () => {
     expect(whyNotForSale(level, { ...settings, joining: "approval" })).toBe("approval");
@@ -22,5 +22,12 @@ describe("putting a level on sale", () => {
   it("refuses one with no price, and one nobody sells", () => {
     expect(whyNotForSale({ ...level, price: "0.00" }, settings)).toBe("no-price");
     expect(whyNotForSale(level, { ...settings, address: "" })).toBe("no-seller");
+  });
+  it("refuses one that opens nothing, and any while the terms or the text on withdrawing are missing", () => {
+    expect(whyNotForSale(level, settings, { opens: 0 })).toBe("opens-nothing");
+    expect(whyNotForSale(level, settings, { opens: 1, texts: false })).toBe("no-texts");
+    expect(whyNotForSale(level, settings, { opens: 1, texts: true })).toBeNull();
+    // Whoever may not know what is published hears nothing of it.
+    expect(whyNotForSale(level, settings, { opens: 1 })).toBeNull();
   });
 });

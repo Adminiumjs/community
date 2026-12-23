@@ -1,8 +1,12 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from "vitest";
 
-import { World } from "../../../data/sample/memory.ts";
-import { clean, control, dialog, field, has, openTeam, press, textOf, type } from "../../../testing/render.tsx";
+import { TeamApp } from "../../../app/TeamApp.tsx";
+import { sampleTeam, World } from "../../../data/sample/memory.ts";
+import { enter } from "../../../staff/enter.ts";
+import type { Readiness } from "../../../staff/port.ts";
+import { team } from "../../../staff/state.ts";
+import { clean, control, dialog, draw, field, has, openTeam, press, textOf, type } from "../../../testing/render.tsx";
 
 afterEach(clean);
 const column = (page: ParentNode, name: string) => page.querySelector<HTMLElement>(`article[aria-label="${name}"]`)!;
@@ -46,6 +50,9 @@ describe("levels and prices", () => {
     await press(control(page, "Make the level"));
     expect(textOf(page)).toContain("At least 1.00.");
     await type(field(page, "A month"), "5,50");
+    // One that opens nothing is not put on sale.
+    expect((field(page, /^Show on the offer page/) as HTMLInputElement).disabled).toBe(true);
+    await press(field(page, "Feedback"));
     await press(field(page, /^Show on the offer page/));
     await press(control(page, "Make the level"));
     const made = async () => (await port.rows("levels")).find((l) => l["name"] === "Friends")!;
@@ -66,6 +73,23 @@ describe("levels and prices", () => {
     await type(field(page, "Name"), "Friends");
     await type(field(page, "A month"), "5");
     expect(textOf(page)).toContain("Say who sells first");
+  });
+  it("is not on sale while the terms or the withdrawal text are missing, and says free days do nothing while they are off", async () => {
+    const world = new World();
+    const port = sampleTeam({ as: "mara", world });
+    const real = (await port.readiness())!;
+    const shown = async (ready: Partial<Readiness>) => {
+      port.readiness = async () => ({ ...real, ...ready });
+      team.set({ port, view: "level", rest: world.idOf("level:harbour"), lost: false, settings: null, embedded: false, theme: "light", toast: null, menuOpen: false, version: 0 });
+      await enter(port);
+      return draw(<TeamApp />);
+    };
+    let page = await shown({});
+    expect(textOf(page)).not.toContain("Free days do nothing yet");
+    expect((field(page, /^Show on the offer page/) as HTMLInputElement).checked).toBe(true);
+    page = await shown({ trials: false, legal: real.legal.map((l) => (l.kind === "withdrawal_info" ? { ...l, published: false } : l)) });
+    expect(textOf(page)).toContain("Free days do nothing yet");
+    expect((field(page, /^Show on the offer page/) as HTMLInputElement).checked).toBe(false);
   });
   it("is only read by the team", async () => {
     const world = new World();

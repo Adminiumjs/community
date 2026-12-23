@@ -1,14 +1,15 @@
 // @vitest-environment happy-dom
 /** Both sides on the sample: every address draws a page, whoever comes to it, and nobody is offered what they may not open. */
 import { act } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { TEAM_MENU } from "../staff/nav.ts";
 import { SURFACE_NAV, SURFACE_PARAMS, type MemberView, type StaffView } from "../surface-nav.ts";
-import { clean, control, openMember, openTeam, settle, textOf } from "../testing/render.tsx";
-import { app, go, lapse } from "../state/app.ts";
+import { clean, control, draw, openMember, openTeam, press, settle, textOf } from "../testing/render.tsx";
+import { sampleMember } from "../data/sample/memory.ts";
+import { app, EMPTY, go, lapse, refresh } from "../state/app.ts";
 import { leadsNowhere } from "./address.ts";
-import { OPEN, OWN, ROUTES } from "./MemberApp.tsx";
+import { MemberApp, OPEN, OWN, ROUTES } from "./MemberApp.tsx";
 import { TEAM_ROUTES } from "./TeamApp.tsx";
 
 afterEach(clean);
@@ -74,5 +75,42 @@ describe("the team's side", () => {
     expect(textOf((await openTeam("levels", { as: "ben" })).page.querySelector("h1"))).toBe("Levels");
     for (const view of ["settings", "start"] as const) expect(textOf((await openTeam(view, { as: "ben" })).page.querySelector("nav a[aria-current=page]"))).toBe("Today");
     expect(control(page.ownerDocument, "Today")).toBeDefined();
+  });
+});
+
+describe("the link in the mail", () => {
+  const arrive = async (answer: () => Promise<boolean>) => {
+    const port = sampleMember({});
+    const enter = vi.fn(answer);
+    port.enter = enter;
+    app.set({ ...EMPTY, port, view: "signin", link: "a-token" });
+    await refresh();
+    const page = await draw(<MemberApp />);
+    return { page, enter };
+  };
+  it("signs nobody in by itself: staying signed in needs their own yes", async () => {
+    const { page, enter } = await arrive(() => Promise.resolve(true));
+    expect(enter).not.toHaveBeenCalled();
+    expect(app.get().link).toBeNull();
+    const both = [...page.querySelectorAll<HTMLElement>("[data-stay] button")];
+    expect(both.map((b) => [textOf(b), b.className, b.getAttribute("aria-pressed")])).toEqual([["Stay signed in on this device", both[0]!.className, null], ["Only this time", both[0]!.className, null]]);
+    await press(both[0]!);
+    expect(enter).toHaveBeenCalledWith({ token: "a-token" }, true);
+    expect(app.get().view).toBe("home");
+    await clean();
+    const once = await arrive(() => Promise.resolve(true));
+    await press(control(once.page, "Only this time"));
+    expect(once.enter).toHaveBeenCalledWith({ token: "a-token" }, false);
+  });
+  it("keeps the link when no answer came, and asks for a new one when it is used up", async () => {
+    let answer: () => Promise<boolean> = () => Promise.reject(new Error("no line"));
+    const { page } = await arrive(() => answer());
+    await press(control(page, "Only this time"));
+    expect(textOf(page)).toContain("Your link is here");
+    expect(page.querySelector("[role=alert]")).not.toBeNull();
+    answer = () => Promise.resolve(false);
+    await press(control(page, "Only this time"));
+    expect(textOf(page)).toContain("That link or code does not work any more.");
+    expect(control(page, "Send me a link")).toBeDefined();
   });
 });

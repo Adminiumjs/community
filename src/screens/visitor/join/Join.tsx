@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { hrefOf } from "../../../app/address.ts";
 import type { MemberScreenProps } from "../../../app/screens.ts";
-import { signInProblem } from "../../../app/SignIn.tsx";
+import { signInProblem, Stay, toStay } from "../../../app/SignIn.tsx";
 import { Note } from "../../../components/States.tsx";
 import { Btn, Go, TextField } from "../../../components/ui.tsx";
 import { isIn, type Community } from "../../../data/core/community.ts";
@@ -89,11 +89,10 @@ function Address({ port, community }: { port: MemberPort; community: Community }
     else if (!looksLikeEmail(email)) setProblem({ at: "email", text: t("signin.errEmail") });
     else void send();
   };
-  const second = (e: FormEvent) => {
-    e.preventDefault();
+  const second = (stay: boolean) => {
     if (!/^\d{6}$/.test(six.replace(/\s/g, ""))) return setProblem({ at: "six", text: t("signin.errCode") });
     void run(async () => {
-      if (await port.enter({ email, code: six }, false)) await refresh();
+      if (await port.enter({ email, code: six }, stay)) await refresh();
       else setProblem({ at: "six", text: t("signin.wrong") });
     });
   };
@@ -111,9 +110,10 @@ function Address({ port, community }: { port: MemberPort; community: Community }
       <div ref={top} tabIndex={-1} className="col" style={{ gap: 22, outline: "none" }}>
         <YellowTitle title={t("jn.sent")}><p>{rich("jn.sentTo", { email: <bdi>{email.trim()}</bdi> })}</p></YellowTitle>
         <p className="mu">{t("jn.spam")}</p>
-        <form className="col" style={{ gap: 14 }} noValidate onSubmit={second}>
+        {codeOf(code) === null ? null : <p>{rich("jn.takeCode", { code: <b className="b num" dir="ltr">{codeOf(code)}</b> })}</p>}
+        <form className="col" style={{ gap: 14 }} noValidate onSubmit={toStay}>
           <TextField label={t("jn.six")} className="num" inputMode="numeric" autoComplete="one-time-code" dir="ltr" maxLength={7} value={six} onChange={(e) => setSix(e.target.value.replace(/[^\d ]/g, ""))} error={problem?.at === "six" ? problem.text : undefined} />
-          <Btn type="submit" busy={busy} className="start">{t("jn.goOn")}</Btn>
+          <Stay busy={busy} onPick={second} />
         </form>
         {wrong}
         <div className="row wrap">
