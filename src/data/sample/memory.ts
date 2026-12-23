@@ -3,15 +3,16 @@
  * says it answers, for whoever is signed in: its filters, whose rows, and the gate are read from there and judged here, so a
  * page that works on the sample sees no more than it would on a live install. Nothing leaves the browser.
  */
-import type { PublicMemberships, PublicPayments, PublicTexts } from "@adminiumjs/public-client";
+import type { PublicPayments, PublicTexts } from "@adminiumjs/public-client";
 
 import type { Column } from "../../manifest/columns.ts";
 import { LATER } from "../../manifest/later.ts";
 import { PUBLIC_ACCESS } from "../../manifest/public.ts";
 import { ROLES } from "../../manifest/roles.ts";
 import { TABLES } from "../../manifest/tables.ts";
+import { sampleMemberships, type SampleMoney } from "../join/sample-money.ts";
 import type { MoneyPanel, RowsQuery, TeamPort } from "../../staff/port.ts";
-import { Refused, type Door, type MemberPort } from "../core/port.ts";
+import { Refused, type Door, type KeptDevice, type MemberPort } from "../core/port.ts";
 import { num, yes, type Row as Open } from "../core/rows.ts";
 import { samplePeople, sampleRows, SAMPLE_MOMENT, SAMPLE_ZONE, toIso } from "./harbour.ts";
 import { LEGAL } from "./legal.ts";
@@ -213,9 +214,9 @@ export class World {
   }
 }
 
-export interface MemberOptions { world?: World; /** Who is signed in, by their key in the sample; nobody when absent. */ as?: string | null; offline?: boolean; pictures?: Record<string, string> }
+export interface MemberOptions { world?: World; /** Who is signed in, by their key in the sample; nobody when absent. */ as?: string | null; offline?: boolean; pictures?: Record<string, string>; /** How the made-up payment service answers. */ pay?: Pick<SampleMoney, "stops" | "way"> }
 
-export function sampleMember({ world = new World(), as = null, offline = false, pictures = {} }: MemberOptions = {}): MemberPort & { world: World } {
+export function sampleMember({ world = new World(), as = null, offline = false, pictures = {}, pay = {} }: MemberOptions = {}): MemberPort & { world: World } {
   const known = (key: string | null) => (key !== null && world.list("people").some((p) => p["@label"] === `person:${key}`) ? link(`person:${key}`) : null);
   let me = known(as);
   let asked = "";
@@ -241,6 +242,10 @@ export function sampleMember({ world = new World(), as = null, offline = false, 
     if (Object.keys(values).some((k) => !writable.includes(k)) || Object.entries(only).some(([k, all]) => k in values && !all.includes(values[k]))) never("PUBLIC_WRITE_NOT_ALLOWED");
     if (((entry["requires"] ?? []) as string[]).some((k) => values[k] === undefined || values[k] === null)) never("VALIDATION_FAILED", 400);
   };
+  let devices: KeptDevice[] = [
+    { id: "1", label: "Firefox on Windows", signedInAt: world.now - 9 * 86_400_000, lastUsedAt: world.now, expiresAt: world.now + 5 * 86_400_000, current: true },
+    { id: "2", label: "Safari on iPhone", signedInAt: world.now - 12 * 86_400_000, lastUsedAt: world.now - 20 * 3_600_000, expiresAt: world.now + 2 * 86_400_000, current: false },
+  ];
   /** The number of the link a calendar has now. */
   let calendar: number | null = null;
   const feed = async (next: number | null): Promise<string | null> => {
@@ -331,6 +336,10 @@ export function sampleMember({ world = new World(), as = null, offline = false, 
       return true;
     },
     stay: async () => undefined,
+    devices: async () => (me === null ? never("PUBLIC_CLAIM_REQUIRED", 401) : devices),
+    endDevice: async (id) => {
+      devices = devices.filter((d) => d.id !== id);
+    },
     signOut: async () => {
       me = null;
     },
@@ -350,15 +359,7 @@ export function sampleMember({ world = new World(), as = null, offline = false, 
         await feed(null);
       },
     },
-    memberships: absent({
-      mine: async () => ({
-        memberships: world.list("memberships").filter((m) => m["person_id"] === me).map((m) => {
-          const row = world.open("memberships", m);
-          const status = { trial: "trialing", ending: "cancelling" }[String(row["status"])] ?? row["status"];
-          return { ...row, status, paidThrough: row["paid_through"], endsAt: row["ends_at"], plan: { key: row["level_id"] } };
-        }),
-      }),
-    }) as unknown as PublicMemberships,
+    memberships: sampleMemberships({ world, me: () => (me === null ? null : world.idOf(linked(me)!)), offline, ...pay }),
     payments: absent({}) as unknown as PublicPayments,
     texts: absent({}) as unknown as PublicTexts,
     legal: async () => LEGAL,

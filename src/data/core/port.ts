@@ -4,11 +4,13 @@
  *
  * `live.ts` is Adminium's public API; `../sample/` is the made-up community in memory. A page never knows which.
  */
-import type { PublicMemberships, PublicPayments, PublicTexts } from "@adminiumjs/public-client";
+import type { KeptDevice, PublicMemberships, PublicPayments, PublicTexts } from "@adminiumjs/public-client";
 
 import type { LaterDoor } from "../../manifest/later.ts";
 import type DOORS from "./doors.json";
 import type { Row } from "./rows.ts";
+
+export type { KeptDevice };
 
 /** A door as `public.ts` names it. */
 export type OpenDoor = keyof typeof DOORS;
@@ -77,6 +79,9 @@ export interface MemberPort {
   signOut(everywhere: boolean): Promise<void>;
   /** Says that somebody is still at the page, though it asks for nothing: a long post being written. */
   stay(): Promise<void>;
+  /** The devices they chose to stay signed in on. */
+  devices(): Promise<KeptDevice[]>;
+  endDevice(id: string): Promise<void>;
   download(): Promise<string>;
   /** Asks Adminium to delete the account. Go through `leave.ts`, which looks first whether a membership runs. */
   forget(): Promise<void>;

@@ -10,7 +10,7 @@ import type { Raw } from "./raw.ts";
 
 type Work = (...args: never[]) => Promise<unknown>;
 /** What a person calls while signed in. What signs them in or out is not among it. */
-const CALLS = ["list", "get", "create", "createTree", "update", "upload", "mediaLink", "downloadMyData", "keepAlive"] as const;
+const CALLS = ["list", "get", "create", "createTree", "update", "upload", "mediaLink", "downloadMyData", "keepAlive", "devices", "endDevice"] as const;
 const statusOf = (error: unknown): unknown => (error as { status?: unknown } | null)?.status;
 
 /** The same client and calls, which look after the sign-in. `out` is called once it is over, unless the person ended it here. */

@@ -1,5 +1,5 @@
 /** One's own account: which e-mails come, whom one hid, one's messages with the team, and leaving for good. */
-import type { MemberPort } from "../core/port.ts";
+import type { KeptDevice, MemberPort } from "../core/port.ts";
 import { idOf, str, yes, type Row } from "../core/rows.ts";
 
 export const MAILS = ["reply_mails", "mention_mails", "announce_mails", "event_mails", "recording_mails", "weekly_ok"] as const;
@@ -45,11 +45,8 @@ export const readNotices = async (port: MemberPort): Promise<Notice[]> =>
     .sort((a, b) => String(b.sentAt).localeCompare(String(a.sentAt)));
 
 // ── where they are signed in ──
-export interface Device { id: string; label: string | null; lastUsedAt: number; current: boolean }
-interface WithDevices { devices?: () => Promise<Device[]>; endDevice?: (id: string) => Promise<void> }
-/** The devices somebody is kept signed in on, this one first; empty where nobody can say. */
-export async function readDevices(port: MemberPort & WithDevices): Promise<Device[]> {
-  const all = (await port.devices?.()) ?? [];
-  return [...all].sort((a, b) => Number(b.current) - Number(a.current) || b.lastUsedAt - a.lastUsedAt);
+/** The devices somebody is kept signed in on, this one first. */
+export async function readDevices(port: MemberPort): Promise<KeptDevice[]> {
+  return [...(await port.devices())].sort((a, b) => Number(b.current) - Number(a.current) || b.lastUsedAt - a.lastUsedAt);
 }
-export const endDevice = async (port: MemberPort & WithDevices, id: string): Promise<void> => port.endDevice?.(id);
+export const endDevice = async (port: MemberPort, id: string): Promise<void> => port.endDevice(id);

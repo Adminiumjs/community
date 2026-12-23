@@ -97,6 +97,8 @@ export function livePort(client: PublicClient, raw: Raw, config: PublicConfig, c
     },
     signOut: (everywhere) => (everywhere ? client.signOutEverywhere() : client.signOut()),
     stay: () => client.keepAlive().catch(said),
+    devices: () => client.devices().catch(said),
+    endDevice: (id) => client.endDevice(id).catch(said),
     download: async () => URL.createObjectURL((await client.downloadMyData().catch(said)).blob),
     forget: async () => {
       await client.forgetMe().catch(said);

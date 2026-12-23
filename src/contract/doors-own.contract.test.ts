@@ -244,6 +244,8 @@ describe.skipIf(why !== null)(`what somebody might try${why === null ? "" : `, s
         const before = bo!.client.session()!.token;
         expect((await bo!.port.page("feed")).rows.length).toBeGreaterThan(0);
         expect(bo!.client.session()!.token).not.toBe(before);
+        // This browser is the one device they are kept signed in on.
+        expect(await bo!.port.devices()).toMatchObject([{ current: true }]);
         // Back after half an hour is a new visit, counted once, and the one before is kept.
         const seen = async () => (await bo!.port.page("people")).rows[0]!;
         const last = Date.parse(String((await seen())["seen_at"]));
@@ -260,6 +262,10 @@ describe.skipIf(why !== null)(`what somebody might try${why === null ? "" : `, s
         await at.later(at.now() + 20 * MINUTE);
         expect(await bo!.port.one("one_post", String(teamPost!["id"]))).not.toBeNull();
         expect(bo!.client.session()!.token).toBe(kept);
+        // Ended, it signs nobody in again.
+        await bo!.port.endDevice((await bo!.port.devices())[0]!.id);
+        await expect(bo!.port.page("feed")).rejects.toMatchObject({ status: 401 });
+        expect(bo!.port.signedIn()).toBe(false);
       });
     });
 });

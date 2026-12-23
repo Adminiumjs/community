@@ -302,9 +302,8 @@ describe("the account", () => {
     expect((await readNotices(withMoney({ as: "jonas", world: w }))).map((n) => [n.title, n.worse, n.leaveUntil])).toEqual([["Two", true, "2027-03-31"], ["One", true, "2027-03-31"]]);
     expect(await readNotices(withMoney({ as: "lucia", world: w }))).toEqual([]);
   });
-  it("lists the devices, this one first, where somebody can say", async () => {
+  it("lists the devices, this one first", async () => {
     const port = withMoney({ as: "jonas" });
-    expect(await readDevices(Object.assign({}, port, { devices: undefined }))).toEqual([]);
     const devices = [{ id: "1", label: "Firefox on Windows", lastUsedAt: 5, current: false }, { id: "2", label: null, lastUsedAt: 9, current: false }, { id: "3", label: null, lastUsedAt: 1, current: true }];
     expect((await readDevices(Object.assign({}, port, { devices: async () => devices }))).map((d) => d.id)).toEqual(["3", "2", "1"]);
   });
