@@ -11,7 +11,7 @@ import type { MemberPort } from "../../../../data/core/port.ts";
 import { hand } from "../../../../data/join/handover.ts";
 import type { Level } from "../../../../data/join/offer.ts";
 import { browser, comingFrom, order, type Ordered } from "../../../../data/join/paying.ts";
-import { troubleOf } from "../../../../data/talk/trouble.ts";
+import { mayHaveArrived, troubleOf } from "../../../../data/talk/trouble.ts";
 import { useI18n } from "../../../../i18n/index.tsx";
 import { useFormat } from "../../../../i18n/useFormat.tsx";
 import { go, refresh, useApp } from "../../../../state/app.ts";
@@ -62,9 +62,8 @@ export function useOrder({ port, level: first, space, onDone }: { port: MemberPo
       if (done.to === "terms") await refresh();
       setStop(done);
     } catch (cause) {
-      const trouble = troubleOf(cause, port.now());
       // No answer is not a no: the same press again finds the same order, and makes no second one.
-      setError(trouble.kind === "offline" || trouble.kind === "other" ? t("jn.noAnswer") : words(trouble));
+      setError(mayHaveArrived(cause) ? t("jn.noAnswer") : words(troubleOf(cause, port.now())));
     }
     setBusy(false);
   };

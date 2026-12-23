@@ -15,6 +15,6 @@ export async function sendCancel(port: MemberPort, form: CancelForm, locale: str
 }
 /** `key` names this one press: sent twice, it is one declaration. */
 export async function sendWithdrawal(port: MemberPort, form: { name: string; email: string; contract: string }, locale: string, key: string): Promise<Sent> {
-  const row = await port.make("withdrawal_notices", { name: form.name.trim(), order_ref: form.contract.trim().slice(0, 40), scope: "all", email: form.email.trim(), language: locale.replace("-", "_"), client_key: key });
+  const row = await port.make("withdrawal_notices", { name: form.name.trim(), order_ref: form.contract.trim().slice(0, 40), scope: "all", email: form.email.trim(), language: locale, client_key: key });
   return { at: str(row["received_at"]) ?? new Date(port.now()).toISOString(), to: null };
 }

@@ -238,6 +238,7 @@
   "jn.stillFree": "You are here for free, as before.",
   "jn.notNowBtn": "Not now",
   "jn.since": "Since {day}",
+  "jn.sinceToday": "Since today",
   "jn.mindUntil": "Change your mind: 14 days, until {day}",
   "jn.nothingToGive": "You have paid nothing yet, so there is nothing to give back.",
   "jn.wouldGet": "You would get *{price}* back today.",

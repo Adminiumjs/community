@@ -26,7 +26,8 @@ export function Status({ port, held, onWithdraw, onDone }: { port: MemberPort; h
   const did = async (work: () => Promise<{ url: string | null }>) => {
     if (await act(work)) onDone();
   };
-  const since = t("jn.since", { day: recent(held.soldAt ?? mine.startedAt, port.now()) ? f.day(held.soldAt ?? mine.startedAt) : f.month(held.soldAt ?? mine.startedAt) });
+  const from = held.soldAt ?? mine.startedAt;
+  const since = f.dayOf(from) === f.dayOf(new Date(port.now()).toISOString()) ? t("jn.sinceToday") : t("jn.since", { day: recent(from, port.now()) ? f.day(from) : f.month(from) });
   const until = withdrawUntil(mine);
   const back = giveBack(mine, held.periods, held.earlyStart, port.now());
   const renews = mine.renewsAt === null ? null : f.day(mine.renewsAt);

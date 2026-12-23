@@ -1,0 +1,349 @@
+// @vitest-environment happy-dom
+import type { PublicMembership } from "@adminiumjs/public-client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { MemberApp } from "../../../app/MemberApp.tsx";
+import { Refused } from "../../../data/core/port.ts";
+import { withMoney } from "../../../data/join/money-testing.ts";
+import { World } from "../../../data/sample/memory.ts";
+import { languageStore } from "../../../i18n/locale.ts";
+import { app, EMPTY, refresh } from "../../../state/app.ts";
+import type { MemberView } from "../../../surface-nav.ts";
+import { clean, control, dialog, draw, field, has, press, textOf, type } from "../../../testing/render.tsx";
+
+const main = () => document.querySelector("main")!;
+const says = (words: string) => expect(textOf(main())).toContain(words);
+async function open(view: MemberView, as: string | null, { rest = null, w = new World(), mine }: { rest?: string | null; w?: World; /** What Adminium says of the membership otherwise. */ mine?: Partial<PublicMembership> } = {}) {
+  const port = withMoney({ world: w, as });
+  if (mine !== undefined) {
+    const real = port.memberships.mine;
+    port.memberships.mine = async () => ({ member: true, memberships: (await real()).memberships.map((m) => ({ ...m, ...mine })) });
+  }
+  app.set({ ...EMPTY, port, view, rest });
+  await refresh();
+  await draw(<MemberApp />);
+  return { port, w };
+}
+/** Noor took Studio six days ago. */
+const noor = () => {
+  const w = new World();
+  w.patch("memberships", w.list("memberships").find((m) => m["@label"] === "membership:noor")!, { joined_at: "2027-01-06T11:00:00Z" });
+  w.patch("membership_periods", w.list("membership_periods").find((m) => m["@label"] === "period:noor:1")!, { state: "refunded" });
+  return w;
+};
+beforeEach(() => {
+  localStorage.clear();
+  window.history.replaceState(null, "", "/");
+});
+afterEach(clean);
+
+describe("one's membership", () => {
+  it("says the next payment, what it opens, and what was paid", async () => {
+    await open("membership", "jonas");
+    says("Next payment€19.00on Thu 28 Jan");
+    says("Feedback");
+    says("28 Dec 2026€19.00");
+    says("Sold to you on 21 Nov 2026: €19.00 a month with tax, until you cancel.");
+    says("Stripe keeps the details, Pencil Harbour never sees them.");
+  });
+  it("is cancelled in two presses, without a word to hold anybody back, and taken back in one", async () => {
+    const { port } = await open("membership", "jonas");
+    await press(control(main(), "Cancel"));
+    expect(textOf(dialog())).toContain("Harbour ends on Thu 28 Jan. Until then nothing changes.");
+    expect([...dialog().querySelectorAll("button")].map(textOf).filter((x) => x !== "")).toEqual(["Cancel Harbour", "Keep it"]);
+    await press(control(dialog(), "Cancel Harbour"));
+    says("Cancelled. Harbour ends on Thu 28 Jan.");
+    await type(main().querySelector("textarea"), "More evenings.");
+    await press(control(main(), "Send"));
+    says("Thank you. The team reads it.");
+    await press(control(main(), "Undo"));
+    says("Next payment");
+    expect((await port.memberships.mine()).memberships[0]!.status).toBe("active");
+  });
+  it("keeps the membership when the cancel did not go through", async () => {
+    const { port } = await open("membership", "jonas");
+    port.memberships.cancel = () => Promise.reject(new Refused(409, "PUBLIC_MEMBERSHIP_REFUSED", "x", { reason: "service-away" }));
+    await press(control(main(), "Cancel"));
+    await press(control(dialog(), "Cancel Harbour"));
+    expect(textOf(dialog())).toContain("The payment service doesn't answer just now. Nothing changed.");
+  });
+  it("shows the sum of a withdrawal first, and gives it back", async () => {
+    const { port } = await open("membership", "noor", { w: noor() });
+    says("Change your mind: 14 days, until Wed 20 Jan");
+    says("You would get €37.93 back today.");
+    says("Next payment: €49.00 on Sat 6 Feb");
+    await press(control(main(), "Withdraw"));
+    says("You paid €49.00 on Wed 6 Jan and used 7 of 31 days.");
+    says("This stays yours, for free: Hello, The Pier, and Announcements.");
+    await press(control(main(), "Withdraw now"));
+    says("You have withdrawn from Studio");
+    expect((await port.memberships.mine()).memberships[0]!.status).toBe("ended");
+  });
+  it("changes to a dearer level at once, for the sum Adminium says", async () => {
+    await open("membership", "jonas");
+    await press(control(main(), "Change level"));
+    says("Change to Studio");
+    says("Today€14.51");
+    says("Then €49.00 on Thu 28 Jan, and each month until you cancel.");
+    await press(control(main(), "Order and pay"));
+    says("Studio");
+    says("Change to Studio");
+  });
+  it("changes to a cheaper one with the next payment, and back again", async () => {
+    await open("membership", "noor");
+    await press(control(main(), "Change level"));
+    says("From Sat 6 Feb€19.00");
+    await press(control(main(), "Change to Harbour"));
+    says("From Sat 6 Feb you are on Harbour, €19.00 a month.");
+    await press(control(main(), "Stay on Studio"));
+    expect(textOf(main())).not.toContain("you are on Harbour");
+  });
+  it("takes a break by whole months, and comes back", async () => {
+    await open("membership", "jonas");
+    await press(control(main(), "Take a break"));
+    says("FromThu 28 Jan 2027");
+    says("Closed for you in that time: Feedback and Recordings.");
+    await press(control(main(), "Take the break"));
+    says("A break from Thu 28 Jan until Sun 28 Feb");
+    await press(control(main(), "No break after all"));
+    says("Next payment");
+  });
+  it("says by when a payment that failed has to be made", async () => {
+    const { port } = await open("membership", "henrik");
+    says("€19.00 didn't go through on Sun 10 Jan.");
+    says("Harbour stays open until Sun 17 Jan.");
+    const manage = vi.spyOn(port.memberships, "manage");
+    await press(control(main(), "Pay €19.00"));
+    expect(manage).toHaveBeenCalledOnce();
+  });
+  it("tells of free days, a year, and a contract that begins later", async () => {
+    await open("membership", "elif");
+    says("Since today");
+    says("Free until Tue 19 Jan");
+    says("Cancel before Tue 19 Jan and you pay nothing.");
+    await open("membership", "greta");
+    says("It runs on from Sun 28 Nov 2027");
+    expect(textOf(main())).not.toMatch(/another year/);
+    await open("membership", "jonas", { mine: { status: "scheduled", startsAt: "2027-01-27T00:00:00Z", paidThrough: null, renewsAt: "2027-01-27T00:00:00Z" } });
+    says("Harbour starts on Wed 27 Jan");
+  });
+  it("keeps the price until somebody agrees to a new one", async () => {
+    const { port } = await open("membership", "jonas", { mine: { priceOffer: { amount: "21.00", previous: "19.00", from: "2027-02-28T11:00:00Z" }, actions: ["cancel", "accept-price"] } as unknown as Partial<PublicMembership> });
+    says("You keep €19.00 until you agree.");
+    says("Nothing changes if you do nothing.");
+    const agreed = vi.spyOn(port.memberships, "acceptPrice");
+    await press(control(main(), "Agree to €21.00"));
+    expect(agreed).toHaveBeenCalledOnce();
+  });
+  it("offers no undo where the payment is over for good", async () => {
+    await open("membership", "jonas", { mine: { status: "cancelling", endsAt: "2027-01-28T11:00:00Z", renewsAt: null, service: "paypal", actions: [] } });
+    says("PayPal has ended the payment, so this can't be undone.");
+    expect(has(main(), "Undo")).toBe(false);
+  });
+  it("is closed when it lapsed, and paused when the service is still to be paid", async () => {
+    await open("membership", "jonas", { mine: { status: "lapsed", actions: ["pay"], way: "link" } });
+    says("Harbour is closed until this is paid.");
+    says("By a link we mail you before each payment.");
+    await open("membership", "jonas", { mine: { status: "paused", pause: { state: "running", from: "2027-01-10T11:00:00Z", until: "2027-02-28T11:00:00Z", fee: null, movesTerm: false }, actions: ["resume", "cancel"] } });
+    says("On a break until Sun 28 Feb");
+    expect(has(main(), "Come back now")).toBe(true);
+    await open("membership", "jonas", { mine: { pause: { state: "unpaid", from: "2027-01-28T11:00:00Z", until: "2027-02-28T11:00:00Z", fee: "5.00", movesTerm: false }, actions: ["pay-pause", "resume"] } });
+    says("The break costs €5.00.");
+    expect(has(main(), "Pay €5.00")).toBe(true);
+  });
+  it("shows somebody without a level what is theirs, and what ended", async () => {
+    await open("membership", "lucia");
+    says("You're here for free");
+    expect(has(main(), "Look at Harbour")).toBe(true);
+    await open("membership", "jonas", { mine: { status: "ended", endsAt: "2027-01-05T11:00:00Z", renewsAt: null, actions: [] } });
+    says("Harbour ended on Tue 5 Jan.");
+    await press(control(main(), "Take Harbour again"));
+    expect(app.get().view).toBe("pay");
+  });
+});
+
+describe("changes to what they bought", () => {
+  it("name the day, and let somebody leave because of one for the worse", async () => {
+    const w = new World();
+    const notice = w.insert("change_notices", { title: "Harbour has one event a month", body: "From then on, one instead of two.", worse: true, effective_on: "2027-03-01", leave_until: "2027-03-31", state: "sent" });
+    w.insert("notice_levels", { notice_id: w.idOf(notice["@label"]!), level_id: w.idOf("level:harbour") });
+    await open("membership", "jonas", { w });
+    await press(control(main(), "Read it"));
+    says("Changes on Mon 1 Mar 2027.");
+    says("Leave until Wed 31 Mar and get the unused days back.");
+    await press(control(main().querySelector("article")!, "Write to the team"));
+    expect(field(main(), "What it's about").value).toBe("I want to leave: Harbour has one event a month");
+    await type(field(main(), "Your message"), "Please end it.");
+    await press(control(main(), "Send"));
+    expect(app.get().view).toBe("message");
+    says("Please end it.");
+    expect(w.list("threads").at(-1)!["notice_id"]).not.toBeNull();
+  });
+  it("are none, most of the time", async () => {
+    await open("notices", "lucia");
+    says("Nothing changes");
+  });
+});
+
+describe("messages with the team", () => {
+  it("say what is missing, and stop at five that wait", async () => {
+    const { w } = await open("messages", "jonas");
+    await press(control(main(), "Send"));
+    says("Say in a few words what it is about.");
+    for (let i = 0; i < 5; i += 1) w.insert("threads", { subject: `No ${String(i)}`, state: "open" }, { person_id: "→person:jonas" });
+    await clean();
+    await open("messages", "jonas", { w });
+    says("of your messages still wait for an answer.");
+  });
+  it("go on, until one is closed", async () => {
+    const w = new World();
+    const row = w.insert("threads", { subject: "My card", state: "open" }, { person_id: "→person:jonas" });
+    const id = w.idOf(row["@label"]!);
+    await open("message", "jonas", { w, rest: id });
+    await type(main().querySelector("textarea"), "Still there?");
+    await press(control(main(), "Send"));
+    says("Still there?");
+    w.patch("threads", row, { state: "closed" });
+    await open("message", "jonas", { w, rest: id });
+    says("This is closed.");
+    await open("message", "lucia", { w, rest: id });
+    says("Nothing here");
+  });
+});
+
+describe("one's account", () => {
+  it("switches e-mails one by one, and back when it did not work", async () => {
+    const { port, w } = await open("account", "jonas");
+    const events = () => [...main().querySelectorAll<HTMLInputElement>("[role=switch]")][3]!;
+    const was = events().checked;
+    await press(events());
+    expect(w.list("people").find((p) => p["@label"] === "person:jonas")!["event_mails"]).toBe(!was);
+    port.change = () => Promise.reject(new Error("no line"));
+    await press(events());
+    expect(events().checked).toBe(!was);
+    says("Mails about your contract or a decision always come.");
+    expect(textOf(main())).not.toContain("The Monday mail");
+  });
+  it("speaks another language, on the page and in the e-mails", async () => {
+    const { w } = await open("account", "jonas");
+    await type([...main().querySelectorAll("select")].at(-1)!, "de-DE");
+    await vi.waitFor(() => expect(w.list("people").find((p) => p["@label"] === "person:jonas")!["language"]).toBe("de-DE"));
+    expect(languageStore.get().language).toBe("de-DE");
+    languageStore.set({ language: "en-US" });
+  });
+  it("shows whom one hid, and shows them again", async () => {
+    const w = new World();
+    const card = w.list("profiles").find((c) => c["@label"] === "card:lucia")!;
+    const { port } = await open("account", "jonas", { w });
+    const { hidePerson } = await import("../../../data/talk/hidden.ts");
+    await hidePerson(port, w.idOf(card["@label"]!));
+    await open("account", "jonas", { w });
+    says("People you hid");
+    await press(control(main(), /^Show Luc.a .* again$/));
+    expect(textOf(main())).not.toContain("People you hid");
+  });
+  it("signs out everywhere", async () => {
+    const { port } = await open("account", "jonas");
+    const out = vi.spyOn(port, "signOut");
+    await press(control(main(), "Sign out everywhere"));
+    expect(out).toHaveBeenCalledWith(true);
+    expect(app.get().me).toBeNull();
+  });
+});
+
+describe("deleting the account", () => {
+  it("waits for the end of a membership, and leads to ending it", async () => {
+    await open("account", "jonas");
+    await press(control(main(), "Delete my account"));
+    says("First end Harbour");
+    says("It runs until Thu 28 Jan.");
+    expect(has(main(), "Send me the code by mail")).toBe(false);
+    await press(control(main(), "Cancel Harbour"));
+    expect(textOf(dialog())).toContain("Cancel Harbour?");
+    await press(control(dialog(), "Cancel Harbour"));
+    await clean();
+    await open("account", "jonas", { mine: { status: "cancelling", endsAt: "2027-01-28T11:00:00Z", renewsAt: null, actions: ["undo-cancel"] } });
+    await press(control(main(), "Delete my account"));
+    says("You can delete your account after Thu 28 Jan");
+  });
+  it("wants a code, says what goes, and then it is gone", async () => {
+    const { port, w } = await open("account", "lucia");
+    const sent = vi.spyOn(port, "sendLink");
+    await press(control(main(), "Delete my account"));
+    says("Your texts and pictures go with you. Answers by others stay.");
+    await press(control(main(), "Send me the code by mail"));
+    expect(sent).toHaveBeenCalledOnce();
+    expect(textOf(dialog())).toContain("After this your account is gone, and we can't bring it back.");
+    await press(control(dialog(), "Delete my account"));
+    expect(textOf(dialog())).toContain("Type the six digits from the e-mail.");
+    expect(app.get().me).not.toBeNull();
+    await type(field(dialog(), /six digits/), "123456");
+    await press(control(dialog(), "Delete my account"));
+    expect(app.get().me).toBeNull();
+    expect(w.list("people").find((p) => p["@label"] === "person:lucia")!["email"]).toBeNull();
+  });
+  it("is stopped by a payment page that is still open", async () => {
+    const { port } = await open("account", "lucia");
+    port.forget = () => Promise.reject(new Refused(409, "PUBLIC_MEMBERSHIP_RUNNING", "x", { reason: "starting" }));
+    await press(control(main(), "Delete my account"));
+    await press(control(main(), "Send me the code by mail"));
+    await type(field(dialog(), /six digits/), "123456");
+    await press(control(dialog(), "Delete my account"));
+    says("A payment page is still open");
+    expect(app.get().me).not.toBeNull();
+  });
+  it("asks for a fresh code before it hands out the data", async () => {
+    const { port } = await open("account", "jonas");
+    const download = vi.fn(() => Promise.reject(new Refused(403, "PUBLIC_CODE_STEP_UP", "prove it")) as Promise<string>);
+    port.download = download;
+    await press(control(main(), "Load my data"));
+    expect(textOf(dialog())).toContain("First a code from your mail");
+    download.mockResolvedValue("data:application/zip,");
+    await type(field(dialog(), /six digits/), "123456");
+    await press(control(dialog(), "Load my data"));
+    expect(download).toHaveBeenCalledTimes(2);
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+  });
+});
+
+describe("the forms for everybody", () => {
+  it("take a cancellation with a name and an address, and say when it arrived", async () => {
+    const { port } = await open("cancel", null);
+    const sent = vi.spyOn(port.memberships, "cancelForm");
+    await press(control(main(), "Cancel now"));
+    says("Type your name.");
+    expect(sent).not.toHaveBeenCalled();
+    await type(field(main(), "Your name"), "Jonas Reuter");
+    await type(field(main(), "Your mail address here"), "jonas@example.com");
+    await press(field(main(), /^Now, for a serious reason/));
+    await press(control(main(), "Cancel now"));
+    says("Say what the reason is.");
+    await press(field(main(), "On a day you name"));
+    await type(main().querySelector("input[type=date]"), "2027-01-01");
+    await press(control(main(), "Cancel now"));
+    says("Name a day from today on.");
+    await press(field(main(), "As soon as it can"));
+    await press(control(main(), "Cancel now"));
+    says("We have your cancellation");
+    says("Tue 12 Jan 2027, 19:40");
+    says("We wrote to j…@example.com.");
+    expect(sent).toHaveBeenCalledOnce();
+  });
+  it("take a withdrawal, and never say that it is too late", async () => {
+    const { w } = await open("withdraw", null);
+    await type(field(main(), "Your name"), "Jonas Reuter");
+    await type(field(main(), "Your mail address here"), "jonas@example.com");
+    await press(control(main(), "Confirm the cancellation"));
+    says("Say which contract it is.");
+    await type(field(main(), "Which contract?"), "Harbour");
+    await press(control(main(), "Confirm the cancellation"));
+    says("We have your withdrawal");
+    expect(w.list("withdrawal_notices")).toHaveLength(1);
+  });
+  it("lead somebody signed in to where the sum stands", async () => {
+    await open("cancel", "jonas");
+    await press(control(main(), "You're signed in: cancel under Your membership"));
+    expect(app.get().view).toBe("membership");
+    expect(textOf(dialog())).toContain("Cancel Harbour?");
+  });
+});

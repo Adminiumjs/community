@@ -42,10 +42,10 @@ export default function Account({ port, community, me }: MemberScreenProps) {
   const inside = isIn(me);
   return (
     <You me={me} on="account" aside={<><Speaks port={port} me={me} community={community} />{inside ? <HiddenPeople port={port} /> : null}<SignedIn /></>}>
-      <div className="row only-phone" style={{ gap: 16 }}>
+      <div className="only-phone"><div className="row" style={{ gap: 16 }}>
         <Face port={port} me={me} size={84} />
         <div><h1 className="h1 jn-mid" dir="auto">{card?.name ?? me.name ?? t("nav.you")}</h1>{card === null || card.place === "" ? null : <p className="mu" dir="auto">{card.place}</p>}</div>
-      </div>
+      </div></div>
       <h1 className="h1 not-phone">{t("jn.account")}</h1>
       <Hub me={me} level={level ?? (inside && community.freeJoining ? t("jn.free") : null)} />
       {read.status === "error" ? <Offline onRetry={read.reload} /> : read.status === "loading" ? <Loading /> : (
@@ -61,7 +61,7 @@ export default function Account({ port, community, me }: MemberScreenProps) {
           <Btn kind="danger" onClick={() => setLeaving(true)}>{t("jn.deleteAccount")}</Btn>
         </div>
       </Part>
-      <Btn kind="quiet" icon="log-out" className="start only-phone" style={{ marginInlineStart: -12 }} onClick={() => void signOut(false)}>{t("jn.signOut")}</Btn>
+      <div className="only-phone"><Btn kind="quiet" icon="log-out" style={{ marginInlineStart: -12 }} onClick={() => void signOut(false)}>{t("jn.signOut")}</Btn></div>
     </You>
   );
 }
@@ -115,7 +115,7 @@ function Speaks({ port, me, community }: { port: MemberPort; me: Me; community: 
   const pick = async (value: string) => {
     const language = value as Language;
     await setLanguage(language, true);
-    await port.change("me", me.id, { language: language.replace("-", "_") }).catch((cause: unknown) => say(words(troubleOf(cause, port.now()))));
+    await port.change("me", me.id, { language }).catch((cause: unknown) => say(words(troubleOf(cause, port.now()))));
   };
   return (
     <Part title={t("jn.languageTime")}>
@@ -159,7 +159,7 @@ function SignedIn() {
       <p>{t("jn.signedInSub")}</p>
       <div className="row wrap">
         <Btn busy={busy} onClick={() => void everywhere()}>{t("jn.signOutAll")}</Btn>
-        <Btn kind="quiet" icon="log-out" className="not-phone" onClick={() => void signOut(false)}>{t("jn.signOut")}</Btn>
+        <span className="not-phone"><Btn kind="quiet" icon="log-out" onClick={() => void signOut(false)}>{t("jn.signOut")}</Btn></span>
       </div>
     </Part>
   );

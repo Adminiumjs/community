@@ -72,7 +72,7 @@ export function Delete({ port, me, onKeep }: { port: MemberPort; me: Me; onKeep:
         </div>
       )}
       {read.value.paid ? <p className="mu">{t("jn.invoicesKept")}</p> : null}
-      <DownloadData port={port} label={t("jn.loadFirst")} />
+      <div className="row"><DownloadData port={port} label={t("jn.loadFirst")} /></div>
       <div className="row wrap">
         <Btn kind="primary" onClick={on}>{t("jn.sendCode")}</Btn>
         <Btn onClick={onKeep}>{t("jn.keepAccount")}</Btn>

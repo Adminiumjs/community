@@ -7,7 +7,7 @@ import { idOf, num, str, yes, type Row } from "../core/rows.ts";
 import { levelOf, type Level, type Period } from "./offer.ts";
 
 export interface PaidPeriod { id: string; ref: string | null; level: string; kind: "period" | "difference" | "fee" | "trial"; from: string; to: string; amount: number; due: number; state: string }
-export interface Sold { name: string; text: string | null; price: number; period: Period; noticeMonths: number; opens: string[]; legalVersion: string | null }
+export interface Sold { name: string; text: string | null; price: number; period: Period; noticeMonths: number; opens: string[] }
 export interface Held {
   mine: PublicMembership;
   /** Its level as it is on sale now, or null: it is not sold any more. */
@@ -25,7 +25,6 @@ export interface Held {
   price: number;
   nextPrice: number;
   period: Period;
-  legalVersion: string | null;
 }
 
 const KINDS = ["period", "difference", "fee", "trial"] as const;
@@ -60,11 +59,11 @@ export async function readHeld(port: MemberPort): Promise<Held[]> {
     const last = own.filter((p) => p.kind === "period" && p.level === name && p.amount > 0).at(-1);
     const price = last?.amount ?? num(offer?.["price"]) ?? level?.price ?? 0;
     const moves = str(near?.["price_moves_at"]);
-    const sold: Sold | null = offer === undefined ? null : { name: str(offer["name"]) ?? "", text: str(offer["text"]), price: num(offer["price"]) ?? 0, period: levelOf(offer).period, noticeMonths: num(offer["notice_months"]) ?? 0, opens: (str(offer["opens"]) ?? "").split(",").map((s) => s.trim()).filter((s) => s !== ""), legalVersion: str(offer["legal_version"]) };
+    const sold: Sold | null = offer === undefined ? null : { name: str(offer["name"]) ?? "", text: str(offer["text"]), price: num(offer["price"]) ?? 0, period: levelOf(offer).period, noticeMonths: num(offer["notice_months"]) ?? 0, opens: (str(offer["opens"]) ?? "").split(",").map((s) => s.trim()).filter((s) => s !== "") };
     return {
       mine: m, level, next, name, periods: own, sold, soldAt: str(near?.["joined_at"]) ?? m.startedAt, earlyStart: yes(near?.["early_start"]), price,
       nextPrice: next?.price ?? (moves !== null && level !== null && m.renewsAt !== null && Date.parse(moves) <= Date.parse(m.renewsAt) ? level.price : price),
-      period: level?.period ?? sold?.period ?? "month", legalVersion: sold?.legalVersion ?? null,
+      period: level?.period ?? sold?.period ?? "month",
     };
   });
 }
