@@ -351,14 +351,14 @@
                   },
                   "soft": {
                     "en-US": "Soft",
-                    "de-DE": "Weich",
+                    "de-DE": "Sanft",
                     "fr-FR": "Doux",
                     "da-DK": "Blød",
                     "cs-CZ": "Jemný"
                   },
                   "editorial": {
                     "en-US": "Editorial",
-                    "de-DE": "Editorial",
+                    "de-DE": "Magazin",
                     "fr-FR": "Magazine",
                     "da-DK": "Magasin",
                     "cs-CZ": "Časopis"
@@ -2064,7 +2064,7 @@
                   },
                   "paused": {
                     "en-US": "Paused by the team",
-                    "de-DE": "Vom Team stummgeschaltet",
+                    "de-DE": "Vom Team pausiert",
                     "fr-FR": "Suspendu par l'équipe",
                     "da-DK": "Sat på pause af teamet",
                     "cs-CZ": "Pozastavil tým"
@@ -2353,7 +2353,7 @@
                   },
                   "paused": {
                     "en-US": "Paused by the team",
-                    "de-DE": "Vom Team stummgeschaltet",
+                    "de-DE": "Vom Team pausiert",
                     "fr-FR": "Suspendu par l'équipe",
                     "da-DK": "Sat på pause af teamet",
                     "cs-CZ": "Pozastavil tým"
@@ -2588,7 +2588,7 @@
             "type": "date",
             "label": {
               "en-US": "Paused until",
-              "de-DE": "Stummgeschaltet bis",
+              "de-DE": "Pausiert bis",
               "fr-FR": "Suspendu jusqu'au",
               "da-DK": "Sat på pause indtil",
               "cs-CZ": "Pozastaveno do"
@@ -3046,7 +3046,7 @@
                   },
                   "paused": {
                     "en-US": "Paused by the team",
-                    "de-DE": "Vom Team stummgeschaltet",
+                    "de-DE": "Vom Team pausiert",
                     "fr-FR": "Suspendu par l'équipe",
                     "da-DK": "Sat på pause af teamet",
                     "cs-CZ": "Pozastavil tým"
@@ -4358,7 +4358,7 @@
             "type": "int",
             "label": {
               "en-US": "Free trial (days)",
-              "de-DE": "Probezeit (Tage)",
+              "de-DE": "Kostenlose Testphase (Tage)",
               "fr-FR": "Essai gratuit (jours)",
               "da-DK": "Gratis prøveperiode (dage)",
               "cs-CZ": "Zkušební doba zdarma (dny)"
@@ -4376,7 +4376,7 @@
             "type": "int",
             "label": {
               "en-US": "Say that the trial ends (hours before)",
-              "de-DE": "Ende der Probezeit ankündigen (Stunden vorher)",
+              "de-DE": "Ende der Testphase ankündigen (Stunden vorher)",
               "fr-FR": "Annoncer la fin de l'essai (heures avant)",
               "da-DK": "Sig til, at prøveperioden slutter (timer før)",
               "cs-CZ": "Oznámit konec zkušební doby (hodiny předem)"
@@ -5131,7 +5131,7 @@
                   },
                   "trial": {
                     "en-US": "Trial",
-                    "de-DE": "Probezeit",
+                    "de-DE": "Testphase",
                     "fr-FR": "Essai",
                     "da-DK": "Prøveperiode",
                     "cs-CZ": "Zkušební doba"
@@ -5255,7 +5255,7 @@
             "type": "timestamptz",
             "label": {
               "en-US": "Trial ends",
-              "de-DE": "Probezeit endet",
+              "de-DE": "Testphase endet",
               "fr-FR": "Fin de l'essai",
               "da-DK": "Prøveperioden slutter",
               "cs-CZ": "Zkušební doba končí"
@@ -5333,7 +5333,7 @@
                   },
                   "trial": {
                     "en-US": "Free trial, no card",
-                    "de-DE": "Probezeit, ohne Karte",
+                    "de-DE": "Kostenlose Testphase, ohne Karte",
                     "fr-FR": "Essai gratuit, sans carte",
                     "da-DK": "Gratis prøveperiode, uden kort",
                     "cs-CZ": "Zkušební doba zdarma, bez karty"
@@ -6749,7 +6749,7 @@
                   },
                   "trial": {
                     "en-US": "Free trial",
-                    "de-DE": "Probezeit",
+                    "de-DE": "Kostenlose Testphase",
                     "fr-FR": "Essai gratuit",
                     "da-DK": "Gratis prøveperiode",
                     "cs-CZ": "Zkušební doba zdarma"
@@ -11593,7 +11593,7 @@
                 "labels": {
                   "call": {
                     "en-US": "A video call",
-                    "de-DE": "Ein Videogespräch",
+                    "de-DE": "Ein Videoanruf",
                     "fr-FR": "Une visioconférence",
                     "da-DK": "Et videoopkald",
                     "cs-CZ": "Videohovor"
@@ -11631,7 +11631,7 @@
             "maxLength": 500,
             "label": {
               "en-US": "Link to the call",
-              "de-DE": "Link zum Gespräch",
+              "de-DE": "Link zum Videoanruf",
               "fr-FR": "Lien vers l'appel",
               "da-DK": "Link til opkaldet",
               "cs-CZ": "Odkaz na hovor"
@@ -14230,7 +14230,7 @@
             "type": "int",
             "label": {
               "en-US": "Pause for (days)",
-              "de-DE": "Stummschalten für (Tage)",
+              "de-DE": "Pausieren für (Tage)",
               "fr-FR": "Suspension pour (jours)",
               "da-DK": "Sat på pause i (dage)",
               "cs-CZ": "Pozastavit na (dny)"
@@ -14283,7 +14283,7 @@
             "type": "date",
             "label": {
               "en-US": "Paused until",
-              "de-DE": "Stummgeschaltet bis",
+              "de-DE": "Pausiert bis",
               "fr-FR": "Suspendu jusqu'au",
               "da-DK": "Sat på pause indtil",
               "cs-CZ": "Pozastaveno do"
@@ -14359,7 +14359,7 @@
                   },
                   "trial": {
                     "en-US": "Trial",
-                    "de-DE": "Probezeit",
+                    "de-DE": "Testphase",
                     "fr-FR": "Essai",
                     "da-DK": "Prøveperiode",
                     "cs-CZ": "Zkušební doba"
@@ -15918,7 +15918,7 @@
                   },
                   "trial_ends": {
                     "en-US": "Membership: trial ends",
-                    "de-DE": "Mitgliedschaft: Probezeit endet",
+                    "de-DE": "Mitgliedschaft: Testphase endet",
                     "fr-FR": "Abonnement : l'essai prend fin",
                     "da-DK": "Medlemskab: prøveperioden slutter",
                     "cs-CZ": "Členství: zkušební doba končí"
@@ -28476,7 +28476,7 @@
       "key": "community-trial-ends",
       "name": {
         "en-US": "Membership: trial ends",
-        "de-DE": "Mitgliedschaft: Probezeit endet",
+        "de-DE": "Mitgliedschaft: Testphase endet",
         "fr-FR": "Abonnement : l'essai prend fin",
         "da-DK": "Medlemskab: prøveperioden slutter",
         "cs-CZ": "Členství: zkušební doba končí"
@@ -28557,14 +28557,14 @@
           "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"Your account\"."
         },
         "de-DE": {
-          "subject": "Deine Probezeit endet am {{membership.trial_ends_at.date}}",
+          "subject": "Deine kostenlose Testphase endet am {{membership.trial_ends_at.date}}",
           "preheader": "Du kannst vorher noch aufhören",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "Deine Probezeit endet am {{membership.trial_ends_at.date}}"
+                "text": "Deine kostenlose Testphase endet am {{membership.trial_ends_at.date}}"
               }
             },
             {
@@ -30928,7 +30928,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Jemand hat auf einen Beitrag geantwortet, dem du folgst. Auf seiner Seite kannst du ihm auch wieder entfolgen."
+                  "Jemand hat auf einen Beitrag geantwortet, dem du folgst. Auf seiner Seite kannst du damit wieder aufhören."
                 ]
               }
             },
@@ -31654,7 +31654,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Du hast bei diesem Termin zugesagt. Auf seiner Seite steht alles, auch der Link zum Gespräch: ab einer Stunde vor Beginn."
+                  "Du hast bei diesem Termin zugesagt. Auf seiner Seite steht alles, auch der Link zum Videoanruf: ab einer Stunde vor Beginn."
                 ]
               }
             },
@@ -32776,7 +32776,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Bei einem Termin, auf den du gewartet hast, ist ein Platz frei geworden, oder es gibt jetzt mehr Plätze. Du stehst als dabei auf der Liste. Kannst du doch nicht, sag auf der Seite ab, damit jemand anderes den Platz bekommt."
+                  "Bei einem Termin, auf den du gewartet hast, ist ein Platz frei geworden, oder es gibt jetzt mehr Plätze. Du stehst jetzt auf der Liste derer, die kommen. Kannst du doch nicht, sag auf der Seite ab, damit jemand anderes den Platz bekommt."
                 ]
               }
             },
@@ -33399,7 +33399,7 @@
               "block": "email.button",
               "id": "button",
               "data": {
-                "label": "Reingehen",
+                "label": "Hineingehen",
                 "url": "{{booking_url}}"
               }
             }
@@ -34116,7 +34116,7 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "Nur du und das Team können es jetzt sehen. Als Nächstes sieht es sich das Team an.",
+                  "Nur du und das Team könnt es jetzt sehen. Als Nächstes sieht es sich das Team an.",
                   "Hältst du das für falsch, kannst du widersprechen."
                 ]
               }
@@ -36663,14 +36663,14 @@
           "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because this is the address of {{appName}}."
         },
         "de-DE": {
-          "subject": "Jemand vom Helferteam hat etwas ausgeblendet",
+          "subject": "Eine Hilfe hat etwas ausgeblendet",
           "preheader": "Sieh es dir an und entscheide",
           "blocks": [
             {
               "block": "email.heading",
               "id": "heading",
               "data": {
-                "text": "Etwas wurde ausgeblendet"
+                "text": "Eine Hilfe hat etwas ausgeblendet"
               }
             },
             {
