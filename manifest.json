@@ -7428,51 +7428,6 @@
                 "from": "level_id"
               }
             }
-          },
-          {
-            "ref": "email",
-            "type": "text",
-            "maxLength": 254,
-            "label": {
-              "en-US": "E-mail",
-              "de-DE": "E-Mail",
-              "fr-FR": "E-mail",
-              "da-DK": "E-mail",
-              "cs-CZ": "E-mail",
-              "ar-EG": "البريد الإلكتروني",
-              "zh-CN": "电子邮箱",
-              "zh-TW": "電子郵件"
-            },
-            "nullable": true,
-            "semantic": "email",
-            "rules": {
-              "copy": {
-                "via": "membership_id",
-                "from": "email"
-              }
-            }
-          },
-          {
-            "ref": "language",
-            "type": "text",
-            "maxLength": 16,
-            "label": {
-              "en-US": "Language",
-              "de-DE": "Sprache",
-              "fr-FR": "Langue",
-              "da-DK": "Sprog",
-              "cs-CZ": "Jazyk",
-              "ar-EG": "اللغة",
-              "zh-CN": "语言",
-              "zh-TW": "語言"
-            },
-            "nullable": true,
-            "rules": {
-              "copy": {
-                "via": "membership_id",
-                "from": "language"
-              }
-            }
           }
         ],
         "keep": {
@@ -17115,12 +17070,6 @@
           "via": "person_id"
         },
         {
-          "table": "withdrawals",
-          "column": "email",
-          "holds": "email",
-          "via": "person_id"
-        },
-        {
           "table": "invite_list",
           "column": "email",
           "holds": "email",
@@ -22878,10 +22827,6 @@
         "link": "declared_id",
         "onCreate": {
           "table": "withdrawals"
-        },
-        "recipient": {
-          "column": "email",
-          "language": "language"
         }
       },
       {

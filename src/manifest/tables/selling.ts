@@ -265,7 +265,7 @@ export const WITHDRAWALS: Table = table(
   "Withdrawal",
   "Withdrawals",
   [id, createdAt, fk("membership_id", "memberships", "Membership", false, { unique: true, rules: { linkable: { where: [{ column: "status", in: ["scheduled", "trial", "active", "past_due", "lapsed", "paused", "ending"] }], same: [{ column: "person_id", as: "person_id" }] } } }), fk("person_id", "people", "Member"),
-    fk("level_id", "levels", "Level", true, { rules: copied("membership_id", "level_id") }), text("email", 254, "E-mail", { ...opt, semantic: "email", rules: copied("membership_id", "email") }), text("language", 16, "Language", { ...opt, rules: copied("membership_id", "language") })],
+    fk("level_id", "levels", "Level", true, { rules: copied("membership_id", "level_id") })],
   { keep: KEPT_FOR_CONTRACT },
 );
 
