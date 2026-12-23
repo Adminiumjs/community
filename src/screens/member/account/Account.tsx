@@ -3,9 +3,9 @@ import { useState } from "react";
 
 import { WEEKLY_MAIL } from "../../../app/features.ts";
 import type { MemberScreenProps } from "../../../app/screens.ts";
-import { useFile } from "../../../components/Pictures.tsx";
+import { OwnPicture } from "../../../components/people.tsx";
 import { Loading, Offline } from "../../../components/States.tsx";
-import { Avatar, Btn, SelectField, Switch } from "../../../components/ui.tsx";
+import { Btn, SelectField, Switch } from "../../../components/ui.tsx";
 import { PersonPicture } from "../../../components/people.tsx";
 import { readCards } from "../../../data/core/cards.ts";
 import { isIn, type Community, type Me } from "../../../data/core/community.ts";
@@ -45,7 +45,7 @@ export default function Account({ port, community, me }: MemberScreenProps) {
   return (
     <You me={me} on="account" aside={<><Speaks port={port} me={me} community={community} />{inside ? <HiddenPeople port={port} /> : null}<SignedIn port={port} /></>}>
       <div className="only-phone"><div className="row" style={{ gap: 16 }}>
-        <Face port={port} me={me} size={84} />
+        <OwnPicture port={port} me={me} size={84} />
         <div><p className="h1 jn-mid jn-name" dir="auto">{card?.name ?? me.name ?? t("nav.you")}</p>{card === null || card.place === "" ? null : <p className="mu" dir="auto">{card.place}</p>}</div>
       </div></div>
       <h1 className="h1 jn-wide">{t("jn.account")}</h1>
@@ -67,16 +67,12 @@ export default function Account({ port, community, me }: MemberScreenProps) {
     </You>
   );
 }
-function Face({ port, me, size }: { port: MemberPort; me: Me; size: number }) {
-  const picture = useFile(port, me.card?.picture == null ? null : { door: "my_card", rowId: me.card.id, column: "picture" });
-  return <Avatar name={me.card?.name ?? me.name} picture={picture} size={size} />;
-}
 function CardLine({ port, me, card, onSaved }: { port: MemberPort; me: Me; card: Awaited<ReturnType<typeof readMyCard>>; onSaved: () => void }) {
   const { t } = useI18n();
   const [edits, setEdits] = useState(false);
   return (
     <section className="row wrap" style={{ gap: 18 }}>
-      <Face port={port} me={me} size={72} />
+      <OwnPicture port={port} me={me} size={72} />
       <div style={{ flex: "1 1 180px", minWidth: 0 }}><p className="b" dir="auto">{card?.name ?? me.name}</p><p className="mu" style={{ overflowWrap: "anywhere" }}><bdi>{me.email}</bdi></p></div>
       {card === null ? null : <Btn icon="pencil" onClick={() => setEdits(true)}>{t("jn.editCard")}</Btn>}
       {edits && card !== null ? <EditCard port={port} card={card} onClose={(changed) => { setEdits(false); if (changed) onSaved(); }} /> : null}

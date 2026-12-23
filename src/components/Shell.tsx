@@ -10,8 +10,9 @@ import { LANGUAGES, NATIVE, setLanguage, useLanguage, type Language } from "../i
 import { go, useApp } from "../state/app.ts";
 import type { MemberView } from "../surface-nav.ts";
 import type { IconName } from "./icons.ts";
+import { OwnPicture } from "./people.tsx";
 import { SpaceList, useKeepsOrder } from "./SpaceList.tsx";
-import { Avatar, Go, Icon, IconBtn, initialsOf } from "./ui.tsx";
+import { Go, Icon, IconBtn, initialsOf } from "./ui.tsx";
 
 const MENU: { view: MemberView; label: MessageKey; icon: IconName; phone?: true }[] = [
   { view: "home", label: "nav.home", icon: "house" },
@@ -103,7 +104,7 @@ export function Shell({ children }: { children: ReactNode }) {
           {me === null ? (
             <Go href={hrefOf("signin")} onGo={() => go("signin")} className="btn">{t("nav.signIn")}</Go>
           ) : (
-            <Go href={hrefOf("account")} onGo={() => go("account")} className={inside ? "plain not-phone" : "plain"} aria-label={t("nav.you")}><Avatar name={me.card?.name ?? me.name ?? me.email} size={40} /></Go>
+            <Go href={hrefOf("account")} onGo={() => go("account")} className={inside ? "plain not-phone" : "plain"} aria-label={t("nav.you")}>{port === null ? null : <OwnPicture port={port} me={me} size={40} />}</Go>
           )}
         </div>
       </header>
