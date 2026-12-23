@@ -8,6 +8,7 @@ import type { Row } from "../data/core/rows.ts";
 import type { MessageKey } from "../i18n/en.ts";
 import { useI18n } from "../i18n/index.tsx";
 import type { TeamPort } from "../staff/port.ts";
+import "../screens/visitor/report/order.css";
 import { draftsFor, filled, profileOf, type Draft } from "./drafts.ts";
 import { countryOf, inWords, pointsFor, type Point } from "./points.ts";
 
@@ -55,8 +56,10 @@ export function Points({ settings }: { settings: Row }) {
   return (
     <section className="col" style={{ gap: 14 }}>
       <div className="col" style={{ gap: 4 }}><h2 className="h3">{t("or.k.points")}</h2><p className="mu">{t("or.k.pointsSub")}</p></div>
-      {here.length === 0 ? null : <div className="col" style={{ gap: 4 }}><h3 className="lab">{t("or.k.here")}</h3>{list(here)}</div>}
-      <div className="col" style={{ gap: 4 }}><h3 className="lab">{t("or.k.everywhere")}</h3>{list(everywhere)}</div>
+      <div className="or-points">
+        {here.length === 0 ? null : <div className="col" style={{ gap: 4 }}><h3 className="lab">{t("or.k.here")}</h3>{list(here)}</div>}
+        <div className="col" style={{ gap: 4 }}><h3 className="lab">{t("or.k.everywhere")}</h3>{list(everywhere)}</div>
+      </div>
     </section>
   );
 }

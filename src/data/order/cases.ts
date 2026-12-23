@@ -216,6 +216,7 @@ export interface Case {
   draft: string | null;
   /** What the team did about the same person before, in twelve months. */
   before: Decided[];
+  /** So often something else of theirs was hidden: this very thing is no "before". */
   hidden: number;
   rules: { version: number; lines: string[] } | null;
 }
@@ -291,7 +292,7 @@ export async function readCase(port: TeamPort, rest: string, picked: Ref | null 
     objection: objection === undefined ? null : objectionLine(objection, names, named),
     hide: hide === undefined ? null : hideLine(hide, names, named, thing?.space ?? null),
     before: before.map(decidedOf(named)).filter((d) => !made.some((m) => m.id === d.id)).sort(newest),
-    hidden: new Set([...posts, ...answers].map((h) => String(h["id"])).filter((id) => id !== String(hide?.["id"] ?? ""))).size,
+    hidden: new Set([...posts, ...answers].filter((h) => ref === null || idOf(h[COLUMN[ref.target]]) !== ref.id).map((h) => String(h["id"]))).size,
   };
 }
 const objectionLine = (o: Row, names: ReadonlyMap<string, string | null>, named: (user: unknown) => string | null): ObjectionLine => {

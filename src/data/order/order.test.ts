@@ -95,6 +95,16 @@ describe("the team's desk", () => {
     await decide(c.team("mara"), one, { ...RULE, step: "removed" });
     expect((await readDesk(c.team("mara"))).open).toEqual([]);
   });
+  it("a hiding of the reported post itself is not something from before", async () => {
+    const c = readCommunityFor();
+    const team = c.team("mara");
+    expect((await readCase(team, c.world.idOf("report:2")))!.hidden).toBe(0);
+    const [hide] = await team.rows("hides", {});
+    const posts = await team.rows("posts", { where: [{ column: "person_id", op: "eq", value: c.person("viktor") }] });
+    const other = posts.find((p) => p["id"] !== hide!["post_id"])!;
+    await team.create("hides", { space_id: other["space_id"], target: "post", post_id: other["id"], reason: "Too loud" });
+    expect((await readCase(team, c.world.idOf("report:2")))!.hidden).toBe(1);
+  });
   it("has the words, what was said around them, who said so, and what came before", async () => {
     const c = readCommunityFor();
     const team = c.team("mara");

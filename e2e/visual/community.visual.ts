@@ -84,6 +84,22 @@ const STATES: State[] = [
   ["team-messages-de", "messages?side=team&as=ben", at(1280, "light", "de-DE")],
   ["team-message-phone", "messages/2328?side=team&as=mara", PHONE],
   ["team-reports-tablet", "reports?side=team&as=ben", at(768)],
+  ["team-settings-law", "settings/law?side=team&as=mara", WIDE],
+  ["team-settings-law-phone-dark-de", "settings/law?side=team&as=mara", at(390, "dark", "de-DE")],
+  // Keeping order.
+  ["team-report", "reports/2319?side=team&as=ben", WIDE],
+  ["team-report-phone-dark-de", "reports/2319?side=team&as=mara", at(390, "dark", "de-DE")],
+  ["team-report-decided", "reports/2320?side=team&as=mara", at(768)],
+  ["team-objection-de", "reports/o-2325?side=team&as=mara", at(1280, "light", "de-DE")],
+  ["reported", "reported?as=tomasz", at(768, "dark")],
+  ["reported-phone-de", "reported?as=tomasz", at(390, "light", "de-DE")],
+  ["report-phone", "report", PHONE],
+  ["report-ar", "report", at(1280, "light", "ar-EG")],
+  ["report-soft-phone-dark", "report?look=soft", at(390, "dark")],
+  ["decisions-phone", "account/decisions?as=oskar", PHONE],
+  ["decisions-banned-dark-de", "account/decisions?as=viktor", at(1280, "dark", "de-DE")],
+  ["house-rules-de", "house-rules", at(1280, "light", "de-DE")],
+  ["legal-text-phone", "legal/privacy", PHONE],
 ];
 
 async function open(page: Page, path: string, look: Look): Promise<void> {

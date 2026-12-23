@@ -9,6 +9,7 @@ import { idOf } from "../../../../data/core/rows.ts";
 import { readLevels } from "../../../../data/run/levels.ts";
 import { sellerMissing } from "../../../../data/run/settings.ts";
 import { useI18n } from "../../../../i18n/index.tsx";
+import { Drafts, Points } from "../../../../legal/Drafts.tsx";
 import type { Readiness } from "../../../../staff/port.ts";
 import { goTeam } from "../../../../staff/state.ts";
 import { LEGAL_NAMES, ReadOnce } from "../../levels/parts/Selling.tsx";
@@ -144,9 +145,10 @@ export function LawPart(props: PartProps & { ready: Readiness | null }) {
             <a className="btn start" href="/studio/legal" target="_top">{t("rn.readEdit")}</a>
             <p className="mu s">{t("rn.textsSub")}</p>
           </section>
-          <Note icon="scale" title={t("rn.openPoints")}>{t("rn.openPointsSub")}</Note>
+          <Drafts port={port} settings={row} />
         </div>
       </div>
+      <Points settings={row} />
       <ReadOnce port={port} now={{ settings: row }} all />
     </>
   );
