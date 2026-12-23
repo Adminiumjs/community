@@ -4,8 +4,8 @@
  */
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { ENGINES } from "../testing/contract-harness.ts";
-import { communityOn, DAY, HOUR, why, type Person, type Row, type Staff } from "../testing/community.ts";
+import { ENGINES, until } from "../testing/contract-harness.ts";
+import { communityOn, DAY, HOUR, MINUTE, why, type Person, type Row, type Staff } from "../testing/community.ts";
 
 describe.skipIf(why !== null)(`what the team may${why === null ? "" : `, skipped: ${why}`}`, () => {
   for (const [engine, available] of ENGINES)
@@ -58,6 +58,8 @@ describe.skipIf(why !== null)(`what the team may${why === null ? "" : `, skipped
         for (const state of ["banned", "paused", "left"]) await refused(ben!, "PATCH", "admissions", admission, { state });
         await refused(ben!, "PATCH", "admissions", (await at.admissionOf(no))["id"], { state: "active" });
         await refused(ben!, "PATCH", "admissions", admission, { let_in_at: null });
+        // What the team remembers about somebody may be written about anybody.
+        await at.set("admissions", admission, { staff_note: "Paid in cash at the fair" }, ben!.caller);
         await at.set("settings", settings!["id"], { joining: "open" });
       });
       it("changes no price, no setting, no copy of an offer, and sells nothing", async () => {
@@ -111,6 +113,60 @@ describe.skipIf(why !== null)(`what the team may${why === null ? "" : `, skipped
         await refused(ben!, "POST", "comments", null, { space_id: open, post_id: cleos["id"], by_team: true, team_id: row.cleosCard["id"], body: "As Cleo" });
         await at.set("team", row.bensCard["id"], { about: "I look after the events." }, ben!.caller);
       });
+      it("takes back what it wrote itself, and nothing else", async () => {
+        const [bens, cleos] = [{ by_team: true, space_id: open, team_id: row.bensCard["id"] }, { by_team: true, space_id: open, team_id: row.cleosCard["id"] }];
+        const post = await at.make("posts", { ...bens, title: "Too early", body: "Wrong day" }, ben!.caller);
+        const answer = await at.make("comments", { ...bens, post_id: row.membersPost["id"], body: "Wrong ink" }, ben!.caller);
+        const other = await at.make("posts", { ...cleos, title: "By Cleo", body: "Stays" }, cleo!.caller);
+        for (const state of ["hidden", "removed"]) await refused(ben!, "PATCH", "posts", post["id"], { state });
+        for (const [table, id] of [["posts", post["id"]], ["comments", answer["id"]]] as const) {
+          await at.set(table, id, { state: "taken_back" }, ben!.caller);
+          expect((await at.row(table, id))["state"]).toBe("taken_back");
+          await refused(ben!, "PATCH", table, id, { state: "shown" });
+        }
+        for (const [table, id] of [["posts", other["id"]], ["posts", row.membersPost["id"]], ["comments", row.membersAnswer["id"]]] as const) await refused(ben!, "PATCH", table, id, { state: "taken_back" });
+      });
+      it("gives a place to whoever waits for one, and answers for nobody else", async () => {
+        const starts = at.now() + 5 * DAY;
+        const event = await at.make("events", { space_id: open, title: "Small table", places: 1, starts_at: at.iso(starts), ends_at: at.iso(starts + HOUR) }, ben!.caller);
+        await at.set("events", event["id"], { state: "published" }, ben!.caller);
+        const [first, waits] = [await at.member("first"), await at.member("waits")];
+        const says = async (who: Person, state?: string) => at.write(who, "event_replies", { space_id: open, event_id: event["id"], ...(state === undefined ? {} : { state }) });
+        const yes = (await says(first)).body.data;
+        expect((await says(waits)).status).toBeGreaterThanOrEqual(400);
+        const waiting = (await says(waits, "waiting")).body.data;
+        expect(waiting["state"]).toBe("waiting");
+        expect(await at.row("events", event["id"])).toMatchObject({ coming: 1, waiting: 1 });
+        // No room yet, whoever asks for it.
+        await refused(ben!, "PATCH", "event_replies", waiting["id"], { state: "coming" });
+        await refused(ben!, "PATCH", "event_replies", yes["id"], { state: "not_coming" });
+        await refused(ben!, "PATCH", "event_replies", waiting["id"], { person_id: member.id });
+        await refused(ben!, "PATCH", "event_replies", waiting["id"], { said_by: "team" });
+        await refused(ben!, "POST", "event_replies", null, { space_id: open, event_id: event["id"], person_id: member.id });
+        await at.set("events", event["id"], { places: 2 }, ben!.caller);
+        await at.set("event_replies", waiting["id"], { state: "coming" }, ben!.caller);
+        expect(await at.row("events", event["id"])).toMatchObject({ coming: 2, waiting: 0 });
+        await at.later(at.now() + 3 * MINUTE);
+        await until(async () => ((await at.told(waits, "event_place")) === 1 ? true : undefined), "the e-mail about the place", 45_000, 1000);
+        expect(await at.told(first, "event_place")).toBe(0);
+        // Whoever says yes themself knows it.
+        for (const state of ["not_coming", "coming"]) expect((await at.edit(waits, "change_reply", waiting["id"], { state })).status).toBeLessThan(300);
+        await at.later(at.now() + 3 * MINUTE);
+        await new Promise((r) => setTimeout(r, 2500));
+        expect(await at.told(waits, "event_place")).toBe(1);
+      });
+      it("reads a long list a page at a time, narrowed by the server", async () => {
+        const [a, b] = [await ben!.port.page("people", { order: "id.asc", limit: 2 }), await ben!.port.page("people", { order: "id.asc", limit: 2, offset: 2 })];
+        const all = await ben!.port.rows("people");
+        expect([...a.rows, ...b.rows]).toEqual(all.slice(0, 4));
+        expect([a.total, b.total]).toEqual([all.length, all.length]);
+        const named = await ben!.port.page("people", { any: [{ column: "email", op: "ilike", value: `${member.email.toUpperCase().slice(0, -4)}%` }, { column: "name", op: "ilike", value: "%nobody at all%" }] });
+        expect(named.rows.map((p) => String(p["id"]))).toEqual([member.id]);
+        expect(Number(named.rows[0]!["answers_made"])).toBe(1);
+        const [has, none] = [await ben!.port.page("admissions", { where: [{ column: "staff_note", op: "not_null" }] }), await ben!.port.page("admissions", { where: [{ column: "staff_note", op: "is_null" }] })];
+        expect(has.rows.map((r) => r["staff_note"])).toEqual(["Paid in cash at the fair"]);
+        expect(has.total + none.total).toBe((await ben!.port.rows("admissions")).length);
+      });
       it("an order by the police is the owner's: not in a list, not by its number, not by what a post says of it", async () => {
         expect((await ben!.port.rows("reports")).map((r) => r["source"])).toEqual(["member"]);
         await refused(ben!, "GET", "reports", row.police["id"]);
@@ -133,11 +189,13 @@ describe.skipIf(why !== null)(`what the team may${why === null ? "" : `, skipped
         await refused(ben!, "DELETE", "decisions", bare["id"]);
         await at.set("reports", report!["id"], { state: "decided", acted: true }, ben!.caller);
         const paused = await at.decide(member, "paused", { days: 3 }, ben!.caller);
+        // Back in is a decision too, not a word on the admission.
+        await refused(ben!, "PATCH", "admissions", admission, { state: "active" });
         expect(await at.row("admissions", admission)).toMatchObject({ state: "paused" });
         expect(paused["until"]).toBeTruthy();
         // The end of the pause comes by the clock.
         await at.later(at.now() + 4 * DAY);
-        await new Promise((r) => setTimeout(r, 3000));
+        await until(async () => ((await at.row("admissions", admission))["state"] === "active" ? true : undefined), "the end of the pause", 30_000, 500);
         const after = await at.make("decisions", { person_id: member.id, admission_id: admission, reason: "Looked again" }, ben!.caller);
         expect(after["state"]).toBe("draft");
       });

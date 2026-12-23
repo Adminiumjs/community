@@ -37,6 +37,7 @@ export const PEOPLE_TABLE: Table = table(
     bool("event_mails", "E-mail: events I said yes to", true),
     bool("recording_mails", "E-mail: a recording is there", true),
     int("posts_made", "Posts", { default: 0, rules: { rollup: { from: "posts", via: "person_id", count: true } } }),
+    int("answers_made", "Answers", { default: 0, rules: { rollup: { from: "comments", via: "person_id", count: true } } }),
     // The page counts a visit; Adminium writes when it was. What the visit before saw is the page's to remember.
     int("visit", "Visit", { default: 0 }),
     at("seen_at", "Last here", { ...opt, rules: { stamp: { set: "now", on: { columns: ["visit"] } } } }),
@@ -80,6 +81,8 @@ export const ADMISSIONS: Table = table(
     bool("announce_mails", "E-mail: news from the team", true, { rules: followed("person_id", "announce_mails") }),
     text("decided_by", 64, "Decided by", { ...opt, rules: { stamp: { set: "user-id", on: { column: "state", values: ["active", "refused"] } } } }),
     text("refusal_note", 300, "A sentence to the person", { ...opt, rules: OPEN_WORDS }),
+    // What the team remembers about somebody. On no page of the member; the copy of one's own data has it, as the law wants.
+    text("staff_note", 1000, "Notes, only the team sees this", { ...opt, rules: { personal: true } }),
     at("refused_at", "Not let in", { ...opt, rules: stampNow("state", ["refused"], { strict: true }) }),
     at("banned_at", "Banned", { ...opt, rules: stampNow("state", ["banned"], { strict: true }) }),
     at("left_at", "Left", { ...opt, rules: stampNow("state", ["left"], { strict: true }) }),

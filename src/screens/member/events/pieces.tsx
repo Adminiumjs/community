@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { hrefOf } from "../../../app/address.ts";
 import { Btn, Go, Icon } from "../../../components/ui.tsx";
 import { num, str, type Row } from "../../../data/core/rows.ts";
-import { inCall, isFull, startOf } from "../../../data/talk/events.ts";
+import { inCall, isFull, mustWait, startOf, type Answer } from "../../../data/talk/events.ts";
 import { formatFor, type Format } from "../../../i18n/format.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
@@ -66,18 +66,24 @@ export function HowMany({ event }: { event: Row }) {
   if (n === 0) return null;
   return <span className="num">{places === null ? t("ev.coming", { n }) : t("ev.comingOf", { n, of: places })}</span>;
 }
-/** The one press an event has: yes, or no longer. */
-export function ComingButton({ event, coming, busy = false, onReply, kind = "primary", quiet = false }: { event: Row; coming: boolean; busy?: boolean; onReply?: (coming: boolean) => void; kind?: "primary" | "plain" | "ink"; /** Without the words beside it. */ quiet?: boolean }) {
+/** The one press an event has: yes, no longer, or onto the waiting list and off it. */
+export function ComingButton({ event, coming, waiting = false, busy = false, onReply, kind = "primary", quiet = false }: { event: Row; coming: boolean; waiting?: boolean; busy?: boolean; onReply?: (answer: Answer) => void; kind?: "primary" | "plain" | "ink"; /** Without the words beside it. */ quiet?: boolean }) {
   const { t } = useI18n();
   if (coming)
     return (
       <span className="row wrap">
         {quiet ? null : <span className="row b" style={{ gap: 6 }}><Icon name="check" size={18} />{t("ev.youCome")}</span>}
-        {onReply !== undefined ? <Btn kind={kind === "ink" ? "line" : "plain"} busy={busy} onClick={() => onReply(false)}>{t("ev.notAnyMore")}</Btn> : null}
+        {onReply !== undefined ? <Btn kind={kind === "ink" ? "line" : "plain"} busy={busy} onClick={() => onReply("not_coming")}>{t("ev.notAnyMore")}</Btn> : null}
       </span>
     );
-  if (isFull(event)) return <span><b>{t("ev.full", { n: num(event["places"])! })}</b> {t("ev.fullSub")}</span>;
-  return onReply === undefined ? null : <Btn kind={kind} busy={busy} onClick={() => onReply(true)}>{t("ev.imComing")}</Btn>;
+  if (mustWait(event, waiting))
+    return (
+      <span className="col" style={{ gap: 8, alignItems: "flex-start" }}>
+        <span><b>{isFull(event) ? t("ev.full", { n: num(event["places"])! }) : t("ev.others")}</b>{waiting ? ` ${t("ev.youWait")}` : null}</span>
+        {onReply !== undefined ? <Btn kind={waiting ? (kind === "ink" ? "line" : "plain") : kind} busy={busy} onClick={() => onReply(waiting ? "not_coming" : "waiting")}>{t(waiting ? "ev.waitOff" : "ev.wait")}</Btn> : null}
+      </span>
+    );
+  return onReply === undefined ? null : <Btn kind={kind} busy={busy} onClick={() => onReply("coming")}>{t("ev.imComing")}</Btn>;
 }
 export function EventLine({ event, zone, coming, children }: { event: Row; zone: string | null; coming?: Coming; children?: ReactNode }) {
   const id = String(event["id"]);
@@ -92,7 +98,7 @@ export function EventLine({ event, zone, coming, children }: { event: Row; zone:
         {coming !== undefined && known !== null ? (
           <>
             <p className="s mu"><HowMany event={event} /></p>
-            <ComingButton event={event} coming={known} busy={coming.busy === id} kind="plain" onReply={(on) => coming.set(event, on)} />
+            <ComingButton event={event} coming={known} waiting={coming.waits(id)} busy={coming.busy === id} kind="plain" onReply={(on) => coming.set(event, on)} />
           </>
         ) : null}
       </div>
@@ -110,7 +116,7 @@ export function NextCard({ event, zone, coming, writes }: { event: Row; zone: st
       <h3 className="h3" dir="auto"><Go href={hrefOf("event", id)} onGo={() => go("event", id)} className="plain">{str(event["title"])}</Go></h3>
       <p className="s mu"><EventWhen event={event} zone={zone} /></p>
       <p className="s"><HowMany event={event} /></p>
-      {known === null ? null : <ComingButton event={event} coming={known} busy={coming.busy === id} kind="plain" {...(writes ? { onReply: (on: boolean) => coming.set(event, on) } : {})} />}
+      {known === null ? null : <ComingButton event={event} coming={known} waiting={coming.waits(id)} busy={coming.busy === id} kind="plain" {...(writes ? { onReply: (on: Answer) => coming.set(event, on) } : {})} />}
     </section>
   );
 }

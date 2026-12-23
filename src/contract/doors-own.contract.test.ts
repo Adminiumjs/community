@@ -2,6 +2,8 @@
  * WHAT SOMEBODY MIGHT TRY at the doors about themselves and at those they write through, asked by hand: another's rows by their
  * number, a word the page never sends, a post of a space beside the one they name, a second time what may be done once.
  */
+import { resolveObjectURL } from "node:buffer";
+
 import { beforeAll, describe, expect, it } from "vitest";
 
 import type { Door } from "../data/core/port.ts";
@@ -79,9 +81,20 @@ describe.skipIf(why !== null)(`what somebody might try${why === null ? "" : `, s
         for (const [door, id, values] of [["me", person!["id"], { name: "Not mine" }], ["change_card", card!["id"], { name: "Not mine" }], ["change_post", bosPost!["id"], { body: "Not mine" }], ["take_back_post", bosPost!["id"], { state: "taken_back" }], ["mark_helpful", bosPost!["id"], { helpful_id: anasAnswer!["id"] }]] as [Door, unknown, Row][]) await refused(at.edit(ana!, door, id, values), door);
         expect((await at.row("posts", bosPost!["id"]))["body"]).toBe("Thick");
       });
+      it("what the team notes about somebody is on no door, and in the copy of their own data alone", async () => {
+        const note = "Asked twice about the refund";
+        await at.set("admissions", (await at.admissionOf(ana!))["id"], { staff_note: note });
+        const [mine] = await at.list(ana!, "my_admission");
+        expect(mine).toMatchObject({ state: "active" });
+        expect(mine).not.toHaveProperty("staff_note");
+        for (const how of ["filter[staff_note]=x", "sort=staff_note", "order=staff_note.asc", "search=refund"]) expect(JSON.stringify((await at.ask(ana!, "GET", `${at.door("my_admission")}?${how}`)).body)).not.toContain(note);
+        const copy = async (who: Person) => (await (resolveObjectURL(await who.port.download()) as unknown as Blob).text());
+        expect(await copy(ana!)).toContain(note);
+        expect(await copy(bo!)).not.toContain(note);
+      });
       it("nobody lets themselves in, takes back being 18, or asks twice", async () => {
         const eve = await at.account("eve");
-        for (const more of [{ state: "active" }, { let_in_at: at.iso(at.now()) }, { door: "in" }, { person_id: ana!.id }, { asked_way: "open" }, { opens: "all" }, { invitation_id: 1 }]) await refused(at.write(eve, "ask", { rules_version: 1, ...more }), JSON.stringify(more));
+        for (const more of [{ state: "active" }, { let_in_at: at.iso(at.now()) }, { door: "in" }, { person_id: ana!.id }, { asked_way: "open" }, { opens: "all" }, { invitation_id: 1 }, { staff_note: "x" }]) await refused(at.write(eve, "ask", { rules_version: 1, ...more }), JSON.stringify(more));
         await refused(at.edit(eve, "me", eve.id, { adult: false }), "adult: false");
         await refused(at.edit(eve, "me", eve.id, { email: ana!.email }), "another's address");
         await refused(at.edit(eve, "me", eve.id, { forgotten_at: at.iso(at.now()) }), "forgotten_at");

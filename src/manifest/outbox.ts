@@ -64,6 +64,7 @@ export const PRODUCERS: Producer[] = [
   { kind: "event_soon", link: link("event"), before: { table: "events", at: "starts_at", lead: { via: "space_id", table: "spaces", column: "reminder_hours", fallback: setting("event_reminder_hours"), max: 72 }, where: { column: "state", eq: "published" } }, each: { from: "id", through: [COMING, IN_NOW, wants("event_mails")] } },
   { kind: "event_moved", link: link("event"), onChange: { table: "events", columns: ["starts_at", "place"], changed: true, where: { column: "state", eq: "published" } }, repeat: true, holdSeconds: 60, was: ["starts_at"], each: { from: "id", through: [COMING, IN_NOW] } },
   { kind: "event_cancelled", link: link("event"), ...becomes("events", "cancelled"), each: { from: "id", through: [COMING, IN_NOW] } },
+  { kind: "event_place", link: link("event"), onChange: { table: "event_replies", via: "event_id", columns: ["said_by", "state"], changed: true, where: [{ column: "said_by", eq: "team" }, { column: "state", eq: "coming" }] }, repeat: true, ...person("person_id", IN_NOW) },
   recording({ onCreate: { table: "library_items", where: HAS_RECORDING } }),
   recording({ onChange: { table: "library_items", columns: ["published_at"], changed: true, where: HAS_RECORDING } }),
   // ── keeping order ──

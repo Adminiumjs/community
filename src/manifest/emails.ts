@@ -50,6 +50,7 @@ const TO: Partial<Record<OwnKind, string>> = {
   event_soon: page("events/{{event.id}}"),
   event_moved: page("events/{{event.id}}"),
   event_cancelled: page("events/{{event.id}}"),
+  event_place: page("events/{{event.id}}"),
   recording: page("library/{{item.id}}"),
   hidden: page("account/decisions"),
   decided: page("account/decisions"),

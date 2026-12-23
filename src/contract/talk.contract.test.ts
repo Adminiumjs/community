@@ -136,13 +136,19 @@ describe.skipIf(why !== null)(`talk${why === null ? "" : `, skipped: ${why}`}`, 
         expect(event).not.toHaveProperty("call_link");
         const id = String(event!["id"]);
         expect(await calm(() => callLink(ana!.port, id))).toBeNull();
-        expect(await calm(() => reply(ana!.port, event!, true))).toBe("done");
-        expect(await calm(() => reply(ana!.port, event!, true))).toBe("done");
-        expect((await calm(() => readReplies(ana!.port))).get(id)?.coming).toBe(true);
+        expect(await calm(() => reply(ana!.port, event!, "coming"))).toBe("done");
+        expect(await calm(() => reply(ana!.port, event!, "coming"))).toBe("done");
+        expect((await calm(() => readReplies(ana!.port))).get(id)?.answer).toBe("coming");
         expect(isFull((await events(ana!))[0]!)).toBe(true);
-        expect(await calm(() => reply(ana!.port, event!, false))).toBe("done");
+        expect(await calm(() => reply(ana!.port, event!, "not_coming"))).toBe("done");
         expect(isFull((await events(ana!))[0]!)).toBe(false);
-        await expect(calm(() => reply(bo!.port, event!, true))).rejects.toBeInstanceOf(Refused);
+        // Onto the waiting list and off it, also with no yes before.
+        for (const answer of ["waiting", "not_coming"] as const) {
+          expect(await calm(() => reply(ana!.port, event!, answer))).toBe("done");
+          expect((await calm(() => readReplies(ana!.port))).get(id)?.answer).toBe(answer);
+        }
+        await expect(calm(() => reply(bo!.port, event!, "waiting"))).rejects.toBeInstanceOf(Refused);
+        await expect(calm(() => reply(bo!.port, event!, "coming"))).rejects.toBeInstanceOf(Refused);
         await at.later(Date.parse(String(event!["starts_at"])) - 30 * MINUTE);
         // Away for longer than a sign-in lasts.
         for (const who of [ana!, bo!]) await at.again(who);

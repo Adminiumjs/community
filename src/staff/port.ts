@@ -22,13 +22,27 @@ export interface TeamMe {
   /** Their role needs a second factor and they have none yet: until then it opens nothing. */
   secondFactorNeeded: boolean;
 }
+/** `ilike` reads a `%` in its value as "anything"; `is_null` and `not_null` take none. An empty cell meets `is_null` alone. */
+export interface Condition {
+  column: string;
+  op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in" | "ilike" | "is_null" | "not_null";
+  value?: unknown;
+}
 export interface RowsQuery {
   /** Every condition holds. */
-  where?: { column: string; op: "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "in"; value: unknown }[];
+  where?: Condition[];
+  /** And one of these is enough. */
+  any?: Condition[];
   /** `<column>.asc` or `.desc`; by the key when it is left out. */
   order?: string;
   /** Stop after so many. */
   most?: number;
+}
+/** One page of a long list. Order by something that tells the rows apart, or two pages may share one. */
+export interface PageQuery extends Omit<RowsQuery, "most"> {
+  offset?: number;
+  /** At most 200; 50 when it is left out. */
+  limit?: number;
 }
 
 /** A membership as Adminium itself knows it, never as the community's copy says. */
@@ -45,6 +59,12 @@ export interface MoneyPanel {
   priceConsent: boolean;
   /** The last price that was put to them for a yes, or null when none ever was. */
   priceOffer: { amount: number; accepted: boolean } | null;
+  /** The levels it may change to (`change` with `plan`, an id of these). */
+  plans: { id: string; name: string; amount: number }[];
+  /** What is still to pay and may be marked as paid by hand (`desk-payment` with `periodId`, `way`, `reference`, `key`), or null. */
+  due: { periodId: string; amount: number } | null;
+  /** By which ways such a payment may be marked: `cash`, `transfer` … */
+  ways: string[];
 }
 
 /** Somebody with an account in Adminium that opens the team's side. */
@@ -66,6 +86,8 @@ export interface TeamPort {
   currency(): string;
   /** The rows of a table this person may read, every page of them: narrow a long one (`posts`) with `where` or `most`. */
   rows(table: string, query?: RowsQuery): Promise<Row[]>;
+  /** One page of them, and how many there are in all. */
+  page(table: string, query?: PageQuery): Promise<{ rows: Row[]; total: number }>;
   create(table: string, values: Row): Promise<Row>;
   update(table: string, id: string, patch: Row): Promise<Row>;
   remove(table: string, id: string): Promise<void>;

@@ -8,7 +8,7 @@ import { Btn, Go, Icon, Tag } from "../../../components/ui.tsx";
 import type { Space } from "../../../data/core/community.ts";
 import type { MemberPort } from "../../../data/core/port.ts";
 import { idOf, num, str, type Row } from "../../../data/core/rows.ts";
-import { readEvents, shelvesOf } from "../../../data/talk/events.ts";
+import { readEvents, shelvesOf, type Answer } from "../../../data/talk/events.ts";
 import { isFilm, readLibrary } from "../../../data/talk/library.ts";
 import { troubleOf } from "../../../data/talk/trouble.ts";
 import { useI18n } from "../../../i18n/index.tsx";
@@ -48,7 +48,7 @@ export function EventList({ port, me, spaces, spaceId, coming, rows, more, onOld
             <h2 className="h2 tk-big" dir="auto"><Go href={hrefOf("event", id)} onGo={() => go("event", id)} className="plain">{str(next["title"])}</Go></h2>
             <p><EventWhen event={next} zone={zone} /></p>
             {coming.is(id) === true ? <p className="b">{t("ev.youCome")} <HowMany event={next} /></p> : <p><HowMany event={next} /></p>}
-            {coming.is(id) === null ? null : <ComingButton event={next} coming={coming.is(id) === true} quiet kind="ink" busy={coming.busy === id} {...(writes ? { onReply: (on: boolean) => coming.set(next, on) } : {})} />}
+            {coming.is(id) === null ? null : <ComingButton event={next} coming={coming.is(id) === true} waiting={coming.waits(id)} quiet kind="ink" busy={coming.busy === id} {...(writes ? { onReply: (on: Answer) => coming.set(next, on) } : {})} />}
           </div>
         </section>
       )}

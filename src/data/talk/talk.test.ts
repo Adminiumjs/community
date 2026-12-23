@@ -6,7 +6,7 @@ import type { Row } from "../core/rows.ts";
 import { sampleMember, World } from "../sample/memory.ts";
 import { readAnswers, threadsOf } from "./answers.ts";
 import { draftKey, forgetMemory, keep, keepDraft, NO_DRAFT, readDraft, type Draft } from "./drafts.ts";
-import { isFull, phaseOf, readEvents, readReplies, reply, shelvesOf } from "./events.ts";
+import { isFull, mustWait, phaseOf, readEvents, readReplies, reply, shelvesOf } from "./events.ts";
 import { EMPTY_FEED, freshSpaces, isNew, lookAgain, readOn, readPinned, spaceOf } from "./feed.ts";
 import { filmOf } from "./film.ts";
 import { byHidden, hidePerson, readHidden, showPerson } from "./hidden.ts";
@@ -298,15 +298,19 @@ describe("events", () => {
     const next = shelvesOf((await readEvents(elif)).rows, elif.now()).next!;
     const id = String(next["id"]);
     const coming = async () => Number((await elif.one("events", id))!["coming"]);
-    const was = (await readReplies(elif)).get(id)?.coming === true;
+    const was = (await readReplies(elif)).get(id)?.answer === "coming";
     const n = await coming();
-    expect(await reply(elif, next, !was)).toBe("done");
-    expect(await reply(elif, next, !was)).toBe("done");
+    expect(await reply(elif, next, was ? "not_coming" : "coming")).toBe("done");
+    expect(await reply(elif, next, was ? "not_coming" : "coming")).toBe("done");
     expect(await coming()).toBe(n + (was ? -1 : 1));
-    await reply(elif, next, was);
+    await reply(elif, next, was ? "coming" : "not_coming");
     expect(await coming()).toBe(n);
     expect(isFull({ places: 40, coming: 40 })).toBe(true);
     expect(isFull({ places: null, coming: 400 })).toBe(false);
+    // One place and nobody waits; one place and somebody waits: it is theirs; two places, and there is room for both.
+    const of = (free: number, waiting: number, waits: boolean) => mustWait({ places: 10, coming: 10 - free, waiting }, waits);
+    expect([of(1, 0, false), of(0, 0, false), of(1, 1, false), of(1, 1, true), of(1, 2, true), of(2, 1, false)]).toEqual([false, true, true, false, true, false]);
+    expect(mustWait({ places: null, coming: 400, waiting: 0 }, false)).toBe(false);
   });
 });
 

@@ -27,6 +27,7 @@ export const MAIL_KINDS = {
   event_soon: "Event: starts soon",
   event_moved: "Event: moved",
   event_cancelled: "Event: cancelled",
+  event_place: "Event: a place for you",
   recording: "Recording is there",
   // keeping order
   report_received: "Report received",

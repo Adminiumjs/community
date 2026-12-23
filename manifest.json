@@ -1780,6 +1780,28 @@
             }
           },
           {
+            "ref": "answers_made",
+            "type": "int",
+            "label": {
+              "en-US": "Answers",
+              "de-DE": "Antworten",
+              "fr-FR": "Réponses",
+              "da-DK": "Svar",
+              "cs-CZ": "Odpovědi",
+              "ar-EG": "الإجابات",
+              "zh-CN": "回答",
+              "zh-TW": "回答"
+            },
+            "default": 0,
+            "rules": {
+              "rollup": {
+                "from": "comments",
+                "via": "person_id",
+                "count": true
+              }
+            }
+          },
+          {
             "ref": "visit",
             "type": "int",
             "label": {
@@ -2299,6 +2321,19 @@
             }
           },
           {
+            "ref": "staff_note",
+            "type": "text",
+            "maxLength": 1000,
+            "label": {
+              "en-US": "Notes, only the team sees this",
+              "de-DE": "Notizen, nur das Team sieht sie"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": true
+            }
+          },
+          {
             "ref": "refused_at",
             "type": "timestamptz",
             "label": {
@@ -2394,7 +2429,12 @@
               "left"
             ],
             "paused": [
-              "active",
+              {
+                "to": "active",
+                "roles": [
+                  "by-decision"
+                ]
+              },
               {
                 "to": "banned",
                 "roles": [
@@ -4779,19 +4819,6 @@
                 "mode": "always",
                 "follow": true
               }
-            }
-          },
-          {
-            "ref": "staff_note",
-            "type": "text",
-            "maxLength": 500,
-            "label": {
-              "en-US": "Note for the team",
-              "de-DE": "Notiz fürs Team"
-            },
-            "nullable": true,
-            "rules": {
-              "personal": true
             }
           }
         ],
@@ -9113,6 +9140,26 @@
             }
           },
           {
+            "ref": "waiting",
+            "type": "int",
+            "label": {
+              "en-US": "Waiting for a place",
+              "de-DE": "Warten auf einen Platz"
+            },
+            "default": 0,
+            "rules": {
+              "rollup": {
+                "from": "event_replies",
+                "via": "event_id",
+                "count": true,
+                "where": {
+                  "column": "state",
+                  "eq": "waiting"
+                }
+              }
+            }
+          },
+          {
             "ref": "team_id",
             "type": "fk",
             "references": "team",
@@ -9129,6 +9176,19 @@
             "label": {
               "en-US": "Visitors see that it is coming",
               "de-DE": "Besucher sehen, dass er stattfindet"
+            }
+          },
+          {
+            "ref": "move_note",
+            "type": "text",
+            "maxLength": 300,
+            "label": {
+              "en-US": "Why it has moved",
+              "de-DE": "Warum er verlegt ist"
+            },
+            "nullable": true,
+            "rules": {
+              "personal": false
             }
           },
           {
@@ -9346,7 +9406,8 @@
             "type": "enum",
             "enum": [
               "coming",
-              "not_coming"
+              "not_coming",
+              "waiting"
             ],
             "label": {
               "en-US": "Status",
@@ -9369,11 +9430,62 @@
                   "not_coming": {
                     "en-US": "Not coming",
                     "de-DE": "Kommt nicht"
+                  },
+                  "waiting": {
+                    "en-US": "On the waiting list",
+                    "de-DE": "Auf der Warteliste"
                   }
                 },
                 "tones": {
                   "coming": "pos",
-                  "not_coming": "neutral"
+                  "not_coming": "neutral",
+                  "waiting": "info"
+                }
+              }
+            }
+          },
+          {
+            "ref": "said_by",
+            "type": "enum",
+            "enum": [
+              "member",
+              "team"
+            ],
+            "label": {
+              "en-US": "Said by",
+              "de-DE": "Gesagt von"
+            },
+            "default": "member",
+            "rules": {
+              "stamp": {
+                "set": {
+                  "byOrigin": {
+                    "public": "member",
+                    "staff": "team"
+                  }
+                },
+                "on": {
+                  "columns": [
+                    "state"
+                  ]
+                }
+              },
+              "enumLabels": {
+                "labels": {
+                  "member": {
+                    "en-US": "The member",
+                    "de-DE": "Das Mitglied",
+                    "fr-FR": "Le membre",
+                    "da-DK": "Medlemmet",
+                    "cs-CZ": "Člen",
+                    "ar-EG": "العضو",
+                    "zh-CN": "会员",
+                    "zh-TW": "會員"
+                  },
+                  "team": {
+                    "en-US": "The team",
+                    "de-DE": "Das Team"
+                  }
                 }
               }
             }
@@ -9403,9 +9515,37 @@
                     }
                   }
                 }
+              },
+              {
+                "to": "waiting",
+                "requires": {
+                  "time": {
+                    "before": {
+                      "column": "starts_at",
+                      "via": "event_id"
+                    }
+                  }
+                }
               }
+            ],
+            "waiting": [
+              {
+                "to": "coming",
+                "requires": {
+                  "time": {
+                    "before": {
+                      "column": "starts_at",
+                      "via": "event_id"
+                    }
+                  }
+                }
+              },
+              "not_coming"
             ]
           },
+          "starts": [
+            "waiting"
+          ],
           "create": {
             "requires": {
               "time": {
@@ -12609,6 +12749,7 @@
               "event_soon",
               "event_moved",
               "event_cancelled",
+              "event_place",
               "recording",
               "report_received",
               "report_decided",
@@ -12741,6 +12882,10 @@
                   "event_cancelled": {
                     "en-US": "Event: cancelled",
                     "de-DE": "Termin: abgesagt"
+                  },
+                  "event_place": {
+                    "en-US": "Event: a place for you",
+                    "de-DE": "Termin: ein Platz für dich"
                   },
                   "recording": {
                     "en-US": "Recording is there",
@@ -13475,6 +13620,11 @@
                   "control": "number"
                 },
                 {
+                  "column": "move_note",
+                  "control": "textarea",
+                  "span": 2
+                },
+                {
                   "column": "team_id",
                   "control": "reference"
                 },
@@ -13857,6 +14007,11 @@
                   "column": "refusal_note",
                   "control": "textarea",
                   "span": 2
+                },
+                {
+                  "column": "staff_note",
+                  "control": "textarea",
+                  "span": 2
                 }
               ]
             }
@@ -14105,11 +14260,6 @@
                 {
                   "column": "paid_through",
                   "control": "date"
-                },
-                {
-                  "column": "staff_note",
-                  "control": "textarea",
-                  "span": 2
                 }
               ]
             }
@@ -14930,6 +15080,7 @@
         "table:@events:update",
         "table:@events:delete",
         "table:@event_replies:read",
+        "table:@event_replies:update",
         "table:@collections:read",
         "table:@collections:create",
         "table:@collections:update",
@@ -14955,6 +15106,7 @@
         "table:@thread_messages:create",
         "table:@thread_messages:update",
         "table:@people:read_pii",
+        "table:@admissions:read_pii",
         "table:@memberships:read_pii",
         "table:@invite_list:read_pii",
         "table:@reports:read_pii",
@@ -15001,17 +15153,29 @@
         "admissions": {
           "writable": [
             "state",
-            "refusal_note"
+            "refusal_note",
+            "staff_note"
           ],
           "writableValues": {
             "state": [
               "active",
               "refused"
             ]
-          },
+          }
+        },
+        "event_replies": {
+          "writable": [
+            "state"
+          ],
           "writableFrom": {
             "state": [
-              "applied"
+              "waiting"
+            ]
+          },
+          "writableValues": {
+            "state": [
+              "coming",
+              "not_coming"
             ]
           }
         },
@@ -15080,8 +15244,14 @@
             "picture_words",
             "files",
             "film_link",
-            "tell_all"
-          ]
+            "tell_all",
+            "state"
+          ],
+          "writableValues": {
+            "state": [
+              "taken_back"
+            ]
+          }
         },
         "comments": {
           "rows": {
@@ -15128,8 +15298,14 @@
           "writable": [
             "body",
             "picture",
-            "picture_words"
-          ]
+            "picture_words",
+            "state"
+          ],
+          "writableValues": {
+            "state": [
+              "taken_back"
+            ]
+          }
         },
         "reports": {
           "rows": {
@@ -15302,6 +15478,7 @@
             "places",
             "team_id",
             "on_shop",
+            "move_note",
             "cancel_note",
             "state"
           ]
@@ -19024,9 +19201,11 @@
         "place",
         "places",
         "coming",
+        "waiting",
         "team_id",
         "link_from",
         "state",
+        "move_note",
         "cancel_note"
       ],
       "filters": [
@@ -19246,8 +19425,15 @@
       ],
       "writable": [
         "space_id",
-        "event_id"
+        "event_id",
+        "state"
       ],
+      "writableValues": {
+        "state": [
+          "coming",
+          "waiting"
+        ]
+      },
       "requires": [
         "space_id",
         "event_id"
@@ -19359,7 +19545,8 @@
       "writableValues": {
         "state": [
           "coming",
-          "not_coming"
+          "not_coming",
+          "waiting"
         ]
       },
       "claimedBy": {
@@ -20601,6 +20788,7 @@
       "event_soon": "community-event-soon",
       "event_moved": "community-event-moved",
       "event_cancelled": "community-event-cancelled",
+      "event_place": "community-event-place",
       "recording": "community-recording",
       "report_received": "community-report-received",
       "report_decided": "community-report-decided",
@@ -20638,6 +20826,7 @@
       "event_soon": "service",
       "event_moved": "service",
       "event_cancelled": "service",
+      "event_place": "service",
       "recording": "service",
       "report_received": "service",
       "report_decided": "service",
@@ -21452,6 +21641,58 @@
                   "empty": false
                 }
               ]
+            }
+          ]
+        }
+      },
+      {
+        "kind": "event_place",
+        "link": "event_id",
+        "onChange": {
+          "table": "event_replies",
+          "via": "event_id",
+          "columns": [
+            "said_by",
+            "state"
+          ],
+          "changed": true,
+          "where": [
+            {
+              "column": "said_by",
+              "eq": "team"
+            },
+            {
+              "column": "state",
+              "eq": "coming"
+            }
+          ]
+        },
+        "repeat": true,
+        "each": {
+          "from": "person_id",
+          "through": [
+            {
+              "table": "admissions",
+              "from": "person_id",
+              "to": "person_id",
+              "where": [
+                {
+                  "column": "state",
+                  "in": [
+                    "active",
+                    "paused"
+                  ]
+                },
+                {
+                  "column": "let_in_at",
+                  "empty": false
+                }
+              ]
+            },
+            {
+              "table": "people",
+              "from": "id",
+              "to": "id"
             }
           ]
         }
@@ -23739,6 +23980,84 @@
               "id": "button",
               "data": {
                 "label": "Nachsehen, welcher",
+                "url": "{{booking_url}}events/{{event.id}}"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+        }
+      }
+    },
+    {
+      "key": "community-event-place",
+      "name": {
+        "en-US": "Event: a place for you",
+        "de-DE": "Termin: ein Platz für dich"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#6a2c5f",
+        "fromName": "",
+        "fromEmail": ""
+      },
+      "locales": {
+        "en-US": {
+          "subject": "There is a place for you",
+          "preheader": "You were on the waiting list",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "There is a place for you"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Somebody dropped out of an event you were waiting for, or there are more places now. You are down as coming. If you cannot make it any more, say no on its page, so that the next one gets the place."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Open the event",
+                "url": "{{booking_url}}events/{{event.id}}"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+        },
+        "de-DE": {
+          "subject": "Es gibt einen Platz für dich",
+          "preheader": "Du standest auf der Warteliste",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Es gibt einen Platz für dich"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Bei einem Termin, auf den du gewartet hast, ist ein Platz frei geworden, oder es gibt jetzt mehr Plätze. Du stehst als dabei auf der Liste. Kannst du doch nicht, sag auf der Seite ab, damit jemand anderes den Platz bekommt."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Termin öffnen",
                 "url": "{{booking_url}}events/{{event.id}}"
               }
             }

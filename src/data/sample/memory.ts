@@ -11,7 +11,7 @@ import { PUBLIC_ACCESS } from "../../manifest/public.ts";
 import { ROLES } from "../../manifest/roles.ts";
 import { TABLES } from "../../manifest/tables.ts";
 import { sampleMemberships, type SampleMoney } from "../join/sample-money.ts";
-import type { RowsQuery, TeamPort } from "../../staff/port.ts";
+import type { Condition, RowsQuery, TeamPort } from "../../staff/port.ts";
 import { Refused, type Door, type KeptDevice, type MemberPort } from "../core/port.ts";
 import { num, yes, type Row as Open } from "../core/rows.ts";
 import { samplePeople, sampleRows, SAMPLE_MOMENT, SAMPLE_ZONE, toIso } from "./harbour.ts";
@@ -418,18 +418,28 @@ export function sampleTeam({ world = new World(), as = "mara", offline = false, 
     if (!can(table, action)) never("FORBIDDEN");
     return world.list(table).filter((r) => role === "owner" || table !== "reports" || r["source"] !== "police");
   };
-  const fits = (row: Open, { column, op, value }: NonNullable<RowsQuery["where"]>[number]): boolean => {
+  const fits = (row: Open, { column, op, value }: Condition): boolean => {
     const v = row[column] ?? null;
+    if (op === "is_null" || op === "not_null") return (v === null) === (op === "is_null");
+    // As a database has it: nothing is like, unlike or beside an empty cell.
+    if (v === null) return false;
     const [a, b] = typeof v === "boolean" ? [Number(v), Number(yes(value))] : [v as string | number, value as string | number];
     switch (op) {
       case "eq": return a === b || String(a) === String(b);
       case "neq": return String(a) !== String(b);
       case "in": return (value as unknown[]).map(String).includes(String(v));
-      case "gt": return v !== null && a > b;
-      case "gte": return v !== null && a >= b;
-      case "lt": return v !== null && a < b;
-      case "lte": return v !== null && a <= b;
+      case "gt": return a > b;
+      case "gte": return a >= b;
+      case "lt": return a < b;
+      case "lte": return a <= b;
+      case "ilike": return new RegExp(`^${String(value).split("%").map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("[^]*")}$`, "iu").test(String(v));
     }
+  };
+  const chosen = (table: string, { where = [], any = [], order }: RowsQuery): Open[] => {
+    const rows = reached(table, "read").map((r) => world.open(table, r)).filter((r) => where.every((w) => fits(r, w)) && (any.length === 0 || any.some((w) => fits(r, w))));
+    const keys = (order ?? "").split(",").filter((k) => k !== "").map((k) => k.split("."));
+    const by = (a: unknown, b: unknown): number => (typeof a === "number" && typeof b === "number" ? a - b : String(a ?? "") < String(b ?? "") ? -1 : String(a ?? "") > String(b ?? "") ? 1 : 0);
+    return rows.sort((a, b) => keys.reduce((so, [column = "id", way]) => (so !== 0 ? so : by(a[column], b[column]) * (way === "desc" ? -1 : 1)), 0));
   };
   const one = (table: string, id: string, action: string): Row => reached(table, action).find((r) => world.idOf(r["@label"]!) === id) ?? never("NOT_FOUND", 404);
   const money = sampleTeamMoney(world, role === "owner");
@@ -440,13 +450,10 @@ export function sampleTeam({ world = new World(), as = "mara", offline = false, 
     now: () => world.now,
     zone: () => SAMPLE_ZONE,
     currency: () => "EUR",
-    rows: async (table, { where = [], order, most } = {}) => {
-      const rows = reached(table, "read").map((r) => world.open(table, r)).filter((r) => where.every((w) => fits(r, w)));
-      if (order !== undefined) {
-        const [column = "id", way] = order.split(".");
-        rows.sort((a, b) => (String(a[column] ?? "") < String(b[column] ?? "") ? -1 : 1) * (way === "desc" ? -1 : 1));
-      }
-      return rows.slice(0, most);
+    rows: async (table, query = {}) => chosen(table, query).slice(0, query.most),
+    page: async (table, { offset = 0, limit = 50, ...query } = {}) => {
+      const rows = chosen(table, query);
+      return { rows: rows.slice(offset, offset + Math.min(limit, 200)), total: rows.length };
     },
     create: async (table, values) => (Object.keys(values).length === 0 ? never("VALIDATION_FAILED", 400) : can(table, "create") ? world.open(table, world.insert(table, values)) : never("FORBIDDEN")),
     update: async (table, id, patch) => world.open(table, world.patch(table, one(table, id, "update"), patch)),
