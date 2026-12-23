@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import DOORS from "../data/core/doors.json" with { type: "json" };
+import { firstRun } from "../data/core/first-run.ts";
 import type { Door, OpenDoor } from "../data/core/port.ts";
 import { PUBLIC_ACCESS } from "../manifest/public.ts";
 import { ENGINES } from "../testing/contract-harness.ts";
@@ -37,6 +38,21 @@ describe.skipIf(why !== null)(`the app on Adminium${why === null ? "" : `, skipp
         const member = await at.member("first");
         const [admission] = (await member.port.page("my_admission")).rows;
         expect(admission).toMatchObject({ state: "active", asked_way: "open" });
+      });
+      it("the owner's first visit sets up a community with no settings and no space, once, and people can join it", async () => {
+        const [made] = await at.rows("settings");
+        await at.owner.port.remove("settings", String(made!["id"]));
+        expect([await at.rows("settings"), await at.rows("spaces")]).toEqual([[], []]);
+        const words = { hello: "Hello", helloAbout: "a", talk: "Talk", talkAbout: "b", news: "News", newsAbout: "c", members: "Members" };
+        await firstRun(at.owner.port, words);
+        const row = await firstRun(at.owner.port, words);
+        expect(await at.rows("settings")).toHaveLength(1);
+        const spaces = await at.rows("spaces");
+        expect(spaces.map((s) => s["name"]).sort()).toEqual(["Hello", "Members", "News", "Talk"]);
+        expect(String(row!["members_space_id"])).toBe(String(spaces.find((s) => s["kind"] === "members")!["id"]));
+        const newcomer = await at.member("newcomer");
+        expect((await at.list(newcomer, "inside")).map((s) => s["name"]).sort()).toEqual(["Hello", "Members", "News", "Talk"]);
+        expect((await at.list(newcomer, "cards")).map((c) => c["name"])).toContain("newcomer Card");
       });
     });
 });

@@ -448,7 +448,7 @@ export function sampleTeam({ world = new World(), as = "mara", offline = false, 
       }
       return rows.slice(0, most);
     },
-    create: async (table, values) => (can(table, "create") ? world.open(table, world.insert(table, values)) : never("FORBIDDEN")),
+    create: async (table, values) => (Object.keys(values).length === 0 ? never("VALIDATION_FAILED", 400) : can(table, "create") ? world.open(table, world.insert(table, values)) : never("FORBIDDEN")),
     update: async (table, id, patch) => world.open(table, world.patch(table, one(table, id, "update"), patch)),
     remove: async (table, id) => world.drop(table, one(table, id, "delete")),
     upload: async (_table, _column, file) => dataUrl(file),
