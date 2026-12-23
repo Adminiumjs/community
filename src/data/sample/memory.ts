@@ -666,6 +666,7 @@ export function sampleTeam({ world = new World(), as = "mara", offline = false, 
     const mine = card();
     return mine !== undefined && (table === "team" ? row === mine : row["team_id"] === link(mine["@label"]!));
   };
+  let postal: string | null = "Pencil Quay 0, 00000 Harbour";
   const reached = (table: string, action: "read" | "update" | "delete"): Row[] => {
     if (offline) throw new Error("offline");
     if (!can(table, action)) never("FORBIDDEN");
@@ -759,6 +760,12 @@ export function sampleTeam({ world = new World(), as = "mara", offline = false, 
       return Object.fromEntries(Object.entries<Question>(questions).map(([k, q]) => [k, answer(q)])) as Record<K, Answer>;
     },
     reach: async () => (role === "owner" ? reach : null),
+    weekly: async () => (role === "owner" ? { postal, from: "hello@pencil-harbour.example.com", lacks: postal === null ? ["postal"] : [] } : null),
+    setPostal: async (address) => {
+      if (offline) throw new Error("offline");
+      if (role !== "owner") return never("FORBIDDEN");
+      postal = address.trim() === "" ? null : address.trim();
+    },
     create: async (table, values) => {
       if (offline) throw new Error("offline");
       if (Object.keys(values).length === 0) return never("VALIDATION_FAILED", 422);

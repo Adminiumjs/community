@@ -51,7 +51,6 @@ export const SETTINGS: Table = table(
     bool("weekly_on", "Offer the weekly e-mail", false),
     choice("weekly_day", "The weekly e-mail goes out on", WEEKDAYS, { default: "sunday" }),
     hhmm("weekly_at", "The weekly e-mail goes out at", true),
-    text("postal_address", 200, "Postal address in the weekly e-mail", { ...opt, rules: OPEN_WORDS }),
     int("event_reminder_hours", "Reminder before an event (hours)", { default: 24, rules: { validation: { min: 1, max: 72 } } }),
     hhmm("quiet_from", "Quiet hours from", true),
     hhmm("quiet_to", "Quiet hours to", true),

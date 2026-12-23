@@ -802,19 +802,6 @@
             }
           },
           {
-            "ref": "postal_address",
-            "type": "text",
-            "maxLength": 200,
-            "label": {
-              "en-US": "Postal address in the weekly e-mail",
-              "de-DE": "Postanschrift in der Wochenmail"
-            },
-            "nullable": true,
-            "rules": {
-              "personal": false
-            }
-          },
-          {
             "ref": "event_reminder_hours",
             "type": "int",
             "label": {
@@ -16608,11 +16595,6 @@
                 },
                 {
                   "column": "weekly_at"
-                },
-                {
-                  "column": "postal_address",
-                  "control": "textarea",
-                  "span": 2
                 },
                 {
                   "column": "event_reminder_hours",

@@ -107,14 +107,17 @@ describe.skipIf(why !== null)(`what e-mail says${why === null ? "" : `, skipped:
         const [settings] = await at.rows("settings");
         for (const key of ["free", "trying"] as const) await at.again(who[key]);
         for (const key of ["free", "trying"] as const) expect((await at.edit(who[key], "me", who[key].id, { weekly_ok: true })).status).toBeLessThan(300);
-        await at.set("settings", settings!["id"], { weekly_on: true, weekly_day: "wednesday", weekly_at: "18:00", postal_address: "Quay 1, 24103 Kiel" });
+        await at.set("settings", settings!["id"], { weekly_on: true, weekly_day: "wednesday", weekly_at: "18:00" });
+        // The postal address is Adminium's own setting, and the page says when it is not there.
+        expect((await at.owner.port.weekly())!.lacks).toContain("postal");
+        await at.owner.port.setPostal("Quay 1, 24103 Kiel");
+        const mail = (await at.owner.port.weekly())!;
+        expect([mail.postal, mail.lacks.includes("postal")]).toEqual(["Quay 1, 24103 Kiel", false]);
         const names = new Map([[who.free.id, "free"], [who.trying.id, "trying"]]);
         const queued = async () => (await at.rows("outbox")).filter((m) => m["kind"] === "weekly").map((m) => names.get(String(m["person_id"])) ?? "somebody").sort();
-        const day = at.now();
-        for (let n = 1; n <= 8 && (await queued()).length === 0; n += 1) {
-          await at.later(day + n * 24 * HOUR);
-          await new Promise((r) => setTimeout(r, 5000));
-        }
+        // It is Tuesday evening: the next day a little after six. Adminium looks once a minute.
+        await at.later(Date.parse("2027-01-13T17:02:00Z"));
+        await until(async () => ((await queued()).length >= 2 ? true : undefined), "the weekly e-mail", 150_000, 3000);
         console.info(engine, "weekly:", JSON.stringify((await at.rows("outbox")).filter((m) => m["kind"] === "weekly").map((m) => [m["status"], m["skip_reason"], m["error"]])));
         expect(await queued()).toEqual(["free", "trying"]);
       });

@@ -17,7 +17,7 @@ export const FIELDS: Record<string, FieldRule> = {
   show_likes: { kind: "yes" }, edit_hours: { kind: "number", min: 1, max: 168, needed: true }, quiet_after_days: { kind: "number", min: 7, max: 365, needed: true }, unanswered_after_hours: { kind: "number", min: 1, max: 336, needed: true },
   report_days: { kind: "number", min: 1, max: 30, needed: true }, strikes_months: { kind: "number", min: 1, max: 36, needed: true }, contact_reports: { kind: "email", max: 254 },
   mails_on: { kind: "yes" }, event_reminder_hours: { kind: "number", min: 1, max: 72, needed: true }, quiet_from: { kind: "time" }, quiet_to: { kind: "time" },
-  weekly_on: { kind: "yes" }, weekly_day: { kind: "choice", options: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] }, weekly_at: { kind: "time" }, postal_address: { kind: "text", max: 200 },
+  weekly_on: { kind: "yes" }, weekly_day: { kind: "choice", options: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"] }, weekly_at: { kind: "time" },
   currency: { kind: "currency", max: 3, needed: true }, vat_rate: { kind: "percent", min: 0, max: 50 },
   legal_profile: { kind: "choice", options: ["de", "uk", "us", "other"] }, sells_eu: { kind: "maybe" },
   look: { kind: "choice", options: ["sketchbook", "soft", "editorial"] }, accent: { kind: "text", max: 7 },

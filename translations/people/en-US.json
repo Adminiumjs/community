@@ -348,7 +348,7 @@
   "pe.endWithRefund": "End now with refund",
   "pe.weekly": "The weekly mail",
   "pe.weeklyMissing": "One thing is missing",
-  "pe.weeklyAddress": "A postal address. It stands at the foot of every weekly mail.",
+  "pe.weeklyMissingMany": "Some things are missing",
   "pe.weeklyNext": "Next: {when}",
   "pe.weeklyOff": "It is switched off",
   "pe.weeklyOne": "1 person said yes to it.",

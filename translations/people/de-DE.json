@@ -348,7 +348,7 @@
   "pe.endWithRefund": "Jetzt mit Erstattung beenden",
   "pe.weekly": "Die Wochenmail",
   "pe.weeklyMissing": "Eins fehlt noch",
-  "pe.weeklyAddress": "Eine Postadresse. Sie steht am Ende jeder Wochenmail.",
+  "pe.weeklyMissingMany": "Es fehlt noch etwas",
   "pe.weeklyNext": "Nächste: {when}",
   "pe.weeklyOff": "Sie ist ausgeschaltet",
   "pe.weeklyOne": "1 Person hat zugestimmt.",

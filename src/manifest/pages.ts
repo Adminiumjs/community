@@ -53,7 +53,7 @@ const SPECS: PageSpec[] = [
   page("settings", "Community settings", "setup", "settings", 7, "settings", [
     title("name"), f("tagline"), wide("about"), f("legal_name"), f("address"), f("country"), f("email", "email"), f("phone"), f("currency"), num("vat_rate"), sel("legal_profile"),
     sel("joining"), toggle("free_joining"), num("answers_days"), toggle("show_likes"), num("edit_hours"), num("quiet_after_days"), num("unanswered_after_hours"), num("report_days"), num("strikes_months"), f("contact_reports", "email"),
-    toggle("mails_on"), toggle("weekly_on"), sel("weekly_day"), f("weekly_at"), wide("postal_address"), num("event_reminder_hours"), f("quiet_from"), f("quiet_to"),
+    toggle("mails_on"), toggle("weekly_on"), sel("weekly_day"), f("weekly_at"), num("event_reminder_hours"), f("quiet_from"), f("quiet_to"),
   ]),
 ];
 
