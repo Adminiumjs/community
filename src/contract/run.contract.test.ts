@@ -8,6 +8,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { firstRun } from "../data/core/first-run.ts";
 import { join } from "../data/join/joining.ts";
 import { readShop } from "../data/join/offer.ts";
+import { reasonOf } from "../data/join/paying.ts";
 import { changeOf, firstNoticeDay, forkLevel, levelDraftOf, makeLevel, mayDoNow, movePrices, NEW_LEVEL, priceStep, readLevels, saveLevel, sendNotice, takeOff } from "../data/run/levels.ts";
 import { markRead, moveToLevels, publishRules, readJoining, readRules, saveQuestionRow, saveSettings } from "../data/run/settings.ts";
 import { draftOf, makeSpace, NEW_SPACE, putOnList, readSpaces, saveSpace, setOpen, takeOffList, type SpaceDraft } from "../data/run/spaces.ts";
@@ -182,19 +183,21 @@ describe.skipIf(why !== null)(`running the community${why === null ? "" : `, ski
           const find = async (p: Person) => (await settling()).out.find((o) => o.personId === p.id);
           expect(await find(who.banned)).toMatchObject({ by: "banned", renews: true, level: "Friends", next: 5.5 });
           expect((await settling()).out.some((o) => o.personId === who.paying.id || o.personId === who.paused.id)).toBe(false);
-          // Bought without ever asking to come in: Adminium sells to whoever signs in.
-          const early = await at.account("early", true);
-          await at.buys(early, { id: (await levelNow("Friends")).id });
+          // Whoever never asked to come in is sold nothing. Somebody who pays, and is banned then, is the case.
+          const never = await at.account("never", true);
+          expect(reasonOf(await at.buys(never, { id: (await levelNow("Friends")).id }).catch((error: unknown) => error))).toBe("not-admitted");
+          const early = await at.member("early", { id: (await levelNow("Friends")).id });
+          await at.decide(early, "banned", { money: "keep" });
           const one = await until(() => find(early), "them to be listed", 60_000, 500);
           expect(one).toMatchObject({ renews: true, level: "Friends" });
-          expect(["waiting", "young"]).toContain(one.by);
+          expect(one.by).toBe("banned");
           await settleOut(port, one, await readOut(port, one.membershipId), "stop", "");
           await until(async () => ((await find(early))?.renews === false ? true : undefined), "the renewal to stop", 60_000, 500);
           await settleOut(port, one, null, "leave", "Agreed on the phone.");
           expect(await find(early)).toBeUndefined();
           expect((await at.rows("memberships")).find((m) => String(m["id"]) === one.membershipId)).toMatchObject({ let_run: "ending", let_run_reason: "Agreed on the phone.", let_run_at: expect.anything() });
-          // They start it again: then it is a matter for the owner again.
-          await early.port.memberships.undoCancel((await early.port.memberships.mine()).memberships[0]!.id);
+          // Somebody of the team starts it again: then it is a matter for the owner again.
+          await port.act((await port.money(one.membershipId))!.id, { action: "undo-cancel" });
           await until(async () => ((await find(early))?.renews === true ? true : undefined), "them to be listed again", 60_000, 500);
           await settleOut(port, one, await readOut(port, one.membershipId), "refund", "");
           await until(async () => ((await find(early)) === undefined ? true : undefined), "the end", 60_000, 500);
