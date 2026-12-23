@@ -222,7 +222,7 @@
   "fm.mention": "{name} 在 {space} 提到了你",
   "fm.somebody": "有人",
   "fm.gone": "有人在一篇已不存在的帖子里提到了你。",
-  "fm.many": "{n} 人作了回复",
+  "fm.many": "{n} 条回复给你",
   "fm.each": "逐条显示",
   "fm.seen": "全部标为已读",
   "fm.nothing": "给你的回复会出现在这里。",
