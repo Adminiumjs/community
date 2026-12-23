@@ -115,16 +115,25 @@ export function sampleMemberships({ world, me, offline = false, stops = false, w
     const n = Math.min(longest, Math.max(shortest, periods));
     return { from: noon(from)!, until: noon(plus(from, n, l["period"]))!, periods: n, shortest, longest, left: 1, fee: null, currency: "EUR", movesTerm: false, termEndsAt: null, termEndsAfter: null, quote: `${from}:${String(n)}` };
   };
+  /** Whether the community let them in, as the app asks Adminium to look; null for a stranger. */
+  const admitted = (): boolean | null => {
+    try {
+      return rowsOf("admissions").some((a) => String(a["person_id"]) === me() && a["state"] === "active" && (a["let_in_at"] ?? null) !== null);
+    } catch {
+      return null;
+    }
+  };
   return {
     available: () => {
       if (offline) return Promise.reject(new Error("offline"));
       const shop = rowsOf("levels").filter((l) => yes(l["on_shop"]) && yes(l["active"]));
       return Promise.resolve({
         plans: shop.map((l) => ({ key: String(l["id"]), name: str(l["name"]) ?? "", amount: (num(l["price"]) ?? 0).toFixed(2), currency: "EUR", period: l["period"] as "month", periodCount: num(l["period_count"]) ?? 1, trialDays: num(l["trial_days"]) ?? 0, joiningFee: num(l["joining_fee"])?.toFixed(2) ?? null, minimumPeriods: num(l["minimum_periods"]), maxPeriods: null, maxQuantity: 1, minimumTotal: (num(l["price"]) ?? 0).toFixed(2), reminderDays: 7 })),
-        ways: { provider: way === "provider", trial: false, trialWithCard: way === "provider", link: false, trialCredits: false }, ukRules: false,
+        ways: { provider: way === "provider", trial: false, trialWithCard: way === "provider", link: false, trialCredits: false }, ukRules: false, admitted: admitted(),
       });
     },
     start: ({ plan, legal }) => {
+      if (admitted() !== true) return Promise.reject(new Refused(409, "PUBLIC_MEMBERSHIP_REFUSED", "not let in", { reason: "not-admitted" }));
       const same = mineRows().find((m) => String(m["level_id"]) === plan && m["status"] !== "ended");
       if (same !== undefined && same["status"] !== "pending") return Promise.reject(new Refused(409, "PUBLIC_MEMBERSHIP_REFUSED", "held", { reason: "already-a-member" }));
       const trial = num(level(plan)["trial_days"]) ?? 0;

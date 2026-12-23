@@ -4,7 +4,7 @@
  */
 import type { PublicMembership } from "@adminiumjs/public-client";
 
-import { isIn, readMe } from "../core/community.ts";
+import { readMe } from "../core/community.ts";
 import { Refused, type MemberPort } from "../core/port.ts";
 import { idOf } from "../core/rows.ts";
 import { readMine, stands } from "./membership.ts";
@@ -54,9 +54,9 @@ export function order(port: MemberPort, what: Order): Promise<Ordered> {
 }
 async function place(port: MemberPort, { level, startNow, legalVersion, locale, anyway = false }: Order): Promise<Ordered> {
   const [selling, mine, me, legal, opens] = await Promise.all([port.memberships.available(), readMine(port), readMe(port), port.legal(), port.all("level_spaces")]);
-  // Asked again at the press, whatever the page still shows: nobody pays for what stays shut to them.
-  if (!isIn(me)) return { to: "out" };
-  if (!me!.adult) return { to: "adult" };
+  // Asked again at the press, whatever the page still shows; Adminium's door refuses the same.
+  if (!selling.admitted || me === null) return { to: "out" };
+  if (!me.adult) return { to: "adult" };
   const same = mine.find((m) => m.plan === level.id && stands(m));
   if (same !== undefined) return { to: "have", mine: same };
   const other = mine.find(stands);
