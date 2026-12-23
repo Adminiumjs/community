@@ -2,7 +2,10 @@
 import type { TeamPort } from "../../staff/port.ts";
 import { dayIn, instantIn, mondayOf } from "../../i18n/format.ts";
 import { filesOf, idOf, num, str, yes, type Row } from "../core/rows.ts";
-import { readPeople, rulesOf, type Access, type Someone, type SpaceRules } from "./who.ts";
+import { eq, oneOf } from "../people/ask.ts";
+import { byOf, countOf, CROWD, crowdOf, rowsOf, type Crowd } from "./crowd.ts";
+import { DUE, dueOf } from "./due.ts";
+import { BOUND, rulesOf, type Access, type Someone, type SpaceRules } from "./who.ts";
 
 export type Kind = "talk" | "questions" | "announcements" | "library" | "events" | "members";
 /** The kinds somebody can choose; the members' space is made once, with the community. */
@@ -25,49 +28,60 @@ export interface SpaceLine {
   /** On its list, helpers first. */
   list: Listed[];
 }
-export interface LevelName { id: string; name: string; active: boolean; onShop: boolean; paying: number }
-export interface SpacesNow { spaces: SpaceLine[]; people: Someone[]; levels: LevelName[]; freeJoining: boolean }
+export interface LevelName {
+  id: string;
+  name: string;
+  active: boolean;
+  onShop: boolean;
+  period: string;
+  /** Who has a contract for it: it runs, waits for its first day, or takes a break. */
+  bound: number;
+  /** Told that it gets less, and the day has come: now it may be changed. */
+  told: boolean;
+}
+export interface SpacesNow { spaces: SpaceLine[]; crowd: Crowd; levels: LevelName[]; freeJoining: boolean }
 
+/** Two requests, however many people are in: the first asks and counts, the second names whoever the page may name. */
 export async function readSpaces(port: TeamPort): Promise<SpacesNow> {
-  const monday = instantIn(mondayOf(dayIn(new Date(port.now()).toISOString(), port.zone())), "00:00", port.zone());
-  const [rows, opens, levels, people, lists, posts, settings] = await Promise.all([
-    port.rows("spaces"),
-    port.rows("level_spaces"),
-    port.rows("levels"),
-    readPeople(port),
-    port.rows("space_people"),
-    port.rows("posts", { where: [{ column: "created_at", op: "gte", value: monday }, { column: "state", op: "eq", value: "shown" }] }),
-    port.rows("settings", { most: 1 }),
-  ]);
-  const spaces = rows.map((s): SpaceLine => {
+  const today = dayIn(new Date(port.now()).toISOString(), port.zone());
+  const monday = instantIn(mondayOf(today), "00:00", port.zone());
+  const a = await port.ask({
+    ...CROWD, ...DUE(today),
+    spaces: { table: "spaces" }, opens: { table: "level_spaces" }, levels: { table: "levels" }, settings: { table: "settings", most: 1 },
+    week: { table: "posts", where: [{ column: "created_at", op: "gte", value: monday }, eq("state", "shown")], by: "space_id" },
+    bound: { table: "memberships", where: [oneOf("status", BOUND)], by: "level_id" },
+  });
+  const { crowd, lists } = await crowdOf(port, a);
+  const [opens, week, bound] = [rowsOf(a.opens), byOf(a.week), byOf(a.bound)];
+  const told = new Set(dueOf(port, { notices: rowsOf(a.notices), about: rowsOf(a.about), offers: rowsOf(a.offers) }).filter((n) => n.worse).flatMap((n) => n.levels));
+  const spaces = rowsOf(a.spaces).map((s): SpaceLine => {
     const id = String(s["id"]);
     const list = lists
-      .filter((l) => String(l["space_id"]) === id && (l["left_at"] ?? null) === null)
+      .filter((l) => String(l["space_id"]) === id)
       .flatMap((l): Listed[] => {
-        const person = people.find((p) => p.id === String(l["person_id"]));
+        const person = crowd.known.find((p) => p.id === String(l["person_id"]));
         return person === undefined ? [] : [{ rowId: String(l["id"]), person, helper: l["role"] === "helper" }];
       })
-      .sort((a, b) => Number(b.helper) - Number(a.helper));
+      .sort((x, y) => Number(y.helper) - Number(x.helper));
     return {
       id, list,
       name: str(s["name"]) ?? "", about: str(s["about"]) ?? "", kind: (str(s["kind"]) as Kind | null) ?? "talk",
       picture: filesOf(s["picture"])[0]?.id ?? null, position: num(s["position"]) ?? 0, onShop: yes(s["on_shop"]), reminder: num(s["reminder_hours"]),
-      rules: rulesOf(s, opens), week: posts.filter((p) => String(p["space_id"]) === id).length,
+      rules: rulesOf(s, opens), week: week.get(id) ?? 0,
     };
   });
   return {
-    spaces: spaces.sort((a, b) => a.position - b.position || Number(a.id) - Number(b.id)),
-    people,
-    levels: levels.map((l) => ({ id: String(l["id"]), name: str(l["name"]) ?? "", active: yes(l["active"]), onShop: yes(l["on_shop"]), paying: people.filter((p) => p.levels.includes(String(l["id"]))).length })),
-    freeJoining: yes(settings[0]?.["free_joining"]),
+    crowd,
+    spaces: spaces.sort((x, y) => x.position - y.position || Number(x.id) - Number(y.id)),
+    levels: rowsOf(a.levels).map((l) => ({ id: String(l["id"]), name: str(l["name"]) ?? "", active: yes(l["active"]), onShop: yes(l["on_shop"]), period: str(l["period"]) ?? "month", bound: bound.get(String(l["id"])) ?? 0, told: told.has(String(l["id"])) })),
+    freeJoining: yes(rowsOf(a.settings)[0]?.["free_joining"]),
   };
 }
 /** What stands in a space, whoever may see it. */
 export async function readInside(port: TeamPort, id: string): Promise<{ posts: number; events: number; things: number }> {
-  const where = [{ column: "space_id", op: "eq" as const, value: id }];
-  const shown = { column: "state", op: "eq" as const, value: "shown" };
-  const [posts, events, things] = await Promise.all([port.rows("posts", { where: [...where, shown] }), port.rows("events", { where }), port.rows("library_items", { where })]);
-  return { posts: posts.length, events: events.filter((e) => e["state"] === "published").length, things: things.length };
+  const here = eq("space_id", id);
+  const a = await port.ask({ posts: { table: "posts", where: [here, eq("state", "shown")], count: true }, events: { table: "events", where: [here, eq("state", "published")], count: true }, things: { table: "library_items", where: [here], count: true } });
+  return { posts: countOf(a.posts), events: countOf(a.events), things: countOf(a.things) };
 }
 
 export interface SpaceDraft {

@@ -42,6 +42,8 @@
 .com .rn-step.yellow + .rn-step { border-top: none; }
 .com .rn-step h3 { font-size: 29px; letter-spacing: -.02em; }
 .com .rn-step.yellow h3 { font-size: 38px; }
+.com .rn-step.yellow a.btn { color: var(--fg); }
+.com .rn-step.yellow a.btn-i { color: var(--accent-2); }
 .com .rn-no { font: 700 72px/.9 var(--font-heading); letter-spacing: -.04em; width: 80px; flex-shrink: 0; }
 .com .rn-no.small { font-size: 26px; width: 34px; line-height: 1.1; }
 .com .rn-sell { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; }

@@ -61,6 +61,13 @@ function List({ now }: { now: Now }) {
   };
   return (
     <ul className="rn-parts">
+      <li>
+        <Go className="plain" href={teamHref("start")} onGo={() => goTeam("start")}>
+          <Icon name="check" size={24} style={{ marginTop: 3 }} />
+          <span className="grow"><span className="rn-name" style={{ display: "block" }}>{t("rn.startList")}</span><span className="mu">{t("rn.startListSub")}</span></span>
+          <Icon name="arrow-right" />
+        </Go>
+      </li>
       {PARTS.map((p) => (
         <li key={p}>
           <Go className="plain" href={teamHref("settings", p)} onGo={() => goTeam("settings", p)}>

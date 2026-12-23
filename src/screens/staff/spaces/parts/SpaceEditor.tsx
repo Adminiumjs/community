@@ -8,21 +8,22 @@ import { teamHref } from "../../../../app/address.ts";
 import { Sheet } from "../../../../components/Sheet.tsx";
 import { Note } from "../../../../components/States.tsx";
 import { Btn, Check, Go, Radio, SelectField, Switch, TextField } from "../../../../components/ui.tsx";
-import { mayDoNow, type LevelsNow } from "../../../../data/run/levels.ts";
+import { whoMoves, whoSees, type Moved } from "../../../../data/run/crowd.ts";
 import { draftOf, KINDS, levelMoves, makeSpace, moveSpace, NEW_SPACE, putOnList, readInside, rulesWith, sameSpace, saveSpace, setOpen, spaceProblem, takeOffList, type Kind, type Listed, type SpaceDraft, type SpaceLine, type SpacesNow } from "../../../../data/run/spaces.ts";
-import { firstName, mayAnswer, mayPost, onList, sees, whoMoves, whoSees, type Someone } from "../../../../data/run/who.ts";
+import { firstName, mayAnswer, mayPost, sees, type Someone } from "../../../../data/run/who.ts";
 import { useI18n } from "../../../../i18n/index.tsx";
 import { Face } from "../../../../staff/Face.tsx";
 import type { TeamPort } from "../../../../staff/port.ts";
 import { goTeam, tell } from "../../../../staff/state.ts";
-import { Ask, PickPerson, PictureField, Read, useNames, usePeople, useSave } from "../../settings/parts/shared.tsx";
+import { Ask, PickPerson, PictureField, Read, useCounted, useNames, usePeople, useSave } from "../../settings/parts/shared.tsx";
 
 /** More places than people fill: said from this many on. */
 const MANY_SPACES = 7;
 
-export function SpaceEditor({ port, now, levels, line }: { port: TeamPort; now: SpacesNow; levels: LevelsNow; line: SpaceLine | null }) {
+export function SpaceEditor({ port, now, line }: { port: TeamPort; now: SpacesNow; line: SpaceLine | null }) {
   const { t } = useI18n();
   const people = usePeople();
+  const counted = useCounted();
   const names = useNames();
   const radios = useId();
   const [draft, setDraft] = useState<SpaceDraft>(line === null ? NEW_SPACE : draftOf(line));
@@ -36,17 +37,18 @@ export function SpaceEditor({ port, now, levels, line }: { port: TeamPort; now: 
   const open = line?.rules.open ?? false;
   const before = line?.rules ?? null;
   const after = rulesWith(draft, line?.id ?? null, true);
-  const seen = whoSees(now.people, after);
-  const moves = before === null || !open ? { gain: [], lose: [] } : whoMoves(now.people, before, { ...after, open });
+  const seen = whoSees(now.crowd, after);
+  const moves = before === null || !open ? { gain: NOBODY, lose: NOBODY } : whoMoves(now.crowd, before, { ...after, open });
   const problem = tried ? spaceProblem(draft) : null;
   const { add, drop } = levelMoves(line?.rules.levels ?? [], draft);
   /** Levels somebody pays for that would no longer open it. Everybody sees a space that is open to all, so there nothing is lost. */
-  const sold = draft.access === "all" ? [] : levels.levels.filter((l) => drop.includes(l.id) && l.members.length > 0 && !mayDoNow(levels, l.id));
+  const sold = draft.access === "all" ? [] : now.levels.filter((l) => drop.includes(l.id) && l.bound > 0 && !l.told);
   const choices = now.levels.filter((l) => l.active || draft.levels.includes(l.id));
-  const paid = levels.levels.filter((l) => line !== null && line.rules.levels.includes(l.id) && l.members.length > 0);
+  const paid = now.levels.filter((l) => line !== null && line.rules.levels.includes(l.id) && l.bound > 0);
   const listed = line?.list ?? [];
-  const name = (p: Someone) => (p.name === null ? t("rn.noName") : firstName(p.name));
-  const some = (list: readonly Someone[]) => (list.length <= 4 ? names(list.map(name)) : t("rn.namesMore", { names: list.slice(0, 3).map(name).join(", "), n: list.length - 3 }));
+  const name = (p: Pick<Someone, "name">) => (p.name === null ? t("rn.noName") : firstName(p.name));
+  /** Up to four by name; of more, three and how many others. Whoever is only counted is one of the others. */
+  const some = ({ n, some: list }: Moved) => (n <= 4 && list.length === n ? names(list.map(name)) : list.length === 0 ? people(n) : t("rn.namesMore", { names: list.slice(0, 3).map(name).join(", "), n: n - Math.min(3, list.length) }));
   const pickLevel = (id: string, on: boolean) => put({ levels: on ? [...draft.levels, id] : draft.levels.filter((l) => l !== id) });
   const pickKind = (kind: Kind) => put({ kind, ...(kind === "talk" || kind === "questions" ? { posts: true } : { posts: false }) });
 
@@ -70,16 +72,16 @@ export function SpaceEditor({ port, now, levels, line }: { port: TeamPort; now: 
   const press = (opens: boolean) => {
     setTried(true);
     if (spaceProblem(draft) !== null || sold.length > 0) return;
-    if (open && moves.gain.length + moves.lose.length > 0) setSheet("save");
+    if (open && moves.gain.n + moves.lose.n > 0) setSheet("save");
     else store(opens);
   };
 
   const writes = members ? null : !draft.posts && !draft.answers ? t("rn.theyRead") : draft.posts && draft.answers ? t("rn.theyWrite") : draft.posts ? t("rn.theyPost") : t("rn.theyAnswer");
-  const paused = seen.see.filter((p) => p.state === "paused").length;
+  const { paused, example } = seen;
   const answer = (
     <section className="yellow rn-who col" style={{ gap: 6 }} aria-live="polite" aria-label={t("rn.whoSees")}>
-      <h3>{(draft.access === "invited" && line === null) || now.people.length === 0 ? t("rn.nobodyYet") : `${people(seen.see.length)}.`}</h3>
-      {draft.access === "invited" && line === null ? <p>{t("rn.inviteAfter")}</p> : seen.not.length > 0 ? <p>{t("rn.forExample", { name: name(seen.not[0]!) })}</p> : <p>{t(now.people.length === 0 ? "rn.nobodyJoined" : "rn.everybodyWhoJoined")}</p>}
+      <h3>{(draft.access === "invited" && line === null) || now.crowd.n === 0 ? t("rn.nobodyYet") : `${people(seen.see)}.`}</h3>
+      {draft.access === "invited" && line === null ? <p>{t("rn.inviteAfter")}</p> : example !== null ? <p>{t("rn.forExample", { name: name(example) })}</p> : seen.not > 0 ? <p>{t(seen.not === 1 ? "rn.oneCannot" : "rn.othersCannot", { n: seen.not })}</p> : <p>{t(now.crowd.n === 0 ? "rn.nobodyJoined" : "rn.everybodyWhoJoined")}</p>}
       {writes === null ? null : <p>{writes}</p>}
       {paused > 0 ? <p>{t(paused === 1 ? "rn.onePaused" : "rn.somePaused", { n: paused })}</p> : null}
       {line !== null && !open ? <p className="b">{t("rn.onceOpen")}</p> : null}
@@ -92,7 +94,7 @@ export function SpaceEditor({ port, now, levels, line }: { port: TeamPort; now: 
         <h2 style={{ fontSize: 32 }}>{line?.name ?? t("rn.aNewSpace")}</h2>
         {line === null || !open || members || line.kind === "library" || line.kind === "events" ? null : <Go href={teamHref("write", line.id)} onGo={() => goTeam("write", line.id)} className="b">{t("rn.writeHere")}</Go>}
       </div>
-      {line === null && now.spaces.filter((s) => s.rules.open && s.kind !== "members").length >= MANY_SPACES ? <Note title={t("rn.manySpaces", { n: now.spaces.filter((s) => s.rules.open && s.kind !== "members").length, people: people(now.people.length) })}>{t("rn.manySpacesSub")}</Note> : null}
+      {line === null && now.spaces.filter((s) => s.rules.open && s.kind !== "members").length >= MANY_SPACES ? <Note title={t("rn.manySpaces", { n: now.spaces.filter((s) => s.rules.open && s.kind !== "members").length, people: people(now.crowd.n) })}>{t("rn.manySpacesSub")}</Note> : null}
       <div className="rn-pair" style={members ? { gridTemplateColumns: "1fr" } : undefined}>
         <TextField label={t("rn.name")} maxLength={60} value={draft.name} error={problem === "name" ? t("rn.errName") : null} onChange={(e) => put({ name: e.target.value })} />
         {members ? null : <SelectField label={t("rn.kind")} value={draft.kind} onPick={(v) => pickKind(v as Kind)} options={KINDS.map((k) => ({ value: k, label: t(`rn.kind.${k as Exclude<Kind, "members">}`) }))} hint={t(`rn.kindSub.${draft.kind as Exclude<Kind, "members">}`)} />}
@@ -109,7 +111,7 @@ export function SpaceEditor({ port, now, levels, line }: { port: TeamPort; now: 
             <Radio name={`${radios}-see`} checked={draft.access === "levels"} disabled={(!mayLevels && draft.access !== "levels") || choices.length === 0} onChange={() => put({ access: "levels", levels: draft.levels.length > 0 ? draft.levels : (line?.rules.levels ?? choices.map((l) => l.id)) })} label={draft.access === "levels" && draft.levels.length > 0 ? t("rn.peopleOn", { levels: names([...new Set(choices.filter((l) => draft.levels.includes(l.id)).map((l) => l.name))], true) }) : t("rn.peopleOnLevel")} />
             {draft.access === "levels" ? (
               <div style={{ paddingInlineStart: 36 }}>
-                {choices.map((l) => <Check key={l.id} checked={draft.levels.includes(l.id)} disabled={!mayLevels} onChange={(on) => pickLevel(l.id, on)} label={levels.levels.some((x) => x.id === l.id && x.period === "year") ? t("rn.byTheYear", { name: l.name }) : l.onShop ? l.name : t("rn.notOnSale", { name: l.name })} />)}
+                {choices.map((l) => <Check key={l.id} checked={draft.levels.includes(l.id)} disabled={!mayLevels} onChange={(on) => pickLevel(l.id, on)} label={l.period === "year" ? t("rn.byTheYear", { name: l.name }) : l.onShop ? l.name : t("rn.notOnSale", { name: l.name })} />)}
                 {problem === "levels" ? <p className="s b danger" role="alert">{t("rn.errLevels")}</p> : null}
               </div>
             ) : null}
@@ -118,7 +120,7 @@ export function SpaceEditor({ port, now, levels, line }: { port: TeamPort; now: 
             {!mayLevels ? <p className="s mu">{t("rn.ownerLevels")}</p> : null}
           </fieldset>
           {sold.length > 0 ? (
-            <Note tone="warn" icon="scale" title={t("rn.soldTitle", { people: people(sold.reduce((n, l) => n + l.members.length, 0)), levels: names(sold.map((l) => l.name), true) })} action={<Btn onClick={() => goTeam("level", sold[0]!.id)}>{t("rn.toLevel", { name: sold[0]!.name })}</Btn>}>{t("rn.soldSub")}</Note>
+            <Note tone="warn" icon="scale" title={counted(sold.reduce((n, l) => n + l.bound, 0), "rn.soldTitle", { levels: names(sold.map((l) => l.name), true) })} action={<Btn onClick={() => goTeam("level", sold[0]!.id)}>{t("rn.toLevel", { name: sold[0]!.name })}</Btn>}>{t("rn.soldSub")}</Note>
           ) : null}
         </>
       )}
@@ -170,7 +172,7 @@ export function SpaceEditor({ port, now, levels, line }: { port: TeamPort; now: 
           <>
             {open ? null : <Btn kind="primary" busy={save.busy} onClick={() => press(true)}>{t("rn.openSpace")}</Btn>}
             <Btn kind={open ? "primary" : "plain"} busy={save.busy} disabled={sameSpace(line, draft)} onClick={() => press(open)}>{t("rn.save")}</Btn>
-            <Btn onClick={() => setSheet("preview")}>{seen.not[0] === undefined ? t("rn.preview") : t("rn.previewAs", { name: name(seen.not[0]) })}</Btn>
+            <Btn onClick={() => setSheet("preview")}>{example === null ? t("rn.preview") : t("rn.previewAs", { name: name(example) })}</Btn>
             <span className="grow" />
             {open && !members ? <Btn kind="quiet" className="danger" onClick={() => setSheet("close")}>{t("rn.closeSpace")}</Btn> : null}
           </>
@@ -182,8 +184,8 @@ export function SpaceEditor({ port, now, levels, line }: { port: TeamPort; now: 
           <Read read={() => readInside(port, line.id)}>
             {(inside) => (
               <>
-                {moves.gain.length > 0 ? <p>{t(inside.posts === 0 ? "rn.gainEmpty" : inside.posts === 1 ? "rn.gainOne" : "rn.gain", { people: people(moves.gain.length), names: some(moves.gain), n: inside.posts })}</p> : null}
-                {moves.lose.length > 0 ? <p>{t("rn.lose", { people: people(moves.lose.length), names: some(moves.lose) })}</p> : null}
+                {moves.gain.n > 0 ? <p>{counted(moves.gain.n, inside.posts === 0 ? "rn.gainEmpty" : inside.posts === 1 ? "rn.gainOne" : "rn.gain", { names: some(moves.gain), n: inside.posts })}</p> : null}
+                {moves.lose.n > 0 ? <p>{counted(moves.lose.n, "rn.lose", { names: some(moves.lose) })}</p> : null}
                 {drop.length > 0 && draft.access === "all" && paid.length > 0 ? <p>{t("rn.nowFree", { levels: names(paid.map((l) => l.name)) })}</p> : null}
                 {add.length > 0 ? <p>{t("rn.levelsOpen", { levels: names(now.levels.filter((l) => add.includes(l.id)).map((l) => l.name)) })}</p> : null}
               </>
@@ -198,7 +200,7 @@ export function SpaceEditor({ port, now, levels, line }: { port: TeamPort; now: 
               <>
                 <p>{t(inside.posts + inside.things === 0 ? "rn.closeEmpty" : inside.things === 0 ? (inside.posts === 1 ? "rn.closeOnePost" : "rn.closePosts") : "rn.closeThings", { n: inside.posts, things: inside.things })}</p>
                 {inside.events > 0 ? <p>{t(inside.events === 1 ? "rn.closeOneEvent" : "rn.closeEvents", { n: inside.events })}</p> : null}
-                {paid.length > 0 ? <Note tone="warn" icon="scale">{t("rn.closePaid", { people: people(paid.reduce((n, l) => n + l.members.length, 0)), levels: names(paid.map((l) => l.name), true) })}</Note> : null}
+                {paid.length > 0 ? <Note tone="warn" icon="scale">{counted(paid.reduce((n, l) => n + l.bound, 0), "rn.closePaid", { levels: names(paid.map((l) => l.name), true) })}</Note> : null}
               </>
             )}
           </Read>
@@ -208,15 +210,16 @@ export function SpaceEditor({ port, now, levels, line }: { port: TeamPort; now: 
         <Sheet title={t(sheet === "helper" ? "rn.nameHelper" : "rn.inviteSomebody")} onClose={() => setSheet(null)}>
           <p>{t(sheet === "helper" ? "rn.helperSub" : "rn.inviteSub", { name: line.name })}</p>
           {save.failed}
-          <PickPerson port={port} people={now.people.filter((p) => (sheet === "helper" ? p.state === "in" && !listed.some((l) => l.helper && l.person.id === p.id) : !onList(p, line.rules)))} onPick={(p) => void save.run(() => putOnList(port, line.id, p.id, sheet === "helper" ? "helper" : "member"), () => { setSheet(null); tell(t(sheet === "helper" ? "rn.isHelper" : "rn.isInvited", { name: name(p) })); })} />
+          <PickPerson port={port} skip={(id) => listed.some((l) => l.person.id === id && (sheet !== "helper" || l.helper)) || (sheet === "helper" && now.crowd.known.some((p) => p.id === id && p.state === "paused"))} onPick={(p) => void save.run(() => putOnList(port, line.id, p.id, sheet === "helper" ? "helper" : "member"), () => { setSheet(null); tell(t(sheet === "helper" ? "rn.isHelper" : "rn.isInvited", { name: name(p) })); })} />
         </Sheet>
       ) : null}
       {typeof sheet === "object" && sheet !== null && line !== null ? <Off port={port} line={line} off={sheet.off} name={name(sheet.off.person)} onClose={() => setSheet(null)} /> : null}
-      {sheet === "preview" ? <Preview now={now} line={line} draft={draft} first={seen.not[0] ?? now.people[0] ?? null} onClose={() => setSheet(null)} /> : null}
+      {sheet === "preview" ? <Preview now={now} line={line} draft={draft} first={example ?? now.crowd.known[0] ?? null} onClose={() => setSheet(null)} /> : null}
     </section>
   );
 }
 
+const NOBODY: Moved = { n: 0, some: [] };
 const Section = ({ title, children }: { title: ReactNode; children: ReactNode }) => (
   <div className="col" style={{ gap: 8 }}>
     <h3 className="b" style={{ fontSize: 16, fontFamily: "var(--font-text)", letterSpacing: 0 }}>{title}</h3>
@@ -263,14 +266,14 @@ function Off({ port, line, off, name, onClose }: { port: TeamPort; line: SpaceLi
 function Preview({ now, line, draft, first, onClose }: { now: SpacesNow; line: SpaceLine | null; draft: SpaceDraft; first: Someone | null; onClose: () => void }) {
   const { t } = useI18n();
   const [who, setWho] = useState(first?.id ?? "");
-  const person = now.people.find((p) => p.id === who) ?? null;
+  const person = now.crowd.known.find((p) => p.id === who) ?? null;
   return (
     <Sheet title={t("rn.previewTitle")} onClose={onClose}>
       {person === null ? (
         <p>{t("rn.previewNobody")}</p>
       ) : (
         <>
-          <SelectField label={t("rn.previewWho")} value={who} onPick={setWho} options={now.people.map((p) => ({ value: p.id, label: p.name ?? t("rn.noName") }))} />
+          <SelectField label={t("rn.previewWho")} value={who} onPick={setWho} options={now.crowd.known.map((p) => ({ value: p.id, label: p.name ?? t("rn.noName") }))} />
           <ul>
             {now.spaces.map((s) => {
               const rules = s.id === line?.id && s.kind !== "members" ? rulesWith(draft, s.id, s.rules.open) : s.rules;

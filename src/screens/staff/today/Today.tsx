@@ -2,15 +2,17 @@
  * What waits for somebody of the team, and nothing else: to decide, money to settle, somebody new to greet, questions without an
  * answer, people at the door. No figure here says who is better than whom. Each part is read by itself, and fails by itself.
  */
-import { lazy, Suspense, useState, type ReactNode } from "react";
+import { Suspense, useState, type ReactNode } from "react";
 
 import type { TeamScreenProps } from "../../../app/screens.ts";
+import { Caught } from "../../../app/Caught.tsx";
+import { piece } from "../../../lib/pieces.tsx";
 import { teamHref } from "../../../app/address.ts";
 import { ANSWERS } from "../../../app/features.ts";
 import { Loading, Offline } from "../../../components/States.tsx";
 import { Btn, Go, Icon } from "../../../components/ui.tsx";
-import { myCard, readStart, tonightLeft, type Card } from "../../../data/run/start.ts";
-import { allFailed, nothingWaits, readToday, type Asking, type Decide, type Part, type Settle, type TodayNow, type Waiting, type Week } from "../../../data/run/today.ts";
+import type { Card } from "../../../data/run/start.ts";
+import { allFailed, nothingWaits, readOwners, readToday, type Asking, type Decide, type Out, type Part, type Settle, type TodayNow, type Waiting, type Week } from "../../../data/run/today.ts";
 import { firstName } from "../../../data/run/who.ts";
 import { weekdayText } from "../../../i18n/format.ts";
 import type { MessageKey } from "../../../i18n/en.ts";
@@ -23,41 +25,39 @@ import { goTeam, useTeam } from "../../../staff/state.ts";
 import { useAsync } from "../../../state/useAsync.ts";
 import { CardSheet } from "../settings/parts/CardSheet.tsx";
 import { TeamPicture } from "../settings/parts/shared.tsx";
-import { SampleBand } from "../start/Start.tsx";
-import { AnswerForm, PostSheet, WithdrawalSheet } from "./parts/sheets.tsx";
+import { SampleBand } from "../start/parts/SampleBand.tsx";
+import { AnswerForm, OutSheet, PostSheet, WithdrawalSheet } from "./parts/sheets.tsx";
 
-const Start = lazy(() => import("../start/Start.tsx"));
+const StartList = piece(async () => ({ default: (await import("../start/Start.tsx")).StartList }));
 /** From this many on, the oldest come first and the rest is counted by space. */
 const BUSY = 13;
 const TEN = 10;
 
-/** What only the owner's Today has: whether anybody ever knocked, how much of the start list is open, whether the sample is in. */
-async function readOwners(port: TeamPort): Promise<{ nobody: boolean; left: number; sample: boolean } | null> {
-  if (!port.me().can("settings", "update")) return null;
-  const [start, anybody, sample] = await Promise.all([readStart(port), port.rows("admissions", { most: 1 }), port.sample()]);
-  return { nobody: anybody.length === 0, left: tonightLeft(start), sample: sample.loaded };
-}
-
-export default function Today({ port, rest }: TeamScreenProps) {
+export default function Today({ port }: TeamScreenProps) {
   const { locale } = useI18n();
   const f = useFormat();
   const version = useTeam((s) => s.version);
-  const held = useAsync(() => Promise.all([readToday(port), readOwners(port).catch(() => null), myCard(port).catch(() => null)]), [version]);
+  // A save here moves what waits, not how far the start list is: that is asked once for each visit, and when the sample goes.
+  // While nobody ever knocked, the start list is the page: then it is what a save moves.
+  const [round, setRound] = useState(0);
+  const [nobody, setNobody] = useState(false);
+  const first = useAsync(async () => { const read = await readOwners(port).catch(() => null); setNobody(read?.nobody === true); return read; }, [round, nobody ? version : 0]);
+  const held = useAsync(() => readToday(port), [version]);
   const today = f.dayOf(new Date(port.now()).toISOString());
   const noon = new Date(`${today}T12:00:00Z`);
   // English as everywhere here: the day before the month, whatever kind of English.
   const title = locale.startsWith("en") ? `${weekdayText(locale, today, "long")}, ${new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }).format(noon)}` : new Intl.DateTimeFormat(`${locale}-u-nu-latn`, { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(noon);
-  if (held.status !== "ready") return <Page title={title}>{held.status === "error" ? <Offline onRetry={held.reload} /> : <Loading />}</Page>;
-  const [now, owners, card] = held.value;
+  if (held.status !== "ready" || first.status !== "ready") return <Page title={title}>{held.status === "error" ? <Offline onRetry={held.reload} /> : <Loading />}</Page>;
+  const [now, owners] = [held.value, first.value];
   if (allFailed(now)) return <Page title={title}><Offline onRetry={held.reload} /></Page>;
   // The first evening: nobody ever knocked, and nothing waits. The start list is what there is to do today.
-  if (owners?.nobody === true && nothingWaits(now)) return <Suspense fallback={<Page title={title}><Loading /></Page>}><Start port={port} rest={rest} /></Suspense>;
+  if (owners?.nobody === true && nothingWaits(now)) return <Caught at="start" page={(said) => <Page title={title}>{said}</Page>}><Suspense fallback={<Page title={title}><Loading /></Page>}><StartList port={port} now={owners.start} sample={owners.sample} /></Suspense></Caught>;
   return (
     <>
       <Police now={now} today={today} />
-      {owners?.sample === true ? <SampleBand port={port} /> : null}
+      {owners?.sample === true ? <SampleBand port={port} onGone={() => setRound(round + 1)} /> : null}
       <Page title={title}>
-        <Board port={port} now={now} card={card} again={held.reload} left={owners?.left ?? 0} />
+        <Board port={port} now={now} card={now.card} again={held.reload} left={owners?.left ?? 0} />
       </Page>
     </>
   );
@@ -67,8 +67,10 @@ function Board({ port, now, card, again, left }: { port: TeamPort; now: TodayNow
   const { t } = useI18n();
   const [open, setOpen] = useState<string | null>(null);
   const [cardOpen, setCardOpen] = useState(false);
-  const waiting = now.waiting.ok ? now.waiting.value : [];
-  const hello = waiting.length < BUSY ? (waiting.find((w) => w.first) ?? null) : null;
+  const waiting = now.waiting.ok ? now.waiting.value.list : [];
+  const waits = now.waiting.ok ? now.waiting.value.n : 0;
+  // Nobody is greeted who has no name here any more: they deleted their account.
+  const hello = waits < BUSY ? (waiting.find((w) => w.first && w.by !== null) ?? null) : null;
   const others = waiting.filter((w) => w !== hello);
   const fail = <Fail onRetry={again} />;
   const quiet = nothingWaits(now);
@@ -83,12 +85,12 @@ function Board({ port, now, card, again, left }: { port: TeamPort; now: TodayNow
           </section>
         ) : null}
         <OnPart part={now.decide} title={t("rn.decide")} fail={fail}>{(d) => <DecideBlock d={d} />}</OnPart>
-        <OnPart part={now.settle} title={t("rn.settle")} fail={fail}>{(s) => <SettleBlock port={port} s={s} />}</OnPart>
+        <OnPart part={now.settle} title={t("rn.settle")} fail={fail}>{(s) => <SettleBlock port={port} s={s} late={now.late} />}</OnPart>
         {hello !== null ? <Hello port={port} post={hello} card={card} onOpen={() => setOpen(hello.id)} /> : null}
-        <OnPart part={now.waiting} title={t("rn.waiting")} fail={fail}>{() => (others.length === 0 ? null : others.length + (hello === null ? 0 : 1) >= BUSY ? <Busy list={others} onOpen={setOpen} port={port} /> : <Block title={t("rn.waiting")} n={others.length}><ul>{others.map((w) => <WaitingRow key={w.id} port={port} post={w} onOpen={() => setOpen(w.id)} />)}</ul></Block>)}</OnPart>
+        <OnPart part={now.waiting} title={t("rn.waiting")} fail={fail}>{() => (others.length === 0 ? null : waits >= BUSY ? <Busy n={waits} list={others} onOpen={setOpen} port={port} /> : <Block title={t("rn.waiting")} n={others.length}><ul>{others.map((w) => <WaitingRow key={w.id} port={port} post={w} onOpen={() => setOpen(w.id)} />)}</ul></Block>)}</OnPart>
       </div>
       <aside className="rn-aside">
-        <OnPart part={now.asking} title={t("rn.wantToJoin")} fail={fail}>{(list) => (list.length === 0 ? null : <AskingBlock port={port} list={list} />)}</OnPart>
+        <OnPart part={now.asking} title={t("rn.wantToJoin")} fail={fail}>{({ n, list }) => (n === 0 ? null : <AskingBlock port={port} n={n} list={list} />)}</OnPart>
         <OnPart part={now.messages} title={t("team.messages")} fail={fail}>
           {(n) => (n === 0 ? null : <Block title={t("team.messages")} n={n}><div className="rn-line row between" style={{ paddingBottom: 0 }}><p className="mu">{t(n === 1 ? "rn.oneMessage" : "rn.someMessages")}</p><Go className="btn" href={teamHref("messages")} onGo={() => goTeam("messages")}>{t("rn.readThem")}</Go></div></Block>)}
         </OnPart>
@@ -176,23 +178,38 @@ function Unused({ port, id }: { port: TeamPort; id: string }) {
   const sum = held.status === "ready" ? (held.value?.unused ?? null) : null;
   return <>{sum === null ? t("rn.unusedOpen") : t("rn.unusedSum", { sum: f.money(sum) })}</>;
 }
-function SettleBlock({ port, s }: { port: TeamPort; s: Settle }) {
+/** Who is not in and has a level all the same, and what Adminium does with their money if nobody does anything. */
+const OUT: Record<Out["by"], MessageKey> = { banned: "rn.outBanned", refused: "rn.outRefused", waiting: "rn.outWaiting", young: "rn.outYoung", left: "rn.outLeft" };
+function useOut() {
+  const { t } = useI18n();
+  const f = useFormat();
+  return (o: Out): string =>
+    o.renews ? (o.next === null || o.nextOn === null ? t("rn.outRenewsSoon", { sum: f.money(o.next ?? 0) }) : t("rn.outRenews", { sum: f.money(o.next), day: f.day(o.nextOn) })) : o.until === null ? t("rn.outEndsSoon") : t("rn.outEnds", { day: f.day(o.until) });
+}
+function SettleBlock({ port, s, late }: { port: TeamPort; s: Settle; late: number }) {
+  const [out, setOut] = useState<Pick<Out, "membershipId" | "level" | "name" | "until" | "renews"> | null>(null);
+  const says = useOut();
   const { t } = useI18n();
   const f = useFormat();
   const [notice, setNotice] = useState<Settle["withdrawals"][number] | null>(null);
   const mine = port.me().can("settings", "update");
   if (Object.values(s).every((l) => l.length === 0)) return null;
   const name = (n: string | null) => n ?? t("rn.noName");
+  const by = (o: NonNullable<typeof out>) => (mine ? <Btn onClick={() => setOut(o)}>{t("rn.settleIt")}</Btn> : <p className="mu b">{t("rn.ownerSettles")}</p>);
   const member = (id: string | null, label: MessageKey) => (!mine ? <p className="mu b">{t("rn.ownerSettles")}</p> : id === null ? <span /> : <Go className="btn" href={teamHref("member", id)} onGo={() => goTeam("member", id)}>{t(label)}</Go>);
   return (
     <Block title={t("rn.settle")}>
       <ul>
         {s.withdrawals.map((w) => <Line key={w.id} title={t("rn.withdrew", { name: w.name })} sub={t("rn.withdrewSub", { when: f.when(w.at) })} act={mine ? <Btn onClick={() => setNotice(w)}>{t("rn.look")}</Btn> : <p className="mu b">{t("rn.ownerSettles")}</p>} />)}
         {s.serious.map((x, i) => <Line key={`s${String(i)}`} title={t("rn.serious", { name: name(x.name) })} sub={t("rn.seriousSub", { day: f.day(x.at) })} act={member(x.personId, "rn.look")} />)}
+        {s.withdrew.map((w) => <Line key={w.membershipId} title={t("rn.outWithdrew", { name: name(w.name), level: w.level })} sub={t("rn.outWithdrewSub", { day: f.day(w.at) })} act={by({ ...w, until: null, renews: false })} />)}
+        {s.out.map((o) => <Line key={o.membershipId} title={t(OUT[o.by], { name: name(o.name), level: o.level })} sub={says(o)} act={o.decisionId !== null ? member(o.personId, "rn.settleIt") : by(o)} />)}
         {s.bans.map((b) => <Line key={b.decisionId} title={t(f.dayOf(b.at) === f.dayOf(new Date(port.now()).toISOString()) ? "rn.bannedToday" : "rn.banned", { name: name(b.name), day: f.day(b.at) })} sub={mine && b.membershipId !== null ? <Unused port={port} id={b.membershipId} /> : t("rn.unusedOpen")} act={member(b.personId, "rn.settleIt")} />)}
         {s.late.map((l) => <Line key={l.personId} title={t("rn.late", { name: name(l.name), level: l.level })} sub={t("rn.lateSub")} act={member(l.personId, "rn.look")} />)}
+        {late > s.late.length ? <Line title={t(late - s.late.length === 1 ? "rn.moreLateOne" : "rn.moreLate", { n: late - s.late.length })} act={<Go className="btn" href={teamHref("members")} onGo={() => goTeam("members")}>{t("rn.seeWho")}</Go>} /> : null}
         {s.due.map((n) => <Line key={n.id} title={t("rn.isDue", { title: n.title })} sub={t("rn.isDueSub", { day: f.day(n.from) })} act={<Btn onClick={() => (n.levels[0] === undefined ? goTeam("levels") : goTeam("level", n.levels[0]))}>{t("rn.makeChange")}</Btn>} />)}
       </ul>
+      {out === null ? null : <OutSheet port={port} out={out} name={name(out.name)} onClose={() => setOut(null)} />}
       {notice === null ? null : <WithdrawalSheet port={port} notice={notice} onClose={() => setNotice(null)} />}
     </Block>
   );
@@ -231,14 +248,14 @@ function WaitingRow({ port, post, onOpen }: { port: TeamPort; post: Waiting; onO
     </li>
   );
 }
-function Busy({ port, list, onOpen }: { port: TeamPort; list: readonly Waiting[]; onOpen: (id: string) => void }) {
+function Busy({ port, n, list, onOpen }: { port: TeamPort; n: number; list: readonly Waiting[]; onOpen: (id: string) => void }) {
   const { t } = useI18n();
   const [ten, setTen] = useState(false);
   const spaces = [...new Set(list.map((w) => w.spaceId))].map((id) => ({ id, name: list.find((w) => w.spaceId === id)!.space, n: list.filter((w) => w.spaceId === id).length })).sort((a, b) => b.n - a.n);
   return (
     <>
       <section className="yellow col" style={{ gap: 14, padding: "28px 32px" }}>
-        <h2 style={{ fontSize: 38 }}>{t("rn.manyWait", { n: list.length })}</h2>
+        <h2 style={{ fontSize: 38 }}>{t("rn.manyWait", { n })}</h2>
         <p style={{ fontSize: 18 }}>{t("rn.oldestFirst")}</p>
         {ten ? null : <Btn kind="ink" large className="start" onClick={() => setTen(true)}>{t("rn.showTen", { n: TEN })}</Btn>}
       </section>
@@ -247,12 +264,12 @@ function Busy({ port, list, onOpen }: { port: TeamPort; list: readonly Waiting[]
     </>
   );
 }
-function AskingBlock({ port, list }: { port: TeamPort; list: readonly Asking[] }) {
+function AskingBlock({ port, n, list }: { port: TeamPort; n: number; list: readonly Asking[] }) {
   const { t } = useI18n();
   return (
-    <Block title={t("rn.wantToJoin")} n={list.length}>
+    <Block title={t("rn.wantToJoin")} n={n}>
       <ul>
-        {list.slice(0, 4).map((a) => (
+        {list.map((a) => (
           <li key={a.id} className="rn-line row" style={{ padding: "12px 0", alignItems: "flex-start" }}>
             <Face port={port} name={a.name} personId={a.personId} size={40} />
             <div className="grow"><b className="b"><bdi>{a.name ?? t("rn.noName")}</bdi></b>{a.answer === null ? null : <p className="mu clamp" dir="auto" style={{ WebkitLineClamp: 3 }}>“{a.answer}”</p>}</div>

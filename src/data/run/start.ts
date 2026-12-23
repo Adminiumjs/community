@@ -2,15 +2,19 @@
  * The first set-up. Nothing remembers a step: each is done when what it makes is there, so a step done somewhere else is done
  * here too, and one that was left out can be taken up at any time.
  */
-import type { TeamPort } from "../../staff/port.ts";
+import type { Answer, Question, Reach, Readiness, TeamPort } from "../../staff/port.ts";
 import { dayIn } from "../../i18n/format.ts";
+import { eq, oneOf } from "../people/ask.ts";
 import { filesOf, idOf, num, str, yes, type Row } from "../core/rows.ts";
-import { readPeople, type Someone } from "./who.ts";
+import { CARDS, countOf, IN, namer, rowsOf } from "./crowd.ts";
 
 export interface Card { id: string; userId: string | null; /** Their own account as a member. */ personId: string | null; name: string; about: string; picture: string | null; active: boolean }
 export const cardOf = (r: Row): Card => ({ id: String(r["id"]), userId: idOf(r["user_id"]), personId: idOf(r["person_id"]), name: str(r["name"]) ?? "", about: str(r["about"]) ?? "", picture: filesOf(r["picture"])[0]?.id ?? null, active: yes(r["active"]) });
 export interface Written { id: string; title: string; body: string; picture: string | null; spaceId: string }
 export interface Invitation { id: string; label: string; code: string; levelId: string | null; most: number | null; used: number; endsOn: string | null; /** Works today. */ works: boolean; over: boolean }
+/** What has to be there before the first member comes, in the order it is done. */
+export const STEPS = ["reach", "who", "welcome", "question", "law", "invite"] as const;
+export type StepKey = (typeof STEPS)[number];
 export interface StartNow {
   settings: Row;
   card: Card | null;
@@ -22,10 +26,19 @@ export interface StartNow {
   levels: number;
   onSale: number;
   event: boolean;
-  /** Who is in, and whether they wrote yet. */
-  people: (Someone & { wrote: "answer" | "post" | null })[];
-  done: { who: boolean; welcome: boolean; question: boolean; invite: boolean };
+  /** Null: this person may not know. */
+  reach: Reach | null;
+  ready: Readiness | null;
+  /** How many are in, and the first ten of them, with whether they wrote yet. */
+  members: number;
+  people: { id: string; name: string | null; wrote: "answer" | "post" | null }[];
+  done: Record<StepKey, boolean>;
 }
+/** Somebody outside can open the pages, get the mail they sign in with, and come back by its link. */
+export const reachable = (r: Reach | null): r is Reach & { address: string } => r !== null && r.open && r.address !== null && r.mails;
+/** What the law asks of a community that sells nothing: who runs it, and what is kept of people. The others are about selling. */
+export const LAW_FIRST = ["legal_notice", "privacy"];
+export const published = (r: Readiness | null, kinds: readonly string[]): boolean => r !== null && kinds.every((k) => r.legal.some((l) => l.kind === k && l.published));
 
 export const invitationOf = (r: Row, today: string): Invitation => {
   const endsOn = str(r["ends_on"])?.slice(0, 10) ?? null;
@@ -34,37 +47,55 @@ export const invitationOf = (r: Row, today: string): Invitation => {
 };
 const written = (r: Row): Written => ({ id: String(r["id"]), title: str(r["title"]) ?? "", body: str(r["body"]) ?? "", picture: filesOf(r["pictures"])[0]?.id ?? null, spaceId: String(r["space_id"]) });
 /** The card that stands beside what this person writes. Without a person's number (never on a live install) the first one. */
-export async function myCard(port: TeamPort): Promise<Card | null> {
-  const cards = (await port.rows("team")).map(cardOf);
-  return cards.find((c) => c.userId !== null && c.userId === port.me().id) ?? null;
-}
+export const myCard = async (port: TeamPort): Promise<Card | null> => mine(port, await port.rows("team"));
+export const mine = (port: TeamPort, team: readonly Row[]): Card | null => team.map(cardOf).find((c) => c.userId !== null && c.userId === port.me().id) ?? null;
 
-export async function readStart(port: TeamPort): Promise<StartNow> {
-  const today = dayIn(new Date(port.now()).toISOString(), port.zone());
-  const [settings, card, spaces, posts, invitations, levels, events, people, answers] = await Promise.all([
-    port.rows("settings", { most: 1 }), myCard(port), port.rows("spaces"),
-    port.rows("posts", { where: [{ column: "state", op: "eq", value: "shown" }], order: "created_at.asc", most: 400 }),
-    port.rows("invitations"), port.rows("levels"),
-    port.rows("events", { where: [{ column: "state", op: "in", value: ["published", "over"] }], most: 1 }),
-    readPeople(port),
-    port.rows("comments", { where: [{ column: "state", op: "eq", value: "shown" }], order: "created_at.asc", most: 400 }),
-  ]);
-  const lines = spaces.filter((s) => s["kind"] !== "members").sort((a, b) => (num(a["position"]) ?? 0) - (num(b["position"]) ?? 0)).map((s) => ({ id: String(s["id"]), name: str(s["name"]) ?? "", about: str(s["about"]) ?? "", kind: str(s["kind"]) ?? "talk", access: str(s["access"]) ?? "invited", open: s["door"] === "in", team: s["post_door"] !== "in" }));
-  const byTeam = posts.filter((p) => yes(p["by_team"]));
-  const kindOf = (p: Row) => lines.find((s) => s.id === String(p["space_id"]))?.kind;
+const TEN = 10;
+/** Everything the start list looks at in the community itself, asked together with whatever else the page asks. */
+export const START = {
+  settings: { table: "settings", most: 1 },
+  team: { table: "team" },
+  spaces: { table: "spaces" },
   // As the members' first visit finds them: the pinned word of the team, and the first thing it asked where people may answer.
-  const welcome = byTeam.find((p) => str(p["pinned_at"]) !== null && kindOf(p) === "announcements");
-  const question = byTeam.find((p) => str(p["title"]) !== null && ["talk", "questions"].includes(kindOf(p) ?? ""));
-  const invitation = invitations.map((r) => invitationOf(r, today)).sort((a, b) => Number(b.works) - Number(a.works) || Number(b.id) - Number(a.id))[0] ?? null;
+  pinned: { table: "posts", where: [eq("state", "shown"), eq("by_team", true), { column: "pinned_at", op: "not_null" }], order: "created_at.asc,id.asc", most: 50 },
+  titled: { table: "posts", where: [eq("state", "shown"), eq("by_team", true), { column: "title", op: "not_null" }], order: "created_at.asc,id.asc", most: 100 },
+  invitations: { table: "invitations", order: "id.desc" },
+  levels: { table: "levels", where: [eq("active", true)], count: true },
+  onSale: { table: "levels", where: [eq("active", true), eq("on_shop", true)], count: true },
+  event: { table: "events", where: [oneOf("state", ["published", "over"])], count: true },
+  members: { table: "people", where: [oneOf("standing", IN)], count: true },
+  first: { table: "people", where: [oneOf("standing", IN)], order: "id.asc", most: TEN },
+} satisfies Record<string, Question>;
+
+export function startOf(port: TeamPort, a: Record<keyof typeof START, Answer>, reach: Reach | null, ready: Readiness | null, cards: readonly Row[] = []): StartNow {
+  const today = dayIn(new Date(port.now()).toISOString(), port.zone());
+  const settings = rowsOf(a.settings)[0] ?? {};
+  const card = mine(port, rowsOf(a.team));
+  const lines = rowsOf(a.spaces).filter((s) => s["kind"] !== "members").sort((x, y) => (num(x["position"]) ?? 0) - (num(y["position"]) ?? 0)).map((s) => ({ id: String(s["id"]), name: str(s["name"]) ?? "", about: str(s["about"]) ?? "", kind: str(s["kind"]) ?? "talk", access: str(s["access"]) ?? "invited", open: s["door"] === "in", team: s["post_door"] !== "in" }));
+  const kindOf = (p: Row) => lines.find((s) => s.id === String(p["space_id"]))?.kind;
+  const welcome = rowsOf(a.pinned).find((p) => kindOf(p) === "announcements");
+  const question = rowsOf(a.titled).find((p) => ["talk", "questions"].includes(kindOf(p) ?? ""));
+  const invitation = rowsOf(a.invitations).map((r) => invitationOf(r, today)).sort((x, y) => Number(y.works) - Number(x.works) || Number(y.id) - Number(x.id))[0] ?? null;
+  const first = rowsOf(a.first);
+  const nameOf = namer(first, cards);
+  const members = countOf(a.members);
   return {
-    settings: settings[0] ?? {}, card, spaces: lines, invitation,
+    settings, card, spaces: lines, invitation, reach, ready, members,
     welcome: welcome === undefined ? null : written(welcome), question: question === undefined ? null : written(question),
-    levels: levels.filter((l) => yes(l["active"])).length, onSale: levels.filter((l) => yes(l["active"]) && yes(l["on_shop"])).length, event: events.length > 0,
-    people: people.map((p) => ({ ...p, wrote: answers.some((c) => String(c["person_id"]) === p.id) ? "answer" : posts.some((c) => String(c["person_id"]) === p.id) ? "post" : null })),
-    done: { who: card !== null && card.name !== "" && str(settings[0]?.["name"]) !== null, welcome: welcome !== undefined, question: question !== undefined, invite: (invitation !== null && invitation.used > 0) || people.length > 0 },
+    levels: countOf(a.levels), onSale: countOf(a.onSale), event: countOf(a.event) > 0,
+    people: first.map((p) => ({ id: String(p["id"]), name: nameOf(p["id"]), wrote: (num(p["answers_made"]) ?? 0) > 0 ? "answer" : (num(p["posts_made"]) ?? 0) > 0 ? "post" : null })),
+    done: {
+      reach: reachable(reach), who: card !== null && card.name !== "" && str(settings["name"]) !== null, welcome: welcome !== undefined, question: question !== undefined,
+      law: published(ready, LAW_FIRST), invite: (invitation !== null && invitation.used > 0) || members > 0,
+    },
   };
 }
-export const tonightLeft = (s: StartNow): number => Object.values(s.done).filter((d) => !d).length;
+export async function readStart(port: TeamPort): Promise<StartNow> {
+  const [a, reach, ready] = await Promise.all([port.ask(START), port.reach(), port.readiness()]);
+  const ids = rowsOf(a.first).map((p) => p["id"]);
+  return startOf(port, a, reach, ready, ids.length === 0 ? [] : rowsOf((await port.ask({ cards: CARDS(ids) })).cards));
+}
+export const tonightLeft = (s: StartNow): number => STEPS.filter((k) => !s.done[k]).length;
 
 export interface WhoDraft { community: string; name: string; about: string; /** undefined leaves it, null takes it away. */ picture?: string | null }
 /** The community's name and the card of whoever sets it up. */
@@ -113,4 +144,8 @@ export const makeInvitation = async (port: TeamPort, d: InvitationDraft): Promis
 export const endInvitation = async (port: TeamPort, id: string, over = true): Promise<void> => void (await port.update("invitations", id, { state: over ? "over" : "active" }));
 /** A page of the members' side, on the same server, whatever page of the team's side is on show. */
 export const memberAddress = (path: string, teamToday: string, origin: string): string => new URL(teamToday.replace(/(staff\/)?today$/, (_, staff: string | undefined) => `${staff === undefined ? "" : "customer/"}${path}`), origin).href;
-export const inviteAddress = (code: string, teamToday: string, origin: string): string => memberAddress(`join/${code}`, teamToday, origin);
+/**
+ * The link somebody comes in by. On Adminium's own address it stands on the public one, not on the one the team happens to use
+ * at home; an address of the app's own is the public one already.
+ */
+export const inviteAddress = (code: string, teamToday: string, origin: string, reach: Reach & { address: string }): string => memberAddress(`join/${code}`, teamToday, teamToday.includes("/apps/") ? new URL(reach.address).origin : origin);
