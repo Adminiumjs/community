@@ -6,7 +6,7 @@ import type { MemberPort } from "../core/port.ts";
 import { idOf, num, str, yes, type Row } from "../core/rows.ts";
 import { levelOf, type Level, type Period } from "./offer.ts";
 
-export interface PaidPeriod { id: string; ref: string | null; level: string; kind: "period" | "difference" | "fee" | "trial"; from: string; to: string; amount: number; due: number; state: string }
+export interface PaidPeriod { id: string; ref: string | null; level: string; kind: "period" | "difference" | "fee" | "trial"; from: string; to: string; amount: number; due: number; /** What went back of it, as booked. */ back: number; state: string }
 export interface Sold { name: string; text: string | null; price: number; period: Period; noticeMonths: number; opens: string[] }
 export interface Held {
   mine: PublicMembership;
@@ -25,10 +25,29 @@ export interface Held {
   price: number;
   nextPrice: number;
   period: Period;
+  /** The community's own copy of it, by its number. */
+  rowId: string | null;
+  /** When they declared that they withdraw. */
+  withdrewAt: string | null;
+  /** When it was cancelled. */
+  endingAt: string | null;
+  /** The e-mails about it. */
+  mails: MailLine[];
+}
+/** The e-mails a page may speak of. */
+export type ContractMail = "welcome" | "ending" | "withdrawn";
+export interface MailLine { kind: string; membershipId: string | null; status: string; at: string }
+export const readContractMails = async (port: MemberPort): Promise<MailLine[]> => (await port.all("my_mails")).map((r) => ({ kind: str(r["kind"]) ?? "", membershipId: idOf(r["membership_id"]), status: str(r["status"]) ?? "", at: String(r["created_at"]) }));
+/** `sent`: it went out. `coming`: it is written and waits. Null: there is none, so no page speaks of one. */
+export function mailed(mails: readonly MailLine[], kind: ContractMail, rowId: string | null, since: string | null = null): "sent" | "coming" | null {
+  // One that was cancelled, taken up again and cancelled once more has an older e-mail about the first time.
+  const from = since === null ? 0 : Date.parse(since) - 60_000;
+  const of = mails.filter((m) => m.kind === kind && rowId !== null && m.membershipId === rowId && Date.parse(m.at) >= from).map((m) => m.status);
+  return of.includes("sent") ? "sent" : of.some((s) => s !== "skipped" && s !== "failed") ? "coming" : null;
 }
 
 const KINDS = ["period", "difference", "fee", "trial"] as const;
-export const periodOf = (r: Row): PaidPeriod => ({ id: String(r["id"]), ref: str(r["ref"]), level: str(r["level_name"]) ?? "", kind: KINDS.find((k) => k === r["kind"]) ?? "period", from: String(r["starts_on"]).slice(0, 10), to: String(r["ends_on"]).slice(0, 10), amount: num(r["amount"]) ?? 0, due: num(r["due"]) ?? 0, state: str(r["state"]) ?? "" });
+export const periodOf = (r: Row): PaidPeriod => ({ id: String(r["id"]), ref: str(r["ref"]), level: str(r["level_name"]) ?? "", kind: KINDS.find((k) => k === r["kind"]) ?? "period", from: String(r["starts_on"]).slice(0, 10), to: String(r["ends_on"]).slice(0, 10), amount: num(r["amount"]) ?? 0, due: num(r["due"]) ?? 0, back: num(r["given_back"]) ?? 0, state: str(r["state"]) ?? "" });
 
 /** The most wanted first: what runs, what waits to begin, a sign-up still open, what ended last. */
 const RANK: Record<PublicMembership["status"], number> = { active: 0, trialing: 0, past_due: 0, cancelling: 0, paused: 1, lapsed: 1, scheduled: 2, pending: 3, ended: 4 };
@@ -45,7 +64,7 @@ export async function readHeld(port: MemberPort): Promise<Held[]> {
   // Adminium settles an open sign-up while it answers this: what was written down is read after it.
   const mine = await readMine(port);
   if (mine.length === 0) return [];
-  const [rows, periods, offers, levels, opens, spaces] = await Promise.all([port.all("memberships"), port.all("membership_periods"), port.all("offer_copies").catch(() => []), port.all("levels"), port.all("level_spaces"), port.all("shop_spaces")]);
+  const [mails, rows, periods, offers, levels, opens, spaces] = await Promise.all([readContractMails(port).catch(() => []), port.all("memberships"), port.all("membership_periods"), port.all("offer_copies").catch(() => []), port.all("levels"), port.all("level_spaces"), port.all("shop_spaces")]);
   const shelf = new Map(levels.map((r) => [String(r["id"]), levelOf(r, spaces.filter((s) => s["access"] !== "all" && opens.some((o) => idOf(o["level_id"]) === String(r["id"]) && idOf(o["space_id"]) === String(s["id"]))).map((s) => ({ id: String(s["id"]), name: str(s["name"]) ?? "", about: str(s["about"]), kind: str(s["kind"]) ?? "talk", free: false, picture: null })))]));
   // The community's own copy of each: matched by its level and the day it was taken out, as neither names the other.
   const left = [...rows];
@@ -58,12 +77,13 @@ export async function readHeld(port: MemberPort): Promise<Held[]> {
     const next = m.nextPlan === null ? null : (shelf.get(m.nextPlan) ?? null);
     const name = level?.name ?? str(offer?.["name"]) ?? own.at(-1)?.level ?? "";
     const last = own.filter((p) => p.kind === "period" && p.level === name && p.amount > 0).at(-1);
-    const price = last?.amount ?? num(offer?.["price"]) ?? level?.price ?? 0;
+    const price = num(near?.["own_price"]) ?? last?.amount ?? num(offer?.["price"]) ?? level?.price ?? 0;
     const moves = str(near?.["price_moves_at"]);
     const sold: Sold | null = offer === undefined ? null : { name: str(offer["name"]) ?? "", text: str(offer["text"]), price: num(offer["price"]) ?? 0, period: levelOf(offer).period, noticeMonths: num(offer["notice_months"]) ?? 0, opens: (str(offer["opens"]) ?? "").split(",").map((s) => s.trim()).filter((s) => s !== "") };
     return {
       mine: m, level, next, name, periods: own, sold, soldAt: str(near?.["joined_at"]) ?? m.startedAt, earlyStart: yes(near?.["early_start"]), price,
-      nextPrice: next?.price ?? (moves !== null && level !== null && m.renewsAt !== null && Date.parse(moves) <= Date.parse(m.renewsAt) ? level.price : price),
+      rowId: near === undefined ? null : String(near["id"]), withdrewAt: str(near?.["withdrew_at"]), endingAt: str(near?.["ending_at"]), mails,
+      nextPrice: num(near?.["next_price"]) ?? next?.price ?? (moves !== null && level !== null && m.renewsAt !== null && Date.parse(moves) <= Date.parse(m.renewsAt) ? level.price : price),
       period: level?.period ?? sold?.period ?? "month",
     };
   });

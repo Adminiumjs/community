@@ -12,6 +12,7 @@ import { useI18n } from "../../../../i18n/index.tsx";
 import { useFormat } from "../../../../i18n/useFormat.tsx";
 import { useTrouble } from "../../post/parts/trouble-words.ts";
 import { useMoney } from "../../../visitor/pay/parts/money.ts";
+import { Mailed } from "./Mailed.tsx";
 import { serviceName, useAct } from "./useAct.ts";
 
 const Panel = ({ children }: { children: ReactNode }) => <section className="yellow col" style={{ gap: 8 }}>{children}</section>;
@@ -76,7 +77,7 @@ export function Status({ port, held, onWithdraw, onDone }: { port: MemberPort; h
       <>
         <Panel>
           <h2 style={{ fontSize: 24 }}>{t("jn.cancelled", { level: name, day: ends })}</h2>
-          <p>{may("undo-cancel") ? t("jn.mailedThis") : service === null ? t("jn.noUndo", { level: name }) : t("jn.noUndoAt", { service, level: name })}</p>
+          <p>{may("undo-cancel") ? null : service === null ? t("jn.noUndo", { level: name }) : t("jn.noUndoAt", { service, level: name })} <Mailed port={port} held={held} kind="ending" since={held.endingAt} says="jn.mailedThis" /></p>
           {may("undo-cancel") ? <div className="row" style={{ marginTop: 8 }}><Btn kind="line" icon="undo-2" busy={busy} onClick={() => void did(() => port.memberships.undoCancel(mine.id))}>{t("jn.undo")}</Btn></div> : null}
         </Panel>
         <Missing port={port} level={name} />

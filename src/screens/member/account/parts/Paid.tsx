@@ -3,7 +3,7 @@ import { Note } from "../../../../components/States.tsx";
 import { Btn, Icon, Mono, Tag } from "../../../../components/ui.tsx";
 import type { Community } from "../../../../data/core/community.ts";
 import type { MemberPort } from "../../../../data/core/port.ts";
-import { receiptsOf, type Held } from "../../../../data/join/membership.ts";
+import { mailed, receiptsOf, type Held } from "../../../../data/join/membership.ts";
 import { useI18n } from "../../../../i18n/index.tsx";
 import { useFormat } from "../../../../i18n/useFormat.tsx";
 import { say } from "../../../../state/app.ts";
@@ -49,7 +49,7 @@ export function Receipts({ held }: { held: Held[] }) {
             <span>{f.date(p.from)}</span>
             <span className="b num" style={{ textAlign: "end" }}>{f.money(p.amount)}</span>
             <span className="s mu" dir="auto">{p.kind === "fee" ? t("jn.kindFee") : p.kind === "difference" ? t("jn.kindDifference", { level: p.level }) : p.level}{p.ref === null ? null : <> · <Mono>{p.ref}</Mono></>}</span>
-            {p.state === "paid" ? <span /> : <Tag tone={p.state === "disputed" ? "warn" : undefined}>{t(p.state === "disputed" ? "jn.disputed" : "jn.givenBack")}</Tag>}
+            {p.state === "paid" && p.back === 0 ? <span /> : p.back > 0 && p.state !== "disputed" ? <Tag>{t("jn.backSum", { price: f.money(p.back) })}</Tag> : <Tag tone={p.state === "disputed" ? "warn" : undefined}>{t(p.state === "disputed" ? "jn.disputed" : "jn.givenBack")}</Tag>}
           </li>
         ))}
       </ul>
@@ -71,7 +71,7 @@ export function SoldAs({ community, held }: { community: Community; held: Held }
         {sold.text === null ? null : <p dir="auto">{sold.text}</p>}
         {sold.opens.length === 0 ? null : <p>{t("jn.opens", { spaces: sold.opens.join(", ") })}</p>}
         <p>{t("jn.until", { price: money.per(sold.price, sold.period) })}</p>
-        <p className="s mu">{t("jn.termsInMail")}</p>
+        {mailed(held.mails, "welcome", held.rowId) === "sent" ? <p className="s mu">{t("jn.termsInMail")}</p> : null}
       </div>
     </details>
   );

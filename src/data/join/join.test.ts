@@ -276,7 +276,7 @@ describe("what a withdrawal gives back", () => {
   const DAY = 86_400_000;
   const start = Date.parse("2027-01-06T11:00:00Z");
   const mine = { paidThrough: "2027-02-06T11:00:00Z", startedAt: "2027-01-06T11:00:00Z", startsAt: null, coolingOffUntil: null };
-  const p = (amount: number, more: Partial<PaidPeriod> = {}): PaidPeriod => ({ id: "1", ref: null, level: "Studio", kind: "period", from: "2027-01-06", to: "2027-02-06", amount, due: 0, state: "paid", ...more });
+  const p = (amount: number, more: Partial<PaidPeriod> = {}): PaidPeriod => ({ id: "1", ref: null, level: "Studio", kind: "period", from: "2027-01-06", to: "2027-02-06", amount, due: 0, back: 0, state: "paid", ...more });
   it("counts the days used only for somebody who asked to start at once", () => {
     expect(giveBack(mine, [p(49)], true, start + 6 * DAY)).toEqual({ back: 39.51, paid: 49, used: { days: 6, of: 31 } });
     expect(giveBack(mine, [p(49)], false, start + 6 * DAY)).toEqual({ back: 49, paid: 49, used: null });

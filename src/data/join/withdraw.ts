@@ -6,7 +6,9 @@
  */
 import type { PublicMembership } from "@adminiumjs/public-client";
 
-import type { PaidPeriod } from "./membership.ts";
+import { Refused, type MemberPort } from "../core/port.ts";
+import { idOf } from "../core/rows.ts";
+import type { Held, PaidPeriod } from "./membership.ts";
 
 const DAY = 86_400_000;
 /** The days to change one's mind. */
@@ -47,4 +49,17 @@ const ownUntil = (mine: Pick<PublicMembership, "startedAt" | "startsAt">): numbe
 export function withdrawUntil(mine: Pick<PublicMembership, "startedAt" | "startsAt" | "coolingOffUntil" | "actions">): string | null {
   if (!mine.actions.includes("withdraw")) return null;
   return new Date(Math.max(ownUntil(mine), mine.coolingOffUntil == null ? 0 : Date.parse(mine.coolingOffUntil))).toISOString();
+}
+/**
+ * Their word, on record before Adminium is asked to end it: it stands even if the payment service is away, the team sees it, and
+ * the e-mail with the sum goes by it. Once for each membership; one that is there already is as good.
+ */
+export async function declare(port: MemberPort, held: Pick<Held, "rowId" | "withdrewAt">): Promise<void> {
+  const { rowId, withdrewAt } = held;
+  if (rowId === null || withdrewAt !== null) return;
+  try {
+    await port.make("withdrawals", { membership_id: rowId });
+  } catch (error) {
+    if (!(error instanceof Refused) || !(await port.all("withdrawals")).some((w) => idOf(w["membership_id"]) === rowId)) throw error;
+  }
 }

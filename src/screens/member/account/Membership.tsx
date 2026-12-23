@@ -94,6 +94,7 @@ export default function Membership({ port, community, me, spaces }: MemberScreen
     const last = main ?? held.find((h) => h.mine.status === "ended" && h.periods.length > 0);
     return (
       <You me={me} on="membership" aside={<Receipts held={held.filter((h) => h.mine.status !== "pending")} />}>
+        {main === undefined || main.withdrewAt === null ? null : <Declared onAgain={() => setDoing({ what: "withdraw" })} />}
         <Shut port={port} me={me} held={last} open={open} onWithdraw={() => setDoing({ what: "withdraw" })} onDone={done} />
         {held.filter((h) => h !== main && stands(h.mine)).map((h) => <Second key={h.mine.id} held={h} port={port} onDone={done} />)}
         {last === undefined ? null : <SoldAs community={community} held={last} />}
@@ -107,8 +108,10 @@ export default function Membership({ port, community, me, spaces }: MemberScreen
   const more = held.filter((h) => h !== main && stands(h.mine));
   const pay = <HowPaid port={port} community={community} held={main} />;
   const receipts = <Receipts held={held.filter((h) => h.mine.status !== "pending")} />;
+  const again = main.withdrewAt === null ? null : <Declared onAgain={() => setDoing({ what: "withdraw" })} />;
   return (
     <You me={me} on="membership" aside={<>{pay}{receipts}</>}>
+      {again}
       <Status port={port} held={main} onWithdraw={() => setDoing({ what: "withdraw" })} onDone={done} />
       {notices > 0 ? <Note icon="info" title={t("jn.noticeWaits", { n: notices })} action={<Go href={hrefOf("notices")} onGo={() => go("notices")}>{t("jn.readIt")}</Go>} /> : null}
       {open !== undefined ? <StillOpen held={open} /> : null}
@@ -123,6 +126,11 @@ export default function Membership({ port, community, me, spaces }: MemberScreen
       {cancelling && actions.includes("cancel") ? <CancelSheet port={port} community={community} held={main} onClose={() => setCancelling(false)} onDone={done} /> : null}
     </You>
   );
+}
+/** They withdrew, and the payment service could not be asked to end it: said until it has ended. */
+function Declared({ onAgain }: { onAgain: () => void }) {
+  const { t } = useI18n();
+  return <Note tone="warn" icon="triangle-alert" title={t("jn.declared")} action={<Btn onClick={onAgain}>{t("common.tryAgain")}</Btn>}>{t("jn.declaredSub")}</Note>;
 }
 /** A payment page nobody finished. */
 function StillOpen({ held }: { held: Held }) {
@@ -151,6 +159,7 @@ function Without({ port, community, me, shop, held }: { port: MemberPort; commun
   const money = useMoney();
   const had = useAsync(() => hadTrial(port), [port]);
   const ended = held.find((h) => h.mine.status === "ended" && h.mine.endsAt !== null && h.periods.length > 0);
+  const back = ended?.periods.reduce((sum, p) => sum + p.back, 0) ?? 0;
   const open = held.find((h) => h.mine.status === "pending");
   const first: Level | undefined = shop.levels.find((l) => noOrder(shop, l) === null);
   const again = ended === undefined ? undefined : shop.levels.find((l) => l.id === ended.mine.plan && noOrder(shop, l) === null);
@@ -160,7 +169,7 @@ function Without({ port, community, me, shop, held }: { port: MemberPort; commun
     <You me={me} on="membership" aside={ended === undefined ? undefined : <Receipts held={held.filter((h) => h.mine.status !== "pending")} />}>
       <div className="col" style={{ gap: 6 }}>
         <h1 className="h1">{community.freeJoining ? t("jn.hereFree") : t("jn.noneRuns")}</h1>
-        {ended === undefined ? null : <p className="jn-lead" role="status">{t("jn.endedOn", { level: ended.name, day: f.day(lastDay(ended.mine.endsAt!, port.zone)) })}</p>}
+        {ended === undefined ? null : <p className="jn-lead" role="status">{ended.withdrewAt === null ? t("jn.endedOn", { level: ended.name, day: f.day(lastDay(ended.mine.endsAt!, port.zone)) }) : t("jn.withdrewOn", { level: ended.name, day: f.day(ended.withdrewAt) })}{ended.withdrewAt === null || ended.periods.every((p) => p.amount === 0) ? "" : ` ${back > 0 ? t("jn.wentBack", { price: f.money(back) }) : t("jn.backSoon")}`}</p>}
         {community.freeJoining ? <p className="jn-lead">{t("jn.hereFreeSub")} {names === "" ? "" : t("jn.areOpen", { spaces: names })}</p> : null}
       </div>
       {open === undefined ? null : <StillOpen held={open} />}
