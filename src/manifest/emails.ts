@@ -15,7 +15,7 @@ type OwnKind = Exclude<MailKind, "withdrawal">;
 
 const moment = (name: string) => `{{${name}.date}}, {{${name}.time}}`;
 const LEVEL_OF = (link: string) => ({ "{LEVEL}": `{{${link}.level.name}}`, "{PRICE}": `{{${link}.level.price.money}}` });
-const MEMBERSHIP = { ...LEVEL_OF("membership"), "{TRIALDAY}": "{{membership.trial_ends_at.date}}", "{RENEWDAY}": "{{membership.renews_at.date}}", "{PAIDTO}": "{{membership.paid_through}}" };
+const MEMBERSHIP = { ...LEVEL_OF("membership"), "{TRIALDAY}": "{{membership.trial_ends_at.date}}", "{RENEWDAY}": "{{membership.renews_at.date}}", "{PAIDTO}": "{{membership.paid_through}}", "{PRICEDAY}": "{{membership.price_moves_at.date}}" };
 const MARKS: Record<string, string> = {
   "{COMMUNITY}": "{{appName}}",
   "{REPORT}": "{{report.ref}}",
@@ -39,6 +39,7 @@ const TO: Partial<Record<OwnKind, string>> = {
   receipt: page("membership"),
   trial_ends: page("membership"),
   renews: page("membership"),
+  price: page("membership"),
   failed: page("membership"),
   lapsed: page("membership"),
   ending: page("membership"),

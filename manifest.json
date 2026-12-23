@@ -12597,6 +12597,7 @@
               "receipt",
               "trial_ends",
               "renews",
+              "price",
               "failed",
               "lapsed",
               "ending",
@@ -12674,6 +12675,10 @@
                   "renews": {
                     "en-US": "Membership: renews soon",
                     "de-DE": "Mitgliedschaft: verlängert sich bald"
+                  },
+                  "price": {
+                    "en-US": "Membership: new price",
+                    "de-DE": "Mitgliedschaft: neuer Preis"
                   },
                   "failed": {
                     "en-US": "Membership: payment failed",
@@ -20584,6 +20589,7 @@
       "receipt": "community-receipt",
       "trial_ends": "community-trial-ends",
       "renews": "community-renews",
+      "price": "community-price",
       "failed": "community-failed",
       "lapsed": "community-lapsed",
       "ending": "community-ending",
@@ -20620,6 +20626,7 @@
       "receipt": "service",
       "trial_ends": "service",
       "renews": "service",
+      "price": "service",
       "failed": "service",
       "lapsed": "service",
       "ending": "service",
@@ -20773,6 +20780,26 @@
           "column": "email",
           "language": "language"
         }
+      },
+      {
+        "kind": "price",
+        "link": "membership_id",
+        "onChange": {
+          "table": "memberships",
+          "columns": [
+            "price_moves_at"
+          ],
+          "changed": true,
+          "where": {
+            "column": "price_moves_at",
+            "isNull": false
+          }
+        },
+        "recipient": {
+          "column": "email",
+          "language": "language"
+        },
+        "repeat": true
       },
       {
         "kind": "failed",
@@ -22804,6 +22831,86 @@
               "data": {
                 "paras": [
                   "{{membership.level.name}} läuft weiter, und an diesem Tag werden {{membership.level.price.money}} abgebucht. Möchtest du lieber aufhören, kündige vorher."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "Meine Mitgliedschaft",
+                "url": "{{booking_url}}membership"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nDu bekommst diese E-Mail, weil du ein Konto bei {{appName}} hast. Welche E-Mails du willst, wählst du unter „Mein Konto“."
+        }
+      }
+    },
+    {
+      "key": "community-price",
+      "name": {
+        "en-US": "Membership: new price",
+        "de-DE": "Mitgliedschaft: neuer Preis"
+      },
+      "brand": {
+        "name": "",
+        "mark": "logo",
+        "accent": "#6a2c5f",
+        "fromName": "",
+        "fromEmail": ""
+      },
+      "locales": {
+        "en-US": {
+          "subject": "{{membership.level.name}} costs {{membership.level.price.money}} from {{membership.price_moves_at.date}}",
+          "preheader": "The price of your membership changes",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "A new price from {{membership.price_moves_at.date}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "From {{membership.price_moves_at.date}}, {{membership.level.name}} costs {{membership.level.price.money}}. Until then you pay what you pay now.",
+                  "If that is not for you, cancel before that day, and the new price is never charged."
+                ]
+              }
+            },
+            {
+              "block": "email.button",
+              "id": "button",
+              "data": {
+                "label": "My membership",
+                "url": "{{booking_url}}membership"
+              }
+            }
+          ],
+          "footer": "{{appName}} · {{practice.address|}} · {{practice.email|}}\nYou get this e-mail because you have an account at {{appName}}. You choose which e-mails you want under \"My account\"."
+        },
+        "de-DE": {
+          "subject": "{{membership.level.name}} kostet ab dem {{membership.price_moves_at.date}} {{membership.level.price.money}}",
+          "preheader": "Der Preis deiner Mitgliedschaft ändert sich",
+          "blocks": [
+            {
+              "block": "email.heading",
+              "id": "heading",
+              "data": {
+                "text": "Neuer Preis ab dem {{membership.price_moves_at.date}}"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "body",
+              "data": {
+                "paras": [
+                  "Ab dem {{membership.price_moves_at.date}} kostet {{membership.level.name}} {{membership.level.price.money}}. Bis dahin zahlst du, was du jetzt zahlst.",
+                  "Passt dir das nicht, kündige vor diesem Tag, dann wird der neue Preis nie abgebucht."
                 ]
               }
             },

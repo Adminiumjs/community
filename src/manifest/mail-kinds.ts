@@ -1,6 +1,6 @@
 /**
  * Every e-mail the community sends of its own, by kind. Adminium writes some itself, and they are not here: the sign-in
- * code, the receipt of a cancelled contract, a new price and the yearly reminder's own wording of the law.
+ * code, the receipt of a cancelled contract, a new price that needs a yes, and the yearly reminder's own wording of the law.
  */
 export const MAIL_KINDS = {
   // joining
@@ -13,6 +13,7 @@ export const MAIL_KINDS = {
   receipt: "Membership: payment received",
   trial_ends: "Membership: trial ends",
   renews: "Membership: renews soon",
+  price: "Membership: new price",
   failed: "Membership: payment failed",
   lapsed: "Membership: on hold",
   ending: "Membership: cancelled",
