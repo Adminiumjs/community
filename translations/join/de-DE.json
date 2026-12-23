@@ -229,7 +229,7 @@
   "jn.openNow": "Jetzt für dich offen: {spaces}.",
   "jn.goTo": "Zu {space}",
   "jn.nextEvent": "Der nächste Termin:",
-  "jn.freeUntil": "Kostenlos bis {day}.",
+  "jn.freeUntil": "Bis {day} kostenlos.",
   "jn.termsMailed": "Die AGB stehen in der E-Mail, die wir dir gerade geschickt haben.",
   "jn.startsOn": "{level} beginnt am {day}",
   "jn.startsSub": "Dann werden {price} abgebucht, vorher nichts.",

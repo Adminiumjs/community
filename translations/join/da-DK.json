@@ -229,7 +229,7 @@
   "jn.openNow": "Nu åbent for dig: {spaces}.",
   "jn.goTo": "Gå til {space}",
   "jn.nextEvent": "Det næste arrangement:",
-  "jn.freeUntil": "Gratis indtil {day}.",
+  "jn.freeUntil": "Indtil {day} er det gratis.",
   "jn.termsMailed": "Vilkårene står i den e-mail, vi lige har sendt.",
   "jn.startsOn": "{level} starter {day}",
   "jn.startsSub": "{price} opkræves da, og intet før.",
