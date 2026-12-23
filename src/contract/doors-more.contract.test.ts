@@ -59,7 +59,8 @@ describe.skipIf(why !== null)(`what Adminium keeps to${why === null ? "" : `, sk
         expect(await yearly!.port.film(id, "film").then(() => "plays", () => "no")).toBe("no");
         // Paused or put out, the link they had stops with it.
         await at.decide(asks!, "banned", { money: "keep" });
-        expect((await asks!.loads(url, { range: "bytes=0-15" })).status).toBeGreaterThanOrEqual(400);
+        // Adminium keeps an answer for two seconds, so that a film's pieces do not each ask anew.
+        await until(async () => ((await asks!.loads(url, { range: "bytes=0-15" })).status >= 400 ? true : undefined), "the film to stop", 10_000, 500);
       });
 
       it("twenty posts an hour, and the page can say until when", async () => {
