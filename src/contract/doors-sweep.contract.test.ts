@@ -25,6 +25,14 @@ describe.skipIf(why !== null)(`what is kept, and for how long${why === null ? ""
         }
         throw new Error("no sweep ran that night");
       };
+      /**
+       * So many days on, with nobody there in between. Day by day a row goes the night its time is over; after such a leap Adminium
+       * first says what will go, and lets it go a week later.
+       */
+      const daysOn = async (days: number): Promise<void> => {
+        await nightAfter(days);
+        await nightAfter(8);
+      };
 
       beforeAll(async () => {
         const open = await at.space("Open");
@@ -55,7 +63,7 @@ describe.skipIf(why !== null)(`what is kept, and for how long${why === null ? ""
       }, 900_000);
 
       it("ninety days on, the words and the card of whoever was not let in are gone; whoever was let in after all has theirs", async () => {
-        await nightAfter(93);
+        await daysOn(93);
         const of = async (table: string) => (await at.rows(table)).map((r) => String(r["admission_id"]));
         for (const table of ["join_answers", "profiles"]) {
           expect(await of(table), table).not.toContain(String(row["no"]!["id"]));
@@ -68,7 +76,7 @@ describe.skipIf(why !== null)(`what is kept, and for how long${why === null ? ""
         expect(gone).toEqual([false, 0]);
       });
       it("a year on, a removed post is empty, and one that was put back is not", async () => {
-        await nightAfter(290);
+        await daysOn(290);
         expect(await at.row("posts", row["gone"]!["id"])).toMatchObject({ state: "removed", title: null, body: null });
         expect(await at.row("posts", row["back"]!["id"])).toMatchObject({ state: "shown", title: "back", body: "Words back" });
       });
