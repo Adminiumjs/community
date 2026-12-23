@@ -6,6 +6,10 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { ban } from "../data/order/ban.ts";
 import { readHeld } from "../data/join/membership.ts";
+import { readShop } from "../data/join/offer.ts";
+import { order } from "../data/join/paying.ts";
+import { readOut, readToday, settleOut } from "../data/run/today.ts";
+import { KEY } from "../manifest/build.ts";
 import { ENGINES, ok, until } from "../testing/contract-harness.ts";
 import { communityOn, DAY, HOUR, MINUTE, refusal, why, type Mail, type Person, type Row } from "../testing/community.ts";
 
@@ -128,7 +132,7 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
         expect(await is()).toEqual({ own: 10, next: 10, moves: null });
         // The day the new price holds from is after the next renewal: that one still takes the old price.
         const { id } = (await at.owner.port.money(String((await contract(who))["id"])))!;
-        const { settings } = ok(await at.owner.caller.get<{ data: { tables: { settings: { id: string; version: number; appKey: string } }[] } }>("/api/v1/payments/memberships")).data.tables.find((t) => t.settings.appKey === "community")!;
+        const { settings } = ok(await at.owner.caller.get<{ data: { tables: { settings: { id: string; version: number; appKey: string } }[] } }>("/api/v1/payments/memberships")).data.tables.find((t) => t.settings.appKey === KEY)!;
         ok(await at.owner.caller.patch("/api/v1/payments/memberships/settings", { id: settings.id, version: settings.version, change: { priceConsent: "off" } }));
         await at.owner.port.act(id, { action: "move-price" });
         const row = await contract(who);
@@ -145,6 +149,35 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
         expect((await at.write(who, "event_replies", { space_id: open, event_id: event["id"], state: "coming" })).status).toBeLessThan(300);
         await ban(at.owner.port, { id: who.id, admissionId: String((await at.admissionOf(who))["id"]) }, { one: null, reportId: null, removeWords: false }, { law: false, rule: "No advertising.", version: 1, reason: "For this test." }, null, null, "");
         await until(async () => (Number((await at.row("events", event["id"]))["coming"]) === 0 ? true : undefined), "the place to be free", 20_000, 500);
+      });
+      it("a renewal that a ban stopped, and that somebody banned starts again, is on the owner's list", async () => {
+        const who = await at.member("gus", harbour);
+        const row = await contract(who);
+        await ban(at.owner.port, { id: who.id, admissionId: String((await at.admissionOf(who))["id"]) }, { one: null, reportId: null, removeWords: false }, { law: false, rule: "No advertising.", version: 1, reason: "For this test." }, null, null, "");
+        const listed = async () => { const { settle } = await readToday(at.owner.port); if (!settle.ok) throw new Error("not read"); return settle.value.out.find((o) => o.personId === who.id); };
+        const one = (await listed())!;
+        await settleOut(at.owner.port, one, await readOut(at.owner.port, one.membershipId), "stop", "");
+        await settleOut(at.owner.port, one, null, "leave", "It runs out.");
+        expect(await listed()).toBeUndefined();
+        await who.port.memberships.undoCancel((await mine(who)).id);
+        const again = await until(async () => { const o = await listed(); return o?.renews === true ? o : undefined; }, "them to be listed again", 60_000, 500);
+        expect(again).toMatchObject({ by: "banned", membershipId: String(row["id"]) });
+      });
+      it("the page sells nothing to whoever is shut out, whatever it still shows", async () => {
+        const who = await at.member("out", undefined, true, true);
+        const level = (await readShop(who.port)).levels.find((l) => l.id === String(harbour["id"]))!;
+        await at.decide(who, "banned");
+        expect((await order(who.port, { level, startNow: true, legalVersion: "1", locale: "en-US" })).to).toBe("out");
+        expect((await at.rows("memberships")).filter((m) => String(m["person_id"]) === who.id)).toEqual([]);
+      });
+      it("with the privacy text alone published there are no terms, and nothing is sold", async () => {
+        ok(await at.owner.caller.put(`/api/v1/legal/apps/${KEY}/drafts/privacy`, { body: "What we keep." }));
+        ok(await at.owner.caller.post(`/api/v1/legal/apps/${KEY}/publish`, {}));
+        const who = await at.member("lea", undefined, true, true);
+        const shelf = await who.port.legal();
+        expect(Object.keys(shelf.texts)).toEqual(["privacy"]);
+        const level = (await readShop(who.port)).levels.find((l) => l.id === String(harbour["id"]))!;
+        expect((await order(who.port, { level, startNow: true, legalVersion: shelf.version, locale: "en-US" })).to).toBe("texts");
       });
     });
 });
