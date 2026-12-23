@@ -9,7 +9,7 @@ import { readNotices, readThread, readThreads, writeToTeam } from "../data/join/
 import { sendCancel, sendWithdrawal } from "../data/join/forms.ts";
 import { join, readRequest, type JoinForm } from "../data/join/joining.ts";
 import { leave } from "../data/join/leaving.ts";
-import { firstCharge, hadTrial, mailed, readContractMails, readHeld, stands, type ContractMail } from "../data/join/membership.ts";
+import { feeApart, firstCharge, hadTrial, mailed, readContractMails, readHeld, stands, type ContractMail } from "../data/join/membership.ts";
 import { noOrder, readNextOpen, readShop, readTeam } from "../data/join/offer.ts";
 import { order, type Order } from "../data/join/paying.ts";
 import { declare, giveBack } from "../data/join/withdraw.ts";
@@ -156,8 +156,9 @@ describe.skipIf(why !== null)(`joining, paying and leaving${why === null ? "" : 
         }, "the money to go back", 60_000, 2000).catch((cause: unknown) => { throw new Error(`${String(cause)}: ${JSON.stringify(seen)}`); });
         expect(back.map((r) => Number(r.amount))).toEqual([sum.back]);
         expect((await buyer.port.memberships.mine()).memberships.filter(stands)).toEqual([]);
-        // The page says what went back, and speaks of the e-mail once there is one.
-        const after = await until(async () => { const h = (await readHeld(buyer.port))[0]!; return h.periods.some((x) => x.back > 0) ? h : undefined; }, "the sum on their page", 60_000, 1000);
+        // What goes back of a rehearsed payment stays in Adminium's own books: a real one's is written into this row, as here.
+        await at.set("payments", (await payments(buyer))[0]!["id"], { refunded: sum.back.toFixed(2) });
+        const after = await until(async () => { const [h] = await readHeld(buyer.port); return h !== undefined && h.periods.some((x) => x.back > 0) ? h : undefined; }, "the sum on their page", 20_000, 500);
         expect(after.periods.reduce((n, x) => n + x.back, 0)).toBeCloseTo(sum.back, 2);
         await written(buyer, "withdrawn");
         // Then nothing keeps them.
@@ -272,15 +273,16 @@ describe.skipIf(why !== null)(`joining, paying and leaving${why === null ? "" : 
         const tried = await at.level("Tried", { trial_days: 7, joining_fee: "10.00" });
         const tries = await at.member("tries", tried);
         expect((await held(tries)).mine.status).toBe("trialing");
-        expect(await payments(tries)).toEqual([]);
         await written(tries, "welcome");
-        // The first charge, as the page names it: the price and the joining fee, on the day the free ones end.
+        // The joining fee does not wait for the free days to end; the price does. The pages say both.
+        const fee = await until(async () => { const all = await payments(tries); return all.length > 0 ? all : undefined; }, "the joining fee", 60_000, 1000);
+        expect(fee.map((x) => Number(x["amount"]))).toEqual([10]);
         const shown = await held(tries);
-        expect([shown.nextPrice, firstCharge(shown)]).toEqual([19, 29]);
+        expect([shown.mine.status, shown.nextPrice, firstCharge(shown), feeApart(shown)]).toEqual(["trialing", 19, 19, 10]);
         await daysOn(7.1, tries);
-        const paid = await until(async () => { const all = await payments(tries); return all.length > 0 ? all : undefined; }, "the first charge", 60_000, 1000);
-        expect(paid.reduce((n, x) => n + Number(x["amount"]), 0)).toBe(29);
-        expect(firstCharge(await held(tries))).toBeNull();
+        const paid = await until(async () => { const all = await payments(tries); return all.length > 1 ? all : undefined; }, "the first charge", 60_000, 1000);
+        expect(paid.map((x) => Number(x["amount"])).sort((a, b) => a - b)).toEqual([10, 19]);
+        await until(async () => (firstCharge(await held(tries)) === null ? true : undefined), "it to be told as paid", 60_000, 1000);
         expect(await hadTrial(tries.port)).toBe(true);
         expect(await hadTrial(climber.port)).toBe(false);
       });
@@ -290,6 +292,12 @@ describe.skipIf(why !== null)(`joining, paying and leaving${why === null ? "" : 
         await written(later, "welcome");
         const shown = await held(later);
         expect([shown.mine.status, firstCharge(shown)]).toEqual(["scheduled", 19]);
+        // With a joining fee: both on that day, or the fee apart, and the page says which.
+        const club = await at.level("Club", { joining_fee: "10.00" });
+        const joiner = await at.member("joiner", club, false);
+        await at.later(at.now() + 61_000);
+        const both = await held(joiner);
+        expect(firstCharge(both)! + (feeApart(both) ?? 0)).toBe(29);
       });
 
       it("nobody is sold what stays shut to them: not somebody banned, nor somebody who never said they are of age", async () => {

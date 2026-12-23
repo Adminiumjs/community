@@ -501,5 +501,9 @@
   "jn.wentBack": "{price} sind auf dem Weg zurückgegangen, auf dem du bezahlt hast.",
   "jn.backSoon": "Was zurückkommt, steht hier, sobald es gebucht ist.",
   "jn.notOpenPlain": "Hier ist noch nichts offen. Schau später wieder vorbei.",
-  "jn.opensUnnamed": "Sie öffnet Räume, die nur ihre Mitglieder sehen."
+  "jn.opensUnnamed": "Sie öffnet Räume, die nur ihre Mitglieder sehen.",
+  "jn.feeToday": "Einmalig {price} für die Aufnahme werden heute abgebucht.",
+  "jn.withFeeMaybe": "Davon sind {price} für die Aufnahme, einmalig. Manche Zahlungsdienste buchen diesen Teil schon heute ab.",
+  "jn.feeAtOrder": "Die {price} für die Aufnahme werden mit deiner Bestellung abgebucht.",
+  "jn.startsSubFee": "Dann werden {price} abgebucht."
 }

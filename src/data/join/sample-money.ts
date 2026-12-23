@@ -53,14 +53,17 @@ export function sampleMemberships({ world, me, offline = false, stops = false, w
     const l = level(m["level_id"]);
     const today = dayOf(world.now);
     const trial = num(l["trial_days"]) ?? 0;
+    const fee = num(l["joining_fee"]) ?? 0;
     if (m["trial_ends_at"] !== null) {
       patch(id, { status: "trial", paid_through: dayOf(world.now + trial * DAY), renews_at: noon(dayOf(world.now + trial * DAY)) });
       paid(id, { from: today, to: dayOf(world.now + trial * DAY) }, 0, "trial");
+      // As a payment service does: the free days do not hold the joining fee back.
+      if (fee > 0) paid(id, { from: today, to: today }, fee, "fee");
     } else if (!yes(m["early_start"])) patch(id, { status: "scheduled", starts_at: noon(dayOf(world.now + 15 * DAY)) });
     else {
       const to = plus(today, num(l["period_count"]) ?? 1, l["period"]);
       patch(id, { status: "active", starts_at: new Date(world.now).toISOString(), paid_through: to, renews_at: noon(to) });
-      paid(id, { from: today, to }, num(l["price"]) ?? 0);
+      paid(id, { from: today, to }, (num(l["price"]) ?? 0) + fee);
     }
   };
   const pauseOf = (id: string) => rowsOf("membership_pauses").find((p) => String(p["membership_id"]) === id && ["booked", "running"].includes(String(p["state"])));

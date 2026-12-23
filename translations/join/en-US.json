@@ -501,5 +501,9 @@
   "jn.wentBack": "{price} went back the way it came.",
   "jn.backSoon": "What comes back stands here once it is booked.",
   "jn.notOpenPlain": "There is nothing to join yet. Come back later.",
-  "jn.opensUnnamed": "It opens spaces that only its members see."
+  "jn.opensUnnamed": "It opens spaces that only its members see.",
+  "jn.feeToday": "The joining fee of {price} is charged today, once.",
+  "jn.withFeeMaybe": "{price} of it is the joining fee, once. Some payment services charge that part today already.",
+  "jn.feeAtOrder": "The joining fee of {price} is charged with your order.",
+  "jn.startsSubFee": "{price} is charged then."
 }
