@@ -141,7 +141,7 @@ describe.skipIf(why !== null)(`what the team may${why === null ? "" : `, skipped
         await refused(ben!, "PATCH", "event_replies", waiting["id"], { state: "coming" });
         await refused(ben!, "PATCH", "event_replies", yes["id"], { state: "not_coming" });
         await refused(ben!, "PATCH", "event_replies", waiting["id"], { person_id: member.id });
-        await refused(ben!, "PATCH", "event_replies", waiting["id"], { said_by: "member" });
+        await refused(ben!, "PATCH", "event_replies", waiting["id"], { said_by: "team" });
         await refused(ben!, "POST", "event_replies", null, { space_id: open, event_id: event["id"], person_id: member.id });
         await at.set("events", event["id"], { places: 2 }, ben!.caller);
         await at.set("event_replies", waiting["id"], { state: "coming" }, ben!.caller);
@@ -160,7 +160,7 @@ describe.skipIf(why !== null)(`what the team may${why === null ? "" : `, skipped
         const all = await ben!.port.rows("people");
         expect([...a.rows, ...b.rows]).toEqual(all.slice(0, 4));
         expect([a.total, b.total]).toEqual([all.length, all.length]);
-        const named = await ben!.port.page("people", { any: [{ column: "email", op: "ilike", value: "%MEMBER%" }, { column: "name", op: "ilike", value: "%nobody at all%" }] });
+        const named = await ben!.port.page("people", { any: [{ column: "email", op: "ilike", value: `${member.email.toUpperCase().slice(0, -4)}%` }, { column: "name", op: "ilike", value: "%nobody at all%" }] });
         expect(named.rows.map((p) => String(p["id"]))).toEqual([member.id]);
         expect(Number(named.rows[0]!["answers_made"])).toBe(1);
         const [has, none] = [await ben!.port.page("admissions", { where: [{ column: "staff_note", op: "not_null" }] }), await ben!.port.page("admissions", { where: [{ column: "staff_note", op: "is_null" }] })];

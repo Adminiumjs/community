@@ -361,3 +361,23 @@ describe("the other members", () => {
     expect(textOf(main())).toContain("Wedel");
   });
 });
+
+describe("an event with no place left", () => {
+  it("offers the waiting list, says what comes next, and lets go again", async () => {
+    const w = world();
+    const event = w.list("events").find((e) => e["title"] === "Open table")!;
+    for (const r of w.list("event_replies").filter((x) => w.open("event_replies", x)["person_id"] === w.idOf("person:jonas"))) w.drop("event_replies", r);
+    const coming = Number(w.open("events", event)["coming"]);
+    w.patch("events", event, { places: coming, move_note: "Ben has another evening then." });
+    const { page } = await openMember("event", { as: "jonas", world: w, rest: w.idOf(event["@label"]!) });
+    expect(textOf(page)).toContain(`All ${String(coming)} places are taken.`);
+    expect(textOf(page)).toContain("Ben has another evening then.");
+    expect(has(page, /^I'm coming$/)).toBe(false);
+    await press(control(page, "Put me on the waiting list"));
+    expect(textOf(page)).toContain("You are on the waiting list.");
+    expect(w.open("events", event)).toMatchObject({ coming, waiting: 1 });
+    await press(control(page, "Take me off the list"));
+    expect(w.open("events", event)["waiting"]).toBe(0);
+    expect(has(page, /^Put me on the waiting list$/)).toBe(true);
+  });
+});
