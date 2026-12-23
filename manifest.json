@@ -22688,7 +22688,8 @@
           {
             "column": "state",
             "in": [
-              "active"
+              "active",
+              "paused"
             ]
           }
         ]

@@ -118,7 +118,7 @@ export function sampleMemberships({ world, me, offline = false, stops = false, w
   /** Whether the community let them in, as the app asks Adminium to look; null for a stranger. */
   const admitted = (): boolean | null => {
     try {
-      return rowsOf("admissions").some((a) => String(a["person_id"]) === me() && a["state"] === "active" && (a["let_in_at"] ?? null) !== null);
+      return rowsOf("admissions").some((a) => String(a["person_id"]) === me() && (a["state"] === "active" || a["state"] === "paused") && (a["let_in_at"] ?? null) !== null);
     } catch {
       return null;
     }

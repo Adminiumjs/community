@@ -79,6 +79,14 @@ describe.skipIf(why !== null)(`who sees what${why === null ? "" : `, skipped: ${
         await at.owner.port.act(money!.id, { action: "cancel-now", refund: null });
       }, 900_000);
 
+      it("whoever is paused may keep what they pay for, and whoever is banned may not begin it again", async () => {
+        const admitted = async (who: Person) => (await who.port.memberships.available()).admitted;
+        expect([await admitted(who.paused), await admitted(who.banned)]).toEqual([true, false]);
+        const id = (await who.paused.port.memberships.mine()).memberships[0]!.id;
+        await who.paused.port.memberships.cancel(id, { locale: "en-US" });
+        await who.paused.port.memberships.undoCancel(id);
+        expect((await who.paused.port.memberships.mine()).memberships[0]).toMatchObject({ status: "active", endsAt: null });
+      });
       it("the ones who pay, pay: also whoever is banned or paused, and nobody who was never let in", async () => {
         const status = async (key: PersonKey) => (await at.rows("memberships")).find((m) => String(m["person_id"]) === who[key].id)?.["status"];
         expect({ paying: await status("paying"), trial: await status("trial"), scheduled: await status("scheduled"), notin: await status("notin"), paused: await status("paused"), ended: await status("ended") }).toEqual({ paying: "active", trial: "trial", scheduled: "scheduled", notin: undefined, paused: "active", ended: "ended" });

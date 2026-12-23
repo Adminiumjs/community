@@ -17,8 +17,9 @@ const CURRENCY = { setting: setting("currency") };
 export const MEMBERSHIPS = [
   {
     members: "memberships",
-    // Nobody pays before the team has let them in, and nobody goes on paying anew once they are out.
-    startRequires: { table: "admissions", by: "person_id", where: [LET_IN, { column: "state", in: ["active"] }] },
+    // Nobody pays before the team has let them in, and nobody goes on paying anew once they are out. A pause stops somebody from
+    // writing, as they were told, and nothing else: what they pay for is there to read, and they may keep it.
+    startRequires: { table: "admissions", by: "person_id", where: [LET_IN, { column: "state", in: ["active", "paused"] }] },
     // No level is ever marked as recorded content: that would end the right to withdraw at the first look.
     plans: {
       table: "levels",
