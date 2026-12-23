@@ -105,7 +105,7 @@ export function SpaceEditor({ port, now, levels, line }: { port: TeamPort; now: 
             <Radio name={`${radios}-see`} checked={draft.access === "levels"} disabled={(!mayLevels && draft.access !== "levels") || choices.length === 0} onChange={() => put({ access: "levels", levels: draft.levels.length > 0 ? draft.levels : (line?.rules.levels ?? choices.map((l) => l.id)) })} label={draft.access === "levels" && draft.levels.length > 0 ? t("rn.peopleOn", { levels: names([...new Set(choices.filter((l) => draft.levels.includes(l.id)).map((l) => l.name))], true) }) : t("rn.peopleOnLevel")} />
             {draft.access === "levels" ? (
               <div style={{ paddingInlineStart: 36 }}>
-                {choices.map((l) => <Check key={l.id} checked={draft.levels.includes(l.id)} disabled={!mayLevels} onChange={(on) => pickLevel(l.id, on)} label={l.onShop ? l.name : t("rn.notOnSale", { name: l.name })} />)}
+                {choices.map((l) => <Check key={l.id} checked={draft.levels.includes(l.id)} disabled={!mayLevels} onChange={(on) => pickLevel(l.id, on)} label={levels.levels.some((x) => x.id === l.id && x.period === "year") ? t("rn.byTheYear", { name: l.name }) : l.onShop ? l.name : t("rn.notOnSale", { name: l.name })} />)}
                 {problem === "levels" ? <p className="s b danger" role="alert">{t("rn.errLevels")}</p> : null}
               </div>
             ) : null}

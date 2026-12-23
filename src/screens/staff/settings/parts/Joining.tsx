@@ -138,14 +138,14 @@ function Invitations({ port, now }: PartProps & { now: JoiningNow }) {
           <li key={i.id} className="rn-line col" style={{ padding: "12px 0", gap: 6 }}>
             <p className="row between wrap"><b className="b" dir="auto">{i.label}</b>{i.works ? null : <Tag>{t("rn.over")}</Tag>}</p>
             {i.works ? <p className="s" dir="ltr" style={{ overflowWrap: "anywhere" }}>{inviteAddress(i.code, teamHref("today"), window.location.origin)}</p> : null}
-            <p className="s mu">{[t(i.used === 1 ? "rn.usedOnce" : "rn.used", { n: i.used }), ...(i.most === null ? [] : [t("rn.atMost", { n: i.most })]), ...(i.endsOn === null ? [] : [t("rn.until", { day: f.dayYear(i.endsOn) })]), ...(level(i.levelId) === null ? [] : [t("rn.suggests", { level: level(i.levelId)! })])].join(" ")}</p>
+            <p className="s mu">{[t(i.used === 0 ? "rn.usedNone" : i.used === 1 ? "rn.usedOnce" : "rn.used", { n: i.used }), ...(i.most === null ? [] : [t("rn.atMost", { n: i.most })]), ...(i.endsOn === null ? [] : [t("rn.until", { day: f.dayYear(i.endsOn) })]), ...(level(i.levelId) === null ? [] : [t("rn.suggests", { level: level(i.levelId)! })])].join(" ")}</p>
             <div className="row wrap" style={{ gap: 6 }}>
               {i.works ? <><Btn icon="copy" onClick={() => copy(i.code)}>{t("rn.copyLink")}</Btn><Btn kind="quiet" onClick={() => setOff(i)}>{t("rn.switchOff")}</Btn></> : i.over ? <Btn busy={save.busy} onClick={() => void save.run(() => endInvitation(port, i.id, false))}>{t("rn.switchOn")}</Btn> : null}
             </div>
           </li>
         ))}
       </ul>
-      <Btn icon="plus" className="start" onClick={() => setOpen(true)}>{t("rn.makeLink")}</Btn>
+      <Btn icon="plus" className="start" onClick={() => setOpen(true)}>{t("rn.newLink")}</Btn>
       {off === null && !open ? save.failed : null}
       {off === null ? null : <Ask danger title={t("rn.offTitle", { name: off.label })} label={t("rn.switchOff")} busy={save.busy} failed={save.failed} onClose={() => setOff(null)} onDo={() => void save.run(() => endInvitation(port, off.id), () => setOff(null))}><p>{t("rn.offLinkSays")}</p></Ask>}
       {open ? <LinkForm now={now} busy={save.busy} onClose={() => setOpen(false)} onMake={(d) => void save.run(() => makeInvitation(port, d), () => { setOpen(false); tell(t("rn.linkMade")); })} /> : null}
@@ -162,7 +162,7 @@ function LinkForm({ now, busy, onClose, onMake }: { now: JoiningNow; busy: boole
     if (d.label.trim() !== "" && !mostWrong) onMake({ ...d, levelId: d.levelId === "" ? null : d.levelId });
   };
   return (
-    <Sheet title={t("rn.makeLink")} onClose={onClose} foot={<Btn kind="primary" large busy={busy} onClick={press}>{t("rn.makeLink")}</Btn>}>
+    <Sheet title={t("rn.newLink")} onClose={onClose} foot={<Btn kind="primary" large busy={busy} onClick={press}>{t("rn.makeLink")}</Btn>}>
       <TextField label={t("rn.linkFor")} maxLength={80} value={d.label} hint={t("rn.linkForHint")} error={tried && d.label.trim() === "" ? t("rn.errWords") : null} onChange={(e) => setD({ ...d, label: e.target.value })} />
       <div className="rn-pair">
         <TextField label={t("rn.linkMost")} aside={t("rn.optional")} inputMode="numeric" value={d.most} error={tried && mostWrong ? t("rn.errRange", { min: 1, max: 10_000 }) : null} onChange={(e) => setD({ ...d, most: e.target.value })} />

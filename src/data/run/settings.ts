@@ -108,9 +108,6 @@ export async function publishRules(port: TeamPort, now: RulesNow, body: string, 
 }
 
 export const readCards = async (port: TeamPort): Promise<Card[]> => (await port.rows("team")).map(cardOf);
-export interface Account { id: string; name: string; email: string }
-/** Who may sign in to the team's side, for the cards; nobody where that cannot be read. */
-export const readAccounts = async (port: TeamPort & { staff?: () => Promise<Account[]> }): Promise<Account[]> => (await port.staff?.()) ?? [];
 export const showCard = async (port: TeamPort, id: string, active: boolean): Promise<void> => void (await port.update("team", id, { active }));
 
 /** The three things to read once before selling, and when somebody did. */

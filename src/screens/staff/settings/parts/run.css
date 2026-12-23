@@ -52,8 +52,9 @@
 .com .rn-look { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--radius-card); overflow: hidden; background: var(--surface); }
 .com .rn-look[data-on="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }
 .com .rn-look .pick { padding: 14px 20px; }
-.com .rn-try { padding: 24px 22px; display: flex; flex-direction: column; gap: 12px; min-height: 230px; border-bottom: 1px solid var(--border); }
-.com .rn-try > * { align-self: flex-start; }
+.com .rn-worn { min-height: 230px; padding: 24px 22px; gap: 12px; border-bottom: 1px solid var(--border); }
+.com .rn-worn.card { min-height: 0; border: 1px solid var(--border); }
+.com .rn-worn > * { align-self: flex-start; }
 .com .rn-swatch { width: 48px; height: 48px; border-radius: var(--radius-control); border: 1px solid var(--border-control); flex-shrink: 0; padding: 0; background: none; cursor: pointer; }
 .com .rn-police { background: var(--danger); color: var(--bg); }
 .com .rn-police .wide { padding-block: 18px; font: 700 24px/1.25 var(--font-heading); letter-spacing: -.015em; }
@@ -92,3 +93,6 @@
 .com .rn-row { width: 100%; min-height: 68px; padding: 8px 0; gap: 16px; background: none; border-inline: none; border-bottom: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .com .rn-row:hover .rn-name { text-decoration: underline; }
 .com .rn-whole img { width: 100%; border-radius: 4px; }
+.com .rn-nopic { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 100%; color: var(--fg-subtle); }
+.com .rn-hello .rn-nopic { aspect-ratio: 4 / 3; border: 1px solid var(--accent-2-fg); border-radius: 4px; color: var(--accent-2-fg); }
+.com .rn-foot .btn-q.danger { color: var(--danger); }

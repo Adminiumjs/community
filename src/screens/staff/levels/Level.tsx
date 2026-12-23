@@ -27,8 +27,7 @@ export default function Level({ port, rest }: TeamScreenProps) {
       {(now) => {
         const line = isNew ? null : (now.levels.find((l) => l.id === rest) ?? undefined);
         return (
-          <Page title={line?.name ?? t(isNew ? "rn.aNewLevel" : "team.levels")}>
-            <Back href={teamHref("levels")} onGo={() => goTeam("levels")}>{t("team.levels")}</Back>
+          <Page title={line?.name ?? t(isNew ? "rn.aNewLevel" : "team.levels")} sub={<Back href={teamHref("levels")} onGo={() => goTeam("levels")}>{t("team.levels")}</Back>}>
             {line === undefined || !mayEdit ? <Nothing title={t(mayEdit ? "state.notFound" : "rn.ownerSetsTitle")}>{t(mayEdit ? "state.notFoundSub" : "rn.ownerSets")}</Nothing> : <Form key={line?.id ?? "new"} port={port} now={now} line={line} />}
           </Page>
         );

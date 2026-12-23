@@ -72,10 +72,10 @@ export async function saveWho(port: TeamPort, now: Pick<StartNow, "settings" | "
   if (d.community.trim() !== (str(now.settings["name"]) ?? "")) await port.update("settings", String(now.settings["id"]), { name: d.community.trim() });
   await saveCard(port, now.card, d);
 }
-export async function saveCard(port: TeamPort, card: Card | null, d: Omit<WhoDraft, "community">, userId: string | null = port.me().id): Promise<void> {
-  const values = { name: d.name.trim(), about: d.about.trim() === "" ? null : d.about.trim(), ...(d.picture === undefined ? {} : { picture: d.picture }) };
+export async function saveCard(port: TeamPort, card: Card | null, d: Omit<WhoDraft, "community">, /** Whose card it is. Left out: a new one is mine, and one that is there stays with whoever has it. */ userId?: string | null): Promise<void> {
+  const values = { ...(card !== null && userId !== undefined ? { user_id: userId } : {}), name: d.name.trim(), about: d.about.trim() === "" ? null : d.about.trim(), ...(d.picture === undefined ? {} : { picture: d.picture }) };
   if (card !== null) await port.update("team", card.id, values);
-  else await port.create("team", { ...values, user_id: userId, active: true });
+  else await port.create("team", { ...values, user_id: userId === undefined ? port.me().id : userId, active: true });
 }
 
 /** The card the team's words stand under: a post without one would come from nobody. Made from the person's own name when it is missing. */

@@ -54,7 +54,7 @@ export default function Start({ port }: TeamScreenProps) {
   const [now, sample, ready] = held.value;
   const left = tonightLeft(now);
   const name = firstName(now.card?.name ?? "") || me;
-  const [title, sub] = left === 0 ? [now.people.length === 1 ? t("rn.oneIn") : t("rn.manyIn", { people: people(now.people.length) }), undefined] : left === 1 && !now.done.invite ? [t("rn.oneMore"), t("rn.oneMoreSub")] : [greet(name), t("rn.fourThings")];
+  const [title, sub] = left === 0 ? [now.people.length === 1 ? t("rn.oneIn") : t("rn.manyIn", { people: people(now.people.length) }), undefined] : left === 1 ? [t("rn.oneMore"), now.done.invite ? undefined : t("rn.oneMoreSub")] : [greet(name), t("rn.fourThings")];
   return (
     <>
       {sample.loaded ? <SampleBand port={port} /> : null}

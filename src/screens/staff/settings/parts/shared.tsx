@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Sheet } from "../../../../components/Sheet.tsx";
 import { Loading, Note, Offline } from "../../../../components/States.tsx";
-import { Avatar, Btn, Find } from "../../../../components/ui.tsx";
+import { Avatar, Btn, Find, Icon } from "../../../../components/ui.tsx";
 import type { Someone } from "../../../../data/run/who.ts";
 import { smaller } from "../../../../data/talk/smaller.ts";
 import { PICTURE_BYTES, pictureProblem, PICTURE_TYPES } from "../../../../data/talk/upload.ts";
@@ -56,7 +56,7 @@ export function useSave() {
 /** A picture behind the team's own sign-in, or nothing while it cannot be shown. */
 export function TeamPicture({ port, id }: { port: TeamPort; id: string }) {
   const url = useAsync(() => port.file(id), [id]);
-  return url.status === "ready" ? <img src={url.value} alt="" /> : null;
+  return url.status === "ready" ? <img src={url.value} alt="" /> : url.status === "error" ? <span className="rn-nopic"><Icon name="image" size={24} /></span> : null;
 }
 /** Chosen, shown at once, handed in when it is chosen: `onPick` gets the value to save. */
 export function PictureField({ port, table, column, label, hint, value, square = false, onPick }: { port: TeamPort; table: string; column: string; label: ReactNode; hint?: ReactNode; value: string | null; square?: boolean; onPick: (value: string | null) => void }) {
@@ -118,7 +118,7 @@ export function PickPerson({ people, onPick }: { people: readonly Someone[]; onP
 export const useNames = () => {
   const { locale } = useI18n();
   /** "Hello, Talk and News". */
-  return (names: readonly string[], or = false): string => new Intl.ListFormat(locale, { type: or ? "disjunction" : "conjunction" }).format(names);
+  return (names: readonly string[], or = false): string => new Intl.ListFormat(locale.startsWith("en") ? "en-GB" : locale, { type: or ? "disjunction" : "conjunction" }).format(names);
 };
 
 /** "1 person", "33 people". */

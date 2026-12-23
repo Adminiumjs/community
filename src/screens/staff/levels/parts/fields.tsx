@@ -33,7 +33,7 @@ export function Prices({ draft, wrong, put, year, onYear }: FieldsProps & { /** 
     <>
       <div className="rn-pair">
         <TextField label={one ? t(PER[draft.period]) : t("rn.every", { time: length(draft, 1) })} inputMode="decimal" value={draft.price} error={problem(wrong, "price")} onChange={(e) => put({ price: e.target.value })} />
-        {year === undefined ? null : <TextField label={t("rn.aYear")} inputMode="decimal" value={year} placeholder={t("rn.notOffered")} disabled={!YEARLY} hint={YEARLY ? undefined : t("rn.yearLater")} onChange={(e) => onYear?.(e.target.value)} />}
+        {year === undefined ? null : <TextField label={t("rn.aYear")} inputMode="decimal" value={year} placeholder={t("rn.notOffered")} readOnly={!YEARLY} hint={YEARLY ? undefined : t("rn.yearLater")} onChange={(e) => onYear?.(e.target.value)} />}
       </div>
       <div className="rn-pair">
         <TextField label={t("rn.freeDays")} inputMode="numeric" value={draft.freeDays} placeholder="0" error={problem(wrong, "freeDays")} onChange={(e) => put({ freeDays: e.target.value })} />

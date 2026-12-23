@@ -56,7 +56,7 @@ function List({ now }: { now: Now }) {
   const missing: Partial<Record<SettingsPart, string>> = {
     ...(str(now.row["name"]) === null ? { name: t("rn.miss.name") } : {}),
     ...(now.rules ? {} : { rules: t("rn.miss.rules") }),
-    ...(sellerMissing(now.row).length > 0 ? { law: t("rn.miss.seller") } : draftsLeft(now.ready).length > 0 ? { law: t("rn.miss.texts", { n: draftsLeft(now.ready).length }) } : {}),
+    ...(sellerMissing(now.row).length > 0 ? { law: t("rn.miss.seller") } : draftsLeft(now.ready).length > 0 ? { law: t(draftsLeft(now.ready).length === 1 ? "rn.miss.text" : "rn.miss.texts", { n: draftsLeft(now.ready).length }) } : {}),
     ...(now.card ? {} : { team: t("rn.miss.team") }),
   };
   return (

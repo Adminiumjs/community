@@ -611,7 +611,6 @@
   "rn.lookSub.sketchbook": "Flat, one marker, big type",
   "rn.lookSub.soft": "Round, warm, quiet",
   "rn.lookSub.editorial": "Like a printed page",
-  "rn.lookLater": "Comes with a later version",
   "rn.sampleLine": "Good to have you here",
   "rn.pickColour": "Pick a colour",
   "rn.accent": "Accent colour",
@@ -719,5 +718,11 @@
   "rn.whoMayWhatSub": "Invite somebody and give them the role Team in Adminium. They can keep order and write, but see no prices to change and no settings.",
   "rn.toUsers": "Go to the people in Adminium",
   "rn.whoIs": "Who",
-  "rn.theyFill": "They can add a picture and a sentence themselves."
+  "rn.theyFill": "They can add a picture and a sentence themselves.",
+  "rn.usedNone": "Nobody has used it yet.",
+  "rn.miss.text": "1 text is still a draft",
+  "rn.belongs": "Whose card it is",
+  "rn.belongsHint": "Whoever signs in with this account writes under this name.",
+  "rn.nobody": "Nobody",
+  "rn.noAccount": "belongs to nobody"
 }
