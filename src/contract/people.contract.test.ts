@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { firstRun } from "../data/core/first-run.ts";
 import { join } from "../data/join/joining.ts";
-import { decide, decideAll, mayAskAgain, readDoor } from "../data/people/approve.ts";
+import { decide, decideAll, letInAfterAll, readDoor } from "../data/people/approve.ts";
 import { cancelEvent, draftOf, dropDraft, givePlace, moveEvent, newEvent, publish, readEvent, readEvents, saveAfter, saveDraft, saveWords, type EventDraft } from "../data/people/events.ts";
 import { forgetInvited, guess, lookAt, NOTHING_SENT, parseList, readBatches, readInvited, sendInvitations, tryOut } from "../data/people/invite.ts";
 import { dropItem, dropShelf, homeOf, itemDraft, moveTo, newItem, publishItems, readLibrary, saveItem, saveShelf } from "../data/people/library.ts";
@@ -98,9 +98,9 @@ describe.skipIf(why !== null)(`people${why === null ? "" : `, skipped: ${why}`}`
           expect(both.filter((b) => b.to === "done"), JSON.stringify(both)).toHaveLength(1);
           expect(both.find((b) => b.to === "already")).toMatchObject({ state });
           expect(await decide(port, id, state === "active" ? "refused" : "active")).toMatchObject({ to: "already", state });
-          if (state !== "active") { await mayAskAgain(port, id); await at.again(who.bo!); await join(who.bo!.port, who.bo!.id, form({ name: "Bo" }), "approval", 500); await decide(port, String((await at.admissionOf(who.bo!))["id"]), "active"); }
+          if (state !== "active") expect(await letInAfterAll(port, id)).toEqual({ to: "done" });
         });
-        it("a no reaches the person with the team's words and nothing about who said it; asking again is the team's to allow", async () => {
+        it("a no reaches the person with the team's words and nothing about who said it; the team may think again", async () => {
           await knocks("cleo");
           const id = String((await at.admissionOf(who.cleo!))["id"]);
           await decide(ben.port, id, "refused", "We are full until spring.");
@@ -110,8 +110,12 @@ describe.skipIf(why !== null)(`people${why === null ? "" : `, skipped: ${why}`}`
           expect(Object.keys(mine!)).not.toEqual(expect.arrayContaining(["staff_note"]));
           expect((await readDoor(port, 50)).refused).toMatchObject([{ id, note: "We are full until spring.", by: "Ben" }]);
           expect((await at.write(who.cleo!, "ask", { rules_version: 0 })).status).toBeGreaterThanOrEqual(400);
-          await mayAskAgain(ben.port, id);
-          expect(await join(who.cleo!.port, who.cleo!.id, form({ name: "Cleo" }), "approval", 500)).toBe("waiting");
+          // The sentence and the day go with the no: nothing is kept that would delete a member after 90 days.
+          expect(await letInAfterAll(ben.port, id)).toEqual({ to: "done" });
+          expect(await at.admissionOf(who.cleo!)).toMatchObject({ state: "active", refused_at: null, refusal_note: null, decided_by: ben.id });
+          expect((await at.list(who.cleo!, "inside")).map((s) => s["name"])).toContain("Talk");
+          expect(await letInAfterAll(port, id)).toMatchObject({ to: "already", state: "active" });
+          await knocks("cato");
           const asks = (await readDoor(port, 50)).asking.map((a) => a.id);
           expect(await decideAll(port, [...asks, asks[0]!], "active")).toEqual({ done: asks.length, already: 1 });
         });
@@ -127,13 +131,13 @@ describe.skipIf(why !== null)(`people${why === null ? "" : `, skipped: ${why}`}`
       describe("the members", () => {
         it("the list finds, filters and counts on the server", async () => {
           const all = await readMembers(ben.port);
-          expect(all.total).toBe(4);
+          expect(all.total).toBe(5);
           expect(all.next).toBeNull();
           expect((await readMembers(ben.port, { limit: 2 })).next).toBe(2);
           expect((await readMembers(ben.port, { search: "ADA" })).rows.map((r) => r.id)).toEqual([who.ada!.id]);
           expect((await readMembers(ben.port, { search: who.bo!.email.slice(0, 12) })).rows.map((r) => r.id)).toEqual([who.bo!.id]);
           expect((await readMembers(ben.port, { search: "a%z\\" })).total).toBe(0);
-          expect((await readHead(ben.port)).counts).toMatchObject({ all: 4, new: 4, banned: 0, late: 0 });
+          expect((await readHead(ben.port)).counts).toMatchObject({ all: 5, new: 5, banned: 0, late: 0 });
         });
         it("a note is the team's: the member's side has no door to it, and the copy of their data has it", async () => {
           const admission = String((await at.admissionOf(who.ada!))["id"]);
@@ -185,7 +189,8 @@ describe.skipIf(why !== null)(`people${why === null ? "" : `, skipped: ${why}`}`
           await join(who.gus.port, who.gus.id, form({ name: "Gus" }), "approval", 500);
           await decide(port, String((await at.admissionOf(who.gus))["id"]), "active");
           await at.buys(who.gus, level!);
-          await at.decide(who.gus, "banned", { money: "refund_unused" });
+          const [paid] = (await at.rows("memberships")).filter((m) => String(m["person_id"]) === who.gus!.id);
+          await at.decide(who.gus, "banned", { membership_id: Number(paid!["id"]), was_member: true, money: "end_refund" });
           expect((await readMembers(ben.port)).rows[0]).toMatchObject({ id: who.gus.id, standing: { is: "banned", moneyOpen: true } });
           const one = (await readMember(port, who.gus.id))!;
           const money = one.money === "unknown" ? null : one.money;

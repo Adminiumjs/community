@@ -1,6 +1,6 @@
 /**
- * The people at the door: who asks to join and what they wrote, and the team's yes or no. A no is final for that request; its
- * row stays 90 days, or until the team lets the person ask again.
+ * The people at the door: who asks to join and what they wrote, and the team's yes or no. The row of a no stays 90 days;
+ * until then the team may let the person in after all.
  */
 import type { TeamPort } from "../../staff/port.ts";
 import { idOf, str, type Row } from "../core/rows.ts";
@@ -97,8 +97,15 @@ export async function decideAll(port: TeamPort, ids: readonly string[], answer: 
   for (const id of ids) if ((await decide(port, id, answer)).to === "done") done += 1; else already += 1;
   return { done, already };
 }
-/** Takes the no away with everything that was written for it, so the person may ask once more. */
-export const mayAskAgain = async (port: TeamPort, id: string): Promise<void> => port.remove("admissions", id);
+/** A no taken back: the request waits again, its sentence and day are emptied, and the yes goes the way of every yes. */
+export async function letInAfterAll(port: TeamPort, id: string): Promise<Answered> {
+  try {
+    await port.update("admissions", id, { state: "applied" }, "refused");
+  } catch (error) {
+    // Somebody else took it back first, or the person is gone: the answer below says which.
+    if (!refusedBy(error)) throw error;
+  }
+  return decide(port, id, "active");
+}
 /** Whether this person's yes counts here. */
 export const mayAnswer = (port: TeamPort): boolean => port.me().can("admissions", "update");
-export const mayForget = (port: TeamPort): boolean => port.me().can("admissions", "delete");

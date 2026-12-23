@@ -28,8 +28,9 @@ describe("the door", () => {
     await press(control(page, "Send the no"));
     expect(text(page)).toContain("Nobody waits.");
     expect((await port.rows("admissions")).filter((a) => a["refusal_note"] === "We are full.")).toHaveLength(1);
-    await press(control(page, /^Let .* ask again$/));
-    await press(control(dialog(), "Yes, delete it"));
+    await press(control(page, /^Let .* in after all$/));
+    await press(control(dialog(), "Let in after all"));
+    expect((await port.rows("admissions")).filter((a) => a["state"] === "refused")).toHaveLength(0);
     expect((await port.rows("admissions")).filter((a) => a["refusal_note"] === "We are full.")).toHaveLength(0);
   });
 });

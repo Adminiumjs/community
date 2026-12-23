@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import type { TeamScreenProps } from "../../../app/screens.ts";
 import { Loading, Note, Offline } from "../../../components/States.tsx";
 import { Btn, Check, TextBox } from "../../../components/ui.tsx";
-import { decide, decideAll, KEPT_DAYS, MANY, mayAskAgain, mayForget, NOTE, readDoor, type Answered, type Asking, type Door, type SaidNo } from "../../../data/people/approve.ts";
+import { decide, decideAll, KEPT_DAYS, letInAfterAll, MANY, mayAnswer, NOTE, readDoor, type Answered, type Asking, type Door, type SaidNo } from "../../../data/people/approve.ts";
 import { firstName } from "../../../data/run/who.ts";
 import { useI18n } from "../../../i18n/index.tsx";
 import { useFormat } from "../../../i18n/useFormat.tsx";
@@ -182,6 +182,7 @@ function Refused({ port, list }: { port: TeamPort; list: SaidNo[] }) {
   const when = useMoment(port);
   const named = useNamed();
   const { run, busy, failed } = useSave();
+  const said = useSaid();
   const [open, setOpen] = useState<SaidNo | null>(null);
   const name = named(open?.name ?? null);
   return (
@@ -195,13 +196,13 @@ function Refused({ port, list }: { port: TeamPort; list: SaidNo[] }) {
               {a.note === null ? null : <p dir="auto">{t("pe.quote", { text: a.note })}</p>}
               <p className="s mu">{t("pe.saidNoKept", { day: f.date(a.until) })}</p>
             </div>
-            {mayForget(port) ? <Btn aria-label={t("pe.askAgainNamed", { name: named(a.name) })} onClick={() => setOpen(a)}>{t("pe.askAgain")}</Btn> : null}
+            {mayAnswer(port) ? <Btn aria-label={t("pe.afterAllNamed", { name: named(a.name) })} onClick={() => setOpen(a)}>{t("pe.afterAll")}</Btn> : null}
           </li>
         ))}
       </ul>
       {open === null ? null : (
-        <Ask title={t("pe.askAgainTitle", { name })} label={t("pe.askAgainDo")} busy={busy} failed={failed} onClose={() => setOpen(null)} onDo={() => void run(() => mayAskAgain(port, open.id), () => { setOpen(null); tell(t("pe.askAgainDone", { name })); })}>
-          <p>{t("pe.askAgainSub", { name })}</p>
+        <Ask title={t("pe.afterAllTitle", { name })} label={t("pe.afterAll")} busy={busy} failed={failed} onClose={() => setOpen(null)} onDo={() => void run(() => letInAfterAll(port, open.id), (to) => { setOpen(null); tell(said(open.name, "active", to)); })}>
+          <p>{t("pe.afterAllSub", { name })}</p>
         </Ask>
       )}
     </section>
