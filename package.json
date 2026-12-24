@@ -23,15 +23,15 @@
     "manifest:check": "node --experimental-strip-types --no-warnings scripts/check-manifest.ts"
   },
   "dependencies": {
-    "@adminiumjs/legal-kit": "0.4.12",
+    "@adminiumjs/legal-kit": "0.4.14",
     "@adminiumjs/public-client": "0.4.14",
-    "@adminiumjs/skin-kit": "0.4.12",
+    "@adminiumjs/skin-kit": "0.4.14",
     "lucide-react": "^0.462.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@adminiumjs/app-kit": "0.4.12",
+    "@adminiumjs/app-kit": "0.4.14",
     "@adminiumjs/manifest": "0.4.14",
     "@axe-core/playwright": "4.13.0",
     "@playwright/test": "1.62.1",
