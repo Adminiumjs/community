@@ -24,8 +24,8 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
       const mine = async (who: Person) => (await who.port.memberships.mine()).memberships[0]!;
       const contract = async (who: Person) => (await at.rows("memberships")).find((m) => String(m["person_id"]) === who.id)!;
       const queued = async (who: Person, kind: string) => (await at.rows("outbox")).filter((m) => m["kind"] === kind && String(m["person_id"]) === who.id);
-      /** The letter somebody got about something. While payments are rehearsed all go to the owner, so it is told by what is new. */
-      const letter = async (who: Person, kind: string, subject: RegExp, act: () => Promise<unknown>): Promise<Mail> => {
+      /** The letter somebody got about something. While payments are rehearsed all go to the owner, so it is told by what is new, and where others may get the same kind just then, by its words. */
+      const letter = async (who: Person, kind: string, subject: RegExp, act: () => Promise<unknown>, about = /./): Promise<Mail> => {
         const before = (await at.letters(subject)).length;
         await act();
         const seen: string[] = [];
@@ -33,7 +33,7 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
           await at.later(at.now() + MINUTE);
           const row = (await queued(who, kind)).at(-1);
           seen.push(JSON.stringify([row?.["status"], row?.["skip_reason"], row?.["error"]]));
-          return row?.["status"] === "sent" ? (await at.letters(subject))[before] : undefined;
+          return row?.["status"] === "sent" ? (await at.letters(subject)).slice(before).find((m) => about.test(m.text.replace(/\s+/g, " "))) : undefined;
         }, `the e-mail "${kind}"`, 60_000, 1000).catch((error: unknown) => {
           throw new Error(`${String(error)} ${seen.at(-1) ?? ""}`);
         });
@@ -174,7 +174,7 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
         const mail = await letter(who, "trial_ends", /free trial|free days/i, async () => {
           await at.later(at.now() + 12.5 * HOUR);
           await at.owner.caller.put("/api/v1/payments/rehearsal", { on: true });
-        });
+        }, /After that Short costs/);
         await at.again(who);
         expect((await readHeld(who.port))[0]!.nextPrice).toBe(19);
         expect(flat(mail)).toContain("After that Short costs €19.00.");
