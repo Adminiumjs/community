@@ -11,12 +11,14 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = Number(process.env["VISUAL_PORT"] ?? 5383);
+/** `VISUAL_SCALE=2`: the same pictures as sharp as on a phone, for people to look at. They are not kept: `test-results/2x/`. */
+const SHARP = process.env["VISUAL_SCALE"] === "2";
 
 export default defineConfig({
   testDir: ".",
   // Not `.spec.ts`: vitest collects those.
   testMatch: /\.visual\.ts$/,
-  snapshotPathTemplate: "{testDir}/__screenshots__/{platform}/{arg}{ext}",
+  snapshotPathTemplate: SHARP ? "{testDir}/../../test-results/2x/{arg}{ext}" : "{testDir}/__screenshots__/{platform}/{arg}{ext}",
   outputDir: "../../test-results/visual",
   fullyParallel: true,
   forbidOnly: !!process.env["CI"],
@@ -24,9 +26,9 @@ export default defineConfig({
   workers: process.env["CI"] ? 2 : 3,
   timeout: 60_000,
   reporter: [["list"], ["html", { open: "never", outputFolder: "../../playwright-report" }]],
-  // Smoothing of letters only, and counted, not a share of the page: on a long page a share hides a logo that went missing.
-  expect: { toHaveScreenshot: { maxDiffPixels: 40, threshold: 0.2, animations: "disabled", caret: "hide", scale: "css" } },
-  use: { ...devices["Desktop Chrome"], baseURL: `http://127.0.0.1:${String(PORT)}/`, contextOptions: { reducedMotion: "reduce" }, timezoneId: "Europe/Berlin", deviceScaleFactor: 1, trace: "retain-on-failure" },
+  // Exactly: the same image draws the same dots, so whatever differs is a change. A share of the page, or a tolerance for colours, lets a small one through.
+  expect: { toHaveScreenshot: { maxDiffPixels: 0, threshold: 0, animations: "disabled", caret: "hide", scale: SHARP ? "device" : "css" } },
+  use: { ...devices["Desktop Chrome"], baseURL: `http://127.0.0.1:${String(PORT)}/`, contextOptions: { reducedMotion: "reduce" }, timezoneId: "Europe/Berlin", deviceScaleFactor: SHARP ? 2 : 1, trace: "retain-on-failure" },
   projects: [{ name: "chromium" }],
   webServer: [
     { command: `npx vite preview --host 127.0.0.1 --strictPort --port ${String(PORT)}`, cwd: "../..", url: `http://127.0.0.1:${String(PORT)}/`, reuseExistingServer: !process.env["CI"], timeout: 30_000 },

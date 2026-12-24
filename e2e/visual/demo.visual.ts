@@ -35,23 +35,29 @@ for (const size of ["desk", "phone"] as const)
       });
     }),
   );
-for (const [name, size, colorScheme, locale] of [["start", "desk", "light", "en-US"], ["start", "phone", "dark", "de-DE"], ["start-arabic", "phone", "light", "ar-EG"]] as const)
-  test.describe(() => {
-    test.use({ locale, colorScheme, viewport: SIZES[size] });
-    test(`demo-${name}-${size}`, async ({ page }) => {
-      const said = listen(page);
-      await start(page);
-      await expect.soft(page).toHaveScreenshot(`demo-${name}-${size}.png`);
-      await sound(page, said);
-      for (const [sheet, button] of [["who", ".dm-who"], ["stories", ".dm-act >> nth=0"]] as const) {
-        await page.locator(button).click();
-        await page.getByRole("dialog").waitFor();
-        await expect.soft(page).toHaveScreenshot(`demo-${name}-${sheet}-${size}.png`);
+/** The start, whose view it is and the list of stories: in every language, for each has its own words, lengths and direction. */
+const LANGUAGES = ["en-US", "de-DE", "fr-FR", "da-DK", "cs-CZ", "ar-EG", "zh-CN", "zh-TW"] as const;
+for (const language of LANGUAGES)
+  for (const size of ["desk", "phone"] as const)
+    test.describe(() => {
+      test.use({ locale: language, colorScheme: size === "phone" && language === "de-DE" ? "dark" : "light", viewport: SIZES[size] });
+      const name = `demo-start-${language}-${size}`;
+      test(name, async ({ page }) => {
+        const said = listen(page);
+        await page.addInitScript((l) => localStorage.setItem("community-language", l), language);
+        await start(page);
+        await expect(page.locator(".com").first()).toHaveAttribute("dir", language === "ar-EG" ? "rtl" : "ltr");
+        await expect.soft(page).toHaveScreenshot(`${name}.png`);
         await sound(page, said);
-        await page.keyboard.press("Escape");
-      }
+        for (const [sheet, button] of [["who", ".dm-who"], ["stories", ".dm-act >> nth=0"]] as const) {
+          await page.locator(button).click();
+          await page.getByRole("dialog").waitFor();
+          if (size === "phone" || language === "en-US") await expect.soft(page).toHaveScreenshot(`${name}-${sheet}.png`);
+          await sound(page, said);
+          await page.keyboard.press("Escape");
+        }
+      });
     });
-  });
 test.describe(() => {
   test.use({ locale: "en-US", viewport: SIZES.phone });
   test("demo-pays", async ({ page }) => {
