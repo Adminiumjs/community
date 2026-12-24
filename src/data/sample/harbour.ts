@@ -203,10 +203,12 @@ export function sampleRows(days = 0): Rows {
   list("library").forEach((x, i) => {
     const kind = x["kind"] === "film" ? "film_link" : x["kind"] === "post" ? "post" : x["kind"] === "file" ? "file" : x["kind"];
     const post = kind === "post" ? (posts.find((p) => p["title"] === x["title"] || p["id"] === x["post"]) ?? posts.find((p) => p["space"] === "feedback" && p["helpful"] !== undefined)) : undefined;
+    // The evening's own film: in the library the morning after, as the post in Announcements says.
+    const ofHands = x["title"] === "Hands, live" && x["kind"] === "film";
     add("library_items", {
       created_at: on("2026-11-28 10:30"), collection_id: link(`shelf:${String(shelves.indexOf(String(x["collection"])))}`), space_id: space("recordings"), title: x["title"], picture: drawing(x["picture"] as string | undefined), about: typeof x["size"] === "string" ? x["size"] : undefined, kind: kind === "file" ? "link" : kind,
       film_link: kind === "film_link" ? `https://example.com/harbour/film-${String(i + 1)}` : undefined, link: kind === "link" || kind === "file" ? `https://example.com/harbour/${String(i + 1)}` : undefined, post_id: post === undefined ? undefined : link(`post:${post["id"]}`),
-      event_id: x["title"] === "Hands, live" && x["kind"] === "film" ? link("event:hands") : undefined, position: i + 1, published_at: shift(on("2026-11-28 10:30"), i * 1440),
+      event_id: ofHands ? link("event:hands") : undefined, position: i + 1, published_at: ofHands ? on("2026-12-16 10:30") : shift(on("2026-11-28 10:30"), i * 1440),
     }, `item:${String(i + 1)}`);
   });
 
