@@ -78,6 +78,11 @@ describe("the words", () => {
   it("a day cut short ends its sentence with one full stop", () => {
     expect(fill("Bis {day}. Dann {day}, und {b}.", { day: "27. Jan." })).toBe("Bis 27. Jan. Dann 27. Jan., und {b}.");
     expect(fill("Until {day}.", { day: "27 Jan" })).toBe("Until 27 Jan.");
+    const inside = speak("de-DE").rich("common.sentence", { words: speak("de-DE").rich("jn.nextPayment", { price: "19,00 €", day: "Di., 19. Jan." }) });
+    expect(renderToStaticMarkup(inside as ReactElement).replace(/<[^>]*>/g, "")).toMatch(/[^.] 19\. Jan\.$/);
+    const other = speak("en-US").rich("common.sentence", { words: speak("en-US").rich("jn.nextPayment", { price: "€19.00", day: "Tue 19 Jan" }) });
+    expect(renderToStaticMarkup(other as ReactElement).replace(/<[^>]*>/g, "")).toMatch(/19 Jan\.$/);
+    expect(renderToStaticMarkup(richly("{name}.", { name: "\u2068Sam Jr.\u2069" }) as ReactElement)).not.toMatch(/\.$/);
     expect(renderToStaticMarkup(richly("Dann am {day}. *Ja {day}.*", { day: "27. Jan." }))).toBe('Dann am <bdi class="num">27. Jan.</bdi> <b>Ja <bdi class="num">27. Jan.</bdi></b>');
   });
 });
