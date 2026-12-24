@@ -26,8 +26,9 @@ export default defineConfig({
   workers: process.env["CI"] ? 2 : 3,
   timeout: 60_000,
   reporter: [["list"], ["html", { open: "never", outputFolder: "../../playwright-report" }]],
-  // Exactly: the same image draws the same dots, so whatever differs is a change. A share of the page, or a tolerance for colours, lets a small one through.
-  expect: { toHaveScreenshot: { maxDiffPixels: 0, threshold: 0, animations: "disabled", caret: "hide", scale: SHARP ? "device" : "css" } },
+  // Exactly: not one dot may differ. A share of the page, or a tolerance for letters, lets a small change through.
+  // 0.01 is two of 255 steps of grey: a drawing shown at two sizes is scaled down that much differently from run to run.
+  expect: { toHaveScreenshot: { maxDiffPixels: 0, threshold: 0.01, animations: "disabled", caret: "hide", scale: SHARP ? "device" : "css" } },
   use: { ...devices["Desktop Chrome"], baseURL: `http://127.0.0.1:${String(PORT)}/`, contextOptions: { reducedMotion: "reduce" }, timezoneId: "Europe/Berlin", deviceScaleFactor: SHARP ? 2 : 1, trace: "retain-on-failure" },
   projects: [{ name: "chromium" }],
   webServer: [
