@@ -16,10 +16,13 @@ export type Rich = (key: MessageKey, params?: Record<string, ReactNode>) => Reac
 
 export { commaIn, dirFor };
 
+/** Ends in a stop, whatever marks of direction stand behind it. */
+const STOPPED = /\.\u2069*$/;
 /** What a hole is filled with may end in a stop of its own ("13. Jan."): the sentence's own then falls away. */
 function lastOf(node: ReactNode): string {
   if (typeof node === "string" || typeof node === "number") return String(node);
-  if (Array.isArray(node)) return lastOf(node.at(-1) as ReactNode);
+  // The last one that says something: what stands behind a hole may be nothing at all.
+  if (Array.isArray(node)) return (node as ReactNode[]).reduceRight<string>((said, one) => (said === "" ? lastOf(one) : said), "");
   return isValidElement<{ children?: ReactNode }>(node) ? lastOf(node.props.children) : "";
 }
 /** How many `{n}` stands for, whether a number was given or a node that shows one. */
@@ -44,7 +47,7 @@ export function fill(raw: string, params?: Params): string {
   return raw.replace(/\{(\w+)\}(\.(?!\.))?/g, (hole, name: string, stop = "") => {
     if (!(name in params)) return hole;
     const value = String(params[name]);
-    return /\.\u2069*$/.test(value) ? value : value + stop;
+    return STOPPED.test(value) ? value : value + stop;
   });
 }
 
@@ -71,7 +74,7 @@ export function richly(raw: string, params: Record<string, ReactNode> = {}, dir?
       const name = /^\{(\w+)\}$/.exec(part)?.[1];
       if (name === undefined || !(name in params)) {
         const before = /^\{(\w+)\}$/.exec(all[i - 1] ?? "")?.[1];
-        return part.startsWith(".") && before !== undefined && lastOf(params[before]).endsWith(".") ? part.slice(1) : part;
+        return part.startsWith(".") && before !== undefined && STOPPED.test(lastOf(params[before])) ? part.slice(1) : part;
       }
       const v = params[name];
       return <Fragment key={`${at}-${String(i)}`}>{typeof v === "string" || typeof v === "number" ? <Mono dir={/[\u2066-\u2068]/.test(String(v)) ? dir : undefined}>{v}</Mono> : v}</Fragment>;
