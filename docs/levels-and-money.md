@@ -106,7 +106,7 @@ what was paid for this period, or nothing with a reason.
 - What wasn't paid through the payment service, cash or a transfer, the app can't send. It names the sum, and you send it back
   the way it came.
 - Mark something as paid only once you have it: look at your bank first.
-- Receipts go out by e-mail. With the add-on Invoices they come as a PDF.
+- Receipts go out by e-mail.
 
 **Today** also lists everybody who has a level and isn't in: banned, not let in, or left. The level opens nothing for them, and
 it may still be charged. End it, or say why it may run out.

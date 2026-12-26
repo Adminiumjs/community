@@ -19,7 +19,7 @@
     "operations"
   ],
   "compatibility": {
-    "minAdminiumVersion": "0.4.14",
+    "minAdminiumVersion": "0.4.16",
     "engines": [
       "sqlite",
       "postgres",
@@ -134,7 +134,7 @@
     "suggests": [
       {
         "key": "payments-stripe",
-        "range": "^1.0.56",
+        "range": "^1.0.57",
         "checked": true,
         "reason": {
           "en-US": "Memberships paid by card",
@@ -149,7 +149,7 @@
       },
       {
         "key": "payments-paypal",
-        "range": "^1.0.56",
+        "range": "^1.0.57",
         "checked": false,
         "reason": {
           "en-US": "Memberships paid through PayPal",
@@ -160,21 +160,6 @@
           "ar-EG": "عضويات تُدفع عبر PayPal",
           "zh-CN": "通过 PayPal 支付会员",
           "zh-TW": "透過 PayPal 支付會員方案"
-        }
-      },
-      {
-        "key": "invoices",
-        "range": "^1.0.56",
-        "checked": false,
-        "reason": {
-          "en-US": "Receipts as a PDF",
-          "de-DE": "Belege als PDF",
-          "fr-FR": "Reçus en PDF",
-          "da-DK": "Kvitteringer som PDF",
-          "cs-CZ": "Potvrzení o platbě v PDF",
-          "ar-EG": "إيصالات بصيغة PDF",
-          "zh-CN": "PDF 收据",
-          "zh-TW": "PDF 收據"
         }
       }
     ]

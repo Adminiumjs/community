@@ -123,8 +123,6 @@ export async function boot(engine: Engine, port: number, database: string, extra
   const preload = (file: string) => `--import=${new URL(`./${file}`, import.meta.url).href}`;
   const env: NodeJS.ProcessEnv = {
     ...process.env,
-    // Packed from a checkout, an add-on has no catalogue to vouch for its bytes: a developer's server runs it by name.
-    ADMINIUM_ADD_ON_DEV_TRUST: "invoices",
     CONTRACT_CLOCK_FILE: clockFile,
     NODE_OPTIONS: [process.env["NODE_OPTIONS"] ?? "", ...(extraEnv["CONTRACT_NOW"] === undefined ? [] : [preload("clock.mjs")]), ...(RELEASE === undefined ? [] : [preload("engine-release.mjs")])].join(" ").trim(),
     ...extraEnv,
