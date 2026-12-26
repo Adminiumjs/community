@@ -11,7 +11,7 @@ export function showStartupFailure(mount: HTMLElement, what: MessageKey, code: s
     el.textContent = text;
     return el;
   };
-  const root = make("div", "com");
+  const root = make("div", "com failed");
   const main = make("main", "m-main");
   const box = make("div", "narrow col");
   box.setAttribute("role", "alert");
