@@ -863,7 +863,7 @@
   "rn.reachSub": "Dafür braucht es drei Dinge in Adminium: eine offene Seite, eine Adresse und die E-Mail, mit der sie sich anmelden.",
   "rn.reachYes": "Die Leute können dich erreichen",
   "rn.reachOpen": "Deine Seiten sind öffentlich zu sehen",
-  "rn.reachShut": "Der öffentliche Zugang ist ausgeschaltet. Wer deine Seite öffnet, sieht nur, dass sie nicht starten konnte. Schalte ihn in Adminium ein, unter Servereinstellungen, „Öffentliche API“. Gibt es dort keinen Schalter, muss ihn zuerst erlauben, wer den Server betreibt.",
+  "rn.reachShut": "Der öffentliche Zugang ist ausgeschaltet. Wer deine Seite öffnet, liest nur, dass die Community geschlossen ist. Schalte ihn in Adminium ein, unter Servereinstellungen, „Öffentliche API“. Gibt es dort keinen Schalter, muss ihn zuerst erlauben, wer den Server betreibt.",
   "rn.reachAddress": "Deine Adresse ist {address}",
   "rn.reachNoAddress": "Es ist keine öffentliche Adresse eingetragen. Der Link in jeder E-Mail würde ins Leere führen, und niemand könnte sich anmelden. Trag sie in Adminium ein, unter Servereinstellungen, E-Mail.",
   "rn.reachMail": "E-Mails gehen hinaus",

@@ -863,7 +863,7 @@
   "rn.reachSub": "Il faut trois choses d'Adminium : une page ouverte, une adresse où venir et l'e-mail qui sert à se connecter.",
   "rn.reachYes": "On peut arriver jusqu'à vous",
   "rn.reachOpen": "Vos pages sont ouvertes au public",
-  "rn.reachShut": "L'accès public est désactivé. En ouvrant votre page, on voit seulement qu'elle n'a pas pu démarrer. Activez-le dans Adminium, sous Paramètres du serveur, API publique. S'il n'y a pas d'interrupteur, la personne qui gère le serveur doit d'abord l'autoriser.",
+  "rn.reachShut": "L'accès public est désactivé. En ouvrant votre page, on lit seulement que la communauté est fermée. Activez-le dans Adminium, sous Paramètres du serveur, API publique. S'il n'y a pas d'interrupteur, la personne qui gère le serveur doit d'abord l'autoriser.",
   "rn.reachAddress": "Votre adresse est {address}",
   "rn.reachNoAddress": "Aucune adresse publique n'est définie. Le lien de chaque e-mail ne mènerait nulle part, et personne ne pourrait se connecter. Saisissez-la dans Adminium, sous Paramètres du serveur, E-mail.",
   "rn.reachMail": "Les e-mails partent",

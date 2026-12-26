@@ -961,7 +961,7 @@
   "rn.reachSub": "Potřebují od Adminia tři věci: otevřenou stránku, adresu, kam přijít, a e-mail, kterým se přihlásí.",
   "rn.reachYes": "Lidé se k vám dostanou",
   "rn.reachOpen": "Vaše stránky jsou veřejně přístupné",
-  "rn.reachShut": "Veřejný přístup je vypnutý. Kdo otevře vaši stránku, uvidí jen, že se nespustila. Zapněte ho v Adminiu v části Nastavení serveru, Veřejné API. Pokud tam přepínač není, musí ho nejdřív povolit ten, kdo server provozuje.",
+  "rn.reachShut": "Veřejný přístup je vypnutý. Kdo otevře vaši stránku, přečte si jen, že je komunita zavřená. Zapněte ho v Adminiu v části Nastavení serveru, Veřejné API. Pokud tam přepínač není, musí ho nejdřív povolit ten, kdo server provozuje.",
   "rn.reachAddress": "Vaše adresa je {address}",
   "rn.reachNoAddress": "Není nastavená žádná veřejná adresa. Odkaz v každém e-mailu by nikam nevedl a nikdo by se nepřihlásil. Zadejte ji v Adminiu v části Nastavení serveru, E-mail.",
   "rn.reachMail": "E-maily odcházejí",

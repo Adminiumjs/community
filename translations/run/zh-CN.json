@@ -716,7 +716,7 @@
   "rn.reachSub": "他们需要 Adminium 提供三样东西：开放的页面、可以访问的地址，以及用来登录的邮件。",
   "rn.reachYes": "别人能找到你了",
   "rn.reachOpen": "你的页面已对外公开",
-  "rn.reachShut": "公开访问已关闭。打开你页面的人只会看到它无法启动。请在 Adminium 的“服务器设置”下的“公开 API”中开启。如果没有开关，需要先由管理服务器的人允许。",
+  "rn.reachShut": "公开访问已关闭。打开你页面的人只会看到社区已关闭。请在 Adminium 的“服务器设置”下的“公开 API”中开启。如果没有开关，需要先由管理服务器的人允许。",
   "rn.reachAddress": "你的地址是 {address}",
   "rn.reachNoAddress": "还没有设置公开地址。邮件中的链接将无法打开，所以没有人能登录。请在 Adminium 的“服务器设置”下的“邮件”中填写。",
   "rn.reachMail": "邮件可以发出",

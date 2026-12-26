@@ -863,7 +863,7 @@
   "rn.reachSub": "Det kræver tre ting fra Adminium: en side, der er åben, en adresse at komme til og den e-mail, man logger ind med.",
   "rn.reachYes": "Folk kan finde ind til dig",
   "rn.reachOpen": "Dine sider er åbne for offentligheden",
-  "rn.reachShut": "Offentlig adgang er slået fra. Den, der åbner din side, ser kun, at den ikke kunne starte. Slå den til i Adminium under Serverindstillinger, Offentligt API. Er der ingen kontakt, skal den, der driver serveren, først tillade det.",
+  "rn.reachShut": "Offentlig adgang er slået fra. Den, der åbner din side, læser kun, at fællesskabet er lukket. Slå den til i Adminium under Serverindstillinger, Offentligt API. Er der ingen kontakt, skal den, der driver serveren, først tillade det.",
   "rn.reachAddress": "Din adresse er {address}",
   "rn.reachNoAddress": "Der er ikke angivet en offentlig adresse. Linket i hver e-mail ville ikke føre nogen steder hen, så ingen kunne logge ind. Skriv den i Adminium under Serverindstillinger, E-mail.",
   "rn.reachMail": "E-mails bliver sendt",

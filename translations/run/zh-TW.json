@@ -716,7 +716,7 @@
   "rn.reachSub": "他們需要 Adminium 提供三樣東西：開放的頁面、可以前往的網址，以及用來登入的信。",
   "rn.reachYes": "別人能連到你這裡了",
   "rn.reachOpen": "你的頁面已對外公開",
-  "rn.reachShut": "公開存取已關閉。打開你頁面的人只會看到它無法啟動。請在 Adminium 的「伺服器設定」下的「公開 API」中開啟。如果沒有開關，需要先由管理伺服器的人允許。",
+  "rn.reachShut": "公開存取已關閉。打開你頁面的人只會看到社群已關閉。請在 Adminium 的「伺服器設定」下的「公開 API」中開啟。如果沒有開關，需要先由管理伺服器的人允許。",
   "rn.reachAddress": "你的網址是 {address}",
   "rn.reachNoAddress": "還沒有設定公開網址。信中的連結將無法開啟，所以沒有人能登入。請在 Adminium 的「伺服器設定」下的「電子郵件」中填寫。",
   "rn.reachMail": "信件可以寄出",

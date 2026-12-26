@@ -863,7 +863,7 @@
   "rn.reachSub": "They need three things from Adminium: a page that is open, an address to come to, and the e-mail they sign in with.",
   "rn.reachYes": "People can reach you",
   "rn.reachOpen": "Your pages are open to the public",
-  "rn.reachShut": "Public access is switched off. Whoever opens your page sees only that it could not start. Switch it on in Adminium, under Server settings, Public API. If there is no switch, whoever runs the server has to allow it first.",
+  "rn.reachShut": "Public access is switched off. Whoever opens your page only reads that the community is closed. Switch it on in Adminium, under Server settings, Public API. If there is no switch, whoever runs the server has to allow it first.",
   "rn.reachAddress": "Your address is {address}",
   "rn.reachNoAddress": "No public address is set. The link in every e-mail would lead nowhere, so nobody could sign in. Enter it in Adminium, under Server settings, E-mail.",
   "rn.reachMail": "E-mails go out",
