@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "releases": [
+    {
+      "name": "@adminiumjs/app-community",
+      "version": "0.1.0",
+      "integrity": "sha512-AKxeCqIpHo8/x25R2dB3BXi31WWi8+Xv76ZDFJ1MlCOjpT7R3Mm3maOee6JtGZfQSQ5pMnSYutpJZa3rQHQvMQ==",
+      "publishedAt": "2026-12-26T08:36:20.000Z"
+    }
+  ]
+}
