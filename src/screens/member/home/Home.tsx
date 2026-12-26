@@ -143,7 +143,7 @@ function Inside({ port, community, me, spaces }: { port: MemberPort; community: 
           {done || letter === undefined ? null : <Letter port={port} row={letter} talk={talk} />}
           <div className="col" style={{ gap: 28 }}>
             {done || letter !== undefined || community.about === null ? null : <p className="p" dir="auto">{community.about}</p>}
-            {me.standing !== "active" ? null : done ? <p>{t("home.inSub")}</p> : <FirstThing port={port} me={me} spaces={spaces} row={askedOf(all, spaces)} talk={talk} onDone={() => { setDone(true); window.scrollTo?.(0, 0); }} />}
+            {me.standing !== "active" ? null : done ? <p>{t("home.inSub")}</p> : <FirstThing port={port} me={me} spaces={spaces} row={askedOf(all, spaces)} talk={talk} onDone={() => { setDone(true); feed.again(); window.scrollTo?.(0, 0); }} />}
             {nextCard}
           </div>
         </div>

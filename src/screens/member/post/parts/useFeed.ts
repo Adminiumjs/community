@@ -26,6 +26,8 @@ export interface FeedView {
   /** Came since the page was opened. */
   fresh: number;
   showFresh: () => void;
+  /** Looks again now, as it does each minute: after somebody wrote. */
+  again: () => void;
   reload: () => void;
 }
 interface Want { spaceId?: string; keep?: (row: Row) => boolean; n?: number; /** Read at least down to here, so what is new can be counted. */ since?: string | null; poll?: boolean }
@@ -120,6 +122,11 @@ export function useFeed(port: MemberPort, spaces: readonly Space[], hidden: Hidd
       take({ ...feed, rows: [...fresh, ...feed.rows], read: feed.read + fresh.length });
       setShown((s) => s + fresh.length);
       setFresh([]);
+    },
+    again: () => {
+      if (feed === null) return;
+      // Nothing is lost when it fails: the next minute looks again.
+      void lookAgain(port, feed, 20).then((look) => { take(look.feed); setFresh(look.fresh.filter((r) => want.current(r))); }, () => undefined);
     },
     reload: () => {
       dropFeed(port);
