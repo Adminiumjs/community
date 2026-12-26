@@ -205,11 +205,19 @@ describe.skipIf(why !== null)(`what somebody might try${why === null ? "" : `, s
         const once = await at.make("invitations", { label: "One", uses_most: 1 });
         const over = await at.make("invitations", { label: "Over" });
         await at.set("invitations", over["id"], { state: "over" });
+        // The answer comes a moment later. The right code shows how long this machine takes; a wrong one gets twice that.
+        let wait = 20_000;
         const stateOf = async (key: string, invitation_code: unknown) => {
           const person = await at.account(key);
           await at.write(person, "ask", { rules_version: 1, invitation_code });
-          await new Promise((r) => setTimeout(r, 1500));
-          return (await at.rows("admissions")).find((a) => String(a["person_id"]) === person.id)?.["let_in_at"] ?? null;
+          const asked = Date.now();
+          for (;;) {
+            const letIn = (await at.rows("admissions")).find((a) => String(a["person_id"]) === person.id)?.["let_in_at"] ?? null;
+            const took = Date.now() - asked;
+            if (letIn !== null) wait = Math.max(1500, took * 2);
+            if (letIn !== null || took > wait) return letIn;
+            await new Promise((r) => setTimeout(r, 250));
+          }
         };
         try {
           expect(await stateOf("inv1", once["code"])).not.toBeNull();
