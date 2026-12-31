@@ -134,7 +134,7 @@
   "cur.text": "Your screens show {a}, but members are asked to pay in {b}. Nobody can buy a level online until one is chosen.",
   "cur.ask": "Which one did you type your prices in?",
   "cur.stays": "The numbers stay as they are, and so does what is already paid.",
-  "cur.bound": "Memberships are being paid in {b}, and they stay in it. So only {b} can be chosen.",
+  "cur.bound": "Memberships are paid in {b}, or somebody is signing up for one, and they stay in it. So only {b} can be chosen.",
   "cur.whole": "{b} would then hold for all of this Adminium.",
   "cur.admin": "If it is {b}, whoever looks after your Adminium has to set it there.",
   "cur.boundAdmin": "Whoever looks after your Adminium has to set it there.",

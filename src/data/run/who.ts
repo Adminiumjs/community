@@ -12,6 +12,8 @@ export type Access = "all" | "levels" | "invited";
 export const RUNNING = ["trial", "active", "past_due", "ending"];
 /** States in which somebody still has a contract for the level: a change of it is a change for them. */
 export const BOUND = [...RUNNING, "paused", "scheduled"];
+/** States in which the payment service may still take money: a sign-up whose pay page is open, and a payment made late, too. */
+export const PAYING = [...BOUND, "pending", "lapsed"];
 
 export interface Someone {
   id: string;

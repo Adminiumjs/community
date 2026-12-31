@@ -1,8 +1,9 @@
 /** The community's one row of settings, in the parts the page shows, and what stands beside it: questions, rules, cards, links. */
 import type { Readiness, TeamPort } from "../../staff/port.ts";
 import { dayIn } from "../../i18n/format.ts";
-import { idOf, num, str, yes, type Row } from "../core/rows.ts";
+import { codeOf, idOf, num, str, yes, type Row } from "../core/rows.ts";
 import { cardOf, invitationOf, type Card, type Invitation } from "./start.ts";
+import { PAYING } from "./who.ts";
 
 export const PARTS = ["name", "looks", "joining", "talking", "rules", "mail", "money", "law", "team"] as const;
 export type SettingsPart = (typeof PARTS)[number];
@@ -53,8 +54,20 @@ export function settingsPatch(row: Row, draft: Draft): Row {
   }
   return out;
 }
+/** Memberships whose payments are still to come. */
+export const readPaying = async (port: TeamPort): Promise<number> => (await port.page("memberships", { where: [{ column: "status", op: "in", value: PAYING }], limit: 1 })).total;
+/**
+ * A membership is paid in the currency it was sold in, and Adminium writes that down only while the settings name the same one.
+ * So another is refused, asked right before it is written: somebody may have signed up since the page was opened.
+ */
+export async function mayBecome(port: TeamPort, row: Row, code: unknown): Promise<void> {
+  const now = codeOf(row["currency"]);
+  if (now === null || !/^[A-Z]{3}$/.test(now) || now === codeOf(code)) return;
+  if ((await readPaying(port)) > 0) throw new Error(`memberships are paid in ${now}`);
+}
 /** Another currency is the levels' too: an e-mail names a price by the currency on its row. */
 export async function saveSettings(port: TeamPort, row: Row, patch: Row): Promise<Row> {
+  if (patch["currency"] !== undefined) await mayBecome(port, row, patch["currency"]);
   const saved = await port.update("settings", String(row["id"]), patch);
   if (patch["currency"] !== undefined) for (const l of await port.rows("levels")) if (l["currency"] !== saved["currency"]) await port.update("levels", String(l["id"]), { currency: saved["currency"] });
   return saved;

@@ -7,6 +7,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { firstRun } from "../data/core/first-run.ts";
 import { readShop } from "../data/join/offer.ts";
+import { saveSettings } from "../data/run/settings.ts";
 import { KEY, VERSION } from "../manifest/build.ts";
 import { chooseCurrency } from "../staff/TwoCurrencies.tsx";
 import { communityOn, DAY, refusal, why, type Community, type Person, type Row } from "../testing/community.ts";
@@ -53,6 +54,7 @@ describe.skipIf(why !== null)(`the currency${why === null ? "" : `, skipped: ${w
       const at = communityOn(engine, "currency", { currency: "EUR" }, false, { currency: "GBP", ...(LAST === null ? {} : { packed: LAST }) });
       let level: Row;
       let early: Person;
+      let refused: unknown[] = [];
       const contract = async (p: Person) => (await at.rows("memberships")).find((m) => String(m["person_id"]) === p.id)!;
       const paid = async () => (await at.rows("payments")).map((p) => [Number(p["amount"]), p["currency"]]);
       beforeAll(async () => {
@@ -60,12 +62,20 @@ describe.skipIf(why !== null)(`the currency${why === null ? "" : `, skipped: ${w
         level = await at.level("Harbour");
         early = await at.member("early", undefined, true, true);
         // The page of the last release asked Adminium at once.
-        await at.buys(early, level, true, early.client.memberships);
+        const started = await early.client.memberships.start({ plan: String(level["id"]), way: "provider", locale: "en-US", legal: { version: "1", earlyStart: true } } as never);
+        // Their pay page is open: another currency now, and nothing they pay would ever be written down.
+        const row = await settings(at);
+        refused = [await contract(early).then((m) => m["status"]), await refusal(chooseCurrency(at.owner.port, row, "GBP")), await refusal(saveSettings(at.owner.port, row, { currency: "GBP" })), (await settings(at))["currency"], at.owner.port.currency()];
+        ok(await at.owner.caller.post(`/pay/api/demo/membership/${new URL((started as { url: string }).url, at.base).pathname.split("/").filter((x) => x !== "").at(-1)!}`, { action: "succeeds" }));
+        await until(async () => (await early.port.memberships.mine()).memberships.find((m) => m.status === "active"), "the membership", 60_000, 300);
         await until(async () => ((await at.rows("memberships")).every((m) => Number(m["paid_time"]) === 19) ? true : undefined), "the first payment to be written down", 60_000, 300);
       }, 600_000);
 
       it("is what the last release sold in, though Adminium says pounds", async () => {
         expect([await asked(at), await paid(), at.owner.port.currency()]).toEqual([[{ amount: "19.00", currency: "EUR" }], [[19, "EUR"]], "GBP"]);
+      });
+      it("cannot be changed while somebody signs up, nor by the settings", async () => {
+        expect(refused).toEqual(["pending", "Error: memberships are paid in EUR", "Error: memberships are paid in EUR", "EUR", "GBP"]);
       });
       it("moves no row in the update", async () => {
         const all = async () => Object.fromEntries(await Promise.all(["settings", "levels", "memberships", "membership_periods", "payments"].map(async (t) => [t, await at.rows(t)] as const)));

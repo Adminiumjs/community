@@ -23,7 +23,7 @@ The database has a currency in Adminium, which your screens show. The community 
 If the two differ, your screens say so on top. Until one is chosen, nobody can buy a level online. Memberships that run go on as before.
 
 - **Nobody pays yet:** choose the currency you typed your prices in. The numbers stay as they are.
-- **Memberships run:** they stay in the currency they were sold in, so only that one can be chosen. Whoever looks after your Adminium sets it there.
+- **Memberships run, or somebody is signing up:** they stay in the currency they were sold in, so only that one can be chosen. Whoever looks after your Adminium sets it there. A sign-up nobody finishes ends by itself within two days. The sample's memberships count too: take the sample out first, then choose.
 - **Choose when nobody is paying.** A payment begun before the choice and finished after it is taken, but not written down in the community. It stands under Payments › Activity in Adminium, and you can give it back there.
 - **While a membership runs, never change the community's currency in the settings table by hand.** Its next payments would be taken and not written down.
 - **What was really charged** stands in the currency column of Payments › Activity.

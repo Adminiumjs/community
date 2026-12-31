@@ -4,15 +4,16 @@ import { describe, expect, it } from "vitest";
 
 import type { Row } from "../data/core/rows.ts";
 import { World } from "../data/sample/memory.ts";
-import { BOUND } from "../data/run/who.ts";
+import { PAYING } from "../data/run/who.ts";
 import { control, openTeam, press, textOf } from "../testing/render.tsx";
+import { chooseCurrency } from "./TwoCurrencies.tsx";
 
 const pounds = (mayChange = false) => ({ adminium: { currency: "GBP", mayChange } });
 /** The sample, with nobody's membership running unless `running`. */
 function community(currency = "EUR", running = false): World {
   const world = new World();
   world.rows.get("settings")![0]!["currency"] = currency;
-  if (!running) for (const m of world.rows.get("memberships")!) if (BOUND.includes(String(m["status"]))) m["status"] = "ended";
+  if (!running) for (const m of world.rows.get("memberships")!) if (PAYING.includes(String(m["status"]))) m["status"] = "ended";
   return world;
 }
 const sold = async (port: { rows: (t: "settings") => Promise<Row[]> }) => (await port.rows("settings"))[0]!["currency"];
@@ -39,10 +40,20 @@ describe("two currencies", () => {
   });
   it("leave only the one that memberships are paid in, once some are", async () => {
     const { page } = await openTeam("today", { world: community("EUR", true), ...pounds(true) });
-    expect(textOf(page)).toContain("Memberships are being paid in Euro (EUR), and they stay in it.");
+    expect(textOf(page)).toContain("Memberships are paid in Euro (EUR), or somebody is signing up for one, and they stay in it.");
     expect(buttons(page)).toEqual(["Euro (EUR)"]);
     const other = await openTeam("today", { world: community("EUR", true), ...pounds() });
     expect([buttons(other.page), textOf(other.page).includes("has to set it there")]).toEqual([[], true]);
+  });
+  it("count somebody who is signing up, or pays late", async () => {
+    for (const status of ["pending", "lapsed"]) {
+      const world = community();
+      world.rows.get("memberships")![0]!["status"] = status;
+      const { page, port } = await openTeam("today", { world, ...pounds(true) });
+      expect(buttons(page), status).toEqual(["Euro (EUR)"]);
+      await expect(chooseCurrency(port, (await port.rows("settings"))[0]!, "GBP")).rejects.toThrow("paid in EUR");
+      expect([await sold(port), port.currency()]).toEqual(["EUR", "GBP"]);
+    }
   });
   it("tell a helper why nobody can buy, with nothing to press", async () => {
     const { page } = await openTeam("today", { world: community(), as: "ben", ...pounds() });

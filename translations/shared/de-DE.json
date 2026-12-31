@@ -134,7 +134,7 @@
   "cur.text": "Deine Seiten zeigen {a}, Mitglieder sollen aber in {b} zahlen. Bis eine gewählt ist, kann niemand online eine Stufe kaufen.",
   "cur.ask": "In welcher hast du deine Preise eingetragen?",
   "cur.stays": "Die Zahlen bleiben, wie sie sind, und was schon bezahlt ist, auch.",
-  "cur.bound": "Mitgliedschaften werden schon in {b} bezahlt und bleiben dabei. Darum lässt sich nur {b} wählen.",
+  "cur.bound": "Mitgliedschaften werden in {b} bezahlt, oder jemand schließt gerade eine ab, und sie bleiben dabei. Darum lässt sich nur {b} wählen.",
   "cur.whole": "{b} gilt dann für dieses ganze Adminium.",
   "cur.admin": "Ist es {b}, muss es einstellen, wer euer Adminium betreut.",
   "cur.boundAdmin": "Einstellen muss es, wer euer Adminium betreut.",

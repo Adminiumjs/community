@@ -140,7 +140,7 @@
   "cur.text": "Vaše obrazovky ukazují {a}, ale členové mají platit v měně {b}. Dokud jednu nevyberete, nikdo si nemůže koupit úroveň online.",
   "cur.ask": "Ve které jste ceny zapsali?",
   "cur.stays": "Čísla zůstanou, jak jsou, a co už je zaplacené, také.",
-  "cur.bound": "Členství se už platí v měně {b} a zůstanou v ní. Vybrat proto jde jen {b}.",
+  "cur.bound": "Členství se platí v měně {b}, nebo se do něj právě někdo přihlašuje, a zůstanou v ní. Vybrat proto jde jen {b}.",
   "cur.whole": "{b} pak bude platit pro celé toto Adminium.",
   "cur.admin": "Pokud je to {b}, musí ji tam nastavit ten, kdo se stará o vaše Adminium.",
   "cur.boundAdmin": "Musí ji tam nastavit ten, kdo se stará o vaše Adminium.",

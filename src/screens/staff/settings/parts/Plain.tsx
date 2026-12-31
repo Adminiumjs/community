@@ -5,8 +5,7 @@ import { teamHref } from "../../../../app/address.ts";
 import { Note } from "../../../../components/States.tsx";
 import { Btn, Go, Tag, TextField } from "../../../../components/ui.tsx";
 import { idOf } from "../../../../data/core/rows.ts";
-import { BOUND } from "../../../../data/run/who.ts";
-import { sellerMissing } from "../../../../data/run/settings.ts";
+import { readPaying, sellerMissing } from "../../../../data/run/settings.ts";
 import { useI18n } from "../../../../i18n/index.tsx";
 import { Drafts, Points } from "../../../../legal/Drafts.tsx";
 import type { Readiness, WeeklyMail } from "../../../../staff/port.ts";
@@ -103,7 +102,7 @@ export function MailPart(props: PartProps) {
     </>
   );
 }
-export const MoneyPart = (props: PartProps) => <Read read={() => Promise.all([props.port.page("memberships", { where: [{ column: "status", op: "in", value: BOUND }], limit: 1 }), props.port.page("levels", { limit: 1 })])}>{([held, levels]) => <Money {...props} held={held.total} levels={levels.total} />}</Read>;
+export const MoneyPart = (props: PartProps) => <Read read={() => Promise.all([readPaying(props.port), props.port.page("levels", { limit: 1 })])}>{([held, levels]) => <Money {...props} held={held} levels={levels.total} />}</Read>;
 function Money({ held, levels, ...props }: PartProps & { /** Memberships that run. */ held: number; levels: number }) {
   const { t } = useI18n();
   const form = useForm(props, ["currency", "vat_rate"]);

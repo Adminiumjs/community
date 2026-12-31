@@ -6,8 +6,7 @@
 import { Note } from "../components/States.tsx";
 import { Btn } from "../components/ui.tsx";
 import { codeOf, type Row } from "../data/core/rows.ts";
-import { saveSettings } from "../data/run/settings.ts";
-import { BOUND } from "../data/run/who.ts";
+import { mayBecome, readPaying, saveSettings } from "../data/run/settings.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { useSave } from "../screens/staff/settings/parts/shared.tsx";
 import { useAsync } from "../state/useAsync.ts";
@@ -16,6 +15,7 @@ import { team, useTeam } from "./state.ts";
 
 /** One currency from here on, in both places. Adminium's own first: the settings alone would leave the two apart. */
 export async function chooseCurrency(port: TeamPort, row: Row, code: string): Promise<Row> {
+  await mayBecome(port, row, code);
   if (code !== codeOf(port.currency())) await port.setCurrency(code);
   return saveSettings(port, row, { currency: code });
 }
@@ -29,9 +29,9 @@ function Choice({ port, row, sold }: { port: TeamPort; row: Row; sold: string })
   const { t, locale } = useI18n();
   const saving = useSave();
   const version = useTeam((s) => s.version);
-  const read = useAsync(() => Promise.all([port.adminium(), port.page("memberships", { where: [{ column: "status", op: "in", value: BOUND }], limit: 1 })]), [port, version]);
+  const read = useAsync(() => Promise.all([port.adminium(), readPaying(port)]), [port, version]);
   if (read.status !== "ready") return null;
-  const [{ currency, mayChange }, { total: running }] = read.value;
+  const [{ currency, mayChange }, running] = read.value;
   const own = codeOf(currency);
   // Where Adminium has none of its own, there is only one.
   if (own === null || own === sold) return null;
