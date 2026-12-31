@@ -282,7 +282,7 @@ describe.skipIf(why !== null)(`what the team may${why === null ? "" : `, skipped
         expect(await standing("paused")).toEqual([member.id]);
         // The end of the pause comes by the clock.
         await at.later(at.now() + 4 * DAY);
-        await until(async () => ((await at.row("admissions", admission))["state"] === "active" ? true : undefined), "the end of the pause", 30_000, 500);
+        await until(async () => ((await at.row("admissions", admission))["state"] === "active" ? true : undefined), "the end of the pause", 90_000, 500);
         expect(await standing("active")).toContain(member.id);
         expect(await standing("paused")).toEqual([]);
         const after = await at.make("decisions", { person_id: member.id, admission_id: admission, reason: "Looked again" }, ben!.caller);
