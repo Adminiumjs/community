@@ -12,6 +12,12 @@
       "version": "0.1.1",
       "integrity": "sha512-kgmLdhbF0ul4Uax3XEqD86YHBij9KO8TQUsB6MVyF7dAKwa/Lka63HICuhy+ARnMnfboX5rDLGMmtRIpL5molA==",
       "publishedAt": "2026-12-31T11:32:27.000Z"
+    },
+    {
+      "name": "@adminiumjs/app-community",
+      "version": "0.1.2",
+      "integrity": "sha512-Hfw4JLN72o1Z7fBjnCsaSBkSc6vm0bsZ79Y5ZQSnXVhIpqbTl82hT8/RKCQ8YO5rWzQa4kaLaApfN1cwqAntXg==",
+      "publishedAt": "2026-12-31T23:52:20.000Z"
     }
   ]
 }
