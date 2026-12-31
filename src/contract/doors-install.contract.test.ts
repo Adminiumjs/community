@@ -34,6 +34,16 @@ describe.skipIf(why !== null)(`the app on Adminium${why === null ? "" : `, skipp
         // What the community keeps for itself is in no answer.
         for (const hidden of ["contact_police", "strikes_months", "quiet_from"]) expect(Object.keys(settings ?? {})).not.toContain(hidden);
       });
+      it("shows a stranger the community's logo and cover", async () => {
+        const [made] = await at.rows("settings");
+        await at.set("settings", made!["id"], { logo: await at.upload("settings", "logo"), cover: await at.upload("settings", "cover") });
+        const visitor = await at.visitor("looks");
+        const [settings] = (await visitor.port.page("settings")).rows;
+        for (const column of ["logo", "cover"]) {
+          const address = visitor.port.picture("settings", settings!, column);
+          expect([column, (await visitor.loads(address!)).status]).toEqual([column, 200]);
+        }
+      });
       it("lets somebody in at once while anybody may join", async () => {
         const member = await at.member("first");
         const [admission] = (await member.port.page("my_admission")).rows;

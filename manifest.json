@@ -21222,6 +21222,7 @@
       ],
       "everySurface": true,
       "select": [
+        "id",
         "name",
         "tagline",
         "about",
