@@ -137,6 +137,19 @@ describe("messages", () => {
     expect((await readInbox(port, 25)).others.some((o) => o.subject === "Saturday")).toBe(true);
     expect(await readWhole(port, "999999")).toBeNull();
   });
+  it("of messages from the same second, the inbox shows the one that came last, and the conversation keeps their order", async () => {
+    const port = sampleTeam({ as: "ben" });
+    const { firstId } = await writeTo(port, [(await readMembers(port)).rows[0]!.id], "Saturday", "No 0");
+    const [first] = (await port.rows("thread_messages")).filter((m) => String(m["thread_id"]) === firstId);
+    // Past a number with one more digit: 10 comes after 9.
+    for (let i = 1; i <= 12; i += 1) await port.create("thread_messages", { thread_id: firstId, person_id: first!["person_id"], from_team: true, team_id: first!["team_id"], body: `No ${String(i)}` });
+    const whole = (await readWhole(port, firstId!))!;
+    expect(new Set(whole.messages.map((m) => m.at)).size).toBe(1);
+    expect(whole.messages.map((m) => m.body)).toEqual(Array.from({ length: 13 }, (_, i) => `No ${String(i)}`));
+    expect(whole.last).toBe("No 12");
+    const inbox = await readInbox(port, 25);
+    expect([...inbox.open, ...inbox.others].find((o) => o.id === firstId)?.last).toBe("No 12");
+  });
 });
 
 describe("events", () => {

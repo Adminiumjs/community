@@ -37,10 +37,13 @@ export interface ThreadWhole extends ThreadLine {
 const NOBODY: Face = { id: "", name: null, email: null, picture: null };
 const stateOf = (r: Row): ThreadState => (r["state"] === "answered" || r["state"] === "closed" ? r["state"] : "open");
 
+/** The newest first. A database may keep whole seconds: of two messages from the same one, the higher number came later. */
+const newest = (a: Row, b: Row) => String(b["created_at"]).localeCompare(String(a["created_at"])) || Number(b["id"]) - Number(a["id"]);
+
 const lines = async (port: TeamPort, rows: Row[]): Promise<ThreadLine[]> => {
-  const [faces, messages] = await Promise.all([readFaces(port, rows.map((r) => idOf(r["person_id"]))), port.rows("thread_messages", { where: [oneOf("thread_id", rows.map((r) => r["id"]))], order: "created_at.desc" })]);
+  const [faces, messages] = await Promise.all([readFaces(port, rows.map((r) => idOf(r["person_id"]))), port.rows("thread_messages", { where: [oneOf("thread_id", rows.map((r) => r["id"]))], order: "created_at.desc,id.desc" })]);
   return rows.map((r) => {
-    const last = messages.filter((m) => String(m["thread_id"]) === String(r["id"])).sort((a, b) => String(b["created_at"]).localeCompare(String(a["created_at"])))[0];
+    const last = messages.filter((m) => String(m["thread_id"]) === String(r["id"])).sort(newest)[0];
     return { id: String(r["id"]), person: faces.get(String(r["person_id"])) ?? { ...NOBODY, id: idOf(r["person_id"]) ?? "" }, subject: str(r["subject"]) ?? "", state: stateOf(r), last: str(last?.["body"]) ?? "", at: str(last?.["created_at"]) ?? String(r["created_at"]), noticeId: idOf(r["notice_id"]) };
   });
 };
@@ -61,7 +64,7 @@ export async function readWhole(port: TeamPort, id: string): Promise<ThreadWhole
   if (row === undefined) return null;
   const notice = idOf(row["notice_id"]);
   const [[line], messages, cards, names, notices] = await Promise.all([
-    lines(port, [row]), port.rows("thread_messages", { where: [eq("thread_id", id)], order: "created_at.asc" }), port.rows("team"), readTeamNames(port),
+    lines(port, [row]), port.rows("thread_messages", { where: [eq("thread_id", id)], order: "created_at.asc,id.asc" }), port.rows("team"), readTeamNames(port),
     notice === null ? [] : port.rows("change_notices", { where: [eq("id", notice)], most: 1 }),
   ]);
   const taken = idOf(row["assigned_to"]);
