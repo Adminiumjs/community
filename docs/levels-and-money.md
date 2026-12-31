@@ -24,6 +24,7 @@ If the two differ, your screens say so on top. Until one is chosen, nobody can b
 
 - **Nobody pays yet:** choose the currency you typed your prices in. The numbers stay as they are.
 - **Memberships run, or somebody is signing up:** they stay in the currency they were sold in, so only that one can be chosen. Whoever looks after your Adminium sets it there. A sign-up nobody finishes ends by itself within two days. The sample's memberships count too: take the sample out first, then choose.
+- **Does Bookings use the same database, with memberships that run?** Then choose only the currency Adminium already has. The other choice changes Adminium's too, and Bookings' next membership payments would be taken but not written down. If Adminium's is not offered, or your prices are not in it, choose neither for now: your own memberships go on.
 - **Choose when nobody is paying.** A payment begun before the choice and finished after it is taken, but not written down in the community. It stands under Payments › Activity in Adminium, and you can give it back there.
 - **While a membership runs, never change the community's currency in the settings table by hand.** Its next payments would be taken and not written down.
 - **What was really charged** stands in the currency column of Payments › Activity.
