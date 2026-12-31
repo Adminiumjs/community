@@ -11,6 +11,7 @@ import { mayOpen, TEAM_MENU, underOf } from "./nav.ts";
 import type { TeamMe } from "./port.ts";
 import { useAsync } from "../state/useAsync.ts";
 import { goTeam, team, useTeam } from "./state.ts";
+import { TwoCurrencies } from "./TwoCurrencies.tsx";
 import { useTeamFile } from "./useTeamFile.ts";
 
 export function Frame({ me, children }: { me: TeamMe; children: ReactNode }) {
@@ -45,6 +46,7 @@ export function Frame({ me, children }: { me: TeamMe; children: ReactNode }) {
           <Note tone="warn" icon="shield-check" alert action={<a className="btn" href="/account/security" target="_top">{t("team.secondFactorDo")}</a>}>{t("team.secondFactor")}</Note>
         </div>
       ) : null}
+      <TwoCurrencies />
       {children}
     </div>
   );

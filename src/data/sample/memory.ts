@@ -653,7 +653,7 @@ interface Limits {
   writableFrom?: Record<string, unknown[]>;
 }
 /** The team's side of the same world, as the owner or as a member of the team (`ben`). */
-export function sampleTeam({ world = new World(), as = "mara", offline = false, pictures = {}, reach = { open: true, address: "https://pencil-harbour.example.com", mails: true } }: { world?: World; as?: string; offline?: boolean; pictures?: Record<string, string>; /** What a visitor meets. */ reach?: Reach } = {}): TeamPort & { world: World } {
+export function sampleTeam({ world = new World(), as = "mara", offline = false, pictures = {}, reach = { open: true, address: "https://pencil-harbour.example.com", mails: true }, adminium = { currency: "EUR", mayChange: false } }: { world?: World; as?: string; offline?: boolean; pictures?: Record<string, string>; /** What a visitor meets. */ reach?: Reach; /** Adminium's own currency, and whether this person may change it. */ adminium?: { currency: string | null; mayChange: boolean } } = {}): TeamPort & { world: World } {
   const person = samplePeople().find((p) => p.key === as);
   const role = person === undefined ? "owner" : "team";
   const may = new Set(ROLES.find((r) => r.key === "team")!.permissions);
@@ -732,6 +732,7 @@ export function sampleTeam({ world = new World(), as = "mara", offline = false, 
       world.hand = null;
     }
   };
+  let set = adminium.currency;
   const money = sampleTeamMoney(world, role === "owner");
   return {
     world,
@@ -739,7 +740,9 @@ export function sampleTeam({ world = new World(), as = "mara", offline = false, 
     me: () => ({ id: as, name: person?.name ?? "Mara Lindqvist", email: `${as}@example.com`, role, can, secondFactorNeeded: false }),
     now: () => world.now,
     zone: () => SAMPLE_ZONE,
-    currency: () => "EUR",
+    currency: () => set ?? "EUR",
+    adminium: async () => ({ currency: set, mayChange: adminium.mayChange }),
+    setCurrency: async (code) => void (set = adminium.mayChange ? code : never("FORBIDDEN", 403)),
     rows: async (table, query = {}) => chosen(table, query).slice(0, query.most),
     page: async (table, { offset = 0, limit = 50, ...query } = {}) => {
       const rows = chosen(table, query);

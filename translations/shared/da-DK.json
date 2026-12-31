@@ -129,5 +129,14 @@
   "state.tooFast": "Lidt for hurtigt",
   "state.tooFastSub": "Fællesskabet er her. Vent et øjeblik, og prøv så igen.",
   "common.quote": "»{words}«",
-  "common.sentence": "{words}."
+  "common.sentence": "{words}.",
+  "cur.title": "Der er valgt to valutaer",
+  "cur.text": "Dine skærme viser {a}, men medlemmer bliver bedt om at betale i {b}. Ingen kan købe et niveau online, før én er valgt.",
+  "cur.ask": "Hvilken skrev du dine priser i?",
+  "cur.stays": "Tallene bliver, som de er, og det samme gør det, der allerede er betalt.",
+  "cur.bound": "Der betales medlemskaber i {b}, og de bliver i den. Derfor kan kun {b} vælges.",
+  "cur.whole": "{b} gælder så for hele dette Adminium.",
+  "cur.admin": "Er det {b}, skal den, der passer jeres Adminium, vælge den dér.",
+  "cur.boundAdmin": "Den, der passer jeres Adminium, skal vælge den dér.",
+  "cur.owner": "Ejeren kan vælge den rigtige her."
 }

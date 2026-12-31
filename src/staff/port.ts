@@ -124,6 +124,9 @@ export interface TeamPort {
   now(): number;
   zone(): string;
   currency(): string;
+  /** Adminium's own currency, null where it has none, and whether this person may change it. */
+  adminium(): Promise<{ currency: string | null; mayChange: boolean }>;
+  setCurrency(code: string): Promise<void>;
   /** The rows of a table this person may read, every page of them: narrow a long one (`posts`) with `where` or `most`. */
   rows(table: string, query?: RowsQuery): Promise<Row[]>;
   /** One page of them, and how many there are in all. */

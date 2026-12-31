@@ -7,7 +7,7 @@ import DOORS from "./doors.json" with { type: "json" };
 import { Refused, type Door, type LegalKind, type LegalShelf, type MemberPort } from "./port.ts";
 import { hurried } from "./pace.ts";
 import type { Raw } from "./raw.ts";
-import { idOf, type Row } from "./rows.ts";
+import { codeOf, idOf, type Row } from "./rows.ts";
 import { Shots } from "./shots.ts";
 
 const PAGE = 20;
@@ -42,6 +42,11 @@ export function livePort(client: PublicClient, raw: Raw, config: PublicConfig, c
       return said(error);
     });
     return { rows: data.slice(0, limit), more: data.length > limit };
+  };
+  /** What is sold is asked in the currency of the community's settings. Where Adminium names another, the team is asked which is right, and nothing is sold until then. */
+  const oneCurrency = async (): Promise<boolean> => {
+    const own = codeOf(config.currency);
+    return own === null || own === (codeOf((await page("settings", { limit: 1 })).rows[0]?.["currency"]) ?? own);
   };
   const port: MemberPort = {
     source: "live",
@@ -116,7 +121,17 @@ export function livePort(client: PublicClient, raw: Raw, config: PublicConfig, c
         await raw.json<Feed>("DELETE", "/public/calendar-feed");
       },
     },
-    memberships: client.memberships,
+    memberships: {
+      ...client.memberships,
+      available: async (options) => {
+        const [selling, one] = await Promise.all([client.memberships.available(options), oneCurrency()]);
+        return one ? selling : { ...selling, ways: { ...selling.ways, provider: false, link: false, trial: false } };
+      },
+      start: async (what) => {
+        if (!(await oneCurrency())) throw new Refused(409, "PUBLIC_MEMBERSHIP_REFUSED", "Two currencies are set: nothing is sold until one is chosen.");
+        return client.memberships.start(what);
+      },
+    },
     payments: client.payments,
     texts: client.texts,
     legal: async (): Promise<LegalShelf> => {

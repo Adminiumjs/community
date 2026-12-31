@@ -36,6 +36,8 @@ export function liveTeam(config: StaffConfig, refreshToken: () => Promise<string
       return reply;
     },
   });
+  // What Adminium has set, as this page last heard it: one chosen here counts at once.
+  let currency = config.currency;
   const offset = config.now === null ? 0 : Date.parse(config.now) - Date.now();
   // A write needs the session's token, which `config()` reads: asked once.
   let ready: Promise<unknown> | null = null;
@@ -79,7 +81,19 @@ export function liveTeam(config: StaffConfig, refreshToken: () => Promise<string
     me: () => me,
     now: () => Date.now() + offset,
     zone: () => config.timezone ?? config.serverTimezone ?? "UTC",
-    currency: () => config.currency ?? "EUR",
+    currency: () => currency ?? "EUR",
+    // Only who may change a connection reads it here; everybody else knows its currency from the page's own config.
+    adminium: async () => {
+      try {
+        currency = (await transport.get<{ currency?: string | null }>(`/api/v1/connections/${encodeURIComponent(await transport.connection())}`)).currency ?? null;
+        return { currency, mayChange: true };
+      } catch {
+        return { currency, mayChange: false };
+      }
+    },
+    setCurrency: async (code) => {
+      currency = (await send<{ currency?: string | null }>(`/api/v1/connections/${encodeURIComponent(await transport.connection())}`, "PATCH", { currency: code })).currency ?? code;
+    },
     rows: async (table, query = {}) => {
       const where = query.where ?? [];
       if (askedForNone(where)) return [];

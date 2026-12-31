@@ -129,5 +129,14 @@
   "state.tooFast": "Un peu trop vite",
   "state.tooFastSub": "La communauté est bien là. Attendez un instant, puis réessayez.",
   "common.quote": "« {words} »",
-  "common.sentence": "{words}."
+  "common.sentence": "{words}.",
+  "cur.title": "Deux devises sont réglées",
+  "cur.text": "Vos écrans affichent {a}, mais les membres doivent payer en {b}. Personne ne peut acheter un niveau en ligne tant qu’une devise n’est pas choisie.",
+  "cur.ask": "Dans laquelle avez-vous saisi vos prix ?",
+  "cur.stays": "Les chiffres restent les mêmes, ce qui est déjà payé aussi.",
+  "cur.bound": "Des adhésions sont déjà payées en {b} et y restent. Seul {b} peut donc être choisi.",
+  "cur.whole": "{b} vaudrait alors pour tout cet Adminium.",
+  "cur.admin": "Si c’est {b}, la personne qui gère votre Adminium doit le régler là-bas.",
+  "cur.boundAdmin": "La personne qui gère votre Adminium doit le régler là-bas.",
+  "cur.owner": "Le propriétaire peut choisir la bonne ici."
 }

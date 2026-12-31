@@ -17,8 +17,8 @@ export async function firstRun(port: TeamPort, words: FirstWords): Promise<Row |
   const [settings] = await port.rows("settings", { most: 1 });
   // Whoever may not write them only reads.
   if (!port.me().can("settings", "create") || !port.me().can("settings", "update")) return settings ?? null;
-  // Adminium makes no row of nothing: one value is named, the one the column has anyway.
-  const row = settings ?? (await port.create("settings", { joining: "open" }));
+  // Members pay in the currency of this row. Every price is typed under Adminium's own, so the first row takes that one.
+  const row = settings ?? (await port.create("settings", { joining: "open", currency: port.currency() }));
   if (idOf(row["members_space_id"]) !== null) return row;
   const spaces = await port.rows("spaces");
   const open = { access: "all", door: "in" };

@@ -16,6 +16,18 @@ community is fine, and you add a level when there is something people want to pa
 
 If something is missing, the page Levels says what.
 
+### If two currencies are set
+
+The database has a currency in Adminium, which your screens show. The community has one of its own under Settings › Money: the members' page shows it, and members pay in it. From 0.1.2 a new community starts with Adminium's. Before, it started with the euro.
+
+If the two differ, your screens say so on top. Until one is chosen, nobody can buy a level online. Memberships that run go on as before.
+
+- **Nobody pays yet:** choose the currency you typed your prices in. The numbers stay as they are.
+- **Memberships run:** they stay in the currency they were sold in, so only that one can be chosen. Whoever looks after your Adminium sets it there.
+- **Choose when nobody is paying.** A payment begun before the choice and finished after it is taken, but not written down in the community. It stands under Payments › Activity in Adminium, and you can give it back there.
+- **While a membership runs, never change the community's currency in the settings table by hand.** Its next payments would be taken and not written down.
+- **What was really charged** stands in the currency column of Payments › Activity.
+
 ## Making a level
 
 A level needs a name, a price and at least one space of its own. A new one isn't on sale. It goes on your public page when you

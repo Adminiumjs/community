@@ -12,6 +12,7 @@ function memory(can = true) {
   let breakAt = Number.POSITIVE_INFINITY;
   const port = {
     me: () => ({ can: () => can }),
+    currency: () => "GBP",
     rows: async (t: string) => [...tables[t]!],
     create: async (t: string, values: Row) => {
       if (next >= breakAt) throw new Error("gone");
@@ -29,7 +30,7 @@ it("makes the settings and four spaces, once", async () => {
   const { port, tables } = memory();
   await firstRun(port, WORDS);
   const row = await firstRun(port, WORDS);
-  expect(tables["settings"]).toHaveLength(1);
+  expect(tables["settings"]).toMatchObject([{ joining: "open", currency: "GBP" }]);
   expect(tables["spaces"]!.map((s) => s["name"])).toEqual(["Hello", "Talk", "News", "Members"]);
   expect(row!["members_space_id"]).toBe(tables["spaces"]![3]!["id"]);
 });

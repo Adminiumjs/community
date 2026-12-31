@@ -20,14 +20,14 @@ import { staysIn } from "../data/core/stays-in.ts";
 import { KEY } from "../manifest/build.ts";
 import { liveTeam } from "../staff/live.ts";
 import type { TeamPort } from "../staff/port.ts";
-import { appBundle, boot, Caller, missing, ok, until, type Engine, type Server } from "./contract-harness.ts";
+import { appBundle, boot, Caller, missing, ok, until, type Bundle, type Engine, type Server } from "./contract-harness.ts";
 
 /** Why it can't run here, or null. */
 export const why = missing();
 if (why !== null && process.env["ADMINIUM_REQUIRE_CONTRACT"] === "1") throw new Error(`the contract must run here, and cannot: ${why}`);
 /** Each file takes four ports an engine from its own place after `CONTRACT_PORT_BASE` (5681). */
 const PORT_BASE = Number(process.env["CONTRACT_PORT_BASE"] ?? 5681);
-const FILES = ["install", "spaces", "own", "ban", "team", "leaving", "join", "talk", "run", "people", "order", "sample", "mails", "sweep", "review", "first", "more"] as const;
+const FILES = ["install", "spaces", "own", "ban", "team", "leaving", "join", "talk", "run", "people", "order", "sample", "mails", "sweep", "review", "first", "more", "currency"] as const;
 export type FileName = (typeof FILES)[number];
 const SUFFIX = process.env["CONTRACT_DB_SUFFIX"] ?? "";
 const ADMIN = { email: process.env["E2E_ADMIN_EMAIL"] ?? "e2e@adminium.local", password: process.env["E2E_ADMIN_PASSWORD"] ?? "adminium-e2e-password" };
@@ -67,8 +67,11 @@ export const refusal = async (work: Promise<unknown>): Promise<string> =>
 // Clocks are moved and e-mails waited for: thirty seconds are not enough for a person's whole story.
 vi.setConfig({ testTimeout: 300_000 });
 
-/** `bare`: the app is installed and nothing else is done, in Adminium or in the community. */
-export function communityOn(engine: Engine, file: FileName, settings: Row = {}, bare = false) {
+/**
+ * `bare`: the app is installed and nothing else is done, in Adminium or in the community. `currency`: Adminium's own. `packed`:
+ * another package than this repo's.
+ */
+export function communityOn(engine: Engine, file: FileName, settings: Row = {}, bare = false, { currency = "EUR", packed }: { currency?: string; packed?: Bundle } = {}) {
   const port = PORT_BASE + FILES.indexOf(file) * 12 + (["sqlite", "postgres", "mysql"] as const).indexOf(engine) * 4;
   const base = `http://127.0.0.1:${String(port)}`;
   let booted: Server | null = null;
@@ -219,9 +222,9 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}, 
     if (level !== undefined) await buys(person, level, startNow);
     return person;
   };
-  /** Buys a level on the community's page and pays on the demo service; back when it runs, or waits for its first day. */
-  const buys = async (person: Person, level: Row, startNow = true): Promise<string> => {
-    const started = await person.port.memberships.start({ plan: String(level["id"]), way: "provider", locale: "en-US", legal: { version: "1", earlyStart: startNow } } as never);
+  /** Buys a level on the community's page and pays on the demo service; back when it runs, or waits for its first day. `through`: Adminium itself, as an older page asked. */
+  const buys = async (person: Person, level: Row, startNow = true, through: Pick<PublicClient["memberships"], "start"> = person.port.memberships): Promise<string> => {
+    const started = await through.start({ plan: String(level["id"]), way: "provider", locale: "en-US", legal: { version: "1", earlyStart: startNow } } as never);
     const signup = new URL((started as { url: string }).url, base).pathname.split("/").filter((p) => p !== "").at(-1)!;
     ok(await owner.caller.post(`/pay/api/demo/membership/${signup}`, { action: "succeeds" }));
     const running = await until(async () => (await person.port.memberships.mine()).memberships.find((m) => ["active", "trialing", "scheduled"].includes(m.status)), `${person.key}'s membership`, 60_000, 300);
@@ -306,8 +309,8 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}, 
     await owner.caller.signIn(ADMIN.email, ADMIN.password);
     await later(NOW);
     connectionId = ok(await owner.caller.get<{ connections: { id: string; name: string }[] }>("/api/v1/connections")).connections.find((c) => c.name === "northwind")!.id;
-    ok(await owner.caller.patch(`/api/v1/connections/${connectionId}`, { timezone: ZONE, currency: "EUR" }));
-    const app = appBundle();
+    ok(await owner.caller.patch(`/api/v1/connections/${connectionId}`, { timezone: ZONE, currency }));
+    const app = packed ?? appBundle();
     const sent = await owner.caller.post(`/api/v1/apps/upload?expectedSha512=${encodeURIComponent(app.integrity)}`, app.buffer);
     expect([200, 201], JSON.stringify(sent.body).slice(0, 1500)).toContain(sent.status);
     const body = { key: app.key, version: app.version, connectionId };
@@ -338,6 +341,6 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}, 
     await booted?.stop();
   });
 
-  return { base, owner, now, later, again, iso, url, rows, row, make, set, upload, mails, told, letters, lateMail, visitor, account, asks, admissionOf, member, buys, ask, door, write, edit, list, shot, decide, space, memberList, level, hire, portOf, log: () => up().log() };
+  return { base, owner, connection: () => connectionId, now, later, again, iso, url, rows, row, make, set, upload, mails, told, letters, lateMail, visitor, account, asks, admissionOf, member, buys, ask, door, write, edit, list, shot, decide, space, memberList, level, hire, portOf, log: () => up().log() };
 }
 export type Community = ReturnType<typeof communityOn>;

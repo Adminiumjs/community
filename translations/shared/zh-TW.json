@@ -120,5 +120,14 @@
   "state.tooFast": "有點太快了",
   "state.tooFastSub": "社群沒有問題。請稍等一下再試。",
   "common.quote": "「{words}」",
-  "common.sentence": "{words}。"
+  "common.sentence": "{words}。",
+  "cur.title": "設定了兩種貨幣",
+  "cur.text": "你的頁面顯示{a}，但成員需要以{b}付款。選定一種之前，沒有人能線上購買等級。",
+  "cur.ask": "你填寫價格時用的是哪一種？",
+  "cur.stays": "數字不變，已付的款項也不變。",
+  "cur.bound": "已有會員資格以{b}付款，並會一直使用它，所以只能選擇{b}。",
+  "cur.whole": "之後{b}會適用於整個 Adminium。",
+  "cur.admin": "如果是{b}，需要由管理你們 Adminium 的人在那裡設定。",
+  "cur.boundAdmin": "需要由管理你們 Adminium 的人在那裡設定。",
+  "cur.owner": "擁有者可以在這裡選擇正確的貨幣。"
 }
