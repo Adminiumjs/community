@@ -41,7 +41,7 @@ The page opens on a made-up community, Pencil Harbour, held in the browser.
 
 **Points to check.** Adminium lists, in Admin beside the legal texts, 31 matters where the law or the tax office may ask something of a community: what the app does, why it can matter, and what we chose. The owner reads the same list under Settings › Law. They are product research, not legal advice, and no lawyer or tax adviser has read them.
 
-## Updating to the next version
+## Updating to 0.1.3
 
 - It needs Adminium **0.4.34** or later. Update Adminium first.
 - Nothing is asked of you, and no row is changed.

@@ -20,7 +20,7 @@ import { ROLES } from "./roles.ts";
 import { TABLES } from "./tables.ts";
 
 export const KEY = "community";
-export const VERSION = "0.1.2";
+export const VERSION = "0.1.3";
 /** The Adminium release that first reads everything below; the validator's pin moves with it. */
 export const MIN_ADMINIUM = "0.4.34";
 
