@@ -46,7 +46,7 @@ The page opens on a made-up community, Pencil Harbour, held in the browser.
 - It needs Adminium **0.4.34** or later. Update Adminium first.
 - Nothing is asked of you, and no row is changed.
 - **Did you publish our draft of the privacy text?** Look at its part about deleting an account. The old draft said that the words of somebody's posts always go with the account. In truth they choose, and may leave the words under "Former member". Our draft says so now; your published text stays as it is until you change it.
-- **Do you sell a level with a minimum term?** Whoever cancelled it was told by e-mail and on the page that it ends with the paid period and that nothing more is charged. In truth it runs to the end of the minimum term, and its payments with it. Both say so now. If somebody cancelled such a level before the update, tell them the day it ends; you see it in Memberships, under "Ends".
+- **Do you sell a level with a minimum term?** Whoever cancelled it during that term was told, by e-mail and on the page, that it ends with the paid period and that nothing more is charged. In truth it runs to the end of the term, and its payments with it. The e-mail and the page now say that the term may hold them, and name its last day where the payment service tells it. If somebody cancelled such a level before the update, write to them.
 - **Did somebody change the currency in the settings while memberships ran?** The notice now offers the currency those memberships were sold in, so you can choose it again.
 
 ## Tests

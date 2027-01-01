@@ -107,6 +107,16 @@ export function goesOn(mine: Pick<PublicMembership, "paidThrough" | "trialEndsAt
   return at !== null && reach !== null && Date.parse(at) - Date.parse(reach) > 2 * 86_400_000;
 }
 
+const DAYS: Record<Period, number> = { day: 1, week: 7, month: 30, year: 365 };
+/**
+ * Whether a cancelled membership may run on past the end it names. Not every payment service says the day when a minimum term
+ * ends: then the end named is that of the paid period, though the term, counted from its first day, is not over by then.
+ */
+export function mayRunOn({ mine, level }: Pick<Held, "mine" | "level">): boolean {
+  if (level === null || level.minimum === 0 || mine.status === "ended" || mine.endsAt === null || goesOn(mine, mine.endsAt)) return false;
+  return Date.parse(mine.startsAt ?? mine.startedAt) + level.minimum * level.every * DAYS[level.period] * 86_400_000 > Date.parse(mine.endsAt) + 2 * 86_400_000;
+}
+
 /** The last day of something that ends at this moment: one that ends at midnight was last open the day before. */
 export function lastDay(moment: string, zone: string): string {
   const day = dayIn(moment, zone);

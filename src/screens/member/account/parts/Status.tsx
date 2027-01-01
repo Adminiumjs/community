@@ -5,7 +5,7 @@ import { Note } from "../../../../components/States.tsx";
 import { Btn, TextBox } from "../../../../components/ui.tsx";
 import type { MemberPort } from "../../../../data/core/port.ts";
 import { writeToTeam } from "../../../../data/join/account.ts";
-import { firstCharge, lastDay, type Held } from "../../../../data/join/membership.ts";
+import { firstCharge, lastDay, mayRunOn, type Held } from "../../../../data/join/membership.ts";
 import { giveBack, withdrawUntil } from "../../../../data/join/withdraw.ts";
 import { troubleOf } from "../../../../data/talk/trouble.ts";
 import { useI18n } from "../../../../i18n/index.tsx";
@@ -78,6 +78,7 @@ export function Status({ port, held, onWithdraw, onDone }: { port: MemberPort; h
         <Panel>
           <h2 style={{ fontSize: 24 }}>{t("jn.cancelled", { level: name, day: ends })}</h2>
           <p>{may("undo-cancel") ? null : service === null ? t("jn.noUndo", { level: name }) : t("jn.noUndoAt", { service, level: name })} <Mailed port={port} held={held} kind="ending" since={held.endingAt} says="jn.mailedThis" /></p>
+          {mayRunOn(held) ? <p>{t("jn.mayRunOn")}</p> : null}
           {mine.givesBack == null ? null : <p>{t("jn.cancelBack", { sum: f.money(Number(mine.givesBack.amount)) })}</p>}
           {may("undo-cancel") ? <div className="row" style={{ marginTop: 8 }}><Btn kind="line" icon="undo-2" busy={busy} onClick={() => void did(() => port.memberships.undoCancel(mine.id))}>{t("jn.undo")}</Btn></div> : null}
         </Panel>

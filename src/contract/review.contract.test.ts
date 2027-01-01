@@ -63,8 +63,8 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
         expect(flat(mail)).toMatch(/It starts on [^{.]*\d{4}\. €19\.00 is charged for the first time on that day\. Until then you can withdraw and pay nothing/);
         expect(flat(mail)).not.toMatch(/open to you from today|You asked to start at once/);
         const ending = await letter(who, "ending", /cancelled/, async () => who.port.memberships.cancel((await mine(who)).id, { locale: "en-US" }));
-        expect(flat(ending)).toContain("It had not begun, so it does not start, and nothing more is charged.");
-        expect(flat(ending)).not.toMatch(/runs until/);
+        expect(flat(ending)).toContain("It had not begun, so it does not start. It ends with that, and nothing is charged after it.");
+        expect(flat(ending)).not.toMatch(/paid up to/);
       });
       it("free days: the day of the first charge stands in the confirmation, and the day they end in the cancellation", async () => {
         const free = await at.level("Free days", { trial_days: 7, joining_fee: "10.00" });
@@ -74,27 +74,29 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
         expect(flat(mail)).toContain("the free days cost nothing");
         expect(flat(mail)).toContain("Joining fee, once: €10.00");
         const ending = await letter(who, "ending", /cancelled/, async () => who.port.memberships.cancel((await mine(who)).id, { locale: "en-US" }));
-        expect(flat(ending)).toMatch(/Your free days run until [^{.]*\d{4}\. Then it ends, and nothing more is charged/);
+        expect(flat(ending)).toMatch(/Your free days run until [^{.]*\d{4}\. It ends with that, and nothing is charged after it/);
       });
       it("a cancel names the day it ends; only where a minimum term runs past what is paid, that payments go on until then", async () => {
         const cancels = async (who: Parameters<typeof mine>[0]) => letter(who, "ending", /cancelled/, async () => who.port.memberships.cancel((await mine(who)).id, { locale: "en-US" }));
         const plain = await at.member("pla", undefined, true, true);
         await at.buys(plain, harbour);
         const ends = await cancels(plain);
-        expect(flat(ends)).toMatch(/Harbour runs until [^{.]*\d{4}[^.]*and ends then\. Nothing more is charged\./);
-        expect(flat(ends)).not.toMatch(/still taken/);
+        expect(flat(ends)).toMatch(/Harbour is paid up to [^.]+\. It ends with that, and nothing is charged after it\./);
+        expect(flat(ends)).not.toMatch(/still taken|minimum term/);
         const term = await at.level("Full year", { minimum_periods: 12 });
         const bound = await at.member("bou", undefined, true, true);
         await at.buys(bound, term);
+        // Before the press, Adminium says the end of the term; after it, a payment service may name that of the paid period only.
+        expect(Date.parse((await mine(bound)).cancelTakesAt!) - at.now()).toBeGreaterThan(300 * 86_400_000);
         const runs = await cancels(bound);
-        const day = new Date(Date.parse((await mine(bound)).endsAt!));
-        expect(day.getTime() - at.now()).toBeGreaterThan(300 * 86_400_000);
-        expect(flat(runs)).toMatch(new RegExp(`Full year ends on [^{.]*${String(day.getUTCFullYear())}\\. A payment that falls due before that day is still taken, and nothing after it\\.`));
-        expect(flat(runs)).not.toMatch(/runs until|[Nn]othing more is charged/);
-        // The same where it has not begun yet: the fourteen days run, and the term is agreed.
+        expect(flat(runs)).toMatch(/This level has a minimum term\. If it still holds you, the membership goes on to the end of that term, and so do the payments\./);
+        expect(flat(runs)).not.toMatch(/It ends with that/);
+        // The same where it has not begun yet: the fourteen days run, and the term is agreed. That end is Adminium's own, and is named.
         const later = await at.member("lat", undefined, true, true);
         await at.buys(later, term, false);
-        expect(flat(await cancels(later))).toMatch(/still taken, and nothing after it/);
+        const bind = await cancels(later);
+        expect(flat(bind)).toMatch(/Full year ends on [^{.]*\d{4}\. A payment that falls due before that day is still taken, and nothing after it\./);
+        expect(flat(bind)).not.toMatch(/had not begun/);
       });
       it("whoever withdraws while signed in has it on paper: what, when, and the sum that comes back", async () => {
         const who = await at.member("wil", harbour);

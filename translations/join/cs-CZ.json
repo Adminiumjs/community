@@ -167,6 +167,7 @@
   "jn.outEnded": "Úroveň {level} skončila {day}.",
   "jn.outEnds": "Úroveň {level} končí {day}. Nic dalšího se nestrhne.",
   "jn.goesOn": "{level} končí {day}. Platba splatná před tímto dnem se ještě strhne.",
+  "jn.mayRunOn": "Tato úroveň má minimální dobu. Pokud vás ještě váže, členství běží až do jejího konce a platby také.",
   "jn.outRuns": "Úroveň {level} stále běží. Ukončit ji můžete v části „Vaše členství“.",
   "jn.outReceipts": "Platby a co ještě můžete udělat",
   "jn.yourData": "Vaše data",

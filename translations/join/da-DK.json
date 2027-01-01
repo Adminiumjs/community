@@ -167,6 +167,7 @@
   "jn.outEnded": "{level} sluttede {day}.",
   "jn.outEnds": "{level} slutter {day}. Der opkræves ikke mere.",
   "jn.goesOn": "{level} slutter {day}. En betaling, der forfalder før den dag, opkræves stadig.",
+  "jn.mayRunOn": "Dette niveau har en mindsteperiode. Hvis den stadig binder dig, fortsætter medlemskabet til periodens slutning, og det gør betalingerne også.",
   "jn.outRuns": "{level} er her stadig. Du kan afslutte det under »Dit medlemskab«.",
   "jn.outReceipts": "Betalinger, og hvad du stadig kan gøre",
   "jn.yourData": "Dine data",

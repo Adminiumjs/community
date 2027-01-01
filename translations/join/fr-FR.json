@@ -167,6 +167,7 @@
   "jn.outEnded": "{level} a pris fin le {day}.",
   "jn.outEnds": "{level} prend fin le {day}. Plus rien n'est débité.",
   "jn.goesOn": "{level} prend fin le {day}. Un paiement dû avant ce jour est encore débité.",
+  "jn.mayRunOn": "Ce niveau a une durée minimale. Si elle vous lie encore, l'abonnement continue jusqu'à la fin de cette durée, et les paiements aussi.",
   "jn.outRuns": "{level} est toujours en cours. Vous pouvez y mettre fin sous « Votre abonnement ».",
   "jn.outReceipts": "Paiements et ce que vous pouvez encore faire",
   "jn.yourData": "Vos données",

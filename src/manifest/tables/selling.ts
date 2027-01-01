@@ -128,8 +128,7 @@ export const MEMBERSHIPS_TABLE: Table = table(
       { and: [{ isNull: "paid_through" }, after("ends_at", "trial_ends_at", 48)] },
       { and: [{ isNull: "paid_through" }, { isNull: "trial_ends_at" }, after("ends_at", "starts_at", 48)] },
     ] }, 1, NOTHING] } } }),
-    int("paid_end_mark", "Ends with what is paid", { ...opt, rules: { formula: filled("goes_on_mark", NOTHING, filled("paid_through", 1)) } }),
-    int("free_mark", "Only free days so far", { ...opt, rules: { formula: { if: [{ and: [{ isNull: "paid_through" }, { isNull: "goes_on_mark" }] }, filled("trial_ends_at", 1), NOTHING] } } }),
+    int("free_mark", "Only free days so far", { ...opt, rules: { formula: { if: [{ isNull: "paid_through" }, filled("trial_ends_at", 1), NOTHING] } } }),
     int("unbegun_mark", "Has not begun", { ...opt, rules: { formula: { if: [{ and: [{ isNull: "paid_through" }, { isNull: "trial_ends_at" }, { isNull: "goes_on_mark" }] }, filled("starts_at", 1), NOTHING] } } }),
     // ── a withdrawal. Adminium ends the membership and does not say why; what the person declared does.
     at("withdrew_at", "Withdrawn on", { ...opt, rules: { rollup: { from: "withdrawals", via: "membership_id", latest: { of: "created_at", by: "created_at" } } } }),

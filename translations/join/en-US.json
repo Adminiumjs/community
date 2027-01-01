@@ -167,6 +167,7 @@
   "jn.outEnded": "{level} ended on {day}.",
   "jn.outEnds": "{level} ends on {day}. Nothing more is charged.",
   "jn.goesOn": "{level} ends on {day}. A payment that falls due before that day is still taken.",
+  "jn.mayRunOn": "This level has a minimum term. If it still holds you, the membership goes on to the end of that term, and so do the payments.",
   "jn.outRuns": "{level} is still there. You can end it under Your membership.",
   "jn.outReceipts": "Payments and what you can still do",
   "jn.yourData": "Your data",

@@ -8,7 +8,7 @@ import { Btn, Go } from "../../../../components/ui.tsx";
 import type { Community, Me } from "../../../../data/core/community.ts";
 import type { MemberPort } from "../../../../data/core/port.ts";
 import { readRequest } from "../../../../data/join/joining.ts";
-import { goesOn, lastDay, readHeld } from "../../../../data/join/membership.ts";
+import { goesOn, lastDay, mayRunOn, readHeld } from "../../../../data/join/membership.ts";
 import { readTeam } from "../../../../data/join/offer.ts";
 import { forgetWanted } from "../../../../data/join/wanted.ts";
 import { leaveForGood } from "../../../../data/core/leave.ts";
@@ -136,7 +136,7 @@ function Banned({ port, community }: { port: MemberPort; community: Community })
       {h === undefined ? null : (
         <section className="col">
           <h2 className="h2">{t("jn.outContract")}</h2>
-          <p>{h.mine.status === "ended" ? t("jn.outEnded", { level: h.name, day: h.mine.endsAt === null ? "" : f.day(lastDay(h.mine.endsAt, port.zone)) }) : h.mine.endsAt !== null ? t(goesOn(h.mine, h.mine.endsAt) ? "jn.goesOn" : "jn.outEnds", { level: h.name, day: f.day(lastDay(h.mine.endsAt, port.zone)) }) : t("jn.outRuns", { level: h.name })}</p>
+          <p>{h.mine.status === "ended" ? t("jn.outEnded", { level: h.name, day: h.mine.endsAt === null ? "" : f.day(lastDay(h.mine.endsAt, port.zone)) }) : h.mine.endsAt !== null ? t(goesOn(h.mine, h.mine.endsAt) ? "jn.goesOn" : mayRunOn(h) ? "jn.endsOn" : "jn.outEnds", { level: h.name, day: f.day(lastDay(h.mine.endsAt, port.zone)) }) : t("jn.outRuns", { level: h.name })}{mayRunOn(h) ? ` ${t("jn.mayRunOn")}` : ""}</p>
           <p><Go href={hrefOf("membership")} onGo={() => go("membership")}>{t("jn.outReceipts")}</Go></p>
         </section>
       )}

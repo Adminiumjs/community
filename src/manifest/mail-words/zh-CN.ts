@@ -11,7 +11,7 @@ export const ZH_CN: MailWords = {
     free: "{TRIALDAY}之前免费。届时首次扣款 {AGREED}，除非你在此之前取消。",
     earlyFree: "你要求立即开始。如果你在 14 天内撤销，免费天数不收费。之后的天数需要支付到那时为止。",
     afterTrial: "之后 {LEVEL} 的价格是 {SUM}。", renewal: "{LEVEL} 会继续，当天扣款 {SUM}。", booked: "从那天起你的等级是 {NEXTLEVEL}，扣款 {NEXTPRICE}。",
-    runsTo: "{LEVEL} 持续到{PAIDTO}，然后结束。不再扣款。", goesOn: "{LEVEL} 将于{ENDDAY}结束。在这一天之前到期的款项仍会扣取，之后不再扣款。", freeTo: "你的免费天数持续到{TRIALDAY}。之后结束，不再扣款。", neverBegan: "它还没有开始，所以不会开始，也不再扣款。",
+    runsTo: "{LEVEL} 已付款到{PAIDTO}。", endsSo: "会员到此结束，之后不再扣款。", mayRunOn: "这个级别有最短期限。如果它仍对你有效，会员会持续到期限结束，付款也会继续。", goesOn: "{LEVEL} 将于{ENDDAY}结束。在这一天之前到期的款项仍会扣取，之后不再扣款。", freeTo: "你的免费天数持续到{TRIALDAY}。", neverBegan: "它还没有开始，所以不会开始。",
     wentBack: "{BACK} 会在 14 天内原路退回。", goesBack: "如果你在期限内撤销并且付过款，应退给你的款项会在 14 天内原路退回。", inTime: "你的合同因此结束，不再扣款。", tooLate: "它在可以撤销的 14 天之后才送达。团队会查看并写信给你。", forFee: "这是入会费，只需支付一次。", forTime: "这笔款项支付的是{FROM}至{TO}。", untitled: "新帖子", place: "地点" },
   mail: {
     invited: { s: "邀请你加入 {COMMUNITY}", p: "你的邀请在等你", h: "你收到了邀请", b: ["{COMMUNITY} 邀请你加入。打开链接，输入你的邮箱地址就可以了。", "关于这件事，我们只写信给你一次。如果你不感兴趣，什么都不用做。"], button: "去看看" },

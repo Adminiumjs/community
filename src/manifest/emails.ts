@@ -118,7 +118,8 @@ function blocks(kind: OwnKind, tag: Tag): Block[] {
     receipt: [only("what", "period.fee_mark", n.forFee, n.forTime)],
     trial_ends: charge(n.afterTrial),
     renews: charge(n.renewal),
-    ending: [only("on", "membership.goes_on_mark", n.goesOn), only("paid", "membership.paid_end_mark", n.runsTo), only("free", "membership.free_mark", n.freeTo), only("unbegun", "membership.unbegun_mark", n.neverBegan)],
+    // A payment service may not say the day a minimum term ends: the sentence on the term holds whether it does or not.
+    ending: [only("on", "membership.goes_on_mark", n.goesOn), only("paid", "membership.paid_through", n.runsTo), only("free", "membership.free_mark", n.freeTo), only("unbegun", "membership.unbegun_mark", n.neverBegan), only("term", "membership.level.minimum_periods", n.mayRunOn, n.endsSo)],
     withdrawn: [only("late", "declared.membership.late_mark", n.tooLate, n.inTime), only("back", "declared.membership.owed_mark", n.wentBack, n.goesBack)],
     // What the reader's own page would show of it, no more.
     reply: [said("comment.body")],

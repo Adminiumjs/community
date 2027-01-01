@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MemberApp } from "../../../app/MemberApp.tsx";
 import { Refused } from "../../../data/core/port.ts";
+import { mayRunOn } from "../../../data/join/membership.ts";
 import { withMoney } from "../../../data/join/money-testing.ts";
 import { World } from "../../../data/sample/memory.ts";
 import { languageStore } from "../../../i18n/locale.ts";
@@ -58,6 +59,21 @@ describe("one's membership", () => {
     await press(control(main(), "Cancel"));
     expect(textOf(dialog())).toContain("Harbour ends on Sun 28 Nov. A payment that falls due before that day is still taken.");
     expect(textOf(dialog())).not.toContain("nothing changes");
+  });
+  it("says that a minimum term may hold them, where the end named is only that of the paid period", async () => {
+    const level = (minimum: number) => ({ id: "1", minimum, every: 1, period: "month" }) as never;
+    const mine = (more: object) => ({ status: "cancelling", startedAt: "2026-11-28T11:00:00Z", paidThrough: "2027-01-28T11:00:00Z", trialEndsAt: null, endsAt: "2027-01-28T11:00:00Z", ...more }) as never;
+    expect([0, 2, 12].map((n) => mayRunOn({ mine: mine({}), level: level(n) }))).toEqual([false, false, true]);
+    // The end of the term is named, or it is over: nothing is open.
+    expect(mayRunOn({ mine: mine({ endsAt: "2027-11-28T11:00:00Z" }), level: level(12) })).toBe(false);
+    expect(mayRunOn({ mine: mine({ status: "ended" }), level: level(12) })).toBe(false);
+  });
+  it("says it under the day it ends", async () => {
+    const w = new World();
+    const level = w.list("levels").find((l) => l["name"] === "Harbour")!;
+    level["minimum_periods"] = 12;
+    await open("membership", "jonas", { w, mine: { status: "cancelling", startedAt: "2026-12-28T11:00:00Z", paidThrough: "2027-01-28T11:00:00Z", endsAt: "2027-01-28T11:00:00Z", renewsAt: null, actions: ["undo-cancel"] } });
+    says("Cancelled. Harbour ends on Thu 28 Jan. This level has a minimum term. If it still holds you, the membership goes on to the end of that term, and so do the payments.");
   });
   it("says so of free days too, where a minimum term holds them", async () => {
     await open("membership", "jonas", { mine: { status: "trialing", paidThrough: null, trialEndsAt: "2027-01-20T11:00:00Z", renewsAt: "2027-01-20T11:00:00Z", cancelTakesAt: "2027-11-28T11:00:00Z" } });

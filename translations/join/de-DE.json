@@ -167,6 +167,7 @@
   "jn.outEnded": "{level} endete am {day}.",
   "jn.outEnds": "{level} endet am {day}. Es wird nichts mehr abgebucht.",
   "jn.goesOn": "{level} endet am {day}. Eine Zahlung, die vor diesem Tag fällig wird, wird noch abgebucht.",
+  "jn.mayRunOn": "Diese Stufe hat eine Mindestlaufzeit. Wenn sie dich noch bindet, läuft die Mitgliedschaft bis zu deren Ende weiter, und die Zahlungen auch.",
   "jn.outRuns": "{level} läuft noch. Beenden kannst du es unter „Deine Mitgliedschaft“.",
   "jn.outReceipts": "Zahlungen und was du noch tun kannst",
   "jn.yourData": "Deine Daten",

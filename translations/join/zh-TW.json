@@ -167,6 +167,7 @@
   "jn.outEnded": "{level} 已於{day}結束。",
   "jn.outEnds": "{level} 將於{day}結束，不再扣款。",
   "jn.goesOn": "{level} 將於{day}結束。在這一天之前到期的款項仍會扣取。",
+  "jn.mayRunOn": "這個等級有最短期限。如果它對你仍有效，會員方案會持續到期限結束，付款也會繼續。",
   "jn.outRuns": "{level} 仍在進行中。你可以在「你的會員方案」中結束它。",
   "jn.outReceipts": "付款紀錄以及你還能做什麼",
   "jn.yourData": "你的資料",

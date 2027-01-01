@@ -6590,50 +6590,6 @@
             }
           },
           {
-            "ref": "paid_end_mark",
-            "type": "int",
-            "label": {
-              "en-US": "Ends with what is paid",
-              "de-DE": "Endet mit dem Bezahlten",
-              "fr-FR": "Prend fin avec ce qui est payé",
-              "da-DK": "Slutter med det betalte",
-              "cs-CZ": "Končí s tím, co je zaplaceno",
-              "ar-EG": "تنتهي مع المدة المدفوعة",
-              "zh-CN": "随已付期限结束",
-              "zh-TW": "隨已付期限結束"
-            },
-            "nullable": true,
-            "rules": {
-              "formula": {
-                "if": [
-                  {
-                    "isNull": "goes_on_mark"
-                  },
-                  {
-                    "if": [
-                      {
-                        "isNull": "paid_through"
-                      },
-                      {
-                        "div": [
-                          1,
-                          0
-                        ]
-                      },
-                      1
-                    ]
-                  },
-                  {
-                    "div": [
-                      1,
-                      0
-                    ]
-                  }
-                ]
-              }
-            }
-          },
-          {
             "ref": "free_mark",
             "type": "int",
             "label": {
@@ -6651,14 +6607,7 @@
               "formula": {
                 "if": [
                   {
-                    "and": [
-                      {
-                        "isNull": "paid_through"
-                      },
-                      {
-                        "isNull": "goes_on_mark"
-                      }
-                    ]
+                    "isNull": "paid_through"
                   },
                   {
                     "if": [
@@ -35178,11 +35127,11 @@
               "id": "paid",
               "data": {
                 "paras": [
-                  "{{membership.level.name}} runs until {{membership.paid_through}} and ends then. Nothing more is charged."
+                  "{{membership.level.name}} is paid up to {{membership.paid_through}}."
                 ]
               },
               "showWhen": {
-                "var": "membership.paid_end_mark"
+                "var": "membership.paid_through"
               }
             },
             {
@@ -35190,7 +35139,7 @@
               "id": "free",
               "data": {
                 "paras": [
-                  "Your free days run until {{membership.trial_ends_at.date}}. Then it ends, and nothing more is charged."
+                  "Your free days run until {{membership.trial_ends_at.date}}."
                 ]
               },
               "showWhen": {
@@ -35202,12 +35151,25 @@
               "id": "unbegun",
               "data": {
                 "paras": [
-                  "It had not begun, so it does not start, and nothing more is charged."
+                  "It had not begun, so it does not start."
                 ]
               },
               "showWhen": {
                 "var": "membership.unbegun_mark"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "term",
+              "data": {
+                "paras": [
+                  "This level has a minimum term. If it still holds you, the membership goes on to the end of that term, and so do the payments."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.level.minimum_periods"
+              },
+              "otherwise": "It ends with that, and nothing is charged after it."
             },
             {
               "block": "email.button",
@@ -35257,11 +35219,11 @@
               "id": "paid",
               "data": {
                 "paras": [
-                  "{{membership.level.name}} läuft bis zum {{membership.paid_through}} und endet dann. Es wird nichts mehr abgebucht."
+                  "{{membership.level.name}} ist bis zum {{membership.paid_through}} bezahlt."
                 ]
               },
               "showWhen": {
-                "var": "membership.paid_end_mark"
+                "var": "membership.paid_through"
               }
             },
             {
@@ -35269,7 +35231,7 @@
               "id": "free",
               "data": {
                 "paras": [
-                  "Deine kostenlosen Tage laufen bis zum {{membership.trial_ends_at.date}}. Dann endet die Mitgliedschaft, und es wird nichts mehr abgebucht."
+                  "Deine kostenlosen Tage laufen bis zum {{membership.trial_ends_at.date}}."
                 ]
               },
               "showWhen": {
@@ -35281,12 +35243,25 @@
               "id": "unbegun",
               "data": {
                 "paras": [
-                  "Sie hatte noch nicht begonnen. Darum fängt sie nicht an, und es wird nichts mehr abgebucht."
+                  "Sie hatte noch nicht begonnen. Darum fängt sie nicht an."
                 ]
               },
               "showWhen": {
                 "var": "membership.unbegun_mark"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "term",
+              "data": {
+                "paras": [
+                  "Diese Stufe hat eine Mindestlaufzeit. Wenn sie dich noch bindet, läuft die Mitgliedschaft bis zu deren Ende weiter, und die Zahlungen auch."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.level.minimum_periods"
+              },
+              "otherwise": "Damit endet die Mitgliedschaft, und danach wird nichts mehr abgebucht."
             },
             {
               "block": "email.button",
@@ -35336,11 +35311,11 @@
               "id": "paid",
               "data": {
                 "paras": [
-                  "{{membership.level.name}} court jusqu'au {{membership.paid_through}}, puis prend fin. Plus rien n'est débité."
+                  "{{membership.level.name}} est payé jusqu'au {{membership.paid_through}}."
                 ]
               },
               "showWhen": {
-                "var": "membership.paid_end_mark"
+                "var": "membership.paid_through"
               }
             },
             {
@@ -35348,7 +35323,7 @@
               "id": "free",
               "data": {
                 "paras": [
-                  "Vos jours gratuits courent jusqu'au {{membership.trial_ends_at.date}}. Ensuite, l'abonnement prend fin, et plus rien n'est débité."
+                  "Vos jours gratuits courent jusqu'au {{membership.trial_ends_at.date}}."
                 ]
               },
               "showWhen": {
@@ -35360,12 +35335,25 @@
               "id": "unbegun",
               "data": {
                 "paras": [
-                  "Il n'avait pas commencé : il ne commence donc pas, et plus rien n'est débité."
+                  "Il n'avait pas commencé : il ne commence donc pas."
                 ]
               },
               "showWhen": {
                 "var": "membership.unbegun_mark"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "term",
+              "data": {
+                "paras": [
+                  "Ce niveau a une durée minimale. Si elle vous lie encore, l'abonnement continue jusqu'à la fin de cette durée, et les paiements aussi."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.level.minimum_periods"
+              },
+              "otherwise": "L'abonnement prend fin avec cela, et plus rien n'est débité ensuite."
             },
             {
               "block": "email.button",
@@ -35415,11 +35403,11 @@
               "id": "paid",
               "data": {
                 "paras": [
-                  "{{membership.level.name}} løber til {{membership.paid_through}} og slutter så. Der opkræves ikke mere."
+                  "{{membership.level.name}} er betalt til og med {{membership.paid_through}}."
                 ]
               },
               "showWhen": {
-                "var": "membership.paid_end_mark"
+                "var": "membership.paid_through"
               }
             },
             {
@@ -35427,7 +35415,7 @@
               "id": "free",
               "data": {
                 "paras": [
-                  "Dine gratis dage løber til {{membership.trial_ends_at.date}}. Så slutter medlemskabet, og der opkræves ikke mere."
+                  "Dine gratis dage løber til {{membership.trial_ends_at.date}}."
                 ]
               },
               "showWhen": {
@@ -35439,12 +35427,25 @@
               "id": "unbegun",
               "data": {
                 "paras": [
-                  "Det var ikke begyndt, så det starter ikke, og der opkræves ikke mere."
+                  "Det var ikke begyndt, så det starter ikke."
                 ]
               },
               "showWhen": {
                 "var": "membership.unbegun_mark"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "term",
+              "data": {
+                "paras": [
+                  "Dette niveau har en mindsteperiode. Hvis den stadig binder dig, fortsætter medlemskabet til periodens slutning, og det gør betalingerne også."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.level.minimum_periods"
+              },
+              "otherwise": "Dermed slutter medlemskabet, og derefter opkræves der ikke mere."
             },
             {
               "block": "email.button",
@@ -35494,11 +35495,11 @@
               "id": "paid",
               "data": {
                 "paras": [
-                  "{{membership.level.name}} běží do {{membership.paid_through}} a pak skončí. Nic dalšího se nestrhne."
+                  "{{membership.level.name}}: zaplaceno do {{membership.paid_through}}."
                 ]
               },
               "showWhen": {
-                "var": "membership.paid_end_mark"
+                "var": "membership.paid_through"
               }
             },
             {
@@ -35506,7 +35507,7 @@
               "id": "free",
               "data": {
                 "paras": [
-                  "Dny zdarma běží do {{membership.trial_ends_at.date}}. Pak členství skončí a nic dalšího se nestrhne."
+                  "Dny zdarma běží do {{membership.trial_ends_at.date}}."
                 ]
               },
               "showWhen": {
@@ -35518,12 +35519,25 @@
               "id": "unbegun",
               "data": {
                 "paras": [
-                  "Ještě nezačalo, takže ani nezačne a nic dalšího se nestrhne."
+                  "Ještě nezačalo, takže ani nezačne."
                 ]
               },
               "showWhen": {
                 "var": "membership.unbegun_mark"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "term",
+              "data": {
+                "paras": [
+                  "Tato úroveň má minimální dobu. Pokud vás ještě váže, členství běží až do jejího konce a platby také."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.level.minimum_periods"
+              },
+              "otherwise": "Tím členství končí a potom se nic dalšího nestrhne."
             },
             {
               "block": "email.button",
@@ -35573,11 +35587,11 @@
               "id": "paid",
               "data": {
                 "paras": [
-                  "يستمر ⁨{{membership.level.name}}⁩ حتى ⁨{{membership.paid_through}}⁩ ثم ينتهي. لن يُخصم شيء بعد الآن."
+                  "⁨{{membership.level.name}}⁩ مدفوع حتى ⁨{{membership.paid_through}}⁩."
                 ]
               },
               "showWhen": {
-                "var": "membership.paid_end_mark"
+                "var": "membership.paid_through"
               }
             },
             {
@@ -35585,7 +35599,7 @@
               "id": "free",
               "data": {
                 "paras": [
-                  "تستمر أيامك المجانية حتى ⁨{{membership.trial_ends_at.date}}⁩. ثم تنتهي العضوية، ولن يُخصم شيء بعد ذلك."
+                  "تستمر أيامك المجانية حتى ⁨{{membership.trial_ends_at.date}}⁩."
                 ]
               },
               "showWhen": {
@@ -35597,12 +35611,25 @@
               "id": "unbegun",
               "data": {
                 "paras": [
-                  "لم تكن العضوية قد بدأت، لذلك لن تبدأ، ولن يُخصم شيء بعد الآن."
+                  "لم تكن العضوية قد بدأت، لذلك لن تبدأ."
                 ]
               },
               "showWhen": {
                 "var": "membership.unbegun_mark"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "term",
+              "data": {
+                "paras": [
+                  "لهذا المستوى مدة دنيا. إن كانت ما زالت تُلزمك، تستمر العضوية حتى نهاية تلك المدة، وتستمر معها الدفعات."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.level.minimum_periods"
+              },
+              "otherwise": "بذلك تنتهي العضوية، ولن يُخصم شيء بعدها."
             },
             {
               "block": "email.button",
@@ -35652,11 +35679,11 @@
               "id": "paid",
               "data": {
                 "paras": [
-                  "{{membership.level.name}} 持续到{{membership.paid_through}}，然后结束。不再扣款。"
+                  "{{membership.level.name}} 已付款到{{membership.paid_through}}。"
                 ]
               },
               "showWhen": {
-                "var": "membership.paid_end_mark"
+                "var": "membership.paid_through"
               }
             },
             {
@@ -35664,7 +35691,7 @@
               "id": "free",
               "data": {
                 "paras": [
-                  "你的免费天数持续到{{membership.trial_ends_at.date}}。之后结束，不再扣款。"
+                  "你的免费天数持续到{{membership.trial_ends_at.date}}。"
                 ]
               },
               "showWhen": {
@@ -35676,12 +35703,25 @@
               "id": "unbegun",
               "data": {
                 "paras": [
-                  "它还没有开始，所以不会开始，也不再扣款。"
+                  "它还没有开始，所以不会开始。"
                 ]
               },
               "showWhen": {
                 "var": "membership.unbegun_mark"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "term",
+              "data": {
+                "paras": [
+                  "这个级别有最短期限。如果它仍对你有效，会员会持续到期限结束，付款也会继续。"
+                ]
+              },
+              "showWhen": {
+                "var": "membership.level.minimum_periods"
+              },
+              "otherwise": "会员到此结束，之后不再扣款。"
             },
             {
               "block": "email.button",
@@ -35731,11 +35771,11 @@
               "id": "paid",
               "data": {
                 "paras": [
-                  "{{membership.level.name}} 持續到{{membership.paid_through}}，然後結束。不再扣款。"
+                  "{{membership.level.name}} 已付款到{{membership.paid_through}}。"
                 ]
               },
               "showWhen": {
-                "var": "membership.paid_end_mark"
+                "var": "membership.paid_through"
               }
             },
             {
@@ -35743,7 +35783,7 @@
               "id": "free",
               "data": {
                 "paras": [
-                  "你的免費天數到{{membership.trial_ends_at.date}}為止。之後就結束，不再扣款。"
+                  "你的免費天數到{{membership.trial_ends_at.date}}為止。"
                 ]
               },
               "showWhen": {
@@ -35755,12 +35795,25 @@
               "id": "unbegun",
               "data": {
                 "paras": [
-                  "方案還沒開始，所以不會開始，也不再扣款。"
+                  "方案還沒開始，所以不會開始。"
                 ]
               },
               "showWhen": {
                 "var": "membership.unbegun_mark"
               }
+            },
+            {
+              "block": "email.text",
+              "id": "term",
+              "data": {
+                "paras": [
+                  "這個等級有最短期限。如果它對你仍有效，會員方案會持續到期限結束，付款也會繼續。"
+                ]
+              },
+              "showWhen": {
+                "var": "membership.level.minimum_periods"
+              },
+              "otherwise": "會員方案到此結束，之後不再扣款。"
             },
             {
               "block": "email.button",
