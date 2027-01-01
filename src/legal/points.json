@@ -1175,7 +1175,6 @@
       "rev": 1,
       "ask": "lawyer",
       "where": [
-        "words:people:pe.addRecording",
         "email:community-recording"
       ],
       "title": {
@@ -1259,14 +1258,14 @@
         "zh-TW": "人們可以詢問你保存了哪些關於他們的資訊，你必須告知。記錄誰來誰不來，必須有你說得出的目的。"
       },
       "choice": {
-        "en-US": "We show it so that you can write to somebody you miss. Write no note you wouldn't say to them, and name both on your privacy page.",
-        "de-DE": "Wir zeigen es, damit du jemandem schreiben kannst, der dir fehlt. Schreib keine Notiz, die du der Person nicht sagen würdest, und nenn beides in deiner Datenschutzerklärung.",
-        "fr-FR": "Nous le montrons pour que vous puissiez écrire à quelqu'un qui vous manque. N'écrivez rien que vous ne lui diriez pas, et citez les deux sur votre page de confidentialité.",
-        "da-DK": "Vi viser det, så du kan skrive til en, du savner. Skriv ingen note, du ikke ville sige til personen, og nævn begge dele på din privatlivsside.",
-        "cs-CZ": "Ukazujeme to, abyste mohli napsat někomu, kdo vám chybí. Nepište poznámku, kterou byste mu neřekli, a obojí uveďte na stránce o soukromí.",
-        "ar-EG": "نعرض ذلك لتتمكن من الكتابة إلى من تفتقده. لا تكتب ملاحظة لا تقولها لصاحبها، واذكر الأمرين في صفحة الخصوصية.",
-        "zh-CN": "我们显示这些，是为了让你能写信给想念的人。不要写你不会当面说的备注，并在隐私页面说明这两点。",
-        "zh-TW": "我們顯示這些，是為了讓你能寫信給想念的人。不要寫你不會當面說的備註，並在隱私頁面說明這兩點。"
+        "en-US": "We show it so that you can write to somebody you miss. Write no note you wouldn't say to them. Our drafts of the privacy text name both.",
+        "de-DE": "Wir zeigen es, damit du jemandem schreiben kannst, der dir fehlt. Schreib keine Notiz, die du der Person nicht sagen würdest. Unsere Entwürfe der Datenschutzerklärung nennen beides.",
+        "fr-FR": "Nous le montrons pour que vous puissiez écrire à quelqu'un qui vous manque. N'écrivez rien que vous ne lui diriez pas. Nos projets de texte sur la confidentialité citent les deux.",
+        "da-DK": "Vi viser det, så du kan skrive til en, du savner. Skriv ingen note, du ikke ville sige til personen. Vores udkast til privatlivsteksten nævner begge dele.",
+        "cs-CZ": "Ukazujeme to, abyste mohli napsat někomu, kdo vám chybí. Nepište poznámku, kterou byste mu neřekli. Naše návrhy textu o soukromí uvádějí obojí.",
+        "ar-EG": "نعرض ذلك لتتمكن من الكتابة إلى من تفتقده. لا تكتب ملاحظة لا تقولها لصاحبها. وتذكر مسودات نص الخصوصية لدينا الأمرين.",
+        "zh-CN": "我们显示这些，是为了让你能写信给想念的人。不要写你不会当面说的备注。我们的隐私文本草稿写明了这两点。",
+        "zh-TW": "我們顯示這些，是為了讓你能寫信給想念的人。不要寫你不會當面說的備註。我們的隱私文字草稿寫明了這兩點。"
       }
     },
     {
@@ -1324,8 +1323,7 @@
       "rev": 1,
       "ask": "lawyer",
       "where": [
-        "legal:terms",
-        "words:join:jn.termsInMail"
+        "legal:terms"
       ],
       "title": {
         "en-US": "Your terms as a whole",

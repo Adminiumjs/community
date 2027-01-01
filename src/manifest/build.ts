@@ -4,6 +4,7 @@
  */
 import { SAMPLE_FILE } from "../data/sample/bundle.ts";
 import { samplePeople } from "../data/sample/harbour.ts";
+import { POINTS_BLOCK } from "../legal/points.ts";
 import { ADD_ONS } from "./add-ons.ts";
 import { AUTOMATIONS } from "./automations.ts";
 import { doorNames, doorPages, doorPictures } from "./doors.ts";
@@ -66,6 +67,7 @@ export function buildManifest(): Record<string, unknown> {
     payments: PAYMENTS,
     memberships: MEMBERSHIPS,
     legal: LEGAL,
+    points: POINTS_BLOCK,
     outbox: OUTBOX_WORD,
     emailTemplates: emailTemplates(),
     automations: AUTOMATIONS,

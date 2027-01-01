@@ -23,10 +23,9 @@ The database has a currency in Adminium, which your screens show. The community 
 If the two differ, your screens say so on top. Until one is chosen, nobody can buy a level online. Memberships that run go on as before.
 
 - **Nobody pays yet:** choose the currency you typed your prices in. The numbers stay as they are.
-- **Memberships run, or somebody is signing up:** they stay in the currency they were sold in, so only that one can be chosen. Whoever looks after your Adminium sets it there. A sign-up nobody finishes ends by itself within two days. The sample's memberships count too: take the sample out first, then choose.
-- **Does Bookings use the same database, with memberships that run?** Then choose only the currency Adminium already has. The other choice changes Adminium's too, and Bookings' next membership payments would be taken but not written down. If Adminium's is not offered, or your prices are not in it, choose neither for now: your own memberships go on.
-- **Choose when nobody is paying.** A payment begun before the choice and finished after it is taken, but not written down in the community. It stands under Payments › Activity in Adminium, and you can give it back there.
-- **While a membership runs, never change the community's currency in the settings table by hand.** Its next payments would be taken and not written down.
+- **Memberships run, or somebody is signing up:** they stay in the currency they were sold in, so only that one can be chosen, also if somebody changed the settings since. Whoever looks after your Adminium sets it there. A sign-up nobody finishes ends by itself within two days. The sample's memberships count too: take the sample out first, then choose.
+- **Another app on the same database, such as Bookings, with memberships of its own?** Choosing changes Adminium's currency for all of them. Memberships that run stay in theirs, in every app. But look at the other app's prices afterwards: its numbers stay, and its pages now show them in the currency you chose.
+- **Does something stand under Payments that was not written down?** Before Adminium 0.4.34 a payment could be refused after a change of currency. It stands under Payments in Adminium, and you can record it from there.
 - **What was really charged** stands in the currency column of Payments › Activity.
 
 ## Making a level

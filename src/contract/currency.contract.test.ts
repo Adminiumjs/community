@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { firstRun } from "../data/core/first-run.ts";
 import { readShop } from "../data/join/offer.ts";
-import { saveSettings } from "../data/run/settings.ts";
+import { readSoldIn, saveSettings } from "../data/run/settings.ts";
 import { KEY, VERSION } from "../manifest/build.ts";
 import { chooseCurrency } from "../staff/TwoCurrencies.tsx";
 import { communityOn, DAY, refusal, why, type Community, type Person, type Row } from "../testing/community.ts";
@@ -90,6 +90,15 @@ describe.skipIf(why !== null)(`the currency${why === null ? "" : `, skipped: ${w
         await at.later(at.now() + 32 * DAY);
         await until(async () => ((await paid()).length === 2 ? true : undefined), "the second month to be written down", 120_000, 500);
         expect([await paid(), (await contract(early))["status"]]).toEqual([[[19, "EUR"], [19, "EUR"]], "active"]);
+      });
+      it("stays theirs where the settings were changed by hand, and the owner can choose it again", async () => {
+        const row = await settings(at);
+        await at.set("settings", row["id"], { currency: "GBP" });
+        await at.later(at.now() + 31 * DAY);
+        await until(async () => ((await paid()).length === 3 ? true : undefined), "the third month to be written down", 120_000, 500);
+        expect([(await paid())[2], (await contract(early))["status"]]).toEqual([[19, "EUR"], "active"]);
+        expect(await readSoldIn(at.owner.port, await settings(at))).toEqual(["EUR"]);
+        expect(await refusal(chooseCurrency(at.owner.port, await settings(at), "USD"))).toBe("Error: memberships are paid in EUR");
       });
       it("is Adminium's too once the owner says so, and somebody new is asked for what the page shows", async () => {
         await chooseCurrency(at.owner.port, await settings(at), "EUR");

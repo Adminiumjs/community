@@ -39,6 +39,15 @@ The page opens on a made-up community, Pencil Harbour, held in the browser.
 
 [`docs/`](docs/README.md) is their handbook: the first day, levels and money, order, events and e-mails, and what stays their own duty.
 
+**Points to check.** Adminium lists, in Admin beside the legal texts, 31 matters where the law or the tax office may ask something of a community: what the app does, why it can matter, and what we chose. The owner reads the same list under Settings › Law. They are product research, not legal advice, and no lawyer or tax adviser has read them.
+
+## Updating to the next version
+
+- It needs Adminium **0.4.34** or later. Update Adminium first.
+- Nothing is asked of you, and no row is changed.
+- **Did you publish our draft of the privacy text?** Look at its part about deleting an account. The old draft said that the words of somebody's posts always go with the account. In truth they choose, and may leave the words under "Former member". Our draft says so now; your published text stays as it is until you change it.
+- **Did somebody change the currency in the settings while memberships ran?** The notice now offers the currency those memberships were sold in, so you can choose it again.
+
 ## Tests
 
 ```sh

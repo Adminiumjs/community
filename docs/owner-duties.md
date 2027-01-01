@@ -5,7 +5,7 @@ yours, because no app can know them. This page is **not legal advice**. No lawye
 
 **Settings › Law** has a list with the name **What we don't know**. Each point there says what the app does, why that may
 not be enough, what we would do, and whether it is a question for a lawyer or for a tax adviser. It shows the points for your
-country first.
+country first. Adminium lists the same points beside your legal texts, in your language. They are product research.
 
 ## Your texts
 
@@ -22,7 +22,9 @@ country first.
 | **Do you teach for money?** Recordings together with a space for questions can need a permit, whatever you call it. Ask before you sell. | Germany |
 | **Do people pay by the year?** Whether you may charge a whole year ahead after the first one is open. By the month you avoid the question. | Germany |
 | **Have you written down the risks?** Members read each other's posts, so the Online Safety Act covers you, whatever your size. Use the regulator's tool for small services and name one person. | United Kingdom |
-| **Do the new rules for subscriptions count yet?** Check the dates before you publish your terms. | United Kingdom |
+| **The new rules for subscriptions** count for memberships made from 1 January 2027. Adminium sends their reminders and notices while your country there is the United Kingdom: look under **Payments** whether they are on, and fill in the bracket in your text. | United Kingdom |
+| **Do you invite people by a list of addresses?** You say for each why you may write, and nobody checks it. | European Union, United Kingdom |
+| **Do you record calls with members?** The app warns nobody. Write it in the event and ask at the start. | everywhere |
 | **Do members upload things?** Name an agent at the Copyright Office. | United States |
 | **What does your state say** about renewals? The draft leaves its words open. | United States |
 | **An order to remove something within one hour.** Tell the authorities which address you read every day. | European Union |

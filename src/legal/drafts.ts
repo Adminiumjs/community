@@ -156,7 +156,7 @@ Zu deiner Mitgliedschaft schreiben wir dir per E-Mail (Art. 6 Abs. 1 lit. b DSGV
 [Hosting-Anbieter, E-Mail-Dienst, Zahlungsdienst und Dienst für Videoanrufe, jeweils mit Sitz. Sitzt einer außerhalb der EU: auf welcher Grundlage die Daten dorthin dürfen]
 
 ## Wenn du dein Konto löschst
-Dein Name, dein Bild und deine E-Mail-Adresse verschwinden, und mit ihnen die Texte und Bilder deiner Beiträge. Antworten von anderen bleiben stehen. Rechnungen behalten wir so lange, wie wir müssen. Was andere über dich geschrieben haben, bleibt, bis du uns sagst, dass es wegsoll.
+Dein Name, dein Bild, deine E-Mail-Adresse und die Bilder deiner Beiträge verschwinden. Ob auch die Texte verschwinden oder unter „Ehemaliges Mitglied“ stehen bleiben, entscheidest du dabei selbst. Antworten von anderen bleiben stehen. Rechnungen behalten wir so lange, wie wir müssen. Was andere über dich geschrieben haben, bleibt, bis du uns sagst, dass es wegsoll.
 
 ## Deine Rechte
 Du kannst in deinem Konto deine Daten herunterladen und dein Konto löschen. Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch. Eine Einwilligung kannst du jederzeit widerrufen. Du kannst dich bei einer Datenschutzbehörde beschweren: [zuständige Behörde].
@@ -257,7 +257,7 @@ We give back all payments received from you, within 14 days after the day we are
 If you asked us to begin during the 14 days, you pay a proportionate amount for the days until you told us. What you have read, watched or loaded by then changes nothing.
 
 ## After a free trial or a long renewal
-[From 1 January 2027 the law gives another 14 days after a free trial becomes a paid membership, and after a renewal for twelve months or more. Check the dates and the wording that apply to you.]
+[For memberships made from 1 January 2027 the law gives another 14 days after a free trial becomes a paid membership, and after a renewal for twelve months or more. Check the wording that applies to you.]
 `;
 
 const PRIVACY_UK = `
@@ -291,7 +291,7 @@ We write to you about your membership. You get the weekly letter only if you agr
 [Hosting, e-mail, payment and video call services, and where each is based]
 
 ## If you delete your account
-Your name, your picture and your e-mail address go, and with them the words and pictures of your posts. Answers by others stay. We keep invoices for as long as we must.
+Your name, your picture, your e-mail address and the pictures of your posts go. You choose whether the words of your posts go too or stay under "Former member". Answers by others stay. We keep invoices for as long as we must.
 
 ## Your rights
 You can download your data and delete your account in your account. You can ask us for access, correction, erasure, restriction or portability, and object to how we use your data. You can complain to the Information Commissioner's Office.
@@ -370,7 +370,7 @@ We write to you about your membership. You get the weekly letter only if you agr
 This community is for adults. We don't knowingly keep anything about children.
 
 ## Your choices
-You can download your data and delete your account in your account. The words and pictures of your posts go with it; answers by others stay. [Your state's own privacy rights, where its law applies to you]
+You can download your data and delete your account in your account. The pictures of your posts go with it, and you choose whether the words go too or stay under "Former member"; answers by others stay. [Your state's own privacy rights, where its law applies to you]
 `;
 
 const draft = (profile: DraftProfile, language: Draft["language"], bodies: Record<DraftKind, string>): Draft[] =>

@@ -1,6 +1,7 @@
 /**
  * What the law or the tax office may ask of a community in its own country, and what the app chose: `points.json`, a line for
- * each. NO LAWYER OR TAX ADVISER HAS READ THEM, and the page that lists them says so.
+ * each. NO LAWYER OR TAX ADVISER HAS READ THEM, and the page that lists them says so. Adminium lists the same ones, beside
+ * the legal texts.
  *
  * `key` is never used again for another matter, and `rev` goes up when a point's words or the app's choice change. `where`
  * says what it is about: `legal:<kind>` one of the community's own texts, `email:<template>` an e-mail,
@@ -10,7 +11,6 @@ import { isEuCountry } from "@adminiumjs/legal-kit";
 
 import FILE from "./points.json" with { type: "json" };
 
-/** English, and the languages somebody has written so far; the others read English. */
 export type Words = { "en-US": string } & Partial<Record<string, string>>;
 export interface Point {
   key: string;
@@ -24,6 +24,8 @@ export interface Point {
   where?: string[];
   rev: number;
 }
+/** The whole block, as the manifest carries it. */
+export const POINTS_BLOCK = FILE;
 export const POINTS = FILE.list as Point[];
 
 const OF_PROFILE: Record<string, string> = { de: "DE", uk: "GB", us: "US" };
