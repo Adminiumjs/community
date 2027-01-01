@@ -11,7 +11,7 @@ export const ZH_CN: MailWords = {
     free: "{TRIALDAY}之前免费。届时首次扣款 {AGREED}，除非你在此之前取消。",
     earlyFree: "你要求立即开始。如果你在 14 天内撤销，免费天数不收费。之后的天数需要支付到那时为止。",
     afterTrial: "之后 {LEVEL} 的价格是 {SUM}。", renewal: "{LEVEL} 会继续，当天扣款 {SUM}。", booked: "从那天起你的等级是 {NEXTLEVEL}，扣款 {NEXTPRICE}。",
-    runsTo: "{LEVEL} 持续到{PAIDTO}，然后结束。", freeTo: "你的免费天数持续到{TRIALDAY}。之后结束，不再扣款。", neverBegan: "它还没有开始，所以不会开始，也不再扣款。",
+    runsTo: "{LEVEL} 持续到{PAIDTO}，然后结束。不再扣款。", goesOn: "{LEVEL} 将于{ENDDAY}结束。在这一天之前到期的款项仍会扣取，之后不再扣款。", freeTo: "你的免费天数持续到{TRIALDAY}。之后结束，不再扣款。", neverBegan: "它还没有开始，所以不会开始，也不再扣款。",
     wentBack: "{BACK} 会在 14 天内原路退回。", goesBack: "如果你在期限内撤销并且付过款，应退给你的款项会在 14 天内原路退回。", inTime: "你的合同因此结束，不再扣款。", tooLate: "它在可以撤销的 14 天之后才送达。团队会查看并写信给你。", forFee: "这是入会费，只需支付一次。", forTime: "这笔款项支付的是{FROM}至{TO}。", untitled: "新帖子", place: "地点" },
   mail: {
     invited: { s: "邀请你加入 {COMMUNITY}", p: "你的邀请在等你", h: "你收到了邀请", b: ["{COMMUNITY} 邀请你加入。打开链接，输入你的邮箱地址就可以了。", "关于这件事，我们只写信给你一次。如果你不感兴趣，什么都不用做。"], button: "去看看" },
@@ -25,7 +25,7 @@ export const ZH_CN: MailWords = {
     price: { s: "{LEVEL} 自{PRICEDAY}起为 {PRICE}", p: "你的会员价格有变化", h: "自{PRICEDAY}起的新价格", b: ["自{PRICEDAY}起，{LEVEL} 的价格是 {PRICE}。在此之前，你支付的金额不变。", "如果这不适合你，请在那天之前取消，就不会按新价格扣款。"], button: "我的会员" },
     failed: { s: "付款没有成功", p: "我们会再试，你也可以帮忙", h: "付款没有成功", b: ["{LEVEL} 的付款没有成功。我们会在接下来几天再试，在此之前一切保持开放。", "通常只需要换一张卡，或在账户里存入足够的钱。"], button: "立即付款" },
     lapsed: { s: "{LEVEL} 已中止", p: "付款后立即重新开放", h: "{LEVEL} 已中止", b: ["付款仍然没有成功，所以 {LEVEL} 的空间已对你关闭。对所有人开放的内容仍然开放。", "付款后，它们会立即重新开放。"], button: "立即付款" },
-    ending: { s: "你的会员已取消", p: "不再扣款", h: "你的会员已取消", b: ["{LEVEL} 已取消。不再扣款。如果是你自己取消的，这封邮件就是确认。"], button: "我的会员" },
+    ending: { s: "你的会员已取消", p: "何时结束，以及还会扣什么款", h: "你的会员已取消", b: ["{LEVEL} 已取消。如果是你自己取消的，这封邮件就是确认。"], button: "我的会员" },
     withdrawn: { s: "你撤销了 {LEVEL}", p: "你的撤销声明已送达", h: "我们已收到你的撤销声明", b: ["{LEVEL}，{WITHDREW}声明。请保存这封邮件。"], button: "我的会员" },
     change: { s: "你的会员有变化", p: "{NOTICE}", h: "{NOTICE}", b: ["{NOTICETEXT}"], button: "阅读全文" },
     reply: { s: "有人回复了你的帖子", p: "在 {COMMUNITY} 阅读回复", h: "有人回复了你的帖子", b: ["你的一篇帖子下有新回复。"], button: "去阅读" },

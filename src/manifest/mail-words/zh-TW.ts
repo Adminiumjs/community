@@ -11,7 +11,7 @@ export const ZH_TW: MailWords = {
     free: "{TRIALDAY}之前免費。到時第一次扣款 {AGREED}，除非你在那之前取消。",
     earlyFree: "你要求立即開始。如果你在 14 天內撤銷，免費天數不收費。之後的天數需要支付到那時為止。",
     afterTrial: "之後 {LEVEL} 的價格是 {SUM}。", renewal: "{LEVEL} 會繼續，當天扣款 {SUM}。", booked: "從那天起你的等級是 {NEXTLEVEL}，扣款 {NEXTPRICE}。",
-    runsTo: "{LEVEL} 持續到{PAIDTO}，然後結束。", freeTo: "你的免費天數到{TRIALDAY}為止。之後就結束，不再扣款。", neverBegan: "方案還沒開始，所以不會開始，也不再扣款。",
+    runsTo: "{LEVEL} 持續到{PAIDTO}，然後結束。不再扣款。", goesOn: "{LEVEL} 將於{ENDDAY}結束。在這一天之前到期的款項仍會扣取，之後不再扣款。", freeTo: "你的免費天數到{TRIALDAY}為止。之後就結束，不再扣款。", neverBegan: "方案還沒開始，所以不會開始，也不再扣款。",
     wentBack: "{BACK} 會在 14 天內循原付款方式退回。", goesBack: "如果你在期限內撤銷，而且付過款，應退給你的款項會在 14 天內循原付款方式退回。", inTime: "你的合約因此結束，不再扣款。", tooLate: "它在可以撤銷的 14 天之後才送達。團隊會查看並寫信給你。", forFee: "這是入會費，只需要付一次。", forTime: "這筆款項支付的是{FROM}至{TO}。", untitled: "新貼文", place: "地點" },
   mail: {
     invited: { s: "邀請你加入 {COMMUNITY}", p: "你的邀請在等你", h: "你收到了邀請", b: ["{COMMUNITY} 邀請你加入。打開連結，輸入你的電子郵件就可以了。", "這件事我們只會寫信給你一次。如果沒有興趣，什麼都不用做。"], button: "去看看" },
@@ -25,7 +25,7 @@ export const ZH_TW: MailWords = {
     price: { s: "{LEVEL} 從{PRICEDAY}起為 {PRICE}", p: "你的會員方案價格有變動", h: "{PRICEDAY}起的新價格", b: ["從{PRICEDAY}起，{LEVEL} 的價格是 {PRICE}。在那之前，你付的金額不變。", "如果不適合你，請在那天之前取消，就不會以新價格扣款。"], button: "我的會員方案" },
     failed: { s: "付款沒有成功", p: "我們會再試，你也可以幫忙", h: "付款沒有成功", b: ["{LEVEL} 的付款沒有成功。我們會在接下來幾天再試，在那之前一切維持開放。", "通常換一張卡，或在帳戶裡存夠錢就可以了。"], button: "立即付款" },
     lapsed: { s: "{LEVEL} 已中止", p: "付款後馬上重新開放", h: "{LEVEL} 已中止", b: ["付款還是沒有成功，所以 {LEVEL} 的空間已對你關閉。對所有人開放的內容仍然開放。", "付款後，它們會馬上重新開放。"], button: "立即付款" },
-    ending: { s: "你的會員方案已取消", p: "不再扣款", h: "你的會員方案已取消", b: ["{LEVEL} 已取消。不再扣款。如果是你自己取消的，這封信就是確認。"], button: "我的會員方案" },
+    ending: { s: "你的會員方案已取消", p: "何時結束，以及還會扣什麼款", h: "你的會員方案已取消", b: ["{LEVEL} 已取消。如果是你自己取消的，這封信就是確認。"], button: "我的會員方案" },
     withdrawn: { s: "你撤銷了 {LEVEL}", p: "你的撤銷聲明已送達", h: "我們收到你的撤銷聲明了", b: ["{LEVEL}，{WITHDREW}聲明。請保留這封信。"], button: "我的會員方案" },
     change: { s: "你的會員方案有異動", p: "{NOTICE}", h: "{NOTICE}", b: ["{NOTICETEXT}"], button: "閱讀全文" },
     reply: { s: "有人回覆了你的貼文", p: "到 {COMMUNITY} 閱讀回覆", h: "有人回覆了你的貼文", b: ["你的一則貼文下面有新回覆。"], button: "前往閱讀" },

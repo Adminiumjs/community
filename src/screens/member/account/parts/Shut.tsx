@@ -8,7 +8,7 @@ import { Loading, Note } from "../../../../components/States.tsx";
 import { Btn } from "../../../../components/ui.tsx";
 import type { Me } from "../../../../data/core/community.ts";
 import type { MemberPort } from "../../../../data/core/port.ts";
-import { lastDay, type Held } from "../../../../data/join/membership.ts";
+import { goesOn, lastDay, type Held } from "../../../../data/join/membership.ts";
 import { giveBack, mayWithdraw } from "../../../../data/join/withdraw.ts";
 import { readMine } from "../../../../data/order/mine.ts";
 import { useI18n } from "../../../../i18n/index.tsx";
@@ -39,7 +39,7 @@ export function Shut({ port, me, held, open, onWithdraw, onDone }: { port: Membe
       </div>
       {held === undefined || mine === undefined ? null : (
         <section className="yellow col" style={{ gap: 8 }}>
-          <h2 style={{ fontSize: 24 }}>{mine.status === "ended" ? t("jn.outEnded", { level: held.name, day: day ?? "" }) : day !== null ? t("jn.outEnds", { level: held.name, day }) : t("jn.shutRuns", { level: held.name })}</h2>
+          <h2 style={{ fontSize: 24 }}>{mine.status === "ended" ? t("jn.outEnded", { level: held.name, day: day ?? "" }) : day !== null ? t(goesOn(mine, mine.endsAt) ? "jn.goesOn" : "jn.outEnds", { level: held.name, day }) : t("jn.shutRuns", { level: held.name })}</h2>
           {day !== null || mine.renewsAt === null ? null : <p className="jn-lead">{rich("jn.nextPayment", { price: f.money(held.nextPrice), day: f.day(mine.renewsAt) })}</p>}
           {mine.actions.includes("cancel") && !waits ? <><p>{t("jn.shutCancel")}</p><div className="row" style={{ marginTop: 8 }}><Btn kind="line" onClick={() => setCancelling(true)}>{t("jn.cancelLevel", { level: held.name })}</Btn></div></> : null}
         </section>

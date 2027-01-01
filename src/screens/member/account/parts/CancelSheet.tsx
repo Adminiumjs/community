@@ -4,7 +4,7 @@ import { Sheet } from "../../../../components/Sheet.tsx";
 import { Btn } from "../../../../components/ui.tsx";
 import type { Community } from "../../../../data/core/community.ts";
 import type { MemberPort } from "../../../../data/core/port.ts";
-import { lastDay, type Held } from "../../../../data/join/membership.ts";
+import { goesOn, lastDay, type Held } from "../../../../data/join/membership.ts";
 import { useI18n } from "../../../../i18n/index.tsx";
 import { useFormat } from "../../../../i18n/useFormat.tsx";
 import { say } from "../../../../state/app.ts";
@@ -28,7 +28,7 @@ export function CancelSheet({ port, community, held, onClose, onDone }: { port: 
   };
   return (
     <Sheet title={t("jn.cancelAsk", { level: name })} onClose={onClose}>
-      <p className="jn-say">{day === null ? t("jn.cancelNoDay", { level: name }) : over ? t("jn.cancelNow", { level: name }) : nothingYet ? t(held.periods.some((p) => p.kind === "fee" && p.state === "paid") ? "jn.cancelFreeFee" : "jn.cancelFree", { level: name, day }) : t("jn.cancelDay", { level: name, day })}</p>
+      <p className="jn-say">{day === null ? t("jn.cancelNoDay", { level: name }) : over ? t("jn.cancelNow", { level: name }) : goesOn(mine, at) ? t("jn.goesOn", { level: name, day }) : nothingYet ? t(held.periods.some((p) => p.kind === "fee" && p.state === "paid") ? "jn.cancelFreeFee" : "jn.cancelFree", { level: name, day }) : t("jn.cancelDay", { level: name, day })}</p>
       {mine.cancelGivesBack == null || nothingYet ? null : <p>{t("jn.cancelBack", { sum: f.money(Number(mine.cancelGivesBack.amount)) })}</p>}
       {community === null ? null : <p>{community.freeJoining ? t("jn.afterFree") : t("jn.afterNothing")}</p>}
       {error === null ? null : <Note tone="danger" icon="circle-alert" alert>{error}</Note>}

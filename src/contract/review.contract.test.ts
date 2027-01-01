@@ -76,6 +76,26 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
         const ending = await letter(who, "ending", /cancelled/, async () => who.port.memberships.cancel((await mine(who)).id, { locale: "en-US" }));
         expect(flat(ending)).toMatch(/Your free days run until [^{.]*\d{4}\. Then it ends, and nothing more is charged/);
       });
+      it("a cancel names the day it ends; only where a minimum term runs past what is paid, that payments go on until then", async () => {
+        const cancels = async (who: Parameters<typeof mine>[0]) => letter(who, "ending", /cancelled/, async () => who.port.memberships.cancel((await mine(who)).id, { locale: "en-US" }));
+        const plain = await at.member("pla", undefined, true, true);
+        await at.buys(plain, harbour);
+        const ends = await cancels(plain);
+        expect(flat(ends)).toMatch(/Harbour runs until [^{.]*\d{4}[^.]*and ends then\. Nothing more is charged\./);
+        expect(flat(ends)).not.toMatch(/still taken/);
+        const term = await at.level("Full year", { minimum_periods: 12 });
+        const bound = await at.member("bou", undefined, true, true);
+        await at.buys(bound, term);
+        const runs = await cancels(bound);
+        const day = new Date(Date.parse((await mine(bound)).endsAt!));
+        expect(day.getTime() - at.now()).toBeGreaterThan(300 * 86_400_000);
+        expect(flat(runs)).toMatch(new RegExp(`Full year ends on [^{.]*${String(day.getUTCFullYear())}\\. A payment that falls due before that day is still taken, and nothing after it\\.`));
+        expect(flat(runs)).not.toMatch(/runs until|[Nn]othing more is charged/);
+        // The same where it has not begun yet: the fourteen days run, and the term is agreed.
+        const later = await at.member("lat", undefined, true, true);
+        await at.buys(later, term, false);
+        expect(flat(await cancels(later))).toMatch(/still taken, and nothing after it/);
+      });
       it("whoever withdraws while signed in has it on paper: what, when, and the sum that comes back", async () => {
         const who = await at.member("wil", harbour);
         const id = (await mine(who)).id;

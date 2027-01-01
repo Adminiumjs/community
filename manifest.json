@@ -6493,6 +6493,147 @@
             }
           },
           {
+            "ref": "goes_on_mark",
+            "type": "int",
+            "label": {
+              "en-US": "Cancelled, and runs on past what is paid",
+              "de-DE": "Gekündigt, läuft über das Bezahlte hinaus",
+              "fr-FR": "Résilié, court au-delà de ce qui est payé",
+              "da-DK": "Opsagt, løber ud over det betalte",
+              "cs-CZ": "Zrušeno, běží déle, než je zaplaceno",
+              "ar-EG": "أُلغيت وتستمر بعد المدة المدفوعة",
+              "zh-CN": "已取消，超出已付期限后继续",
+              "zh-TW": "已取消，超出已付期限後繼續"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "or": [
+                      {
+                        "gt": [
+                          {
+                            "hoursBetween": [
+                              "last_price_at",
+                              "ends_at"
+                            ]
+                          },
+                          {
+                            "mul": [
+                              24,
+                              {
+                                "add": [
+                                  {
+                                    "daysBetween": [
+                                      "last_from",
+                                      "last_to"
+                                    ]
+                                  },
+                                  5
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "and": [
+                          {
+                            "isNull": "paid_through"
+                          },
+                          {
+                            "gt": [
+                              {
+                                "hoursBetween": [
+                                  "trial_ends_at",
+                                  "ends_at"
+                                ]
+                              },
+                              48
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "and": [
+                          {
+                            "isNull": "paid_through"
+                          },
+                          {
+                            "isNull": "trial_ends_at"
+                          },
+                          {
+                            "gt": [
+                              {
+                                "hoursBetween": [
+                                  "starts_at",
+                                  "ends_at"
+                                ]
+                              },
+                              48
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  1,
+                  {
+                    "div": [
+                      1,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "ref": "paid_end_mark",
+            "type": "int",
+            "label": {
+              "en-US": "Ends with what is paid",
+              "de-DE": "Endet mit dem Bezahlten",
+              "fr-FR": "Prend fin avec ce qui est payé",
+              "da-DK": "Slutter med det betalte",
+              "cs-CZ": "Končí s tím, co je zaplaceno",
+              "ar-EG": "تنتهي مع المدة المدفوعة",
+              "zh-CN": "随已付期限结束",
+              "zh-TW": "隨已付期限結束"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "isNull": "goes_on_mark"
+                  },
+                  {
+                    "if": [
+                      {
+                        "isNull": "paid_through"
+                      },
+                      {
+                        "div": [
+                          1,
+                          0
+                        ]
+                      },
+                      1
+                    ]
+                  },
+                  {
+                    "div": [
+                      1,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
             "ref": "free_mark",
             "type": "int",
             "label": {
@@ -6510,7 +6651,14 @@
               "formula": {
                 "if": [
                   {
-                    "isNull": "paid_through"
+                    "and": [
+                      {
+                        "isNull": "paid_through"
+                      },
+                      {
+                        "isNull": "goes_on_mark"
+                      }
+                    ]
                   },
                   {
                     "if": [
@@ -6560,6 +6708,9 @@
                       },
                       {
                         "isNull": "trial_ends_at"
+                      },
+                      {
+                        "isNull": "goes_on_mark"
                       }
                     ]
                   },
@@ -34992,7 +35143,7 @@
       "locales": {
         "en-US": {
           "subject": "Your membership is cancelled",
-          "preheader": "Nothing more is charged",
+          "preheader": "When it ends, and what is still charged",
           "blocks": [
             {
               "block": "email.heading",
@@ -35006,8 +35157,20 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{membership.level.name}} is cancelled. Nothing more is charged. If it was you who cancelled, this e-mail confirms it."
+                  "{{membership.level.name}} is cancelled. If it was you who cancelled, this e-mail confirms it."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "on",
+              "data": {
+                "paras": [
+                  "{{membership.level.name}} ends on {{membership.ends_at.date}}. A payment that falls due before that day is still taken, and nothing after it."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.goes_on_mark"
               }
             },
             {
@@ -35015,11 +35178,11 @@
               "id": "paid",
               "data": {
                 "paras": [
-                  "{{membership.level.name}} runs until {{membership.paid_through}} and ends then."
+                  "{{membership.level.name}} runs until {{membership.paid_through}} and ends then. Nothing more is charged."
                 ]
               },
               "showWhen": {
-                "var": "membership.paid_through"
+                "var": "membership.paid_end_mark"
               }
             },
             {
@@ -35059,7 +35222,7 @@
         },
         "de-DE": {
           "subject": "Deine Mitgliedschaft ist gekündigt",
-          "preheader": "Es wird nichts mehr abgebucht",
+          "preheader": "Wann sie endet und was noch abgebucht wird",
           "blocks": [
             {
               "block": "email.heading",
@@ -35073,8 +35236,20 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{membership.level.name}} ist gekündigt. Es wird nichts mehr abgebucht. Hast du selbst gekündigt, bestätigt dir das diese E-Mail."
+                  "{{membership.level.name}} ist gekündigt. Hast du selbst gekündigt, bestätigt dir das diese E-Mail."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "on",
+              "data": {
+                "paras": [
+                  "{{membership.level.name}} endet am {{membership.ends_at.date}}. Eine Zahlung, die vor diesem Tag fällig wird, wird noch abgebucht, danach nichts mehr."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.goes_on_mark"
               }
             },
             {
@@ -35082,11 +35257,11 @@
               "id": "paid",
               "data": {
                 "paras": [
-                  "{{membership.level.name}} läuft bis zum {{membership.paid_through}} und endet dann."
+                  "{{membership.level.name}} läuft bis zum {{membership.paid_through}} und endet dann. Es wird nichts mehr abgebucht."
                 ]
               },
               "showWhen": {
-                "var": "membership.paid_through"
+                "var": "membership.paid_end_mark"
               }
             },
             {
@@ -35126,7 +35301,7 @@
         },
         "fr-FR": {
           "subject": "Votre abonnement est résilié",
-          "preheader": "Plus rien n'est débité",
+          "preheader": "Quand il prend fin, et ce qui est encore débité",
           "blocks": [
             {
               "block": "email.heading",
@@ -35140,8 +35315,20 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{membership.level.name}} est résilié. Plus rien n'est débité. Si c'est vous qui avez résilié, cet e-mail le confirme."
+                  "{{membership.level.name}} est résilié. Si c'est vous qui avez résilié, cet e-mail le confirme."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "on",
+              "data": {
+                "paras": [
+                  "{{membership.level.name}} prend fin le {{membership.ends_at.date}}. Un paiement dû avant ce jour est encore débité, et plus rien ensuite."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.goes_on_mark"
               }
             },
             {
@@ -35149,11 +35336,11 @@
               "id": "paid",
               "data": {
                 "paras": [
-                  "{{membership.level.name}} court jusqu'au {{membership.paid_through}}, puis prend fin."
+                  "{{membership.level.name}} court jusqu'au {{membership.paid_through}}, puis prend fin. Plus rien n'est débité."
                 ]
               },
               "showWhen": {
-                "var": "membership.paid_through"
+                "var": "membership.paid_end_mark"
               }
             },
             {
@@ -35193,7 +35380,7 @@
         },
         "da-DK": {
           "subject": "Dit medlemskab er opsagt",
-          "preheader": "Der opkræves ikke mere",
+          "preheader": "Hvornår det slutter, og hvad der stadig opkræves",
           "blocks": [
             {
               "block": "email.heading",
@@ -35207,8 +35394,20 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{membership.level.name}} er opsagt. Der opkræves ikke mere. Var det dig, der opsagde, bekræfter denne e-mail det."
+                  "{{membership.level.name}} er opsagt. Var det dig, der opsagde, bekræfter denne e-mail det."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "on",
+              "data": {
+                "paras": [
+                  "{{membership.level.name}} slutter {{membership.ends_at.date}}. En betaling, der forfalder før den dag, opkræves stadig, og derefter ikke mere."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.goes_on_mark"
               }
             },
             {
@@ -35216,11 +35415,11 @@
               "id": "paid",
               "data": {
                 "paras": [
-                  "{{membership.level.name}} løber til {{membership.paid_through}} og slutter så."
+                  "{{membership.level.name}} løber til {{membership.paid_through}} og slutter så. Der opkræves ikke mere."
                 ]
               },
               "showWhen": {
-                "var": "membership.paid_through"
+                "var": "membership.paid_end_mark"
               }
             },
             {
@@ -35260,7 +35459,7 @@
         },
         "cs-CZ": {
           "subject": "Vaše členství je zrušené",
-          "preheader": "Nic dalšího se nestrhne",
+          "preheader": "Kdy skončí a co se ještě strhne",
           "blocks": [
             {
               "block": "email.heading",
@@ -35274,8 +35473,20 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{membership.level.name}}: zrušeno. Nic dalšího se nestrhne. Pokud jste členství zrušili vy, tento e-mail to potvrzuje."
+                  "{{membership.level.name}}: zrušeno. Pokud jste členství zrušili vy, tento e-mail to potvrzuje."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "on",
+              "data": {
+                "paras": [
+                  "{{membership.level.name}} končí {{membership.ends_at.date}}. Platba splatná před tímto dnem se ještě strhne, potom už nic."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.goes_on_mark"
               }
             },
             {
@@ -35283,11 +35494,11 @@
               "id": "paid",
               "data": {
                 "paras": [
-                  "{{membership.level.name}} běží do {{membership.paid_through}} a pak skončí."
+                  "{{membership.level.name}} běží do {{membership.paid_through}} a pak skončí. Nic dalšího se nestrhne."
                 ]
               },
               "showWhen": {
-                "var": "membership.paid_through"
+                "var": "membership.paid_end_mark"
               }
             },
             {
@@ -35327,7 +35538,7 @@
         },
         "ar-EG": {
           "subject": "أُلغيت عضويتك",
-          "preheader": "لن يُخصم شيء بعد الآن",
+          "preheader": "متى تنتهي، وما الذي سيُخصم بعد",
           "blocks": [
             {
               "block": "email.heading",
@@ -35341,8 +35552,20 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "أُلغي ⁨{{membership.level.name}}⁩. لن يُخصم شيء بعد الآن. إن كان الإلغاء منك، فهذه الرسالة تأكيد له."
+                  "أُلغي ⁨{{membership.level.name}}⁩. إن كان الإلغاء منك، فهذه الرسالة تأكيد له."
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "on",
+              "data": {
+                "paras": [
+                  "ينتهي ⁨{{membership.level.name}}⁩ في ⁨{{membership.ends_at.date}}⁩. كل دفعة تُستحق قبل هذا اليوم ستُخصم، ولا شيء بعده."
+                ]
+              },
+              "showWhen": {
+                "var": "membership.goes_on_mark"
               }
             },
             {
@@ -35350,11 +35573,11 @@
               "id": "paid",
               "data": {
                 "paras": [
-                  "يستمر ⁨{{membership.level.name}}⁩ حتى ⁨{{membership.paid_through}}⁩ ثم ينتهي."
+                  "يستمر ⁨{{membership.level.name}}⁩ حتى ⁨{{membership.paid_through}}⁩ ثم ينتهي. لن يُخصم شيء بعد الآن."
                 ]
               },
               "showWhen": {
-                "var": "membership.paid_through"
+                "var": "membership.paid_end_mark"
               }
             },
             {
@@ -35394,7 +35617,7 @@
         },
         "zh-CN": {
           "subject": "你的会员已取消",
-          "preheader": "不再扣款",
+          "preheader": "何时结束，以及还会扣什么款",
           "blocks": [
             {
               "block": "email.heading",
@@ -35408,8 +35631,20 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{membership.level.name}} 已取消。不再扣款。如果是你自己取消的，这封邮件就是确认。"
+                  "{{membership.level.name}} 已取消。如果是你自己取消的，这封邮件就是确认。"
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "on",
+              "data": {
+                "paras": [
+                  "{{membership.level.name}} 将于{{membership.ends_at.date}}结束。在这一天之前到期的款项仍会扣取，之后不再扣款。"
+                ]
+              },
+              "showWhen": {
+                "var": "membership.goes_on_mark"
               }
             },
             {
@@ -35417,11 +35652,11 @@
               "id": "paid",
               "data": {
                 "paras": [
-                  "{{membership.level.name}} 持续到{{membership.paid_through}}，然后结束。"
+                  "{{membership.level.name}} 持续到{{membership.paid_through}}，然后结束。不再扣款。"
                 ]
               },
               "showWhen": {
-                "var": "membership.paid_through"
+                "var": "membership.paid_end_mark"
               }
             },
             {
@@ -35461,7 +35696,7 @@
         },
         "zh-TW": {
           "subject": "你的會員方案已取消",
-          "preheader": "不再扣款",
+          "preheader": "何時結束，以及還會扣什麼款",
           "blocks": [
             {
               "block": "email.heading",
@@ -35475,8 +35710,20 @@
               "id": "body",
               "data": {
                 "paras": [
-                  "{{membership.level.name}} 已取消。不再扣款。如果是你自己取消的，這封信就是確認。"
+                  "{{membership.level.name}} 已取消。如果是你自己取消的，這封信就是確認。"
                 ]
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "on",
+              "data": {
+                "paras": [
+                  "{{membership.level.name}} 將於{{membership.ends_at.date}}結束。在這一天之前到期的款項仍會扣取，之後不再扣款。"
+                ]
+              },
+              "showWhen": {
+                "var": "membership.goes_on_mark"
               }
             },
             {
@@ -35484,11 +35731,11 @@
               "id": "paid",
               "data": {
                 "paras": [
-                  "{{membership.level.name}} 持續到{{membership.paid_through}}，然後結束。"
+                  "{{membership.level.name}} 持續到{{membership.paid_through}}，然後結束。不再扣款。"
                 ]
               },
               "showWhen": {
-                "var": "membership.paid_through"
+                "var": "membership.paid_end_mark"
               }
             },
             {

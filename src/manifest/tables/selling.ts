@@ -121,8 +121,16 @@ export const MEMBERSHIPS_TABLE: Table = table(
     // ── each filled only when it is so: an e-mail says the sentence, or leaves it out ──
     int("early_mark", "Asked to start early", { ...opt, rules: { formula: { if: [{ and: [{ eq: ["early_start", true] }, { isNull: "trial_ends_at" }] }, 1, NOTHING] } } }),
     int("early_free_mark", "Asked to start early, with free days", { ...opt, rules: { formula: { if: [{ eq: ["early_start", true] }, filled("trial_ends_at", 1), NOTHING] } } }),
-    int("free_mark", "Only free days so far", { ...opt, rules: { formula: { if: [{ isNull: "paid_through" }, filled("trial_ends_at", 1), NOTHING] } } }),
-    int("unbegun_mark", "Has not begun", { ...opt, rules: { formula: { if: [{ and: [{ isNull: "paid_through" }, { isNull: "trial_ends_at" }] }, filled("starts_at", 1), NOTHING] } } }),
+    // A cancel that ends it later than what is paid for, free, or not begun: a minimum term, or a day they named. What falls
+    // due before is still charged. With a paid period, its length stands for the day it is paid to, and four days for short months.
+    int("goes_on_mark", "Cancelled, and runs on past what is paid", { ...opt, rules: { formula: { if: [{ or: [
+      { gt: [{ hoursBetween: ["last_price_at", "ends_at"] }, { mul: [24, { add: [{ daysBetween: ["last_from", "last_to"] }, 5] }] }] },
+      { and: [{ isNull: "paid_through" }, after("ends_at", "trial_ends_at", 48)] },
+      { and: [{ isNull: "paid_through" }, { isNull: "trial_ends_at" }, after("ends_at", "starts_at", 48)] },
+    ] }, 1, NOTHING] } } }),
+    int("paid_end_mark", "Ends with what is paid", { ...opt, rules: { formula: filled("goes_on_mark", NOTHING, filled("paid_through", 1)) } }),
+    int("free_mark", "Only free days so far", { ...opt, rules: { formula: { if: [{ and: [{ isNull: "paid_through" }, { isNull: "goes_on_mark" }] }, filled("trial_ends_at", 1), NOTHING] } } }),
+    int("unbegun_mark", "Has not begun", { ...opt, rules: { formula: { if: [{ and: [{ isNull: "paid_through" }, { isNull: "trial_ends_at" }, { isNull: "goes_on_mark" }] }, filled("starts_at", 1), NOTHING] } } }),
     // ── a withdrawal. Adminium ends the membership and does not say why; what the person declared does.
     at("withdrew_at", "Withdrawn on", { ...opt, rules: { rollup: { from: "withdrawals", via: "membership_id", latest: { of: "created_at", by: "created_at" } } } }),
     money("paid_time", "Paid for the time", { default: 0, rules: { rollup: { ...PERIODS, sum: "paid_part" } } }),

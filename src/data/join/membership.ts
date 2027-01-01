@@ -98,6 +98,15 @@ export async function readHeld(port: MemberPort): Promise<Held[]> {
 }
 const away = (r: Row, m: PublicMembership): number => Math.abs(Date.parse(String(r["joined_at"] ?? m.startedAt)) - Date.parse(m.startedAt));
 
+/**
+ * Whether an end at this moment comes later than what is paid for, free, or not begun: a minimum term, or a day they named
+ * themselves. What falls due before it is still charged.
+ */
+export function goesOn(mine: Pick<PublicMembership, "paidThrough" | "trialEndsAt" | "startsAt">, at: string | null): boolean {
+  const reach = mine.paidThrough ?? mine.trialEndsAt ?? mine.startsAt ?? null;
+  return at !== null && reach !== null && Date.parse(at) - Date.parse(reach) > 2 * 86_400_000;
+}
+
 /** The last day of something that ends at this moment: one that ends at midnight was last open the day before. */
 export function lastDay(moment: string, zone: string): string {
   const day = dayIn(moment, zone);

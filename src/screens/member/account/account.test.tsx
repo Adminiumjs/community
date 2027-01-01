@@ -53,6 +53,18 @@ describe("one's membership", () => {
     says("Next payment");
     expect((await port.memberships.mine()).memberships[0]!.status).toBe("active");
   });
+  it("says that payments go on where a cancel ends it later than what is paid, and never that nothing is charged", async () => {
+    await open("membership", "jonas", { mine: { paidThrough: "2027-01-28T11:00:00Z", cancelTakesAt: "2027-11-28T11:00:00Z" } });
+    await press(control(main(), "Cancel"));
+    expect(textOf(dialog())).toContain("Harbour ends on Sun 28 Nov. A payment that falls due before that day is still taken.");
+    expect(textOf(dialog())).not.toContain("nothing changes");
+  });
+  it("says so of free days too, where a minimum term holds them", async () => {
+    await open("membership", "jonas", { mine: { status: "trialing", paidThrough: null, trialEndsAt: "2027-01-20T11:00:00Z", renewsAt: "2027-01-20T11:00:00Z", cancelTakesAt: "2027-11-28T11:00:00Z" } });
+    await press(control(main(), "Cancel"));
+    expect(textOf(dialog())).toContain("A payment that falls due before that day is still taken.");
+    expect(textOf(dialog())).not.toContain("you pay nothing");
+  });
   it("keeps the membership when the cancel did not go through", async () => {
     const { port } = await open("membership", "jonas");
     port.memberships.cancel = () => Promise.reject(new Refused(409, "PUBLIC_MEMBERSHIP_REFUSED", "x", { reason: "service-away" }));
