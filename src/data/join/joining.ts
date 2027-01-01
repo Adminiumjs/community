@@ -18,10 +18,12 @@ export interface JoinForm {
 }
 /**
  * `in`: let in. `waiting`: somebody reads it first. `code`: the invitation is used, over or not one, and nothing was sent.
- * `held`: the request is there and the invitation let nobody in, because somebody else was faster.
- * `slow`: anybody may join, and Adminium has not written it down yet.
+ * `slow`: they will be let in, by the open door or by the invitation Adminium took, and it has not written it down yet: what
+ * it queued before, such as the e-mails of a post, goes first.
  */
-export type Joined = "in" | "waiting" | "code" | "held" | "slow";
+export type Joined = "in" | "waiting" | "code" | "slow";
+/** So long an invitation that Adminium took may take to let somebody in; after it the page says that it did not. */
+export const LET_IN_MS = 10 * 60_000;
 
 const TRIES = { open: 15, code: 6 };
 const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
@@ -56,8 +58,7 @@ export async function join(port: MemberPort, personId: string, form: JoinForm, j
   const state = str(admission?.["state"]);
   await makeCard(port, idOf(admission?.["id"]), name);
   if (state === "active") return "in";
-  if (form.code !== null && joining !== "open") return "held";
-  return joining === "open" ? "slow" : "waiting";
+  return form.code !== null || joining === "open" ? "slow" : "waiting";
 }
 /** Their name card, once. Members see its name, never the account's. */
 export async function makeCard(port: MemberPort, admissionId: string | null, name: string): Promise<void> {

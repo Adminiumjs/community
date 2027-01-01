@@ -7,7 +7,7 @@ import { Sheet } from "../../../../components/Sheet.tsx";
 import { Btn, Go } from "../../../../components/ui.tsx";
 import type { Community, Me } from "../../../../data/core/community.ts";
 import type { MemberPort } from "../../../../data/core/port.ts";
-import { readRequest } from "../../../../data/join/joining.ts";
+import { LET_IN_MS, readRequest } from "../../../../data/join/joining.ts";
 import { goesOn, lastDay, mayRunOn, readHeld } from "../../../../data/join/membership.ts";
 import { readTeam } from "../../../../data/join/offer.ts";
 import { forgetWanted } from "../../../../data/join/wanted.ts";
@@ -51,6 +51,7 @@ export function Stands({ port, community, me }: { port: MemberPort; community: C
   if (me.standing === "applied") {
     // Anybody may join and nobody has written it down yet; or a link that let nobody in.
     if (request?.way === "open" && community.joining === "open") return <Slow />;
+    if (request?.way === "invitation" && port.now() - Date.parse(request.askedAt ?? "") < LET_IN_MS) return <Slow />;
     if (request?.way === "invitation") return <><CodeUsed names={names.or} /><Mine request={request} /><Back onPress={() => setDeleting(true)} />{sheet}</>;
     return (
       <>

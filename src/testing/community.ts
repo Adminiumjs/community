@@ -137,6 +137,8 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}, 
     const { data } = ok(await owner.caller.get<{ data: { kind: string; status: string; attempts: number; lastError: string | null }[] }>("/api/v1/jobs?kind=email.send&limit=100"));
     return data.filter((job) => job.attempts > 1 || job.lastError !== null || job.status !== "succeeded").map((job) => `${job.status} after ${String(job.attempts)}: ${job.lastError ?? "no reason given"}`).join("\n");
   };
+  /** Waits for what Adminium queued before. It takes two a second, so the e-mails of days gone by keep a rule waiting. */
+  const idle = () => until(async () => (ok(await owner.caller.get<{ data: { runAt: number }[] }>("/api/v1/jobs?status=pending&limit=100")).data.some((job) => job.runAt <= now()) ? undefined : true), "the queue to be empty", 120_000, 500);
   const letters = async (subject: RegExp) => (await mails()).filter((m) => subject.test(m.subject));
 
   // ── the members' side ──
@@ -205,6 +207,7 @@ export function communityOn(engine: Engine, file: FileName, settings: Row = {}, 
     const [me] = (await person.port.page("people")).rows;
     person.id = String(me!["id"]);
     await person.port.change("me", person.id, { adult: true, name: `${key} Legal-Name` });
+    await idle();
     return person;
   };
   const admissionOf = async (person: Person): Promise<Row> => (await rows("admissions")).find((a) => String(a["person_id"]) === person.id)!;

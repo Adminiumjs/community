@@ -84,7 +84,7 @@ describe("joining", () => {
     // Where the team decides, the request goes without it.
     expect(await join(port, id, { ...FORM, code: "NOPE" }, "approval", 0)).toBe("waiting");
   });
-  it("says so when somebody else used the invitation up first", async () => {
+  it("never says that an invitation Adminium took lets nobody in, only that it takes a moment", async () => {
     const { port, id, w } = await newcomer("invitation");
     const make = port.make;
     port.make = async (door, values, children) => {
@@ -92,7 +92,7 @@ describe("joining", () => {
       if (door === "ask") w.patch("admissions", w.list("admissions").at(-1)!, { state: "applied" });
       return row;
     };
-    expect(await join(port, id, { ...FORM, code: "FERRYDRAWS" }, "invitation", 0)).toBe("held");
+    expect(await join(port, id, { ...FORM, code: "FERRYDRAWS" }, "invitation", 0)).toBe("slow");
   });
   it("lets in at once with an invitation that works", async () => {
     const { port, id } = await newcomer("invitation");

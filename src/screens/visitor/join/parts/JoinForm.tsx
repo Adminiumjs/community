@@ -73,7 +73,6 @@ export function JoinForm({ port, community, me }: { port: MemberPort; community:
     );
   }
   if (done === "waiting") return <><YellowTitle title={t("jn.willLook", { names: names.or })}><p className="jn-lead">{t("jn.willWrite")}</p></YellowTitle><p className="mu">{t("jn.mayClose")}</p></>;
-  if (done === "held") return <CodeUsed names={names.or} />;
   if (done === "slow") return <Slow />;
   if (read.status === "error") return <><h1 className="h1">{t("jn.comeInTitle")}</h1><Offline onRetry={read.reload} /></>;
   if (read.status === "loading") return <><h1 className="vh">{t("jn.comeInTitle")}</h1><Loading /></>;

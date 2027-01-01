@@ -252,6 +252,13 @@ describe("somebody who asked", () => {
     await open("home", { as: "malte", w });
     says("This invitation doesn't let you in");
   });
+  it("with a code taken a moment ago reads that it takes a moment", async () => {
+    const w = settings({ joining: "invitation" });
+    const row = w.list("admissions").find((a) => w.open("admissions", a)["person_id"] === w.idOf("person:malte"))!;
+    w.patch("admissions", row, { asked_way: "invitation", created_at: new Date(w.now - 60_000).toISOString() });
+    await open("home", { as: "malte", w });
+    says("We'll mail you in a moment");
+  });
   it("cannot pay before they are let in", async () => {
     const w = settings({ joining: "approval" });
     await open("pay", { as: "malte", w, rest: w.idOf("level:harbour") });
