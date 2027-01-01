@@ -57,13 +57,24 @@ export function settingsPatch(row: Row, draft: Draft): Row {
 /** Memberships whose payments are still to come. */
 export const readPaying = async (port: TeamPort): Promise<number> => (await port.page("memberships", { where: [{ column: "status", op: "in", value: PAYING }], limit: 1 })).total;
 /**
- * A membership is paid in the currency it was sold in, and Adminium writes that down only while the settings name the same one.
- * So another is refused, asked right before it is written: somebody may have signed up since the page was opened.
+ * The currencies that memberships with payments to come were sold in: what stands on their own rows, and not what the settings
+ * say today, which somebody may have changed since. One that names none was sold in the settings'.
+ */
+export async function readSoldIn(port: TeamPort, row: Row): Promise<string[]> {
+  const typed = str(row["currency"]);
+  const paying = { column: "status", op: "in" as const, value: PAYING };
+  const [all, others] = await Promise.all([port.page("memberships", { where: [paying], limit: 1 }), port.page("memberships", { where: [paying, { column: "currency", op: "neq", value: typed ?? "" }], limit: 200 })]);
+  const codes = [...(all.total > others.total ? [typed] : []), ...others.rows.map((m) => m["currency"])].map(codeOf);
+  return [...new Set(codes)].filter((c): c is string => c !== null && /^[A-Z]{3}$/.test(c));
+}
+/**
+ * A membership is paid in the currency it was sold in. With one that runs the settings may only become that one, asked right
+ * before it is written: somebody may have signed up since the page was opened.
  */
 export async function mayBecome(port: TeamPort, row: Row, code: unknown): Promise<void> {
-  const now = codeOf(row["currency"]);
-  if (now === null || !/^[A-Z]{3}$/.test(now) || now === codeOf(code)) return;
-  if ((await readPaying(port)) > 0) throw new Error(`memberships are paid in ${now}`);
+  if (codeOf(row["currency"]) === codeOf(code)) return;
+  const sold = await readSoldIn(port, row);
+  if (sold.length > 0 && !sold.includes(codeOf(code) ?? "")) throw new Error(`memberships are paid in ${sold.join(", ")}`);
 }
 /** Another currency is the levels' too: an e-mail names a price by the currency on its row. */
 export async function saveSettings(port: TeamPort, row: Row, patch: Row): Promise<Row> {

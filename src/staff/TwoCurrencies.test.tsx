@@ -45,6 +45,23 @@ describe("two currencies", () => {
     const other = await openTeam("today", { world: community("EUR", true), ...pounds() });
     expect([buttons(other.page), textOf(other.page).includes("has to set it there")]).toEqual([[], true]);
   });
+  it("offer the one the memberships were sold in, where somebody has changed the settings since", async () => {
+    // Sold in euros; the settings say dollars today, and Adminium pounds.
+    const world = community("USD", true);
+    const { page, port } = await openTeam("today", { world, ...pounds(true) });
+    expect(textOf(page)).toContain("Memberships are paid in Euro (EUR), or somebody is signing up for one, and they stay in it.");
+    expect(buttons(page)).toEqual(["Euro (EUR)"]);
+    await expect(chooseCurrency(port, (await port.rows("settings"))[0]!, "GBP")).rejects.toThrow("paid in EUR");
+    await press(control(page, "Euro (EUR)"));
+    expect([await sold(port), port.currency()]).toEqual(["EUR", "EUR"]);
+    // Adminium has the right one: whoever owns the community sets it back, with nobody else asked.
+    const back = await openTeam("today", { world: community("USD", true), adminium: { currency: "EUR", mayChange: false } });
+    expect([buttons(back.page), textOf(back.page).includes("has to set it there")]).toEqual([["Euro (EUR)"], false]);
+    // Sold in both, before and after the change: each goes on in its own, and either may be chosen.
+    const both = community("USD", true);
+    both.rows.get("memberships")!.find((m) => PAYING.includes(String(m["status"])))!["currency"] = "USD";
+    expect(buttons((await openTeam("today", { world: both, ...pounds(true) })).page).sort()).toEqual(["Euro (EUR)", "US Dollar (USD)"]);
+  });
   it("count somebody who is signing up, or pays late", async () => {
     for (const status of ["pending", "lapsed"]) {
       const world = community();

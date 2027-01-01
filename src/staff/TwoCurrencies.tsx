@@ -1,12 +1,13 @@
 /**
  * Adminium's own currency, which the team's screens print, is not the one of the community's settings, in which every level is
  * sold. Nobody can say from here which one the prices were typed in, so the owner is asked; until then nothing is sold online
- * (`data/core/live.ts`). A membership that runs keeps the currency it was sold in: with one, only that currency is left.
+ * (`data/core/live.ts`). A membership that runs keeps the currency it was sold in: with one, only that currency is left, also where
+ * somebody has changed the settings since.
  */
 import { Note } from "../components/States.tsx";
 import { Btn } from "../components/ui.tsx";
 import { codeOf, type Row } from "../data/core/rows.ts";
-import { mayBecome, readPaying, saveSettings } from "../data/run/settings.ts";
+import { mayBecome, readSoldIn, saveSettings } from "../data/run/settings.ts";
 import { useI18n } from "../i18n/index.tsx";
 import { useSave } from "../screens/staff/settings/parts/shared.tsx";
 import { useAsync } from "../state/useAsync.ts";
@@ -29,9 +30,9 @@ function Choice({ port, row, sold }: { port: TeamPort; row: Row; sold: string })
   const { t, locale } = useI18n();
   const saving = useSave();
   const version = useTeam((s) => s.version);
-  const read = useAsync(() => Promise.all([port.adminium(), readPaying(port)]), [port, version]);
+  const read = useAsync(() => Promise.all([port.adminium(), readSoldIn(port, row)]), [port, row, version]);
   if (read.status !== "ready") return null;
-  const [{ currency, mayChange }, running] = read.value;
+  const [{ currency, mayChange }, soldIn] = read.value;
   const own = codeOf(currency);
   // Where Adminium has none of its own, there is only one.
   if (own === null || own === sold) return null;
@@ -39,9 +40,11 @@ function Choice({ port, row, sold }: { port: TeamPort; row: Row; sold: string })
   // The settings take any three letters, and "£" too: what is no currency's code is said as it was typed, and can only be replaced.
   const isCode = (code: string) => /^[A-Z]{3}$/.test(code);
   const name = (code: string) => (isCode(code) ? `${names.of(code) ?? code} (${code})` : code);
-  const bound = running > 0 && isCode(sold);
-  const whole = mayChange && isCode(sold);
-  const choices = [...(bound ? [] : [own]), ...(whole ? [sold] : [])];
+  const bound = soldIn.length > 0;
+  const right = bound ? soldIn : [own, ...(isCode(sold) ? [sold] : [])];
+  // Adminium's own first. Another one has to be set there too, by somebody who may.
+  const choices = [...right.filter((c) => c === own), ...(mayChange ? right.filter((c) => c !== own) : [])];
+  const other = right.find((c) => c !== own);
   const pick = (code: string) => void saving.run(() => chooseCurrency(port, row, code), (saved) => team.set({ settings: saved }));
   const owner = port.me().can("settings", "update");
   return (
@@ -50,8 +53,8 @@ function Choice({ port, row, sold }: { port: TeamPort; row: Row; sold: string })
         <p>{t("cur.text", { a: name(own), b: name(sold) })}</p>
         {owner ? (
           <>
-            <p>{bound ? t("cur.bound", { b: name(sold) }) : <><b>{t("cur.ask")}</b> {t("cur.stays")}</>}</p>
-            {isCode(sold) ? <p>{t(whole ? "cur.whole" : bound ? "cur.boundAdmin" : "cur.admin", { b: name(sold) })}</p> : null}
+            <p>{bound ? t("cur.bound", { b: new Intl.ListFormat([locale], { type: "conjunction" }).format(soldIn.map(name)) }) : <><b>{t("cur.ask")}</b> {t("cur.stays")}</>}</p>
+            {other === undefined ? null : <p>{t(mayChange ? "cur.whole" : bound ? "cur.boundAdmin" : "cur.admin", { b: name(other) })}</p>}
             {saving.failed}
           </>
         ) : <p>{t("cur.owner")}</p>}
