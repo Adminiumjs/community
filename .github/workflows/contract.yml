@@ -17,9 +17,9 @@ on:
   workflow_dispatch:
 
 env:
-  ADMINIUM_REF: v0.4.16
+  ADMINIUM_REF: v0.4.34
   # The add-ons beside the app (`addOns.suggests` in manifest.json).
-  ADD_ONS_REF: v1.0.57
+  ADD_ONS_REF: v1.0.70
 
 jobs:
   contract:
