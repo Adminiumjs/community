@@ -376,7 +376,8 @@ describe.skipIf(why !== null)(`keeping order${why === null ? "" : `, skipped: ${
           expect(await readCase(ben!.port, order)).toBeNull();
           const line = (await readDesk(at.owner.port)).open.find((o) => o.rest === order)!;
           expect(line.police).toBe(true);
-          expect(Date.parse(line.due!) - at.now()).toBeLessThanOrEqual(HOUR);
+          // An hour by Adminium's own clock, which a busy machine may have a moment away from the test's.
+          expect(Math.abs(Date.parse(line.due!) - at.now() - HOUR)).toBeLessThan(60_000);
           const one = await caseOf(at.owner, order);
           const thing = one.thing ?? (await readThing(at.owner.port, { target: "post", id }))!;
           await pick(at.owner.port, order, thing);
