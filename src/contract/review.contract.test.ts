@@ -83,6 +83,14 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
         const ends = await cancels(plain);
         expect(flat(ends)).toMatch(/Harbour is paid up to [^.]+\. It ends with that, and nothing is charged after it\./);
         expect(flat(ends)).not.toMatch(/still taken|minimum term/);
+        // To a day they name, as the cancel page and a letter do: months are charged until then, and no sentence says otherwise.
+        const named = await at.member("nam", undefined, true, true);
+        await at.buys(named, harbour);
+        const day = new Date(at.now() + 75 * 86_400_000).toISOString().slice(0, 10);
+        const wish = await letter(named, "ending", /cancelled/, async () =>
+          ok(await at.owner.caller.post("/api/v1/payments/memberships/action", { id: (await mine(named)).id, action: "record-cancel", receivedAt: new Date(at.now()).toISOString(), kind: "ordinary", reason: null, endsOn: day, locale: "en-US" })));
+        expect(flat(wish)).toMatch(/Harbour ends on [^{.]*\d{4}\. A payment that falls due before that day is still taken, and nothing after it\./);
+        expect(flat(wish)).not.toMatch(/It ends with that|nothing is charged after it|minimum term/);
         const term = await at.level("Full year", { minimum_periods: 12 });
         const bound = await at.member("bou", undefined, true, true);
         await at.buys(bound, term);

@@ -245,12 +245,12 @@ describe("somebody who asked", () => {
     says("We are full.");
     says("until Mon 12 Apr. Then they are deleted.");
   });
-  it("with a code that lets nobody in reads that the team can still do it", async () => {
+  it("with a code taken a while ago reads that the team looks at it, never that it lets nobody in", async () => {
     const w = settings({ joining: "invitation" });
     const row = w.list("admissions").find((a) => w.open("admissions", a)["person_id"] === w.idOf("person:malte"))!;
     w.patch("admissions", row, { asked_way: "invitation" });
     await open("home", { as: "malte", w });
-    says("This invitation doesn't let you in");
+    says("Still being read");
   });
   it("with a code taken a moment ago reads that it takes a moment", async () => {
     const w = settings({ joining: "invitation" });

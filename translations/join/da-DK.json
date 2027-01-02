@@ -135,8 +135,6 @@
   "jn.willLook": "{names} kigger på det.",
   "jn.willWrite": "Vi skriver til dig. Du betaler intet indtil da.",
   "jn.mayClose": "Du kan lukke siden.",
-  "jn.codeUsed": "Invitationen lukker dig ikke ind",
-  "jn.codeUsedSub": "Måske er den brugt eller udløbet. {names} kan stadig lukke dig ind: din anmodning er her.",
   "jn.slow": "Vi sender dig en e-mail om lidt",
   "jn.slowSub": "Du kan lukke siden.",
   "jn.lookAgain": "Se igen",

@@ -135,8 +135,6 @@
   "jn.willLook": "{names} 会查看。",
   "jn.willWrite": "我们会写信给你。在此之前不用付任何钱。",
   "jn.mayClose": "你可以关闭这个页面。",
-  "jn.codeUsed": "这份邀请无法让你进入",
-  "jn.codeUsedSub": "它可能已被使用或已过期。{names} 仍然可以让你进来：你的申请已经收到。",
   "jn.slow": "我们马上给你发邮件",
   "jn.slowSub": "你可以关闭这个页面。",
   "jn.lookAgain": "再看一次",

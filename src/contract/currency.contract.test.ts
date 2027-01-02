@@ -83,10 +83,12 @@ describe.skipIf(why !== null)(`the currency${why === null ? "" : `, skipped: ${w
         const app = appBundle(VERSION === LAST!.version ? { version: VERSION.replace(/\d+$/, (x) => String(Number(x) + 1)) } : {});
         expect([200, 201]).toContain((await at.owner.caller.post(`/api/v1/apps/upload?expectedSha512=${encodeURIComponent(app.integrity)}`, app.buffer)).status);
         expect(ok(await at.owner.caller.post<{ from: string; to: string }>(`/api/v1/apps/${KEY}/update`, {}))).toMatchObject({ from: LAST!.version, to: app.version });
-        // One column is new, worked out by Adminium: empty on a membership that nobody cancelled.
+        // Three columns are new, worked out by Adminium: empty on a membership that nobody cancelled and no term holds.
+        const fresh = ["goes_on_mark", "own_minimum", "ends_there_mark"];
+        const old = (rows: Row[]) => rows.map((m) => Object.fromEntries(Object.entries(m).filter(([column]) => !fresh.includes(column))));
         const after = await all();
-        expect(after["memberships"]!.map((m) => m["goes_on_mark"])).toEqual(before["memberships"]!.map(() => null));
-        expect({ ...after, memberships: after["memberships"]!.map(({ goes_on_mark: _, ...rest }) => rest) }).toEqual({ ...before, memberships: before["memberships"]!.map(({ goes_on_mark: _, ...rest }) => rest) });
+        expect(after["memberships"]!.map((m) => fresh.map((column) => m[column]))).toEqual(before["memberships"]!.map(() => [null, null, null]));
+        expect({ ...after, memberships: old(after["memberships"]!) }).toEqual({ ...before, memberships: old(before["memberships"]!) });
       });
       it("goes on for them while nothing new is sold", async () => {
         expect(await page(at, early)).toEqual(["EUR", false, "EUR"]);

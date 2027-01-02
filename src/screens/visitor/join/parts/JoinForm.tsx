@@ -161,16 +161,6 @@ export function JoinForm({ port, community, me }: { port: MemberPort; community:
   );
 }
 /** An invitation that let nobody in. What was typed is with the team, so nobody has to ask again. */
-export function CodeUsed({ names }: { names: string }) {
-  const { t } = useI18n();
-  return (
-    <>
-      <h1 className="h1 jn-mid">{t("jn.codeUsed")}</h1>
-      <p className="jn-lead" role="status">{t("jn.codeUsedSub", { names })}</p>
-      <div className="row wrap"><Btn onClick={() => go("messages")}>{t("nav.writeToTeam")}</Btn></div>
-    </>
-  );
-}
 export function Slow() {
   const { t } = useI18n();
   const [busy, setBusy] = useState(false);

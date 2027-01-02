@@ -135,8 +135,6 @@
   "jn.willLook": "Das schaut sich {names} an.",
   "jn.willWrite": "Wir schreiben dir. Bis dahin zahlst du nichts.",
   "jn.mayClose": "Du kannst diese Seite schließen.",
-  "jn.codeUsed": "Mit dieser Einladung kommst du nicht rein",
-  "jn.codeUsedSub": "Vielleicht ist sie schon benutzt oder abgelaufen. Trotzdem kann dich {names} noch reinlassen: Deine Anfrage ist da.",
   "jn.slow": "Wir schreiben dir gleich eine E-Mail",
   "jn.slowSub": "Du kannst diese Seite schließen.",
   "jn.lookAgain": "Noch einmal nachsehen",

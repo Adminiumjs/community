@@ -119,7 +119,8 @@ function blocks(kind: OwnKind, tag: Tag): Block[] {
     trial_ends: charge(n.afterTrial),
     renews: charge(n.renewal),
     // A payment service may not say the day a minimum term ends: the sentence on the term holds whether it does or not.
-    ending: [only("on", "membership.goes_on_mark", n.goesOn), only("paid", "membership.paid_through", n.runsTo), only("free", "membership.free_mark", n.freeTo), only("unbegun", "membership.unbegun_mark", n.neverBegan), only("term", "membership.level.minimum_periods", n.mayRunOn, n.endsSo)],
+    // That nothing more is charged is said only where neither a term nor a day they named runs past what is paid.
+    ending: [only("on", "membership.goes_on_mark", n.goesOn), only("paid", "membership.paid_through", n.runsTo), only("free", "membership.free_mark", n.freeTo), only("unbegun", "membership.unbegun_mark", n.neverBegan), only("term", "membership.own_minimum", n.mayRunOn), only("ends", "membership.ends_there_mark", n.endsSo)],
     withdrawn: [only("late", "declared.membership.late_mark", n.tooLate, n.inTime), only("back", "declared.membership.owed_mark", n.wentBack, n.goesBack)],
     // What the reader's own page would show of it, no more.
     reply: [said("comment.body")],

@@ -128,6 +128,9 @@ export const MEMBERSHIPS_TABLE: Table = table(
       { and: [{ isNull: "paid_through" }, after("ends_at", "trial_ends_at", 48)] },
       { and: [{ isNull: "paid_through" }, { isNull: "trial_ends_at" }, after("ends_at", "starts_at", 48)] },
     ] }, 1, NOTHING] } } }),
+    int("own_minimum", "Minimum term of its level", { ...opt, rules: followed("level_id", "minimum_periods") }),
+    // Cancelled, and over with what is paid, free or never begun: only then may an e-mail say that nothing is charged after it.
+    int("ends_there_mark", "Cancelled, and ends with what is paid", { ...opt, rules: { formula: { if: [{ and: [{ or: [{ eq: ["status", "ending"] }, { eq: ["status", "ended"] }] }, { isNull: "goes_on_mark" }, { isNull: "own_minimum" }] }, 1, NOTHING] } } }),
     int("free_mark", "Only free days so far", { ...opt, rules: { formula: { if: [{ isNull: "paid_through" }, filled("trial_ends_at", 1), NOTHING] } } }),
     int("unbegun_mark", "Has not begun", { ...opt, rules: { formula: { if: [{ and: [{ isNull: "paid_through" }, { isNull: "trial_ends_at" }, { isNull: "goes_on_mark" }] }, filled("starts_at", 1), NOTHING] } } }),
     // ── a withdrawal. Adminium ends the membership and does not say why; what the person declared does.

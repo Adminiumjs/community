@@ -19,7 +19,7 @@ import { useAsync } from "../../../../state/useAsync.ts";
 import { DownloadData } from "../../../member/account/parts/DownloadData.tsx";
 import { ProofSheet, wantsProof } from "../../../member/account/parts/Proof.tsx";
 import { useNames } from "../../pay/parts/useNames.ts";
-import { CodeUsed, Slow } from "./JoinForm.tsx";
+import { Slow } from "./JoinForm.tsx";
 
 export function Stands({ port, community, me }: { port: MemberPort; community: Community; me: Me }) {
   const { t } = useI18n();
@@ -49,10 +49,9 @@ export function Stands({ port, community, me }: { port: MemberPort; community: C
       </>
     );
   if (me.standing === "applied") {
-    // Anybody may join and nobody has written it down yet; or a link that let nobody in.
+    // Anybody may join, or an invitation was taken, and nobody has written it down yet. After a while the team sees to it.
     if (request?.way === "open" && community.joining === "open") return <Slow />;
     if (request?.way === "invitation" && port.now() - Date.parse(request.askedAt ?? "") < LET_IN_MS) return <Slow />;
-    if (request?.way === "invitation") return <><CodeUsed names={names.or} /><Mine request={request} /><Back onPress={() => setDeleting(true)} />{sheet}</>;
     return (
       <>
         <h1 className="h1 jn-mid">{t("jn.stillRead")}</h1>

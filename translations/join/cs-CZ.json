@@ -135,8 +135,6 @@
   "jn.willLook": "Posoudí to {names}.",
   "jn.willWrite": "Napíšeme vám. Do té doby nic neplatíte.",
   "jn.mayClose": "Tuto stránku můžete zavřít.",
-  "jn.codeUsed": "S touto pozvánkou dovnitř nemůžete",
-  "jn.codeUsedSub": "Možná už byla použita nebo vypršela. Přijmout vás ještě pořád můžeme: vaše žádost je tu a posoudí ji {names}.",
   "jn.slow": "Za chvíli vám napíšeme e-mail",
   "jn.slowSub": "Tuto stránku můžete zavřít.",
   "jn.lookAgain": "Podívat se znovu",

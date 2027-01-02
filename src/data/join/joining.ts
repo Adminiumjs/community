@@ -22,7 +22,7 @@ export interface JoinForm {
  * it queued before, such as the e-mails of a post, goes first.
  */
 export type Joined = "in" | "waiting" | "code" | "slow";
-/** So long an invitation that Adminium took may take to let somebody in; after it the page says that it did not. */
+/** So long an invitation that Adminium took may take to let somebody in; after it the page says that the team looks at the request. */
 export const LET_IN_MS = 10 * 60_000;
 
 const TRIES = { open: 15, code: 6 };

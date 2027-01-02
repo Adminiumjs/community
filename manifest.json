@@ -6590,6 +6590,83 @@
             }
           },
           {
+            "ref": "own_minimum",
+            "type": "int",
+            "label": {
+              "en-US": "Minimum term of its level",
+              "de-DE": "Mindestlaufzeit der Stufe",
+              "fr-FR": "Durée minimale de son niveau",
+              "da-DK": "Niveauets mindsteperiode",
+              "cs-CZ": "Minimální doba úrovně",
+              "ar-EG": "المدة الدنيا لمستواها",
+              "zh-CN": "其级别的最短期限",
+              "zh-TW": "其等級的最短期限"
+            },
+            "nullable": true,
+            "rules": {
+              "copy": {
+                "via": "level_id",
+                "from": "minimum_periods",
+                "mode": "always",
+                "follow": true
+              }
+            }
+          },
+          {
+            "ref": "ends_there_mark",
+            "type": "int",
+            "label": {
+              "en-US": "Cancelled, and ends with what is paid",
+              "de-DE": "Gekündigt, endet mit dem Bezahlten",
+              "fr-FR": "Résilié, prend fin avec ce qui est payé",
+              "da-DK": "Opsagt, slutter med det betalte",
+              "cs-CZ": "Zrušeno, končí s tím, co je zaplaceno",
+              "ar-EG": "أُلغيت وتنتهي بنهاية المدة المدفوعة",
+              "zh-CN": "已取消，随已付期限结束",
+              "zh-TW": "已取消，隨已付期限結束"
+            },
+            "nullable": true,
+            "rules": {
+              "formula": {
+                "if": [
+                  {
+                    "and": [
+                      {
+                        "or": [
+                          {
+                            "eq": [
+                              "status",
+                              "ending"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "status",
+                              "ended"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "isNull": "goes_on_mark"
+                      },
+                      {
+                        "isNull": "own_minimum"
+                      }
+                    ]
+                  },
+                  1,
+                  {
+                    "div": [
+                      1,
+                      0
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
             "ref": "free_mark",
             "type": "int",
             "label": {
@@ -35167,9 +35244,20 @@
                 ]
               },
               "showWhen": {
-                "var": "membership.level.minimum_periods"
+                "var": "membership.own_minimum"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "ends",
+              "data": {
+                "paras": [
+                  "It ends with that, and nothing is charged after it."
+                ]
               },
-              "otherwise": "It ends with that, and nothing is charged after it."
+              "showWhen": {
+                "var": "membership.ends_there_mark"
+              }
             },
             {
               "block": "email.button",
@@ -35259,9 +35347,20 @@
                 ]
               },
               "showWhen": {
-                "var": "membership.level.minimum_periods"
+                "var": "membership.own_minimum"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "ends",
+              "data": {
+                "paras": [
+                  "Damit endet die Mitgliedschaft, und danach wird nichts mehr abgebucht."
+                ]
               },
-              "otherwise": "Damit endet die Mitgliedschaft, und danach wird nichts mehr abgebucht."
+              "showWhen": {
+                "var": "membership.ends_there_mark"
+              }
             },
             {
               "block": "email.button",
@@ -35351,9 +35450,20 @@
                 ]
               },
               "showWhen": {
-                "var": "membership.level.minimum_periods"
+                "var": "membership.own_minimum"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "ends",
+              "data": {
+                "paras": [
+                  "L'abonnement prend fin avec cela, et plus rien n'est débité ensuite."
+                ]
               },
-              "otherwise": "L'abonnement prend fin avec cela, et plus rien n'est débité ensuite."
+              "showWhen": {
+                "var": "membership.ends_there_mark"
+              }
             },
             {
               "block": "email.button",
@@ -35443,9 +35553,20 @@
                 ]
               },
               "showWhen": {
-                "var": "membership.level.minimum_periods"
+                "var": "membership.own_minimum"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "ends",
+              "data": {
+                "paras": [
+                  "Dermed slutter medlemskabet, og derefter opkræves der ikke mere."
+                ]
               },
-              "otherwise": "Dermed slutter medlemskabet, og derefter opkræves der ikke mere."
+              "showWhen": {
+                "var": "membership.ends_there_mark"
+              }
             },
             {
               "block": "email.button",
@@ -35535,9 +35656,20 @@
                 ]
               },
               "showWhen": {
-                "var": "membership.level.minimum_periods"
+                "var": "membership.own_minimum"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "ends",
+              "data": {
+                "paras": [
+                  "Tím členství končí a potom se nic dalšího nestrhne."
+                ]
               },
-              "otherwise": "Tím členství končí a potom se nic dalšího nestrhne."
+              "showWhen": {
+                "var": "membership.ends_there_mark"
+              }
             },
             {
               "block": "email.button",
@@ -35627,9 +35759,20 @@
                 ]
               },
               "showWhen": {
-                "var": "membership.level.minimum_periods"
+                "var": "membership.own_minimum"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "ends",
+              "data": {
+                "paras": [
+                  "بذلك تنتهي العضوية، ولن يُخصم شيء بعدها."
+                ]
               },
-              "otherwise": "بذلك تنتهي العضوية، ولن يُخصم شيء بعدها."
+              "showWhen": {
+                "var": "membership.ends_there_mark"
+              }
             },
             {
               "block": "email.button",
@@ -35719,9 +35862,20 @@
                 ]
               },
               "showWhen": {
-                "var": "membership.level.minimum_periods"
+                "var": "membership.own_minimum"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "ends",
+              "data": {
+                "paras": [
+                  "会员到此结束，之后不再扣款。"
+                ]
               },
-              "otherwise": "会员到此结束，之后不再扣款。"
+              "showWhen": {
+                "var": "membership.ends_there_mark"
+              }
             },
             {
               "block": "email.button",
@@ -35811,9 +35965,20 @@
                 ]
               },
               "showWhen": {
-                "var": "membership.level.minimum_periods"
+                "var": "membership.own_minimum"
+              }
+            },
+            {
+              "block": "email.text",
+              "id": "ends",
+              "data": {
+                "paras": [
+                  "會員方案到此結束，之後不再扣款。"
+                ]
               },
-              "otherwise": "會員方案到此結束，之後不再扣款。"
+              "showWhen": {
+                "var": "membership.ends_there_mark"
+              }
             },
             {
               "block": "email.button",

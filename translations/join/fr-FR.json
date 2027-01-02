@@ -135,8 +135,6 @@
   "jn.willLook": "Votre demande passe par {names}.",
   "jn.willWrite": "Nous vous écrirons. D'ici là, vous ne payez rien.",
   "jn.mayClose": "Vous pouvez fermer cette page.",
-  "jn.codeUsed": "Cette invitation ne vous ouvre pas",
-  "jn.codeUsedSub": "Elle a peut-être déjà servi ou expiré. Votre demande est là, et peut encore être acceptée par {names}.",
   "jn.slow": "Vous recevrez un e-mail dans un instant",
   "jn.slowSub": "Vous pouvez fermer cette page.",
   "jn.lookAgain": "Regarder à nouveau",
