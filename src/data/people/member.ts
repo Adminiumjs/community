@@ -60,7 +60,9 @@ export interface OneMember extends Face {
   note: string | null;
 }
 
+/** Newest first; of two in the same second (MySQL keeps no finer time) the one written later. */
 const byDate = (column: string) => (a: Row, b: Row) => String(b[column] ?? "").localeCompare(String(a[column] ?? ""));
+const newest = (column: string) => (a: Row, b: Row) => byDate(column)(a, b) || Number(b["id"]) - Number(a["id"]);
 const plain = (r: Row): string => (str(r["title"]) ?? str(r["body"]) ?? "").replace(/\s+/g, " ").trim();
 
 export async function readMember(port: TeamPort, id: string): Promise<OneMember | null> {
@@ -84,7 +86,7 @@ export async function readMember(port: TeamPort, id: string): Promise<OneMember 
   const m = [...memberships].sort((a, b) => Number(BOUND.includes(String(b["status"]))) - Number(BOUND.includes(String(a["status"]))) || byDate("joined_at")(a, b)).find((x) => x["status"] !== "pending");
   const spaceName = (key: unknown) => str(spaces.find((s) => String(s["id"]) === idOf(key))?.["name"]) ?? "";
   const word = (kind: "post" | "answer") => (r: Row): Wrote => ({ id: String(r["id"]), kind, text: plain(r), space: spaceName(r["space_id"]), at: String(r["created_at"]) });
-  const ban = admission?.["state"] === "banned" ? [...decisions].sort(byDate("given_at")).find((d) => d["state"] === "banned") : undefined;
+  const ban = admission?.["state"] === "banned" ? [...decisions].sort(newest("given_at")).find((d) => d["state"] === "banned") : undefined;
   const covered = m !== undefined && ["trial", "active", "past_due", "ending"].includes(String(m["status"])) ? opens.filter((o) => String(o["level_id"]) === String(m["level_id"])).map((o) => String(o["space_id"])) : [];
   const money = m === undefined ? null : await port.money(String(m["id"])).catch((): "unknown" => "unknown");
   return {
@@ -100,7 +102,7 @@ export async function readMember(port: TeamPort, id: string): Promise<OneMember 
     money,
     payments: [...periods].sort((a, b) => byDate("starts_on")(a, b) || byDate("created_at")(a, b)).map((p) => ({ id: String(p["id"]), membershipId: String(p["membership_id"]), level: str(p["level_name"]) ?? levelName(p["level_id"]), kind: str(p["kind"]) ?? "period", from: String(p["starts_on"]).slice(0, 10), until: String(p["ends_on"]).slice(0, 10), amount: num(p["amount"]) ?? 0, due: num(p["due"]) ?? 0, state: str(p["state"]) ?? "" })),
     wrote: [...posts.slice(0, 3).map(word("post")), ...comments.slice(0, 3).map(word("answer"))].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 3),
-    decided: [...decisions].sort(byDate("given_at")).map((d) => ({ id: String(d["id"]), state: str(d["state"]) ?? "", rule: str(d["rule"]), reason: str(d["reason"]), by: by(d["by_user"]), at: str(d["given_at"]) ?? String(d["created_at"]), until: str(d["until"]) })),
+    decided: [...decisions].sort(newest("given_at")).map((d) => ({ id: String(d["id"]), state: str(d["state"]) ?? "", rule: str(d["rule"]), reason: str(d["reason"]), by: by(d["by_user"]), at: str(d["given_at"]) ?? String(d["created_at"]), until: str(d["until"]) })),
     ofTeam: crew.length > 0,
     namesake: namesakes.of(id, faceOf(person, card ?? null).name),
     moneyOpen: ban === undefined || !yes(ban["was_member"]) || str(ban["settled"]) !== null || ban["money"] === "nothing_runs" ? null : { decisionId: String(ban["id"]), membershipId: idOf(ban["membership_id"]), wish: str(ban["money"]) },
