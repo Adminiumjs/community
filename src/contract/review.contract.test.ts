@@ -262,6 +262,24 @@ describe.skipIf(why !== null)(`promises kept${why === null ? "" : `, skipped: ${
         expect((await order(who.port, { level, startNow: true, legalVersion: "1", locale: "en-US" })).to).toBe("out");
         expect((await at.rows("memberships")).filter((m) => String(m["person_id"]) === who.id)).toEqual([]);
       });
+      it("with a notice, a day named just after what is paid is no end of the payments", async () => {
+        const noticed = await at.level("A month's notice", { notice_months: 1 });
+        const who = await at.member("not", undefined, true, true);
+        await at.buys(who, noticed);
+        const { id } = await mine(who);
+        // A day into the second month: the notice then runs out a day after what is paid, and the day named comes just after that.
+        await at.later(Date.parse(String((await contract(who))["last_to"]).slice(0, 10)) + 24 * 60 * MINUTE);
+        const row = await until(async () => { const c = await contract(who); return Date.parse(String(c["last_to"])) > at.now() ? c : undefined; }, "the second month to be written down", 120_000, 500);
+        // Three days after what is paid, or where a short month lies between, the first day the notice allows.
+        const month = new Date(at.now());
+        month.setUTCMonth(month.getUTCMonth() + 1);
+        const day = new Date(Math.max(Date.parse(String(row["last_to"]).slice(0, 10)) + 3 * 24 * 60 * MINUTE, month.getTime())).toISOString().slice(0, 10);
+        const wish = await letter(who, "ending", /cancelled/, async () =>
+          ok(await at.owner.caller.post("/api/v1/payments/memberships/action", { id, action: "record-cancel", receivedAt: new Date(at.now()).toISOString(), kind: "ordinary", reason: null, endsOn: day, locale: "en-US" })));
+        expect(String((await contract(who))["ends_at"]).slice(0, 10)).toBe(day);
+        expect(flat(wish)).toMatch(/A payment that falls due before that day is still taken, and nothing after it\./);
+        expect(flat(wish)).not.toMatch(/It ends with that|nothing is charged after it/);
+      });
       it("with the privacy text alone published there are no terms, and nothing is sold", async () => {
         ok(await at.owner.caller.put(`/api/v1/legal/apps/${KEY}/drafts/privacy`, { body: "What we keep." }));
         ok(await at.owner.caller.post(`/api/v1/legal/apps/${KEY}/publish`, {}));

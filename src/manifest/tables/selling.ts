@@ -122,9 +122,10 @@ export const MEMBERSHIPS_TABLE: Table = table(
     int("early_mark", "Asked to start early", { ...opt, rules: { formula: { if: [{ and: [{ eq: ["early_start", true] }, { isNull: "trial_ends_at" }] }, 1, NOTHING] } } }),
     int("early_free_mark", "Asked to start early, with free days", { ...opt, rules: { formula: { if: [{ eq: ["early_start", true] }, filled("trial_ends_at", 1), NOTHING] } } }),
     // A cancel that ends it later than what is paid for, free, or not begun: a minimum term, or a day they named. What falls
-    // due before is still charged. With a paid period, its length stands for the day it is paid to, and four days for short months.
+    // due before is still charged. With a paid period, its length stands for the day it is paid to. One day more, no further: with a notice, Adminium
+    // ends it on the very day named, and a payment in between is still taken.
     int("goes_on_mark", "Cancelled, and runs on past what is paid", { ...opt, rules: { formula: { if: [{ or: [
-      { gt: [{ hoursBetween: ["last_price_at", "ends_at"] }, { mul: [24, { add: [{ daysBetween: ["last_from", "last_to"] }, 5] }] }] },
+      { gt: [{ hoursBetween: ["last_price_at", "ends_at"] }, { mul: [24, { add: [{ daysBetween: ["last_from", "last_to"] }, 1] }] }] },
       { and: [{ isNull: "paid_through" }, after("ends_at", "trial_ends_at", 48)] },
       { and: [{ isNull: "paid_through" }, { isNull: "trial_ends_at" }, after("ends_at", "starts_at", 48)] },
     ] }, 1, NOTHING] } } }),
